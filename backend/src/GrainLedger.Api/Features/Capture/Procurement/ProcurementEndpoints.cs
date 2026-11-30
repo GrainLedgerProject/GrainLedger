@@ -35,9 +35,10 @@ public sealed record ProcurementResponse(Guid Id, string Code, Guid FarmerId, Gu
     DateTimeOffset ReceivedAt, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
     Guid EventId, string TotalNetMassKg, IReadOnlyList<ProcurementLineResponse> Items, int ReceivingVersion = 0,
     string? FarmerName = null, string? FarmerCode = null);
+public sealed record ProcurementSummaryLine(Guid Id, int LineNo, string MoisturePercent);
 public sealed record ProcurementSummary(Guid Id, string Code, Guid FarmerId, string FarmerName,
     DateTimeOffset ReceivedAt, string Status, int ItemCount, string TotalNetMassKg,
-    string RemainingStockKg, string AvailableStockKg);
+    string RemainingStockKg, string AvailableStockKg, IReadOnlyList<ProcurementSummaryLine> Items);
 public sealed record ProcurementListResponse(IReadOnlyList<ProcurementSummary> Items,
     int Page, int PageSize, int TotalCount, bool HasMore);
 public sealed record ProcurementCommodity(Guid Id, string Code, string Name);
@@ -327,11 +328,11 @@ public static class ProcurementEndpoints
                 where p.CompanyId == companyId && ids.Contains(p.Id)
                 select new { p.Id, p.Code, p.FarmerId, FarmerName = f.Name, p.ReceivedAt })
                 .ToDictionaryAsync(x => x.Id, ct);
-            var totals = await db.ProcurementItems.AsNoTracking()
+            var lines = (await db.ProcurementItems.AsNoTracking()
                 .Where(x => x.CompanyId == companyId && ids.Contains(x.ProcurementId))
-                .GroupBy(x => x.ProcurementId)
-                .Select(g => new { Id = g.Key, Count = g.Count(), Total = g.Sum(x => x.NetMassKg) })
-                .ToDictionaryAsync(x => x.Id, ct);
+                .OrderBy(x => x.LineNo)
+                .Select(x => new { x.ProcurementId, x.Id, x.LineNo, x.NetMassKg, x.MoisturePercent })
+                .ToArrayAsync(ct)).ToLookup(x => x.ProcurementId);
             var stockSources = await (from source in db.SourceLots.AsNoTracking()
                 join line in db.ProcurementItems.AsNoTracking() on new { source.CompanyId, Id = source.ProcurementItemId } equals new { line.CompanyId, line.Id }
                 where source.CompanyId == companyId && ids.Contains(line.ProcurementId)
@@ -348,11 +349,12 @@ public static class ProcurementEndpoints
             var summaries = result.Items.Select(item =>
             {
                 var header = headers[item.Id];
-                var total = totals[item.Id];
+                var receiptLines = lines[item.Id];
                 var remaining = stockByProcurement.GetValueOrDefault(item.Id);
                 return new ProcurementSummary(item.Id, header.Code, header.FarmerId, header.FarmerName,
-                    header.ReceivedAt, item.Status, total.Count, Number(total.Total),
-                    Number(remaining?.OnHand ?? 0), Number(remaining?.Available ?? 0));
+                    header.ReceivedAt, item.Status, receiptLines.Count(), Number(receiptLines.Sum(x => x.NetMassKg)),
+                    Number(remaining?.OnHand ?? 0), Number(remaining?.Available ?? 0),
+                    receiptLines.Select(x => new ProcurementSummaryLine(x.Id, x.LineNo, Number(x.MoisturePercent))).ToArray());
             }).ToArray();
             return Results.Ok(new ProcurementListResponse(summaries, page, size, result.TotalCount,
                 (long)page * size < result.TotalCount));

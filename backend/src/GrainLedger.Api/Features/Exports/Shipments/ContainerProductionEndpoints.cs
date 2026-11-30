@@ -102,6 +102,13 @@ public static partial class ExportModule
                         await InvalidateUnfinishedAuthorityAsync(actor, id, version, basis.Value, db, ct);
                         await tx.CommitAsync(ct);
                     }
+                    if (action == "request")
+                        return Results.Json(new { code = "PRODUCTION_BLOCKED", title = "Current production checks do not pass.", readiness = new
+                        {
+                            assessmentStatus = basis.Value.GetProperty("assessmentStatus"),
+                            findings = basis.Value.GetProperty("findings"),
+                            evidence = basis.Value.GetProperty("evidence")
+                        } }, statusCode: 409);
                     return Results.Json(new { code = "PRODUCTION_BLOCKED", title = "Current production checks do not pass.", readiness = new { assessmentStatus = basis.Value.GetProperty("assessmentStatus"), findings = basis.Value.GetProperty("findings") } }, statusCode: 409);
                 }
             }
@@ -186,7 +193,7 @@ public static partial class ExportModule
             assessmentStatus = status,
             findings,
             dependencyRevision = dependency,
-            evidence = new { applicableMrl = mrl, assessmentPolicy = policy, outputYieldRule = yield, residueBounds = bounds, qualityObservations = observations },
+            evidence = new { applicableMrl = mrl, assessmentPolicy = policy, outputYieldRule = yield, residueBounds = bounds, qualityObservations = observations, assessment },
             outputSnapshot = output ? new
             {
                 outcome = status,

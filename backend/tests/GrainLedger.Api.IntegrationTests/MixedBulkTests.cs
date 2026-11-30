@@ -541,6 +541,29 @@ public sealed class MixedBulkTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
+    public async Task History_search_matches_custody_event_id_with_scope_and_filters()
+    {
+        var site = await CreateMixedSiteAsync(); using var s = site.Scenario;
+        await ArriveAsync(site, "10");
+        var (pool, revision) = await PoolAsync(site.LocationId);
+        await TransferAsync(site, Guid.NewGuid(), pool, revision, "2", s.SecondLocationId);
+
+        var history = await GetAsync(s.Operator, $"/api/ledger/history?locationId={site.LocationId}&pageSize=100");
+        var custody = history.GetProperty("items").EnumerateArray().First(item =>
+            item.GetProperty("postingId").ValueKind == JsonValueKind.Null
+            && item.GetProperty("details").TryGetProperty("poolRevision", out _));
+        var eventId = custody.GetProperty("id").GetGuid();
+        var kind = custody.GetProperty("kind").GetString();
+        var found = await GetAsync(s.Operator, $"/api/ledger/history?locationId={site.LocationId}&kind={kind}&search={eventId.ToString()[..8].ToUpperInvariant()}");
+        Assert.Contains(found.GetProperty("items").EnumerateArray(), item =>
+            item.GetProperty("id").GetGuid() == eventId && item.GetProperty("postingId").ValueKind == JsonValueKind.Null);
+        var hidden = await GetAsync(s.ForeignCustomer, $"/api/ledger/history?search={eventId}");
+        Assert.Equal(0, hidden.GetProperty("totalCount").GetInt32());
+        var wrongKind = await GetAsync(s.Operator, $"/api/ledger/history?kind=NO_SUCH_KIND&search={eventId}");
+        Assert.Equal(0, wrongKind.GetProperty("totalCount").GetInt32());
+    }
+
+    [Fact]
     public async Task Microkg_withdrawal_uses_exact_source_complement()
     {
         var site = await CreateMixedSiteAsync(); using var s = site.Scenario;

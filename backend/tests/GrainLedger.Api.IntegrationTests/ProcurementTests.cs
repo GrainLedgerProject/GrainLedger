@@ -79,6 +79,41 @@ public sealed class ProcurementTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
+    public async Task Receipt_list_returns_each_lines_moisture_for_its_receipt()
+    {
+        using var s = await CreateAsync(factory);
+        var firstId = Guid.NewGuid();
+        var secondId = Guid.NewGuid();
+        var firstLine = Guid.NewGuid();
+        var secondLine = Guid.NewGuid();
+        var thirdLine = Guid.NewGuid();
+        ProcurementLineInput Line(Guid id, int lineNo, string moisture) =>
+            new(id, lineNo, s.PlotSeasonId, "10", "KG", moisture, Guid.NewGuid(), Guid.NewGuid());
+        object Receipt(Guid id, params ProcurementLineInput[] lines) => CaptureCommand(
+            new ProcurementInput(id, s.FarmerId, s.FacilityId, s.LocationId, s.CatalogCommodityId,
+                DateTimeOffset.UtcNow, lines), 2);
+        await SendAsync(s.Purchaser, HttpMethod.Post, "/api/procurements",
+            Receipt(firstId, Line(firstLine, 1, "12.125"), Line(secondLine, 2, "0")));
+        await SendAsync(s.Purchaser, HttpMethod.Post, "/api/procurements",
+            Receipt(secondId, Line(thirdLine, 1, "100")));
+
+        var page = await GetAsync(s.Purchaser, $"/api/procurements?farmerId={s.FarmerId}&pageSize=50");
+        var receipts = page.GetProperty("items").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetGuid());
+        var first = receipts[firstId].GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal(2, first.Length);
+        Assert.Equal(firstLine, first[0].GetProperty("id").GetGuid());
+        Assert.Equal(1, first[0].GetProperty("lineNo").GetInt32());
+        Assert.Equal("12.125", first[0].GetProperty("moisturePercent").GetString());
+        Assert.Equal(secondLine, first[1].GetProperty("id").GetGuid());
+        Assert.Equal(2, first[1].GetProperty("lineNo").GetInt32());
+        Assert.Equal("0", first[1].GetProperty("moisturePercent").GetString());
+        var second = Assert.Single(receipts[secondId].GetProperty("items").EnumerateArray());
+        Assert.Equal(thirdLine, second.GetProperty("id").GetGuid());
+        Assert.Equal(1, second.GetProperty("lineNo").GetInt32());
+        Assert.Equal("100", second.GetProperty("moisturePercent").GetString());
+    }
+
+    [Fact]
     public async Task Single_lot_bulk_rejects_multiple_receipt_lines_before_registration()
     {
         using var s = await CreateAsync(factory);
