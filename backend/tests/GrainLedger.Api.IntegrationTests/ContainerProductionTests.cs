@@ -105,6 +105,34 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
     }
 
     [Fact]
+    public async Task Blocked_request_returns_current_assessment_evidence_only_to_authorized_requester()
+    {
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true);
+        await Quality(f, f.LotId, "16", 2);
+        var request = new ProductionRequest(Guid.NewGuid(), 1, f.ProposalId);
+        var unauthorized = await f.Stock.Operator.PostAsJsonAsync(Route(f) + "/request", request);
+        Assert.Equal(HttpStatusCode.Forbidden, unauthorized.StatusCode);
+        Assert.DoesNotContain("qualityObservations", await unauthorized.Content.ReadAsStringAsync());
+
+        var response = await f.Export.PostAsJsonAsync(Route(f) + "/request", request);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("PRODUCTION_BLOCKED", body.GetProperty("code").GetString());
+        var readiness = body.GetProperty("readiness");
+        Assert.Equal("INCOMPLETE", readiness.GetProperty("assessmentStatus").GetString());
+        Assert.Contains(readiness.GetProperty("findings").EnumerateArray(), finding => finding.GetString() == "APPROVAL_EVIDENCE_CHANGED");
+        var evidence = readiness.GetProperty("evidence");
+        Assert.Contains(evidence.GetProperty("assessment").GetProperty("findings").EnumerateArray(), finding => finding.GetProperty("status").GetString() != "PASS");
+        Assert.Equal(JsonValueKind.Object, evidence.GetProperty("applicableMrl").ValueKind);
+        Assert.Equal(JsonValueKind.Object, evidence.GetProperty("assessmentPolicy").ValueKind);
+        Assert.Contains(evidence.GetProperty("qualityObservations").EnumerateArray(), observation =>
+            observation.GetProperty("lotId").GetGuid() == f.LotId &&
+            observation.GetProperty("value").GetDecimal() == 16m &&
+            observation.GetProperty("evidenceVersion").GetInt32() == 2);
+        Assert.Equal(10m, Quantity(await f.Stock.LotAsync(f.LotId)));
+    }
+
+    [Fact]
     public async Task Production_authority_quota_and_output_rejection_preserve_stock_and_history()
     {
         using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true);

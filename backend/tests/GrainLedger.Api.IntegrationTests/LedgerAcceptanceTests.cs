@@ -237,6 +237,34 @@ public sealed class LedgerAcceptanceTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task Transfer_authorizes_assigned_mill_roles_and_preserves_hold_and_facility_scope()
+    {
+        using var s = await CreateAsync(factory);
+        var source = Lots(await s.ReceiptAsync("10"))[0];
+        var foreignSource = Lots(await s.ForeignReceiptAsync("10", s.ForeignLocationId))[0];
+        var transfer = new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.SecondLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow };
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/ledger/transfers", transfer, HttpStatusCode.Forbidden);
+        await SendAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", transfer);
+        await SendAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", transfer);
+        await SendAsync(s.Operator, HttpMethod.Post, "/api/ledger/transfers", new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.SecondLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow });
+
+        foreach (var client in new[] { s.Manager, s.Operator })
+        {
+            await RejectedAsync(client, HttpMethod.Post, "/api/ledger/transfers", new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.ForeignLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow }, HttpStatusCode.Forbidden);
+            await RejectedAsync(client, HttpMethod.Post, "/api/ledger/transfers", new { id = Guid.NewGuid(), lotId = foreignSource, fromLocationId = s.ForeignLocationId, toLocationId = s.LocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow }, HttpStatusCode.Forbidden);
+        }
+
+        var hold = await s.HoldAsync(source);
+        var isolation = new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.IsolationLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow, holdId = hold };
+        await RejectedAsync(s.Operator, HttpMethod.Post, "/api/ledger/transfers", isolation, HttpStatusCode.Forbidden);
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/ledger/transfers", isolation, HttpStatusCode.Forbidden);
+        await RejectedAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.SecondLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow });
+        await RejectedAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", new { id = Guid.NewGuid(), lotId = source, fromLocationId = s.LocationId, toLocationId = s.SecondLocationId, quantityKg = "1", occurredAt = DateTimeOffset.UtcNow, holdId = hold });
+        await SendAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", isolation);
+        await SendAsync(s.Manager, HttpMethod.Post, "/api/ledger/transfers", isolation);
+    }
+
+    [Fact]
     public async Task Transfer_preserves_identity_and_HOLD_survives_response_notification_and_isolation()
     {
         using var s = await CreateAsync(factory);
