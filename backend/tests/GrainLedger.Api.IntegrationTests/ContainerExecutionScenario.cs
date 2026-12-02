@@ -6,7 +6,9 @@ using GrainLedger.Api.Features.Catalogs;
 using GrainLedger.Api.Features.Exports;
 using GrainLedger.Api.Features.Identity;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
+using Npgsql;
 using static GrainLedger.Api.IntegrationTests.LabReportTests;
 
 namespace GrainLedger.Api.IntegrationTests;
@@ -22,11 +24,12 @@ internal sealed class ContainerExecutionScenario : IDisposable
     internal required Guid ProposalId { get; init; }
     internal required Guid LotId { get; init; }
     internal required Guid SourceId { get; init; }
+    internal SampleIdentity? SourceSample { get; init; }
     internal required Guid QualityAttributeId { get; init; }
     internal Guid LoadingLocationId { get; init; }
     internal string Route => $"/api/export-containers/{ContainerId}/execution";
     internal static async Task<ContainerExecutionScenario> CreateAsync(ApiFactory factory, bool preBlended = false, bool production = false,
-        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null)
+        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null, bool riceOrder = false)
     {
         var stock = await LedgerScenario.CreateAsync(factory);
         var residue = await ResidueScenario.CreateAsync(stock);
@@ -92,16 +95,27 @@ internal sealed class ContainerExecutionScenario : IDisposable
             lot = moved.GetProperty("currentPoolLotId").GetGuid();
         }
         var market = Guid.NewGuid(); var attribute = Guid.NewGuid(); var mrl = Guid.NewGuid();
+        var assessmentCommodity = stock.CatalogCommodityId;
         using (var scope = factory.Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            if (riceOrder)
+            {
+                var rice = await db.Commodities.SingleOrDefaultAsync(x => x.Code == "RICE");
+                if (rice is null)
+                {
+                    rice = new Commodity { Id = Guid.NewGuid(), Code = "RICE", Name = "Rice" };
+                    db.Commodities.Add(rice);
+                }
+                assessmentCommodity = rice.Id;
+            }
             db.Markets.Add(new Market { Id = market, Code = "M" + market.ToString("N"), Name = "Synthetic container market" });
             db.QualityAttributes.Add(new QualityAttribute { Id = attribute, Code = "Q" + attribute.ToString("N"), Name = "Synthetic quality", Unit = "%" });
             db.MrlVersions.Add(new MrlVersion
             {
                 Id = mrl,
                 MarketId = market,
-                CommodityId = stock.CatalogCommodityId,
+                CommodityId = assessmentCommodity,
                 VersionNo = 1,
                 Status = "PUBLISHED",
                 SourceRef = "Synthetic legal reference",
@@ -134,7 +148,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
             subjectConfirmed = true
         });
         await LedgerScenario.SendAsync(stock.Customer, HttpMethod.Post, "/api/blend-assessment-policies", new PublishBlendAssessmentPolicyRequest(
-            Guid.NewGuid(), market, stock.CatalogCommodityId, 1, DateTimeOffset.UtcNow.AddMinutes(-1), policyExpiresAt, [residue.SubstanceId], "0.1", "AS_RECEIVED",
+            Guid.NewGuid(), market, assessmentCommodity, 1, DateTimeOffset.UtcNow.AddMinutes(-1), policyExpiresAt, [residue.SubstanceId], "0.1", "AS_RECEIVED",
             [new PublishedQualityPropagationRule(attribute, "%", "MASS_WEIGHTED_MEAN")], "Synthetic reviewed policy", "Synthetic reviewer", "Synthetic authority", DateTimeOffset.UtcNow.AddMinutes(-2)));
         var (user, session) = await factory.SeedUserAsync(Roles.ExportStaff, stock.OwnerId);
         var export = factory.CreateRealCookieClient(user, session); await LedgerScenario.CsrfAsync(export);
@@ -142,7 +156,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
         {
             operationId = Guid.NewGuid(),
             marketId = market,
-            commodityId = stock.CatalogCommodityId,
+            commodityId = assessmentCommodity,
             requiredRiceVarietyId = stock.RiceVarietyId, requiredMass = production ? "20" : "10",
             unit = "KG",
             shippingFrom = "2026-11-10",
@@ -161,9 +175,18 @@ internal sealed class ContainerExecutionScenario : IDisposable
         var proposal = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/blend-plans/{pid}/propose", new ProposeBlendPlanRequest(Guid.NewGuid(), preview.GetProperty("previewReference").GetGuid()));
         var prop = proposal.GetProperty("id").GetGuid();
         await LedgerScenario.SendAsync(stock.Customer, HttpMethod.Post, $"/api/blend-plans/{pid}/approve", new ApproveBlendPlanRequest(Guid.NewGuid(), prop, 0));
-        return new() { Stock = stock, Residue = residue, Export = export, ActorId = user.Id, ContainerId = cid, PlanId = pid, ProposalId = prop, LotId = lot, SourceId = sample.LotId, QualityAttributeId = attribute, LoadingLocationId = loadingLocation };
+        return new() { Stock = stock, Residue = residue, Export = export, ActorId = user.Id, ContainerId = cid, PlanId = pid, ProposalId = prop, LotId = lot, SourceId = sample.LotId, SourceSample = sample, QualityAttributeId = attribute, LoadingLocationId = loadingLocation };
     }
-    internal ActualLoadRequest Load(int version, string kg) => new(Guid.NewGuid(), version, ProposalId, 1, DateTimeOffset.UtcNow, [new(LotId, LoadingLocationId, kg)]);
+    internal ActualLoadRequest Load(int version, string kg)
+    {
+        // Match the timestamp authority used by the loading endpoint, even when
+        // the Windows host and Docker clocks differ by a few milliseconds.
+        using var connection = new NpgsqlConnection(Stock.Factory.OwnerConnectionString);
+        connection.Open();
+        using var command = new NpgsqlCommand("SELECT clock_timestamp()", connection);
+        var at = new DateTimeOffset((DateTime)command.ExecuteScalar()!);
+        return new(Guid.NewGuid(), version, ProposalId, 1, at, [new(LotId, LoadingLocationId, kg)]);
+    }
     internal Task<JsonElement> Detail() => LedgerScenario.GetAsync(Export, Route);
     internal Task<JsonElement> Post(string action, object request) => LedgerScenario.SendAsync(Export, HttpMethod.Post, Route + "/" + action, request);
     public void Dispose() { Export.Dispose(); Stock.Dispose(); }

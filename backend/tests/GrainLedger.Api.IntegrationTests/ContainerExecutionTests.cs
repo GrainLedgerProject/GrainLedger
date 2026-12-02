@@ -10,10 +10,12 @@ namespace GrainLedger.Api.IntegrationTests;
 
 public sealed class ContainerExecutionTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    [Fact]
-    public async Task Direct_approved_stock_loads_partially_closes_once_and_retains_an_immutable_manifest()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Direct_approved_stock_loads_partially_closes_once_and_retains_an_immutable_manifest(bool riceOrder)
     {
-        using var f = await ContainerExecutionScenario.CreateAsync(factory);
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, riceOrder: riceOrder);
         var initial = await f.Detail();
         Assert.Equal("PASS", initial.GetProperty("readiness").GetProperty("assessmentStatus").GetString());
         var orderRoute = $"/api/export-orders/{initial.GetProperty("container").GetProperty("orderId").GetGuid()}";

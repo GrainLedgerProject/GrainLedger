@@ -338,7 +338,9 @@ public static partial class ExportModule
         var limits = await db.Limits.AsNoTracking().Where(x => x.SpecificationId == specification.Id).ToArrayAsync(ct);
         var ruleDefinition = new BlendAssessmentRule(policy.Id, policy.VersionNo, policy.MarketId, policy.CommodityId, policy.RequiredSubstanceIds, ParseKg(policy.MrlMarginFraction), policy.ResidueBasis, policy.EvidenceReference);
         var qualityRules = policy.QualityRules.Select(q => new BlendQualityRule(policy.Id, policy.VersionNo, q.AttributeId, q.Unit, q.Calculation, policy.EvidenceReference)).ToArray();
-        var assessment = BlendAssessment.Evaluate(mode, target, selected, yield is null ? null : new BlendYieldRule(yield.Id, yield.VersionNo, ParseKg(yield.OutputFraction), yield.EvidenceId.ToString()), ruleDefinition, mrl, bounds, limits, qualityRules, observations);
+        var residueScope = await WorkflowResidueScopeAsync(order, bounds,
+            mode == "BLEND_INPUT_STOCK" ? ["BLENDED_RICE"] : identities.Select(x => x.ProductIdentity), db, ct);
+        var assessment = BlendAssessment.Evaluate(mode, target, selected, yield is null ? null : new BlendYieldRule(yield.Id, yield.VersionNo, ParseKg(yield.OutputFraction), yield.EvidenceId.ToString()), ruleDefinition, mrl, bounds, limits, qualityRules, observations, residueScope);
         if (mode == "DIRECT_STOCK" && physicalGroups.Length > 1)
         {
             var retained = assessment.Findings.Where(x => !x.Code.StartsWith("RESIDUE_", StringComparison.Ordinal)).ToList();
@@ -346,7 +348,7 @@ public static partial class ExportModule
             {
                 var ids = physicalGroups[i].Select(x => x.LotId).ToHashSet();
                 var allocations = selected.Where(x => ids.Contains(x.LotId)).ToArray();
-                var perStage = BlendAssessment.Evaluate(mode, allocations.Sum(x => x.QuantityKg), allocations, null, ruleDefinition, mrl, directBounds[i], limits, qualityRules, observations);
+                var perStage = BlendAssessment.Evaluate(mode, allocations.Sum(x => x.QuantityKg), allocations, null, ruleDefinition, mrl, directBounds[i], limits, qualityRules, observations, residueScope);
                 retained.AddRange(perStage.Findings.Where(x => x.Code.StartsWith("RESIDUE_", StringComparison.Ordinal)));
             }
             var identity = physicalGroups[0].Key;

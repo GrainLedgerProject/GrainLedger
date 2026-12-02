@@ -200,3 +200,10 @@ Example: a 14,000 kg milling input produces 8,400 kg head rice, 1,400 kg broken 
 - Preview responses and proposal assessment projections enrich `RESIDUE_LIMIT` findings with `substanceCode` and `substanceName`, resolved from the existing `reference` UUID. `QUALITY_LIMIT` findings similarly include `attributeCode` and `attributeName`. Both use bulk catalog reads. Unknown references retain the original finding without guessed labels.
 - Enrichment occurs outside persisted preview/proposal snapshots and their fingerprints; checks, thresholds, quantities, evidence and `reference` remain unchanged. Existing saved proposals receive names when read. No migration or data backfill is needed.
 - FE preview cards and proposal detail render these labels with the original finding code as a backward-compatible fallback. The existing preview `substanceNames` dictionary remains available.
+
+
+### Production and loading residue product scope
+
+- Production request, commit and output review, loading, scope review and closure use the same PADDY-derived finished-rice commodity matching as proposal assessment. A complete scoped residue result for HEAD_RICE, BROKEN_RICE or BLENDED_RICE may be assessed against a RICE order; bagging may retain that rice product identity at BAGGED_RICE stage. Raw paddy and unrelated products or commodities are not converted by this rule.
+- Physical commodity IDs, product stages and source-lab evidence remain unchanged. Source coverage, required analytes, units, applicable MRL, safety margin, quality, variety, current evidence revisions, HOLDs, permissions and stock transactions still apply.
+- HTTP regression tests cover native and RICE orders through production, output review, loading and closure, plus current MRL failure, source-lab retest conflict and HOLD rejection without input consumption. No database migration or shared-data update is required.

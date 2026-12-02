@@ -178,8 +178,9 @@ public static partial class ExportModule
         var rule = new BlendAssessmentRule(policy.Id, policy.VersionNo, policy.MarketId, policy.CommodityId, policy.RequiredSubstanceIds,
             decimal.Parse(policy.MrlMarginFraction, CultureInfo.InvariantCulture), policy.ResidueBasis, policy.EvidenceReference);
         var qualityRules = policy.QualityRules.Select(q => new BlendQualityRule(policy.Id, policy.VersionNo, q.AttributeId, q.Unit, q.Calculation, policy.EvidenceReference)).ToArray();
+        var residueScope = await WorkflowResidueScopeAsync(order, bounds, ["BLENDED_RICE"], db, ct);
         var assessment = BlendAssessment.Evaluate(output ? "DIRECT_STOCK" : "BLEND_INPUT_STOCK", assessmentTarget, selected,
-            yield is null ? null : new BlendYieldRule(yield.Id, yield.VersionNo, decimal.Parse(yield.OutputFraction, CultureInfo.InvariantCulture), yield.EvidenceId.ToString()), rule, mrl, bounds, limits, qualityRules, observations);
+            yield is null ? null : new BlendYieldRule(yield.Id, yield.VersionNo, decimal.Parse(yield.OutputFraction, CultureInfo.InvariantCulture), yield.EvidenceId.ToString()), rule, mrl, bounds, limits, qualityRules, observations, residueScope);
         var specification = await db.Specifications.AsNoTracking().SingleAsync(x => x.Id == plan.SpecificationId, ct);
         var identities = await ledger.ReadPlanningLotVarietiesAsync(selected.Select(x => x.LotId).Distinct().ToArray(), ct);
         var varieties = RiceVarietyEligibility.Basis(identities.Select(x => new RiceVarietyEligibility.LotIdentity(x.LotId, x.RiceVarietyId, x.VarietyStatus)));
