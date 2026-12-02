@@ -34,11 +34,19 @@ internal static class ExportProductMatch
     internal static bool IsResidueForProduct(ResidueResult bound, Guid physicalCommodityId,
         PlanningCandidateSnapshot snapshot, string target)
     {
+        return IsResidueForProduct(bound, physicalCommodityId, snapshot.CatalogCommodityId,
+            snapshot.OrderCommodityCode, snapshot.CommodityCodes, target);
+    }
+
+    internal static bool IsResidueForProduct(ResidueResult bound, Guid physicalCommodityId,
+        Guid orderCommodityId, string? orderCommodityCode, IReadOnlyDictionary<Guid, string>? commodityCodes,
+        string target, bool allowBagged = false)
+    {
         if (bound.CommodityId != physicalCommodityId) return false;
-        return physicalCommodityId == snapshot.CatalogCommodityId ||
-            (bound.ProductStage == target && bound.ProductIdentity == target &&
-            IsPaddyDerivedRice(snapshot.CommodityCodes?.GetValueOrDefault(physicalCommodityId),
-                snapshot.OrderCommodityCode, target));
+        return physicalCommodityId == orderCommodityId ||
+            ((bound.ProductStage == target || allowBagged && bound.ProductStage == "BAGGED_RICE") &&
+            bound.ProductIdentity == target &&
+            IsPaddyDerivedRice(commodityCodes?.GetValueOrDefault(physicalCommodityId), orderCommodityCode, target));
     }
 
     internal static Func<ResidueResult, bool> AssessmentResidueScope(PlanningCandidateSnapshot snapshot,

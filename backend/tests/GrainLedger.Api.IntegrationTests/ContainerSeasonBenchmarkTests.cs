@@ -26,7 +26,7 @@ public sealed class ContainerSeasonBenchmarkTests(ApiFactory factory) : IClassFi
             heads.Add((head, "500000"));
         }
         var blended = Output(await f.Stock.CommitAsync(await f.Stock.DraftAsync("BLENDING", heads.ToArray(), [("BLENDED_RICE", "25000000")])));
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(), ownerId = f.Stock.OwnerId, facilityId = f.Stock.FacilityId, lotId = blended, attributeId = f.QualityAttributeId,
             versionNo = 1, measuredValue = "13", unit = "%", measuredAt = DateTimeOffset.UtcNow.AddMinutes(-2), evidenceId = f.Stock.EvidenceId,

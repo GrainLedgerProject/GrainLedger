@@ -10,10 +10,12 @@ namespace GrainLedger.Api.IntegrationTests;
 
 public sealed class ContainerExecutionTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    [Fact]
-    public async Task Direct_approved_stock_loads_partially_closes_once_and_retains_an_immutable_manifest()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Direct_approved_stock_loads_partially_closes_once_and_retains_an_immutable_manifest(bool riceOrder)
     {
-        using var f = await ContainerExecutionScenario.CreateAsync(factory);
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, riceOrder: riceOrder);
         var initial = await f.Detail();
         Assert.Equal("PASS", initial.GetProperty("readiness").GetProperty("assessmentStatus").GetString());
         var orderRoute = $"/api/export-orders/{initial.GetProperty("container").GetProperty("orderId").GetGuid()}";
@@ -97,7 +99,7 @@ public sealed class ContainerExecutionTests(ApiFactory factory) : IClassFixture<
         using var f = await ContainerExecutionScenario.CreateAsync(factory);
         Assert.Equal(HttpStatusCode.Forbidden, (await f.Export.PostAsJsonAsync(f.Route + "/holds", new ContainerHoldRequest(Guid.NewGuid(), 1, "Not a manager"))).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await f.Export.PostAsJsonAsync(f.Route + "/close", new ContainerCloseRequest(Guid.NewGuid(), 1))).StatusCode);
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,

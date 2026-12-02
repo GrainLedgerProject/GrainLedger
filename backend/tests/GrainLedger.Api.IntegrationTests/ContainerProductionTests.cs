@@ -4,6 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using GrainLedger.Api.Features.Exports;
 using Npgsql;
+using GrainLedger.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 using static GrainLedger.Api.IntegrationTests.LedgerScenario;
 
@@ -17,13 +20,18 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
     private static async Task<(JsonElement Task, Guid Output)> Draft(ContainerExecutionScenario f, JsonElement task)
     {
         var output = Guid.NewGuid();
+        // Use the database clock: Docker and the host can differ by milliseconds.
+        await using var clockConnection = new NpgsqlConnection(f.Stock.Factory.OwnerConnectionString);
+        await clockConnection.OpenAsync();
+        await using var clockCommand = new NpgsqlCommand("SELECT clock_timestamp()", clockConnection);
+        var occurredAt = (DateTime)(await clockCommand.ExecuteScalarAsync())!;
         var draft = new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,
             facilityId = f.Stock.FacilityId,
             kind = "BLENDING",
-            occurredAt = DateTimeOffset.UtcNow,
+            occurredAt,
             equipmentId = f.Stock.EquipmentId,
             inputs = task.GetProperty("inputs").EnumerateArray().Select(x => new
             {
@@ -38,7 +46,7 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         return (result, output);
     }
     private static async Task Quality(ContainerExecutionScenario f, Guid output, string value = "13", int version = 1) =>
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,
@@ -66,10 +74,12 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         Assert.Equal(0L, await query.ExecuteScalarAsync());
     }
 
-    [Fact]
-    public async Task Approved_production_reviews_actual_output_then_loads_and_closes_without_double_consumption()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Approved_production_reviews_actual_output_then_loads_and_closes_without_double_consumption(bool riceOrder)
     {
-        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true);
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true, riceOrder: riceOrder);
         var request = await Request(f); var (draft, output) = await Draft(f, request);
         var commit = new ProductionCommitRequest(Guid.NewGuid(), draft.GetProperty("version").GetInt32());
         var produced = await SendAsync(f.Stock.Operator, HttpMethod.Post, Route(f) + "/commit", commit);
@@ -104,10 +114,12 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
 
     }
 
-    [Fact]
-    public async Task Blocked_request_returns_current_assessment_evidence_only_to_authorized_requester()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Blocked_request_returns_current_assessment_evidence_only_to_authorized_requester(bool riceOrder)
     {
-        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true);
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true, riceOrder: riceOrder);
         await Quality(f, f.LotId, "16", 2);
         var request = new ProductionRequest(Guid.NewGuid(), 1, f.ProposalId);
         var unauthorized = await f.Stock.Operator.PostAsJsonAsync(Route(f) + "/request", request);
@@ -130,6 +142,37 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
             observation.GetProperty("value").GetDecimal() == 16m &&
             observation.GetProperty("evidenceVersion").GetInt32() == 2);
         Assert.Equal(10m, Quantity(await f.Stock.LotAsync(f.LotId)));
+    }
+
+    [Theory]
+    [InlineData("MRL")]
+    [InlineData("LAB")]
+    [InlineData("HOLD")]
+    public async Task Paddy_derived_rice_production_still_rejects_failed_or_changed_source_checks(string change)
+    {
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true, riceOrder: true);
+        if (change == "MRL")
+        {
+            // Change the synthetic legal limit in this isolated fixture after approval.
+            using var scope = factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var limit = await db.MrlLimits.SingleAsync(x => x.SubstanceId == f.Residue.SubstanceId);
+            limit.LimitValue = 0.01m;
+            await db.SaveChangesAsync();
+        }
+        else if (change == "LAB")
+            await f.Residue.ReportAsync(f.SourceSample!);
+        else
+            await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/holds",
+                new { id = Guid.NewGuid(), lotId = f.SourceId, reason = "Synthetic production source HOLD", evidenceId = f.Stock.EvidenceId });
+        var version = (await f.Detail()).GetProperty("container").GetProperty("version").GetInt32();
+        var response = await f.Export.PostAsJsonAsync(Route(f) + "/request", new ProductionRequest(Guid.NewGuid(), version, f.ProposalId));
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        if (change == "MRL") Assert.Contains("RESIDUE_LIMIT", body);
+        if (change == "LAB") Assert.Contains("INCOMPLETE", body);
+        Assert.Equal(10m, Quantity(await f.Stock.LotAsync(f.LotId)));
+        Assert.Equal("0.000000", (await f.Detail()).GetProperty("container").GetProperty("loadedKg").GetString());
     }
 
     [Fact]

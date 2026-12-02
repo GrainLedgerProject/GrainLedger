@@ -57,8 +57,8 @@ public static class Permissions
     {
         Roles.Administrator => [IdentityManage, PlatformConfigure, TraceReadAll, ResiduePolicyManage],
         Roles.MillManager => [PlatformRead, LotsReadAll, ConversionsRead, ConversionsConfirm, CorrectionsReconcile, ReceivingReconcile, HoldsProcess, ReconciliationRead, HistoryRead, ResidueEvaluate, BlendYieldPolicyManage],
-        Roles.MillOperator => [PlatformRead, LotsReadFacility, LotsReceive, ConversionsWrite, ContainersOperate, HistoryRead, ResidueEvaluate],
-        Roles.CustomerManager => [FarmsRead, LotsReadTenant, LabWrite, BlendApprove, HoldsManage, TraceReadTenant, HistoryRead, ExportOrdersRead, ResidueCompanyPolicyManage, ResidueEvidenceManage, ResidueEvaluate, BlendAssessmentPolicyManage, BlendQualityEvidenceManage, ByproductVarietyPolicyManage],
+        Roles.MillOperator => [PlatformRead, LotsReadFacility, LotsReceive, ConversionsWrite, ContainersOperate, HistoryRead, ResidueEvaluate, BlendQualityEvidenceManage],
+        Roles.CustomerManager => [FarmsRead, LotsReadTenant, LabWrite, BlendApprove, HoldsManage, TraceReadTenant, HistoryRead, ExportOrdersRead, ResidueCompanyPolicyManage, ResidueEvidenceManage, ResidueEvaluate, BlendAssessmentPolicyManage, ByproductVarietyPolicyManage],
         Roles.ExportStaff => [MrlRead, LotsReadTenant, LabRead, BlendPropose, ContainersWrite, TraceReadTenant, HistoryRead, ExportOrdersRead, ExportOrdersWrite, ResidueEvaluate],
         Roles.PurchasingStaff => [FarmsWrite, PurchasesWrite, HistoryRead],
         _ => []

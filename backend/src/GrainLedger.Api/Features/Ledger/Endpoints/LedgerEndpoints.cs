@@ -121,7 +121,8 @@ public static class LedgerEndpoints
             Guid[] lotIds, DateTimeOffset? at, LedgerService ledger, ICurrentAccess access, CancellationToken ct) =>
         {
             if (!await access.HasPermissionAsync(Permissions.BlendPropose, ct) &&
-                !await access.HasPermissionAsync(Permissions.BlendQualityEvidenceManage, ct))
+                !await access.HasPermissionAsync(Permissions.BlendQualityEvidenceManage, ct) &&
+                !await access.HasPermissionAsync(Permissions.BlendAssessmentPolicyManage, ct))
                 return Results.Forbid();
             return Results.Ok(await ledger.ReadPlanningQualityObservationsAsync(ownerId,
                 facilityId, lotIds, at, ct));

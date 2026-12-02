@@ -72,7 +72,7 @@ public static partial class ExportModule
 
             var reassessed = await ComputeBlendPlanPreviewAsync(plan.Id, request, http, access, db,
                 ledger, residue, applicableMrl, assessmentPolicies, clock, false, Permissions.ContainersWrite, ct,
-                selection, remaining);
+                selection, remaining, recheckSavedSelection: true);
             if (reassessed is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
                 reassessed is not IValueHttpResult { Value: { } value }) return new(null, reassessed);
             var result = JsonSerializer.SerializeToElement(value, new JsonSerializerOptions(JsonSerializerDefaults.Web));

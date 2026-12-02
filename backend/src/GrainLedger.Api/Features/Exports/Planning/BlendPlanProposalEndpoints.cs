@@ -89,7 +89,7 @@ public static partial class ExportModule
             new { planId = id, proposalId = proposal.Id, previewId = preview.Id }, now);
         await db.SaveChangesAsync(ct);
         var response = new { proposal.Id, planId = id, proposal.PreviewId,
-            proposal.ProposedAt, assessment = JsonSerializer.Deserialize<JsonElement>(proposal.SnapshotJson),
+            proposal.ProposedAt, assessment = await BlendAssessmentWithLocationNamesAsync(proposal.SnapshotJson, scope.Value.Company, db, ct),
             freshness = "NOT_RECHECKED", stockReserved = false };
         await StoreResultAsync(db, new ExportOperation
         {
@@ -120,6 +120,7 @@ public static partial class ExportModule
         var order = await db.Orders.AsNoTracking().SingleAsync(x => x.Id == plan.OrderId, ct);
         var storedPreview = await db.BlendPlanPreviews.AsNoTracking()
             .SingleAsync(x => x.Id == proposal.PreviewId && x.CompanyId == scope.Value.Company, ct);
+        var assessment = await BlendAssessmentWithLocationNamesAsync(proposal.SnapshotJson, scope.Value.Company, db, ct);
         var residueFreshness = await ReadResidueFreshnessAsync(db, scope.Value.Actor, id, proposal.Id, ct);
         // F14 availability excludes reservations, including this plan's own.
         // The decision endpoint reports recorded reservation state; execution revalidates separately.
@@ -128,7 +129,7 @@ public static partial class ExportModule
             var decision = await ReadBlendDecisionRowsAsync(db, id, scope.Value.Company, ct);
             if (decision.Count > 0 && decision[0].Status != "PENDING")
                 return Results.Ok(new { proposal.Id, proposal.PlanId, proposal.PreviewId,
-                    proposal.ProposedAt, assessment = JsonSerializer.Deserialize<JsonElement>(proposal.SnapshotJson),
+                    proposal.ProposedAt, assessment,
                     demandCurrent = DemandIsCurrent(plan, order, container),
                     stockAndEvidenceCurrent = (bool?)null,
                     residueFreshness,
@@ -148,7 +149,7 @@ public static partial class ExportModule
         {
             var current = await ComputeBlendPlanPreviewAsync(id, storedRequest,
                 http, access, db, ledger, residue, applicableMrl,
-                assessmentPolicies, clock, false, Permissions.ExportOrdersRead, ct, selected.Selection);
+                assessmentPolicies, clock, false, Permissions.ExportOrdersRead, ct, selected.Selection, recheckSavedSelection: true);
             if (current is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
                 current is not IValueHttpResult { Value: { } value })
                 reasons.Add("PLANNING_INPUTS_CHANGED_OR_UNAVAILABLE");
@@ -164,7 +165,7 @@ public static partial class ExportModule
             }
         }
         return Results.Ok(new { proposal.Id, proposal.PlanId, proposal.PreviewId,
-            proposal.ProposedAt, assessment = JsonSerializer.Deserialize<JsonElement>(proposal.SnapshotJson),
+            proposal.ProposedAt, assessment,
             demandCurrent = DemandIsCurrent(plan, order, container),
             residueFreshness,
             stockAndEvidenceCurrent = reasons.Count == 0,

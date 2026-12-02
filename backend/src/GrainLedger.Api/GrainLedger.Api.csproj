@@ -22,7 +22,9 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Data/Sql/MillOperatorQualityObservations.sql" LogicalName="GrainLedger.Data.Sql.MillOperatorQualityObservations.sql" />
     <EmbeddedResource Include="Data/Sql/InitialSchema.sql" LogicalName="GrainLedger.Data.Sql.InitialSchema.sql" />
+    <EmbeddedResource Include="Data/Sql/CorrectionOutputLocations.sql" LogicalName="GrainLedger.Data.Sql.CorrectionOutputLocations.sql" />
     <EmbeddedResource Include="Data/Sql/InitialReferenceData.sql" LogicalName="GrainLedger.Data.Sql.InitialReferenceData.sql" />
     <EmbeddedResource Include="Data/Sql/InitialConstraints.sql" LogicalName="GrainLedger.Data.Sql.InitialConstraints.sql" />
     <EmbeddedResource Include="Data/Sql/WholeFlowResidueProfiles.sql" LogicalName="GrainLedger.Data.Sql.WholeFlowResidueProfiles.sql" />
