@@ -101,7 +101,7 @@ Ambiguous multi-position residual attribution, mismatched identities, absent pol
 - Independent HOLD/restrictions cannot be cleared by correction. Held original cannot be corrected as a release path; replacement retains applicable HOLD.
 - Evidence bytes, committed source receipt/header/items and postings remain durable and immutable; downloads require current owner/facility scope. Official Capture does not expose arrival observations or receipt corrections.
 
-Exact routes/DTO implementations: [Capture module](../../backend/src/GrainLedger.Modules.Capture), [Catalog module](../../backend/src/GrainLedger.Modules.Catalogs), and [Ledger module](../../backend/src/GrainLedger.Modules.Ledger). See [procurement API](../api/procurement-api.md). Retired `/api/capture-mock/*` routes return 404.
+Exact routes/DTO implementations: [Capture module](../../backend/src/GrainLedger.Api/Features/Capture), [Catalog module](../../backend/src/GrainLedger.Api/Features/Catalogs), and [Ledger module](../../backend/src/GrainLedger.Api/Features/Ledger). See [procurement API](../api/procurement-api.md). Retired `/api/capture-mock/*` routes return 404.
 
 ## 4. Stage matrix — implementation baseline
 
