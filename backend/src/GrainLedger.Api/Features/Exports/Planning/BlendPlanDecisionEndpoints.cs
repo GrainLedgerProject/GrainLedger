@@ -18,6 +18,7 @@ public static partial class ExportModule
         public bool ActiveApproval { get; set; }
         public Guid? LotId { get; set; }
         public Guid? LocationId { get; set; }
+        public string? LocationName { get; set; }
         public decimal ReservedKg { get; set; }
         public decimal ReleasedKg { get; set; }
         public decimal ConsumedKg { get; set; }
@@ -54,7 +55,7 @@ public static partial class ExportModule
                COALESCE(d.version, 0) AS "DecisionVersion", d.actor_id AS "ActorId",
                d.recorded_at AS "RecordedAt", d.reason AS "Reason",
                a.proposal_id IS NOT NULL AS "ActiveApproval",
-               r.lot_id AS "LotId", r.location_id AS "LocationId",
+               r.lot_id AS "LotId", r.location_id AS "LocationId", location.name AS "LocationName",
                COALESCE(r.quantity_kg, 0) + COALESCE(e.rereserved_kg, 0) AS "ReservedKg",
                COALESCE(e.released_kg, 0) AS "ReleasedKg",
                COALESCE(e.consumed_kg, 0) AS "ConsumedKg"
@@ -68,6 +69,7 @@ public static partial class ExportModule
         LEFT JOIN grainledger.exports_active_blend_approvals a
             ON a.proposal_id = p.id AND a.company_id = p.company_id
         LEFT JOIN grainledger.ledger_blend_reservations r ON r.proposal_id = p.id
+        LEFT JOIN grainledger.ledger_locations location ON location.id=r.location_id
         LEFT JOIN LATERAL (
             SELECT SUM(quantity_kg) FILTER (WHERE action = 'RESERVE') AS rereserved_kg,
                    SUM(quantity_kg) FILTER (WHERE action = 'RELEASE') AS released_kg,
@@ -112,6 +114,7 @@ public static partial class ExportModule
                 {
                     row.LotId,
                     row.LocationId,
+                    row.LocationName,
                     reservedKg = ExportRules.Text(row.ReservedKg),
                     releasedKg = ExportRules.Text(row.ReleasedKg),
                     consumedKg = ExportRules.Text(row.ConsumedKg),

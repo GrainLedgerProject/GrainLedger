@@ -45,7 +45,16 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
     [Fact]
     public Task Manual_adjustment_rechecks_and_saves_a_new_preview_without_changing_stock() => RunSourceLabScenarioAsync(17);
 
-    private async Task RunSourceLabScenarioAsync(int flow)
+    [Theory]
+    [InlineData("unrelated-transfer")]
+    [InlineData("unrelated-reservation")]
+    [InlineData("selected-transfer")]
+    [InlineData("selected-hold")]
+    [InlineData("selected-quality")]
+    public Task Saved_proposal_rechecks_only_its_allocations_and_keeps_evidence_guards(string change) =>
+        RunSourceLabScenarioAsync(0, change);
+
+    private async Task RunSourceLabScenarioAsync(int flow, string? recheckChange = null)
     {
         using var scenario = await LedgerScenario.CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(scenario);
@@ -181,6 +190,14 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
                 before.GetProperty("scopeRevision").GetString()!, 8));
         Assert.Equal(HttpStatusCode.OK, previewResponse.StatusCode);
         var preview = await previewResponse.Content.ReadFromJsonAsync<JsonElement>();
+        foreach (var finding in preview.GetProperty("assessmentFindings").EnumerateArray())
+        {
+            if (finding.GetProperty("code").GetString() == "RESIDUE_LIMIT")
+                Assert.False(string.IsNullOrWhiteSpace(finding.GetProperty("substanceName").GetString()));
+            if (finding.GetProperty("code").GetString() == "QUALITY_LIMIT")
+                Assert.Equal("Synthetic moisture", finding.GetProperty("attributeName").GetString());
+        }
+
         if (flow is 8 or 9 or 10 or 12 or 15)
         {
             Assert.NotEqual("PASS", preview.GetProperty("assessmentStatus").GetString());
@@ -270,6 +287,14 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
         Assert.True(proposedDraft!.HasProposal);
         Assert.False(proposedDraft.CanCancel);
         var assessment = proposal.GetProperty("assessment");
+        var namedResidue = Assert.Single(assessment.GetProperty("assessmentFindings").EnumerateArray(),
+            x => x.GetProperty("code").GetString() == "RESIDUE_LIMIT" && x.GetProperty("reference").GetString() == f.SubstanceId.ToString());
+        Assert.False(string.IsNullOrWhiteSpace(namedResidue.GetProperty("substanceName").GetString()));
+        Assert.False(string.IsNullOrWhiteSpace(namedResidue.GetProperty("substanceCode").GetString()));
+        var namedQuality = Assert.Single(assessment.GetProperty("assessmentFindings").EnumerateArray(),
+            x => x.GetProperty("code").GetString() == "QUALITY_LIMIT");
+        Assert.Equal("Synthetic moisture", namedQuality.GetProperty("attributeName").GetString());
+
         Assert.Equal("F14_ASSESSMENT_V1",
             assessment.GetProperty("calculationVersion").GetString());
         Assert.Equal(mrlId, assessment.GetProperty("evidence")
@@ -291,10 +316,75 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(proposal.GetProperty("id").GetGuid(), saved.GetProperty("id").GetGuid());
         Assert.False(saved.GetProperty("stockReserved").GetBoolean());
         Assert.Equal("CURRENT", saved.GetProperty("freshness").GetString());
+        Assert.All(saved.GetProperty("assessment").GetProperty("assessmentFindings").EnumerateArray()
+            .Where(x => x.GetProperty("code").GetString() == "RESIDUE_LIMIT"),
+            x => Assert.False(string.IsNullOrWhiteSpace(x.GetProperty("substanceName").GetString())));
+
         Assert.Equal(HttpStatusCode.OK, (await scenario.Customer.GetAsync(
             $"/api/blend-plans/{draft.Id}/proposal")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await scenario.ForeignCustomer.GetAsync(
             $"/api/blend-plans/{draft.Id}/proposal")).StatusCode);
+        if (recheckChange is not null)
+        {
+            var brokenLot = LedgerScenario.Output(milling, 1);
+            if (recheckChange == "unrelated-transfer") await scenario.TransferAsync(brokenLot, "1");
+            if (recheckChange == "selected-transfer") await scenario.TransferAsync(head, "1");
+            if (recheckChange == "selected-hold") await scenario.HoldAsync(head);
+            if (recheckChange == "selected-quality") await PublishQualityAsync(head, 2, "15");
+            if (recheckChange == "unrelated-reservation")
+            {
+                await PublishQualityAsync(brokenLot, 1, "13");
+                var otherOrder = await LedgerScenario.SendAsync(writer, HttpMethod.Post, "/api/export-orders", new
+                {
+                    operationId = Guid.NewGuid(), marketId, commodityId = assessmentCommodity,
+                    requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG",
+                    shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+                    limits = new[] { new { attributeId, minValue = (string?)null, maxValue = "14" } },
+                    containers = new[] { new { targetMass = "10", unit = "KG" } }
+                });
+                var otherContainer = Assert.Single((await writer.GetFromJsonAsync<ExportPage<ExportContainerDto>>(
+                    $"/api/export-orders/{otherOrder.GetProperty("id").GetGuid()}/containers"))!.Items);
+                var otherDraft = await LedgerScenario.SendAsync(writer, HttpMethod.Post,
+                    $"/api/export-containers/{otherContainer.Id}/blend-plans/drafts",
+                    new CreateBlendPlanDraftRequest(Guid.NewGuid(), 1, otherContainer.Version, "BROKEN_RICE"));
+                var otherId = otherDraft.GetProperty("id").GetGuid();
+                var otherCandidates = await LedgerScenario.GetAsync(writer,
+                    $"/api/export-containers/{otherContainer.Id}/candidates?facilityId={scenario.FacilityId}&planId={otherId}");
+                var otherPreview = await LedgerScenario.SendAsync(writer, HttpMethod.Post,
+                    $"/api/blend-plans/{otherId}/preview", new PreviewBlendPlanRequest(scenario.FacilityId,
+                        otherCandidates.GetProperty("scopeRevision").GetString()!, 8));
+                var otherProposal = await LedgerScenario.SendAsync(writer, HttpMethod.Post,
+                    $"/api/blend-plans/{otherId}/propose", new ProposeBlendPlanRequest(Guid.NewGuid(), otherPreview.GetProperty("previewReference").GetGuid()));
+                await LedgerScenario.SendAsync(scenario.Customer, HttpMethod.Post,
+                    $"/api/blend-plans/{otherId}/approve", new ApproveBlendPlanRequest(Guid.NewGuid(), otherProposal.GetProperty("id").GetGuid(), 0));
+            }
+            var current = await LedgerScenario.GetAsync(scenario.Customer, $"/api/blend-plans/{draft.Id}/proposal");
+            var valid = recheckChange.StartsWith("unrelated-", StringComparison.Ordinal);
+            Assert.Equal(valid ? "CURRENT" : "STALE", current.GetProperty("freshness").GetString());
+            await using var labelConnection = new NpgsqlConnection(factory.OwnerConnectionString);
+            await labelConnection.OpenAsync();
+            await using var labelQuery = new NpgsqlCommand("SELECT name FROM grainledger.ledger_locations WHERE id=$1", labelConnection);
+            labelQuery.Parameters.AddWithValue(scenario.LocationId);
+            var expectedName = (string)(await labelQuery.ExecuteScalarAsync())!;
+            var allocation = Assert.Single(current.GetProperty("assessment").GetProperty("selection").GetProperty("allocations").EnumerateArray());
+            Assert.Equal(scenario.LocationId, allocation.GetProperty("locationId").GetGuid());
+            Assert.Equal(expectedName, allocation.GetProperty("locationName").GetString());
+            var approval = await scenario.Customer.PostAsJsonAsync($"/api/blend-plans/{draft.Id}/approve",
+                new ApproveBlendPlanRequest(Guid.NewGuid(), proposal.GetProperty("id").GetGuid(), 0));
+            Assert.Equal(valid ? HttpStatusCode.OK : HttpStatusCode.Conflict, approval.StatusCode);
+            var decision = await LedgerScenario.GetAsync(writer, $"/api/blend-plans/{draft.Id}/decision");
+            Assert.Equal(valid ? "APPROVED" : "PENDING", decision.GetProperty("status").GetString());
+            var lines = decision.GetProperty("reservation").GetProperty("lines").EnumerateArray().ToArray();
+            if (valid)
+            {
+                var line = Assert.Single(lines);
+                Assert.Equal(scenario.LocationId, line.GetProperty("locationId").GetGuid());
+                Assert.Equal(expectedName, line.GetProperty("locationName").GetString());
+                Assert.Equal("10", line.GetProperty("remainingKg").GetString());
+            }
+            else Assert.Empty(lines);
+            return;
+        }
         if (flow == 14)
         {
             await f.ReportAsync(sample);
@@ -856,7 +946,7 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
         async Task PublishQualityAsync(Guid lotId, int version, string value)
         {
             var observationId = Guid.NewGuid();
-            using var response = await scenario.Customer.PostAsJsonAsync(
+            using var response = await scenario.Operator.PostAsJsonAsync(
                 "/api/ledger/planning-quality-observations", new
                 {
                     id = observationId, ownerId = scenario.OwnerId,

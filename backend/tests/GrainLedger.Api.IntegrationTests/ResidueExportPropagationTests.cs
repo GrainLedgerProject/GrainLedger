@@ -172,7 +172,7 @@ public sealed class ResidueExportPropagationTests
         var target = Assert.Single((await Rpc(factory, lease, "exports_residue_job", "NEXT")).EnumerateArray()).GetGuid();
         using var scope = factory.Services.CreateScope(); var worker = scope.ServiceProvider.GetRequiredService<ExportResiduePropagation>();
         var prepared = await worker.PrepareAsync(job, lease.Token, lease.Generation, target);
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,

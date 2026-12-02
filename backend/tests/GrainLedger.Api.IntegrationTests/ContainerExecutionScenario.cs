@@ -115,7 +115,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
             await db.SaveChangesAsync();
         }
         foreach (var qualityLot in secondInput is Guid other ? new[] { lot, other } : new[] { lot })
-        await LedgerScenario.SendAsync(stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await LedgerScenario.SendAsync(stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = stock.OwnerId,

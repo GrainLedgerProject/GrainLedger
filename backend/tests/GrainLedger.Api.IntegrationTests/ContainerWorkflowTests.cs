@@ -17,7 +17,7 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
     private static string Text(decimal kg) => kg.ToString("0.000000", CultureInfo.InvariantCulture);
     private static async Task<int> Version(ContainerExecutionScenario f) => (await f.Detail()).GetProperty("container").GetProperty("version").GetInt32();
     private static Task<JsonElement> Data(ContainerExecutionScenario f) => GetAsync(f.Stock.Customer, Route(f));
-    private static Task<JsonElement> Quality(ContainerExecutionScenario f, Guid lot, int version = 1, string value = "13") => SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+    private static Task<JsonElement> Quality(ContainerExecutionScenario f, Guid lot, int version = 1, string value = "13") => SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
     {
         id = Guid.NewGuid(), ownerId = f.Stock.OwnerId, facilityId = f.Stock.FacilityId, lotId = lot, attributeId = f.QualityAttributeId,
         versionNo = version, measuredValue = value, unit = "%", measuredAt = DateTimeOffset.UtcNow.AddMinutes(-2), evidenceId = f.Stock.EvidenceId,

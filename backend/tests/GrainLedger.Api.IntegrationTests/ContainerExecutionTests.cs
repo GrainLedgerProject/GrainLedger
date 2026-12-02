@@ -97,7 +97,7 @@ public sealed class ContainerExecutionTests(ApiFactory factory) : IClassFixture<
         using var f = await ContainerExecutionScenario.CreateAsync(factory);
         Assert.Equal(HttpStatusCode.Forbidden, (await f.Export.PostAsJsonAsync(f.Route + "/holds", new ContainerHoldRequest(Guid.NewGuid(), 1, "Not a manager"))).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await f.Export.PostAsJsonAsync(f.Route + "/close", new ContainerCloseRequest(Guid.NewGuid(), 1))).StatusCode);
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,

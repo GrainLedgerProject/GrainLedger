@@ -31,7 +31,8 @@ public static partial class ExportModule
         ResidueEvaluationService residue, ApplicableMrlRead applicableMrl,
         BlendAssessmentPolicyRead assessmentPolicies, TimeProvider clock,
         bool issueReference, string requiredPermission, CancellationToken ct, GreedyStockSelection.Result? savedSelection = null,
-        IReadOnlyDictionary<(Guid LotId, Guid LocationId), decimal>? ownReservations = null)
+        IReadOnlyDictionary<(Guid LotId, Guid LocationId), decimal>? ownReservations = null,
+        bool recheckSavedSelection = false)
     {
         var scope = await ScopeAsync(http, db, access, requiredPermission, ct);
         if (scope is null) return Results.Forbid();
@@ -67,6 +68,21 @@ public static partial class ExportModule
             .Select(c => new { c.LotId, c.LotCode, c.RiceVarietyId, c.RiceVariety, c.VarietyStatus, code = RiceVarietyEligibility.Reason(snapshot, c, target) })
             .Where(c => c.code is not null).ToArray();
         var revision = PlanScopeRevision(snapshot, plan, target);
+        if (recheckSavedSelection)
+        {
+            if (issueReference || savedSelection is null)
+                throw new InvalidOperationException("Saved-selection rechecks cannot issue a preview reference.");
+            // Rebind only server-stored allocations, never rerun the solver or accept
+            // client replacements. Full eligibility and evidence checks still run below.
+            request = request with { ScopeRevision = revision };
+            var currentPositions = snapshot.Candidates.ToDictionary(c => (c.LotId, c.LocationId));
+            savedSelection = savedSelection with
+            {
+                Allocations = savedSelection.Allocations.Select(a =>
+                    currentPositions.TryGetValue((a.LotId, a.LocationId), out var current)
+                        ? a with { CandidateRevision = current.CandidateRevision } : a).ToArray()
+            };
+        }
         if (revision != request.ScopeRevision)
             return Problem(409, "CANDIDATE_SNAPSHOT_STALE", "Reload the candidates before previewing.");
         if (snapshot.Compatibilities is null)
@@ -449,11 +465,12 @@ public static partial class ExportModule
             http.RequestServices.GetRequiredService<IHostEnvironment>().IsDevelopment() &&
             http.RequestServices.GetRequiredService<IConfiguration>()
                 .GetValue("BlendPlanning:ShowCalculationSteps", true);
+        var namedFindings = await BlendFindingsWithNamesAsync(snapshotResponse.assessmentFindings, db, ct);
         return Results.Ok(new { snapshotResponse.planId, snapshotResponse.scopeRevision,
             snapshotResponse.RequiredRiceVarietyId, snapshotResponse.RequiredRiceVarietyName, varietyExclusions,
             snapshotResponse.outcome, snapshotResponse.Iterations,
             snapshotResponse.Reasons, snapshotResponse.selection,
-            snapshotResponse.assessmentStatus, snapshotResponse.assessmentFindings,
+            snapshotResponse.assessmentStatus, assessmentFindings = namedFindings,
             snapshotResponse.predictedOutputKg, snapshotResponse.dependencyRevision,
             snapshotResponse.calculationVersion, snapshotResponse.evidence,
             snapshotFingerprint = ExportRules.Hash("blend-plan-preview", snapshotResponse),

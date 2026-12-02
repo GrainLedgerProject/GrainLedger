@@ -17,13 +17,18 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
     private static async Task<(JsonElement Task, Guid Output)> Draft(ContainerExecutionScenario f, JsonElement task)
     {
         var output = Guid.NewGuid();
+        // Use the database clock: Docker and the host can differ by milliseconds.
+        await using var clockConnection = new NpgsqlConnection(f.Stock.Factory.OwnerConnectionString);
+        await clockConnection.OpenAsync();
+        await using var clockCommand = new NpgsqlCommand("SELECT clock_timestamp()", clockConnection);
+        var occurredAt = (DateTime)(await clockCommand.ExecuteScalarAsync())!;
         var draft = new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,
             facilityId = f.Stock.FacilityId,
             kind = "BLENDING",
-            occurredAt = DateTimeOffset.UtcNow,
+            occurredAt,
             equipmentId = f.Stock.EquipmentId,
             inputs = task.GetProperty("inputs").EnumerateArray().Select(x => new
             {
@@ -38,7 +43,7 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         return (result, output);
     }
     private static async Task Quality(ContainerExecutionScenario f, Guid output, string value = "13", int version = 1) =>
-        await SendAsync(f.Stock.Customer, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
+        await SendAsync(f.Stock.Operator, HttpMethod.Post, "/api/ledger/planning-quality-observations", new
         {
             id = Guid.NewGuid(),
             ownerId = f.Stock.OwnerId,

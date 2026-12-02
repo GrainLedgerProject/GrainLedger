@@ -48,10 +48,36 @@ public sealed class PlanningQualityObservationTests(ApiFactory factory) : IClass
         var denied = await scenario.ForeignCustomer.PostAsJsonAsync(
             "/api/ledger/planning-quality-observations", Body(Guid.NewGuid(), 1, "12"));
         Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
-        var first = await scenario.Customer.PostAsJsonAsync(
+        var managerDenied = await scenario.Customer.PostAsJsonAsync(
+            "/api/ledger/planning-quality-observations", Body(Guid.NewGuid(), 1, "12"));
+        Assert.Equal(HttpStatusCode.Forbidden, managerDenied.StatusCode);
+        var (unassigned, unassignedSession) = await factory.SeedUserAsync(Roles.MillOperator,
+            scenario.Accounts["operator"].User.OrganizationId);
+        using var unassignedClient = factory.CreateRealCookieClient(unassigned, unassignedSession);
+        await LedgerScenario.CsrfAsync(unassignedClient);
+        var unassignedDenied = await unassignedClient.PostAsJsonAsync(
+            "/api/ledger/planning-quality-observations", Body(Guid.NewGuid(), 1, "12"));
+        Assert.Equal(HttpStatusCode.Forbidden, unassignedDenied.StatusCode);
+        var unassignedRead = await unassignedClient.GetAsync(
+            $"/api/ledger/planning-quality-observations?ownerId={scenario.OwnerId}" +
+            $"&facilityId={scenario.FacilityId}&lotIds={lotId}");
+        Assert.Equal(HttpStatusCode.Forbidden, unassignedRead.StatusCode);
+        var wrongOwner = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(Body(Guid.NewGuid(), 1, "12")))!;
+        wrongOwner["ownerId"] = scenario.ForeignOwnerId.ToString();
+        Assert.Equal(HttpStatusCode.BadRequest, (await scenario.Operator.PostAsJsonAsync(
+            "/api/ledger/planning-quality-observations", wrongOwner)).StatusCode);
+        var wrongFacility = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(Body(Guid.NewGuid(), 1, "12")))!;
+        wrongFacility["facilityId"] = Guid.NewGuid().ToString();
+        Assert.Equal(HttpStatusCode.Forbidden, (await scenario.Operator.PostAsJsonAsync(
+            "/api/ledger/planning-quality-observations", wrongFacility)).StatusCode);
+        var spoofed = System.Text.Json.Nodes.JsonNode.Parse(JsonSerializer.Serialize(Body(Guid.NewGuid(), 1, "12")))!;
+        spoofed["confirmedBy"] = scenario.Accounts["customer"].User.Id.ToString();
+        Assert.Equal(HttpStatusCode.BadRequest, (await scenario.Operator.PostAsJsonAsync(
+            "/api/ledger/planning-quality-observations", spoofed)).StatusCode);
+        var first = await scenario.Operator.PostAsJsonAsync(
             "/api/ledger/planning-quality-observations", Body(Guid.NewGuid(), 1, "12"));
         Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        var second = await scenario.Customer.PostAsJsonAsync(
+        var second = await scenario.Operator.PostAsJsonAsync(
             "/api/ledger/planning-quality-observations", Body(Guid.NewGuid(), 2, "13"));
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         var (staff, session) = await factory.SeedUserAsync(Roles.ExportStaff, scenario.OwnerId);
@@ -62,6 +88,11 @@ public sealed class PlanningQualityObservationTests(ApiFactory factory) : IClass
         var current = Assert.Single(rows.EnumerateArray().ToArray());
         Assert.Equal(2, current.GetProperty("versionNo").GetInt32());
         Assert.Equal("13", current.GetProperty("measuredValue").GetString());
+        var operatorRows = await scenario.Operator.GetFromJsonAsync<JsonElement>(
+            $"/api/ledger/planning-quality-observations?ownerId={scenario.OwnerId}" +
+            $"&facilityId={scenario.FacilityId}&lotIds={lotId}");
+        Assert.Equal(2, Assert.Single(operatorRows.EnumerateArray().ToArray())
+            .GetProperty("versionNo").GetInt32());
         var managerRows = await scenario.Customer.GetFromJsonAsync<JsonElement>(
             $"/api/ledger/planning-quality-observations?ownerId={scenario.OwnerId}" +
             $"&facilityId={scenario.FacilityId}&lotIds={lotId}");
