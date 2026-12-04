@@ -32,16 +32,26 @@ public static partial class ExportModule
                     (NpgsqlConnection)db.Database.GetDbConnection(), (NpgsqlTransaction)tx.GetDbTransaction()) { CommandTimeout = 30 };
                 graphCommand.Parameters.AddWithValue(actor); graphCommand.Parameters.AddWithValue(id);
                 var graph = JsonNode.Parse((string)(await graphCommand.ExecuteScalarAsync(ct))!)!.AsObject();
+                await ContainerLoadLocationNamesAsync(root, db, ct, graph);
                 if (root["traceId"] is not { } traceId)
                     return Results.Problem(statusCode: 503, title: "Container trace audit upgrade is not installed.");
                 graph["traceId"] = traceId.DeepClone();
                 var rows = root["sourceContributions"]!.AsArray();
+                var loadingSources = graph["loadingEdges"]!.AsArray()
+                    .SelectMany(edge => edge!["lines"]!.AsArray())
+                    .SelectMany(line => line!["sourceContributions"]!.AsArray());
                 var sourceIds = rows.Select(x => x!["sourceLotId"]!.GetValue<Guid>())
                     .Concat(graph["lots"]!.AsArray().SelectMany(l => l!["contributions"]!.AsArray())
-                        .Select(c => c!["sourceLotId"]!.GetValue<Guid>())).Distinct().ToArray();
+                        .Select(c => c!["sourceLotId"]!.GetValue<Guid>()))
+                    .Concat(loadingSources.Select(c => c!["sourceLotId"]!.GetValue<Guid>())).Distinct().ToArray();
                 var provenance = sourceIds.Length == 0 ? [] : await sources.ReadAsync((NpgsqlConnection)db.Database.GetDbConnection(),
                     (NpgsqlTransaction)tx.GetDbTransaction(), actor, trace.GetProperty("companyId").GetGuid(), sourceIds, ct);
                 var mapping = provenance.ToDictionary(x => x.LotId);
+                var codes = await TraceSourceCodes.ReadAsync((NpgsqlConnection)db.Database.GetDbConnection(),
+                    (NpgsqlTransaction)tx.GetDbTransaction(), trace.GetProperty("companyId").GetGuid(), sourceIds, ct);
+                TraceSourceCodes.AddToContributions(graph, codes);
+                foreach (var contribution in loadingSources)
+                    contribution!["sourceLotCode"] = codes.GetValueOrDefault(contribution["sourceLotId"]!.GetValue<Guid>());
                 var total = decimal.Parse(trace.GetProperty("loadedKg").GetString()!, CultureInfo.InvariantCulture);
                 var complete = total > 0; var unavailable = new JsonArray();
                 var plots = new Dictionary<Guid, (string? Code, decimal Kg, int Sources)>();
@@ -50,6 +60,7 @@ public static partial class ExportModule
                 foreach (var row in rows)
                 {
                     var source = row!.AsObject(); var sourceId = source["sourceLotId"]!.GetValue<Guid>();
+                    source["sourceLotCode"] = codes.GetValueOrDefault(sourceId);
                     var kg = decimal.Parse(source["quantityKg"]!.GetValue<string>(), CultureInfo.InvariantCulture);
                     mapping.TryGetValue(sourceId, out var facts);
                     source["percentage"] = total == 0 ? "0" : (kg * 100 / total).ToString("0.######", CultureInfo.InvariantCulture);
@@ -78,7 +89,8 @@ public static partial class ExportModule
                 graph["sources"] = new JsonArray(sourceIds.Order().Select(sourceId =>
                 {
                     mapping.TryGetValue(sourceId, out var facts);
-                    return (JsonNode)new JsonObject { ["lotId"] = sourceId, ["status"] = facts is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
+                    return (JsonNode)new JsonObject { ["lotId"] = sourceId, ["lotCode"] = codes.GetValueOrDefault(sourceId),
+                        ["status"] = facts is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
                         ["provenance"] = JsonSerializer.SerializeToNode(facts, ContainerJson) };
                 }).ToArray());
                 graph["complete"] = complete;

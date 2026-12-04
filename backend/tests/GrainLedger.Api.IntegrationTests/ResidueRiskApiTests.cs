@@ -30,8 +30,15 @@ public sealed class ResidueRiskApiTests(ApiFactory factory) : IClassFixture<ApiF
         var targets = await GetAsync(export, $"/api/residue-changes/{d.Change}/targets");
         Assert.Equal(3, targets.GetProperty("total").GetInt32());
         Assert.DoesNotContain(Secret, targets.GetRawText());
+        var lotCode = (string)(await Sql("SELECT code FROM grainledger.ledger_lots WHERE id=@id", ("id", d.Lots[0])))!;
+        var target = Assert.Single(targets.GetProperty("items").EnumerateArray(), x => x.GetProperty("targetId").GetGuid() == d.Lots[0]);
+        Assert.Equal(lotCode, target.GetProperty("targetCode").GetString());
+        Assert.Equal(JsonValueKind.Null, target.GetProperty("targetName").ValueKind);
         var cm = await GetAsync(s.Customer, $"/api/residue-risk-events/{d.Risks[0]}");
         var staff = await GetAsync(export, $"/api/residue-risk-events/{d.Risks[0]}");
+        Assert.Equal(lotCode, cm.GetProperty("targetCode").GetString());
+        Assert.Equal(lotCode, staff.GetProperty("targetCode").GetString());
+        Assert.Equal(JsonValueKind.Null, cm.GetProperty("targetName").ValueKind);
         var measured = cm.GetProperty("assessment").GetProperty("results")[0];
         var redacted = staff.GetProperty("assessment").GetProperty("results")[0];
         Assert.Equal("0.2", measured.GetProperty("upper").GetString());
@@ -43,6 +50,8 @@ public sealed class ResidueRiskApiTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(JsonValueKind.Null, unresolved.GetProperty("assessment").GetProperty("results")[0].GetProperty("upper").ValueKind);
         using var response = await export.GetAsync($"/api/residue-risk-events?targetId={d.Lots[0]}");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var riskList = await GetAsync(export, $"/api/residue-risk-events?targetId={d.Lots[0]}");
+        Assert.All(riskList.GetProperty("items").EnumerateArray(), x => Assert.Equal(lotCode, x.GetProperty("targetCode").GetString()));
         Assert.True(response.Headers.CacheControl?.NoStore);
     }
 

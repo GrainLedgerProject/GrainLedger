@@ -86,8 +86,9 @@ public static partial class ExportModule
                 await InvalidateUnfinishedAuthorityAsync(actor, id, detail.GetProperty("version").GetInt32(), basis, db, ct);
                 detail = await ReadExecutionAsync(actor, id, "detail", db, ct);
             }
+            var container = await ContainerLoadLocationNamesAsync(PublicContainer(detail), db, ct);
             await tx.CommitAsync(ct);
-            return Results.Ok(new { container = PublicContainer(detail), readiness = basis });
+            return Results.Ok(new { container, readiness = basis });
         }
         catch (PostgresException ex) { return ContainerDatabaseError(ex); }
         catch (LedgerException ex) { return Problem(ex.StatusCode, "CONTAINER_UNAVAILABLE", ex.Message); }
@@ -174,7 +175,7 @@ public static partial class ExportModule
         catch (LedgerException ex) { return Problem(ex.StatusCode, "CONTAINER_BLOCKED", ex.Message); }
     }
 
-    private static object PublicContainer(JsonElement raw)
+    private static System.Text.Json.Nodes.JsonObject PublicContainer(JsonElement raw)
     {
         // Internal assessment inputs contain the original proposal snapshot. Do not duplicate them in UI reads/receipts.
         var data = System.Text.Json.Nodes.JsonNode.Parse(raw.GetRawText())!.AsObject();

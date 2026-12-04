@@ -32,6 +32,13 @@ public sealed class ContainerExecutionTests(ApiFactory factory) : IClassFixture<
         var first = f.Load(1, "4"); var loaded = await f.Post("loads", first);
         Assert.Equal("4.000000", loaded.GetProperty("loadedKg").GetString());
         Assert.Equal("LOADING", loaded.GetProperty("status").GetString());
+        var detailLine = Assert.Single(Assert.Single((await f.Detail()).GetProperty("container").GetProperty("loads").EnumerateArray()).GetProperty("lines").EnumerateArray());
+        Assert.Equal(f.LoadingLocationId, detailLine.GetProperty("locationId").GetGuid());
+        Assert.Equal($"Synthetic STORE {f.LoadingLocationId:N}", detailLine.GetProperty("locationName").GetString());
+        var trace = await SendAsync(f.Stock.Customer, HttpMethod.Post, f.Route + "/trace", new { });
+        var traceLine = Assert.Single(Assert.Single(trace.GetProperty("loads").EnumerateArray()).GetProperty("lines").EnumerateArray());
+        Assert.Equal(f.LoadingLocationId, traceLine.GetProperty("locationId").GetGuid());
+        Assert.Equal($"Synthetic STORE {f.LoadingLocationId:N}", traceLine.GetProperty("locationName").GetString());
         Assert.Equal(loaded.GetRawText(), (await f.Post("loads", first)).GetRawText());
         Assert.Equal(6m, Quantity(await f.Stock.LotAsync(f.LotId)));
         var second = await f.Post("loads", f.Load(loaded.GetProperty("version").GetInt32(), "6"));

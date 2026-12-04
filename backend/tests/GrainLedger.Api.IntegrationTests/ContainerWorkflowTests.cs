@@ -568,6 +568,16 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         var source = Assert.Single(trace.GetProperty("sourceContributions").EnumerateArray());
         Assert.Equal(legacy, source.GetProperty("sourceLotId").GetGuid()); Assert.Equal("10.000000", source.GetProperty("quantityKg").GetString());
         Assert.Equal("SOURCE_PROVENANCE_UNAVAILABLE", source.GetProperty("status").GetString()); Assert.Equal(JsonValueKind.Null, source.GetProperty("provenance").ValueKind);
+        var expectedCode = $"SYNTHETIC-LEGACY-{legacy}";
+        Assert.Equal(expectedCode, source.GetProperty("sourceLotCode").GetString());
+        var graph = trace.GetProperty("graph");
+        var loading = Assert.Single(graph.GetProperty("loadingEdges").EnumerateArray());
+        var line = Assert.Single(loading.GetProperty("lines").EnumerateArray());
+        var loadingSource = Assert.Single(line.GetProperty("sourceContributions").EnumerateArray());
+        Assert.Equal(legacy, loadingSource.GetProperty("sourceLotId").GetGuid());
+        Assert.Equal("10.000000", loadingSource.GetProperty("quantityKg").GetString());
+        Assert.Equal(expectedCode, loadingSource.GetProperty("sourceLotCode").GetString());
+        Assert.Equal(expectedCode, Assert.Single(graph.GetProperty("sources").EnumerateArray()).GetProperty("lotCode").GetString());
         // The valid original source/approval was not changed to manufacture this missing-data case.
         Assert.Equal(10m, Quantity(await f.Stock.LotAsync(f.LotId))); Assert.Equal(0m, await Scalar("SELECT count(*) FROM grainledger.ledger_container_loads WHERE container_id=$1", f.ContainerId));
     }
