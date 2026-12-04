@@ -60,6 +60,15 @@ public sealed class ResidueExportPropagationTests
         Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync($"/api/blend-plans/{plan}/proposal")).StatusCode);
         var risks = await GetAsync(s.Customer, $"/api/residue-risk-events?targetKind=PLAN&targetId={plan}");
         Assert.Equal(2, risks.GetProperty("items").GetArrayLength());
+        Assert.All(risks.GetProperty("items").EnumerateArray(), item =>
+        {
+            Assert.Equal(JsonValueKind.Null, item.GetProperty("targetCode").ValueKind);
+            Assert.Equal(JsonValueKind.Null, item.GetProperty("targetName").ValueKind);
+        });
+        var planTarget = await GetAsync(s.Customer, $"/api/residue-changes/{changed}/targets?targetKind=PLAN&targetId={plan}");
+        var planItem = Assert.Single(planTarget.GetProperty("items").EnumerateArray());
+        Assert.Equal(JsonValueKind.Null, planItem.GetProperty("targetCode").ValueKind);
+        Assert.Equal(JsonValueKind.Null, planItem.GetProperty("targetName").ValueKind);
         Assert.DoesNotContain("lease", risks.GetRawText(), StringComparison.OrdinalIgnoreCase);
     }
 
@@ -151,6 +160,16 @@ public sealed class ResidueExportPropagationTests
         Assert.Equal(close ? 1 : 2, risk.GetProperty("sections").GetArrayLength());
         var visible = await GetAsync(f.Stock.Customer, $"/api/residue-risk-events?targetKind=CONTAINER&targetId={f.ContainerId}");
         Assert.Single(visible.GetProperty("items").EnumerateArray());
+        var containerCode = (string)(await Owner(factory, "SELECT internal_code FROM grainledger.exports_containers WHERE id=$1", f.ContainerId))!;
+        var item = Assert.Single(visible.GetProperty("items").EnumerateArray());
+        Assert.Equal(containerCode, item.GetProperty("targetCode").GetString());
+        Assert.Equal(JsonValueKind.Null, item.GetProperty("targetName").ValueKind);
+        var detailRisk = await GetAsync(f.Stock.Customer, $"/api/residue-risk-events/{item.GetProperty("id").GetGuid()}");
+        Assert.Equal(containerCode, detailRisk.GetProperty("targetCode").GetString());
+        var containerTargets = await GetAsync(f.Stock.Customer, $"/api/residue-changes/{job}/targets?targetKind=CONTAINER&targetId={f.ContainerId}");
+        Assert.All(containerTargets.GetProperty("items").EnumerateArray(), target =>
+            Assert.Equal(containerCode, target.GetProperty("targetCode").GetString()));
+        Assert.NotEmpty(containerTargets.GetProperty("items").EnumerateArray());
     }
 
     [Fact]

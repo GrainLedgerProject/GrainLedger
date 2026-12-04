@@ -68,6 +68,8 @@ public sealed class ProcurementTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal("600", source.InitialNetMassKg);
         Assert.Equal("590", source.CurrentStock.Single(x => x.LocationId == s.LocationId).OnHandKg);
         Assert.Equal("10", source.CurrentStock.Single(x => x.LocationId == s.SecondLocationId).OnHandKg);
+        Assert.Equal($"Synthetic STORE {s.LocationId:N}", source.CurrentStock.Single(x => x.LocationId == s.LocationId).LocationName);
+        Assert.Equal($"Synthetic STORE {s.SecondLocationId:N}", source.CurrentStock.Single(x => x.LocationId == s.SecondLocationId).LocationName);
         Assert.Equal(600m, source.CurrentStock.Sum(x => decimal.Parse(x.OnHandKg, CultureInfo.InvariantCulture)));
         Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync($"/api/procurements/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync($"/api/source-lots/{source.Id}")).StatusCode);

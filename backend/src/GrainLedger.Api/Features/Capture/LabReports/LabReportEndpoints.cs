@@ -38,7 +38,7 @@ public sealed record LabResultResponse(Guid Id, string TestLabel, Guid? Substanc
     string? Uncertainty, string? Reference);
 public sealed record LabResultSetResponse(Guid Id, Guid? SampleId, Guid? ConfirmedSampleId, Guid? SourceLotId,
     string? LaboratorySampleReference, string? StatedSampleCode, string? StatedSealCode, string? SectionReference,
-    string IdentityStatus, IReadOnlyList<LabResultResponse> Results);
+    string IdentityStatus, IReadOnlyList<LabResultResponse> Results, string? SourceLotCode = null);
 public sealed record LabRelatedReportResponse(Guid Id, string ReportKind, string? RelationshipReason);
 public sealed record LabReportResponse(Guid Id, Guid CompanyId, string LaboratoryName, string ReportNumber,
     DateOnly IssuedOn, DateTimeOffset ReceivedAt, string ReportKind, Guid? RelatedReportId, string? RelationshipReason,
@@ -47,7 +47,7 @@ public sealed record LabReportResponse(Guid Id, Guid CompanyId, string Laborator
     Guid? ConfirmedBy, DateTimeOffset? ConfirmedAt, IReadOnlyList<LabResultSetResponse> ResultSets,
     IReadOnlyList<LabRelatedReportResponse> RelatedReports, string AssessmentStatus, string SuggestedMarketCode,
     IReadOnlyList<string> AssessmentReasons, IReadOnlyList<LabReportResidueBinding>? ResidueBindings = null,
-    Guid? ReplacementReportId = null);
+    Guid? ReplacementReportId = null, string? ReplacementReportNumber = null);
 public sealed record LabReportListResponse(IReadOnlyList<LabReportResponse> Items, int Page, int PageSize, bool HasMore);
 internal sealed record VnMrlLimitRow(Guid SubstanceId, string SubstanceCode, string CommodityCode, decimal LimitValue, string Unit);
 internal sealed record SubstanceCodeRow(Guid Id, string Code);
@@ -424,9 +424,17 @@ public static class LabReportEndpoints
         var rows = await db.LabResults.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).OrderBy(x => x.Position).ToListAsync(ct);
         var confirmations = await db.LabReportConfirmations.AsNoTracking().Where(x => x.CompanyId == company && ids.Contains(x.ReportId)).ToDictionaryAsync(x => x.ReportId, ct);
         var retirements = await db.LabReportRetirements.AsNoTracking().Where(x => x.CompanyId == company && ids.Contains(x.ReportId)).ToDictionaryAsync(x => x.ReportId, ct);
+        var replacementIds = retirements.Values.Select(x => x.ReplacementReportId).OfType<Guid>().Distinct().ToArray();
+        var replacementNumbers = replacementIds.Length == 0
+            ? new Dictionary<Guid, string>()
+            : await db.LabReports.AsNoTracking().Where(x => x.CompanyId == company && replacementIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.ReportNumber, ct);
         var associations = await db.LabConfirmedAssociations.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).ToDictionaryAsync(x => x.ResultSetId, ct);
         var sampleIds = sets.Where(x => x.SampleId != null).Select(x => x.SampleId!.Value).Concat(associations.Values.Select(x => x.SampleId)).Distinct().ToArray();
         var samples = await db.Samples.AsNoTracking().Where(x => x.CompanyId == company && sampleIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+        var sourceCodes = await SampleSourceLotCodes.ReadAsync(db, company,
+            associations.Values.Select(x => samples.GetValueOrDefault(x.SampleId)?.SourceLotId)
+                .OfType<Guid>().Distinct().ToArray(), ct);
         var related = await db.LabReports.AsNoTracking().Where(x => x.CompanyId == company && x.RelatedReportId != null && ids.Contains(x.RelatedReportId.Value) &&
             !db.LabReportRetirements.Any(r => r.CompanyId == company && r.ReportId == x.Id))
             .Select(x => new { ParentId = x.RelatedReportId!.Value, x.Id, x.ReportKind, x.RelationshipReason }).ToListAsync(ct);
@@ -472,13 +480,16 @@ public static class LabReportEndpoints
                     s.LaboratorySampleReference, s.StatedSampleCode, s.StatedSealCode, s.SectionReference,
                     association is not null ? "CONFIRMED" : matched ? "MATCHED" : "UNRESOLVED",
                     rowLookup[s.Id].Select(x => new LabResultResponse(x.Id, x.TestLabel, x.SubstanceId, x.OriginalResultText, x.ResultKind,
-                        x.NumericValue, x.Unit, x.Lod, x.Loq, x.Method, x.Uncertainty, x.Reference)).ToArray());
+                        x.NumericValue, x.Unit, x.Lod, x.Loq, x.Method, x.Uncertainty, x.Reference)).ToArray(),
+                    association is not null && samples.TryGetValue(association.SampleId, out var confirmedSample)
+                        ? sourceCodes.GetValueOrDefault(confirmedSample.SourceLotId) : null);
             }).ToArray();
             return new LabReportResponse(r.Id, r.CompanyId, r.LaboratoryName, r.ReportNumber, r.IssuedOn, r.ReceivedAt, r.ReportKind,
                 r.RelatedReportId, r.RelationshipReason, r.LaboratoryConclusion, r.StatedStandard, r.FileName, r.ContentType, r.FileSize,
                 r.Sha256, r.RecordedBy, r.CapturedAt, r.RecordedAt, retirement?.Status ?? (confirmation is not null ? "CONFIRMED" : resultSets.All(x => x.IdentityStatus == "MATCHED") ? "PENDING_REVIEW" : "UNRESOLVED"),
                 confirmation?.ConfirmedBy, confirmation?.ConfirmedAt, resultSets, relatedLookup[id].Select(x => new LabRelatedReportResponse(x.Id, x.ReportKind, x.RelationshipReason)).ToArray(),
-                assessmentStatus, "VN", assessmentReasons, ReplacementReportId: retirement?.ReplacementReportId);
+                assessmentStatus, "VN", assessmentReasons, ReplacementReportId: retirement?.ReplacementReportId,
+                ReplacementReportNumber: retirement?.ReplacementReportId is { } replacementId ? replacementNumbers.GetValueOrDefault(replacementId) : null);
         }).ToArray();
     }
 

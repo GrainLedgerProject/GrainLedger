@@ -61,16 +61,23 @@ generation and frontier. Processing errors return generic codes, never raw
 exception text. A global response's state is scoped progress, not a statement
 that every company completed the parent job.
 
-Target items contain `id`, `changeId`, `targetType`, `targetId`,
-`relationshipBasis`, `state`, `evaluationId`, `dependencyRevision`, `substanceIds`,
-`discoveredAt`, `updatedAt`, `errorCode` and `latestRiskEventId`.
+Target items contain `id`, `changeId`, `targetType`, `targetId`, `targetCode`,
+`targetName`, `relationshipBasis`, `state`, `evaluationId`, `dependencyRevision`,
+`substanceIds`, `discoveredAt`, `updatedAt`, `errorCode` and `latestRiskEventId`.
 
-Risk items/detail contain `id`, `changeId`, `targetType`, `targetId`,
-`relationshipBasis`, `assessmentStatus`, `snapshotAt`, `evaluatedAt`,
+Risk items/detail contain `id`, `changeId`, `targetType`, `targetId`, `targetCode`,
+`targetName`, `relationshipBasis`, `assessmentStatus`, `snapshotAt`, `evaluatedAt`,
 `evaluationId`, `dependencyRevision` and `assessment`. Assessment includes the
 engine version, available market/commodity/basis/policy/history references,
 findings and per-substance results. Fields that have not been recorded remain
 null; the reader does not invent an MRL version or material basis.
+
+`targetCode` is the current owned lot code for `LOT` and the current owned
+internal container code for `CONTAINER`. A `PLAN` has no stored code or name,
+so both labels are null. `targetName` is null for all three types because these
+entities have no stored name. Labels can also be null when the referenced entity
+is no longer available within the target's company; they are not historical
+snapshot values and are never generated from UUIDs.
 
 Projection is field- and scalar-type-checked, including nested results/rules and
 findings. Raw lab payloads, original numeric/uncertainty text, farmer contacts,
@@ -111,6 +118,9 @@ and GETs do not migrate or repair grants.
 protected reader with explicit public projections and adds a risk-time index.
 The reader keeps its existing restricted EXECUTE grant. Projection helpers are
 private and have no PUBLIC/runtime EXECUTE permission.
+
+`20261204000000_ResidueRiskTargetLabels` updates the protected risk and target
+projections to include the current company-scoped labels described above.
 
 `ResidueRiskApiTests.cs` calls all four routes through the HTTP test host. It
 checks company/role/session changes, global scoped progress, nested redaction,

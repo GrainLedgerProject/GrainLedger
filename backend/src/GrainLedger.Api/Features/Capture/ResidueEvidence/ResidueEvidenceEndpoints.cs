@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using GrainLedger.Api.Features.Catalogs;
 using GrainLedger.Api.Features.Identity;
 using GrainLedger.Api.Features.Ledger;
@@ -28,9 +29,10 @@ public static class ResidueEvidenceEndpoints
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Reviewed residue evidence selection");
         selections.MapPost("", PublishSelectionAsync).RequireAuthorization("residue.evidence.manage");
-        selections.MapGet("", ListSelectionsAsync);
+        selections.MapGet("", (HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
+            ListSelectionsAsync(http, db, clock, ct));
         selections.MapGet("/{id:guid}", (Guid id, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-            ListAsync<ResidueReportSelection>(http, db, clock, "residue_report_selections", ct, id));
+            ListSelectionsAsync(http, db, clock, ct, id));
         return endpoints;
     }
 
@@ -168,6 +170,7 @@ public static class ResidueEvidenceEndpoints
         var item = request with { PublishedBy = actor, PublishedAt = databaseNow, SupersededResultIds = request.SupersededResultIds.Order().ToArray(),
             BindingReportId = null, ProfileRuleId = bindings[0].ProfileRuleId, ProfileSettingId = bindings[0].ProfileSettingId,
             LaboratoryMethod = selectedRaw.Method, BindingRequest = null, BindingFingerprint = null, BindingNote = null };
+        var response = (await SelectionResponsesAsync(db, request.CompanyId, [item], ct))[0];
         try
         {
             await PublishAsync(connection, transaction, "publish_residue_selection", actor, item, ct);
@@ -177,7 +180,7 @@ public static class ResidueEvidenceEndpoints
         {
             return Conflict("Selection ID or reviewed supersession conflicts with history.");
         }
-        return Results.Created($"/api/residue-report-selections/{request.Id}", item);
+        return Results.Created($"/api/residue-report-selections/{request.Id}", response);
     }
 
     private static async Task<ResidueProfileBinding[]?> ResolveProfilesAsync(
@@ -234,8 +237,8 @@ public static class ResidueEvidenceEndpoints
 
     private static Task<IResult> ListGroupsAsync(HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
         ListAsync<ResidueSourceGroupVersion>(http, db, clock, "residue_source_group_versions", ct);
-    private static Task<IResult> ListSelectionsAsync(HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-        ListAsync<ResidueReportSelection>(http, db, clock, "residue_report_selections", ct);
+    private static Task<IResult> ListSelectionsAsync(HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct, Guid? resourceId = null) =>
+        ListAsync<ResidueReportSelection>(http, db, clock, "residue_report_selections", ct, resourceId);
     private static async Task<IResult> ListAsync<T>(HttpContext http, AppDbContext db,
         TimeProvider clock, string table, CancellationToken ct, Guid? resourceId = null) where T : class
     {
@@ -253,15 +256,58 @@ public static class ResidueEvidenceEndpoints
         var databaseNow = await db.Database.SqlQueryRaw<DateTimeOffset>(
             "SELECT clock_timestamp() AS \"Value\"").SingleAsync(ct);
         var items = await ResidueEvidenceReader.ReadPayloadsAsync<T>(connection, transaction, table, company.Value, databaseNow, ct);
-        if (resourceId is null) return Results.Ok(new { items });
-        var item = items.SingleOrDefault(x => x switch
+        if (resourceId is not null)
+            items = items.Where(x => x switch
+            {
+                ResidueSourceGroupVersion group => group.Id == resourceId,
+                ResidueReportSelection selection => selection.Id == resourceId,
+                _ => false
+            }).ToList();
+        if (resourceId is not null && items.Count == 0) return Results.NotFound();
+        if (typeof(T) == typeof(ResidueReportSelection))
         {
-            ResidueSourceGroupVersion group => group.Id == resourceId,
-            ResidueReportSelection selection => selection.Id == resourceId,
-            _ => false
-        });
-        return item is null ? Results.NotFound() : Results.Ok(item);
+            var selections = items.Cast<ResidueReportSelection>().ToArray();
+            var responses = await SelectionResponsesAsync(db, company.Value, selections, ct);
+            return resourceId is null ? Results.Ok(new { items = responses }) : Results.Ok(responses.Single());
+        }
+        return resourceId is null ? Results.Ok(new { items }) : Results.Ok(items.Single());
     }
+
+    private static async Task<JsonObject[]> SelectionResponsesAsync(AppDbContext db, Guid companyId,
+        IReadOnlyCollection<ResidueReportSelection> selections, CancellationToken ct)
+    {
+        var resultIds = selections.Select(x => x.SelectedResultId).Distinct().ToArray();
+        var results = resultIds.Length == 0 ? [] : await (
+            from result in db.LabResults.AsNoTracking()
+            join set in db.LabResultSets on result.ResultSetId equals set.Id
+            join association in db.LabConfirmedAssociations on set.Id equals association.ResultSetId
+            join confirmation in db.LabReportConfirmations on association.ConfirmationId equals confirmation.Id
+            join sample in db.Samples on association.SampleId equals sample.Id
+            join substance in db.ActiveSubstances on result.SubstanceId equals (Guid?)substance.Id into substances
+            from substance in substances.DefaultIfEmpty()
+            where result.CompanyId == companyId && set.CompanyId == companyId &&
+                association.CompanyId == companyId && confirmation.CompanyId == companyId && sample.CompanyId == companyId &&
+                confirmation.ReportId == set.ReportId && confirmation.IdentityChecked && confirmation.TranscriptionChecked &&
+                resultIds.Contains(result.Id)
+            select new SelectedResultDetail(result.Id, sample.SourceLotId, result.SubstanceId,
+                substance == null ? null : substance.Name, result.TestLabel, result.ResultKind,
+                result.OriginalResultText, result.NumericValue, result.Unit)).Distinct().ToListAsync(ct);
+        var byKey = results.ToDictionary(x => (x.Id, x.SourceId, x.SubstanceId));
+        return selections.Select(selection =>
+        {
+            var response = JsonSerializer.SerializeToNode(selection, JsonSerializerOptions.Web)!.AsObject();
+            byKey.TryGetValue((selection.SelectedResultId, selection.SourceId, selection.SubstanceId), out var result);
+            response["selectedResult"] = result is null ? null : JsonSerializer.SerializeToNode(new
+            {
+                result.SubstanceName, result.TestLabel, result.ResultKind, result.OriginalResultText,
+                result.NumericValue, result.Unit
+            }, JsonSerializerOptions.Web);
+            return response;
+        }).ToArray();
+    }
+
+    private sealed record SelectedResultDetail(Guid Id, Guid SourceId, Guid? SubstanceId, string? SubstanceName,
+        string TestLabel, string ResultKind, string OriginalResultText, string? NumericValue, string? Unit);
 
     private static async Task PublishAsync<T>(NpgsqlConnection connection, NpgsqlTransaction transaction,
         string function, Guid actor, T item, CancellationToken ct)

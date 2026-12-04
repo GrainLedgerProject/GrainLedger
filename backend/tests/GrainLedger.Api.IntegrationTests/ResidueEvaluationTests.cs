@@ -393,11 +393,25 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
         await f.PublishRuleAsync();
         if (group)
             await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-source-groups", f.GroupBody([sample.SourceLotId], []));
-        var selection = await f.SelectAsync(sample, report);
+        var body = f.SelectionBody(sample, report);
+        var selection = body["id"]!.GetValue<Guid>();
+        var created = await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-report-selections", body);
         // Publication and immediate GET share the DB time basis, even when
         // the application's injected clock is intentionally behind it.
         var listed = await GetAsync(s.Customer, "/api/residue-report-selections");
-        Assert.Contains(listed.GetProperty("items").EnumerateArray(), x => x.GetProperty("id").GetGuid() == selection);
+        var listedSelection = Assert.Single(listed.GetProperty("items").EnumerateArray(), x => x.GetProperty("id").GetGuid() == selection);
+        var detail = await GetAsync(s.Customer, $"/api/residue-report-selections/{selection}");
+        var raw = report.GetProperty("resultSets")[0].GetProperty("results")[0];
+        foreach (var response in new[] { created, listedSelection, detail })
+        {
+            Assert.Equal(raw.GetProperty("id").GetGuid(), response.GetProperty("selectedResultId").GetGuid());
+            var selected = response.GetProperty("selectedResult");
+            Assert.Equal("SYNTHETIC residue analyte", selected.GetProperty("substanceName").GetString());
+            foreach (var field in new[] { "testLabel", "resultKind", "originalResultText", "numericValue", "unit" })
+                Assert.Equal(raw.GetProperty(field).GetRawText(), selected.GetProperty(field).GetRawText());
+        }
+        using (var foreign = await s.ForeignCustomer.GetAsync($"/api/residue-report-selections/{selection}"))
+            Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
         if (group) Assert.Single((await GetAsync(s.Customer, "/api/residue-source-groups")).GetProperty("items").EnumerateArray());
         Complete(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId), 0.1m, 0.2m);
     }

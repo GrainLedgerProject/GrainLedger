@@ -58,8 +58,15 @@ public sealed class LotTraceabilityTests(ApiFactory factory) : IClassFixture<Api
         var receipt = await s.ReceiptAsync("6", "4"); var sources = Lots(receipt);
         var drying = await s.CommitAsync(await s.DraftAsync("DRYING", [(sources[0], "6"), (sources[1], "4")], [("DRIED_PADDY", "5"), ("DRIED_PADDY", "5")]));
         var milling = await s.CommitAsync(await s.DraftAsync("MILLING", [(Output(drying), "5")], [("HEAD_RICE", "3"), ("BROKEN_RICE", "2")]));
+        var expectedCodes = receipt.GetProperty("items").EnumerateArray().ToDictionary(
+            item => item.GetProperty("lotId").GetGuid(), item => item.GetProperty("lotCode").GetString());
         var forward = await Trace(s.Customer, Output(drying));
         Assert.Equal(new[] { Output(drying), Output(milling), Output(milling, 1) }.Order(), Ids(forward).Order());
+        var forwardLot = forward.GetProperty("lots").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == Output(drying));
+        foreach (var contribution in forwardLot.GetProperty("contributions").EnumerateArray())
+            Assert.Equal(expectedCodes[contribution.GetProperty("sourceLotId").GetGuid()], contribution.GetProperty("sourceLotCode").GetString());
+        foreach (var source in forward.GetProperty("sources").EnumerateArray())
+            Assert.Equal(expectedCodes[source.GetProperty("lotId").GetGuid()], source.GetProperty("lotCode").GetString());
         Assert.DoesNotContain(Output(drying, 1), Ids(forward));
         var backward = await Trace(s.Customer, Output(milling), "backward");
         Assert.Equal(new[] { sources[0], sources[1], Output(drying), Output(milling) }.Order(), Ids(backward).Order());
@@ -68,6 +75,8 @@ public sealed class LotTraceabilityTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(3m, contributions.Sum(x => decimal.Parse(x.GetProperty("quantityKg").GetString()!, CultureInfo.InvariantCulture)));
         Assert.Equal("1.800000", contributions.Single(x => x.GetProperty("sourceLotId").GetGuid() == sources[0]).GetProperty("quantityKg").GetString());
         Assert.Equal("60.000000", contributions.Single(x => x.GetProperty("sourceLotId").GetGuid() == sources[0]).GetProperty("percentage").GetString());
+        foreach (var contribution in contributions)
+            Assert.Equal(expectedCodes[contribution.GetProperty("sourceLotId").GetGuid()], contribution.GetProperty("sourceLotCode").GetString());
         Assert.Equal(2, backward.GetProperty("sources").GetArrayLength());
         var provenance = backward.GetProperty("sources")[0].GetProperty("provenance");
         Assert.Equal(s.PlotSeasonId, provenance.GetProperty("plotSeasonId").GetGuid());
@@ -197,11 +206,13 @@ public sealed class LotTraceabilityTests(ApiFactory factory) : IClassFixture<Api
         await using (var create = new NpgsqlCommand("""
             WITH created AS (
                 INSERT INTO grainledger.ledger_lots(id,code,code_origin_id,owner_id,commodity_id,stage,product_identity)
-                VALUES($1,$1::text,grainledger.ledger_register_code($1::text,$1),$2,$3,'RAW_PADDY','RAW_PADDY') RETURNING id
+                VALUES($1,'TRACE-LEGACY-'||$1::text,grainledger.ledger_register_code('TRACE-LEGACY-'||$1::text,$1),$2,$3,'RAW_PADDY','RAW_PADDY') RETURNING id
             ) INSERT INTO grainledger.ledger_contributions SELECT id,id,1 FROM created
             """, connection))
         { create.Parameters.AddWithValue(legacy); create.Parameters.AddWithValue(s.OwnerId); create.Parameters.AddWithValue(s.CommodityId); await create.ExecuteNonQueryAsync(); }
         result = await Trace(s.Customer, legacy, "backward");
+        Assert.Equal($"TRACE-LEGACY-{legacy}", result.GetProperty("sources")[0].GetProperty("lotCode").GetString());
+        Assert.Equal($"TRACE-LEGACY-{legacy}", result.GetProperty("lots")[0].GetProperty("contributions")[0].GetProperty("sourceLotCode").GetString());
         Assert.Equal("LEGACY_SOURCE_UNAVAILABLE", result.GetProperty("sources")[0].GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.Null, result.GetProperty("sources")[0].GetProperty("provenance").ValueKind);
     }

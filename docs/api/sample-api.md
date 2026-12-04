@@ -33,6 +33,8 @@ Replace the UUIDs with new IDs and an accepted source lot in the current environ
 
 `materialDescription` is optional bounded text (200 characters) and nullable in detail/list responses. Current web collection requires staff to describe material sampled. Missing historical material remains `null`; it is never guessed.
 
+Sample create, list and detail responses include nullable `sourceLotCode`, the recorded RAW lot code when available. `sourceLotId` remains the identifier. Replayed historical create operations retain their original response and may not contain a code.
+
 ## Record handover
 
 ```json
@@ -240,8 +242,8 @@ Legacy padded identities also require Capture migration `20261020120000_TrimLega
 - `relatedReportId`, `relationshipReason`, `laboratoryConclusion`, `statedStandard`.
 - `fileName`, `contentType` (original submitted media type), `fileSize`, `sha256`; never inline original bytes or unscoped storage references.
 - Server `recordedBy`, `capturedAt`, `recordedAt`; nullable `confirmedBy`, `confirmedAt`.
-- `status`: `UNRESOLVED`, `PENDING_REVIEW`, `CONFIRMED`, `SUPERSEDED`, or `DELETED`. Initial pending review requires all proposed samples to match printed identity without contradictory identifiers. Only explicit successful confirmation yields confirmed. Retired draft originals are read-only; nullable `replacementReportId` links a superseded draft to its successor.
-- `resultSets`: `id`, original proposed `sampleId`, separate `confirmedSampleId`, **confirmed-only** `sourceLotId`, printed `laboratorySampleReference`, `statedSampleCode`, `statedSealCode`, `sectionReference`, `identityStatus` (`UNRESOLVED`, `MATCHED`, `CONFIRMED`), and `results`. Each result adds server `id` to its intake row fields.
+- `status`: `UNRESOLVED`, `PENDING_REVIEW`, `CONFIRMED`, `SUPERSEDED`, or `DELETED`. Initial pending review requires all proposed samples to match printed identity without contradictory identifiers. Only explicit successful confirmation yields confirmed. Retired draft originals are read-only; nullable `replacementReportId` links a superseded draft to its immediate successor. Nullable `replacementReportNumber` is that successor's report number when available within the company, including when the successor is itself retired.
+- `resultSets`: `id`, original proposed `sampleId`, separate `confirmedSampleId`, **confirmed-only** `sourceLotId` and nullable `sourceLotCode`, printed `laboratorySampleReference`, `statedSampleCode`, `statedSealCode`, `sectionReference`, `identityStatus` (`UNRESOLVED`, `MATCHED`, `CONFIRMED`), and `results`. The code is the recorded RAW lot code when available; unconfirmed associations do not expose a source lot or code. Each result adds server `id` to its intake row fields.
 - `relatedReports`: child `{id, reportKind, relationshipReason}` links; parent remains `relatedReportId`.
 - `assessmentStatus`: `NOT_ASSESSED`, `WITHIN_ASSESSED_LIMITS`, `EXCEEDS_LIMIT`, `INSUFFICIENT_EVIDENCE`, or `NO_MRL_IN_VN`; `suggestedMarketCode: "VN"` and per-substance `assessmentReasons`.
 

@@ -38,6 +38,11 @@ public sealed class ContainerTracingFlowchartTests(ApiFactory factory) : IClassF
         Assert.Equal(f.LotId, edge.GetProperty("lotId").GetGuid());
         Assert.Equal("10.000000", edge.GetProperty("quantityKg").GetString());
         Assert.Equal(2, edge.GetProperty("lines").GetArrayLength());
+        Assert.All(edge.GetProperty("lines").EnumerateArray(), line =>
+        {
+            Assert.Equal(f.LoadingLocationId, line.GetProperty("locationId").GetGuid());
+            Assert.Equal($"Synthetic STORE {f.LoadingLocationId:N}", line.GetProperty("locationName").GetString());
+        });
         Assert.All(trace.GetProperty("sourceContributions").EnumerateArray(), x => Assert.Equal("5.000000", x.GetProperty("quantityKg").GetString()));
         var plot = Assert.Single(trace.GetProperty("plotContributions").EnumerateArray());
         Assert.Equal(2, plot.GetProperty("sourceCount").GetInt32());
@@ -62,6 +67,13 @@ public sealed class ContainerTracingFlowchartTests(ApiFactory factory) : IClassF
         var history = await GetAsync(f.Stock.Customer, $"/api/ledger/business-history?category=TRACE&search={traceId}");
         Assert.Equal(traceId.ToString(), Assert.Single(history.GetProperty("items").EnumerateArray()).GetProperty("id").GetString());
         Assert.Empty((await GetAsync(f.Stock.ForeignCustomer, $"/api/ledger/business-history?category=TRACE&search={traceId}")).GetProperty("items").EnumerateArray());
+        await using var deleteLocation = new NpgsqlCommand("UPDATE grainledger.ledger_locations SET is_deleted=true WHERE id=$1", owner);
+        deleteLocation.Parameters.AddWithValue(f.LoadingLocationId);
+        await deleteLocation.ExecuteNonQueryAsync();
+        var historicalTrace = await SendAsync(f.Stock.Customer, HttpMethod.Post, f.Route + "/trace", new { });
+        var historicalEdge = Assert.Single(historicalTrace.GetProperty("graph").GetProperty("loadingEdges").EnumerateArray());
+        Assert.All(historicalEdge.GetProperty("lines").EnumerateArray(), line =>
+            Assert.Equal($"Synthetic STORE {f.LoadingLocationId:N}", line.GetProperty("locationName").GetString()));
     }
 
     [Fact]

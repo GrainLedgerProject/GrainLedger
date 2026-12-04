@@ -97,10 +97,13 @@ public static class LotTraceability
                 var sourceIds = result["lots"]!.AsArray().SelectMany(l => l!["contributions"]!.AsArray())
                     .Select(c => c!["sourceLotId"]!.GetValue<Guid>()).Distinct().ToArray();
                 var metadata = (await sources.ReadAsync(connection, transaction, actor, result["ownerId"]!.GetValue<Guid>(), sourceIds, ct)).ToDictionary(s => s.LotId);
+                var codes = await TraceSourceCodes.ReadAsync(connection, transaction, result["ownerId"]!.GetValue<Guid>(), sourceIds, ct);
+                TraceSourceCodes.AddToContributions(result, codes);
                 result["sources"] = new JsonArray(sourceIds.Order().Select(id =>
                 {
                     metadata.TryGetValue(id, out var source);
-                    return (JsonNode)new JsonObject { ["lotId"] = id, ["status"] = source is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
+                    return (JsonNode)new JsonObject { ["lotId"] = id, ["lotCode"] = codes.GetValueOrDefault(id),
+                        ["status"] = source is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
                         ["provenance"] = JsonSerializer.SerializeToNode(source, new JsonSerializerOptions(JsonSerializerDefaults.Web)) };
                 }).ToArray());
             }
