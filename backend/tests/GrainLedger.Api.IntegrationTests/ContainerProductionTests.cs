@@ -80,6 +80,18 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
     public async Task Approved_production_reviews_actual_output_then_loads_and_closes_without_double_consumption(bool riceOrder)
     {
         using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true, riceOrder: riceOrder);
+        await ProduceLoadAndTraceAsync(f);
+    }
+
+    [Fact]
+    public async Task AT03_requires_reviewed_source_lab_before_blending_and_traces_loaded_mass()
+    {
+        using var f = await ContainerExecutionScenario.CreateAsync(factory, production: true, verifySourceLabGate: true);
+        await ProduceLoadAndTraceAsync(f);
+    }
+
+    private static async Task ProduceLoadAndTraceAsync(ContainerExecutionScenario f)
+    {
         var request = await Request(f); var (draft, output) = await Draft(f, request);
         var commit = new ProductionCommitRequest(Guid.NewGuid(), draft.GetProperty("version").GetInt32());
         var produced = await SendAsync(f.Stock.Operator, HttpMethod.Post, Route(f) + "/commit", commit);
@@ -107,8 +119,13 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         var closed = await f.Post("close", new ContainerCloseRequest(Guid.NewGuid(), metadata.GetProperty("version").GetInt32()));
         Assert.Equal("CLOSED", closed.GetProperty("status").GetString()); Assert.Equal(0m, Quantity(await f.Stock.LotAsync(output)));
         var trace = await SendAsync(f.Stock.Customer, HttpMethod.Post, f.Route + "/trace", new { });
-        var sources = trace.GetProperty("sourceContributions").EnumerateArray().ToArray(); Assert.Equal(2, sources.Length);
-        Assert.All(sources, s => Assert.Equal("10.000000", s.GetProperty("quantityKg").GetString()));
+        Assert.True(trace.GetProperty("complete").GetBoolean());
+        var sources = trace.GetProperty("sourceContributions").EnumerateArray().ToArray();
+        Assert.Equal(2, sources.Length);
+        Assert.Equal(2, sources.Select(source => source.GetProperty("sourceLotId").GetGuid()).Distinct().Count());
+        Assert.Contains(sources, source => source.GetProperty("sourceLotId").GetGuid() == f.SourceId);
+        Assert.All(sources, source => Assert.Equal(10m, Decimal(source.GetProperty("quantityKg"))));
+        Assert.Equal(Decimal(full.GetProperty("loadedKg")), sources.Sum(source => Decimal(source.GetProperty("quantityKg"))));
         var dossier = await GetAsync(f.Stock.Customer, f.Route + "/dossier");
         Assert.Equal(produced.GetProperty("operationId").GetGuid(), Assert.Single(dossier.GetProperty("assessment").GetProperty("reviewedScopes").EnumerateArray()).GetProperty("productionOperations")[0].GetGuid());
 

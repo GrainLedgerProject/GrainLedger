@@ -29,7 +29,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
     internal Guid LoadingLocationId { get; init; }
     internal string Route => $"/api/export-containers/{ContainerId}/execution";
     internal static async Task<ContainerExecutionScenario> CreateAsync(ApiFactory factory, bool preBlended = false, bool production = false,
-        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null, bool riceOrder = false)
+        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null, bool riceOrder = false, bool verifySourceLabGate = false)
     {
         var stock = await LedgerScenario.CreateAsync(factory);
         var residue = await ResidueScenario.CreateAsync(stock);
@@ -37,7 +37,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
         var headMass = (decimal.Parse(sourceMass, System.Globalization.CultureInfo.InvariantCulture) / 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var blendMass = sourceMass;
         var sample = await SampleAsync(stock, receipt);
-        var (_, report) = await residue.ReportAsync(sample);
+        var report = verifySourceLabGate ? default : (await residue.ReportAsync(sample)).Report;
         var profile = residue.RuleBody();
         ResidueScenario.AddStep(profile, "DRYING", "RAW_PADDY", "DRIED_PADDY");
         ResidueScenario.AddStep(profile, "MILLING", "DRIED_PADDY", "HEAD_RICE", "0.5", "0.5");
@@ -58,7 +58,8 @@ internal sealed class ContainerExecutionScenario : IDisposable
                 ResidueScenario.AddStep(profile, "CUSTODY_WITHDRAW", stage, stage);
             }
         }
-        await residue.PublishRuleAsync(profile); await residue.SelectAsync(sample, report);
+        await residue.PublishRuleAsync(profile);
+        if (!verifySourceLabGate) await residue.SelectAsync(sample, report);
         var dried = LedgerScenario.Output(await stock.CommitAsync(await stock.DraftAsync("DRYING", [(sample.LotId, sourceMass)], [("DRIED_PADDY", sourceMass)])));
         var lot = LedgerScenario.Output(await stock.CommitAsync(await stock.DraftAsync("MILLING", [(dried, sourceMass)], [("HEAD_RICE", headMass), ("BROKEN_RICE", headMass)])));
         Guid? secondInput = null;
@@ -152,31 +153,60 @@ internal sealed class ContainerExecutionScenario : IDisposable
             [new PublishedQualityPropagationRule(attribute, "%", "MASS_WEIGHTED_MEAN")], "Synthetic reviewed policy", "Synthetic reviewer", "Synthetic authority", DateTimeOffset.UtcNow.AddMinutes(-2)));
         var (user, session) = await factory.SeedUserAsync(Roles.ExportStaff, stock.OwnerId);
         var export = factory.CreateRealCookieClient(user, session); await LedgerScenario.CsrfAsync(export);
-        var order = await LedgerScenario.SendAsync(export, HttpMethod.Post, "/api/export-orders", new
+        var (cid, pid) = await CreatePlanAsync(stock, export, market, assessmentCommodity, attribute,
+            production ? "20" : "10", preBlended || production ? "BLENDED_RICE" : "HEAD_RICE");
+        var preview = await PreviewAsync(export, stock.FacilityId, cid, pid);
+        if (verifySourceLabGate)
         {
-            operationId = Guid.NewGuid(),
-            marketId = market,
-            commodityId = assessmentCommodity,
-            requiredRiceVarietyId = stock.RiceVarietyId, requiredMass = production ? "20" : "10",
-            unit = "KG",
-            shippingFrom = "2026-11-10",
-            shippingTo = "2026-11-20",
-            limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
-            containers = new[] { new { targetMass = production ? "20" : "10", unit = "KG" } }
-        });
-        var containers = await LedgerScenario.GetAsync(export, $"/api/export-orders/{order.GetProperty("id").GetGuid()}/containers");
-        var container = Assert.Single(containers.GetProperty("items").EnumerateArray()); var cid = container.GetProperty("id").GetGuid();
-        var draft = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/export-containers/{cid}/blend-plans/drafts", new CreateBlendPlanDraftRequest(
-            Guid.NewGuid(), order.GetProperty("version").GetInt32(), container.GetProperty("version").GetInt32(), preBlended || production ? "BLENDED_RICE" : "HEAD_RICE"));
-        var pid = draft.GetProperty("id").GetGuid();
-        var candidates = await LedgerScenario.GetAsync(export, $"/api/export-containers/{cid}/candidates?facilityId={stock.FacilityId}&planId={pid}");
-        var preview = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/blend-plans/{pid}/preview", new PreviewBlendPlanRequest(stock.FacilityId, candidates.GetProperty("scopeRevision").GetString()!));
+            Assert.False(preview.GetProperty("canPropose").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, preview.GetProperty("previewReference").ValueKind);
+            Assert.Contains(preview.GetProperty("inputResidueExclusions").EnumerateArray(),
+                exclusion => exclusion.GetProperty("lotId").GetGuid() == lot &&
+                    exclusion.GetProperty("code").GetString() == "SOURCE_LAB_REQUIRED");
+            var blockedDraft = await LedgerScenario.GetAsync(export, $"/api/blend-plans/{pid}");
+            Assert.False(blockedDraft.GetProperty("hasProposal").GetBoolean());
+            Assert.Equal(decimal.Parse(headMass, System.Globalization.CultureInfo.InvariantCulture),
+                LedgerScenario.Quantity(await stock.LotAsync(lot)));
+
+            var (_, reviewedReport) = await residue.ReportAsync(sample);
+            await residue.SelectAsync(sample, reviewedReport);
+            preview = await PreviewAsync(export, stock.FacilityId, cid, pid);
+        }
         Assert.Equal("PASS", preview.GetProperty("assessmentStatus").GetString());
         var proposal = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/blend-plans/{pid}/propose", new ProposeBlendPlanRequest(Guid.NewGuid(), preview.GetProperty("previewReference").GetGuid()));
         var prop = proposal.GetProperty("id").GetGuid();
         await LedgerScenario.SendAsync(stock.Customer, HttpMethod.Post, $"/api/blend-plans/{pid}/approve", new ApproveBlendPlanRequest(Guid.NewGuid(), prop, 0));
         return new() { Stock = stock, Residue = residue, Export = export, ActorId = user.Id, ContainerId = cid, PlanId = pid, ProposalId = prop, LotId = lot, SourceId = sample.LotId, SourceSample = sample, QualityAttributeId = attribute, LoadingLocationId = loadingLocation };
     }
+    internal static async Task<(Guid ContainerId, Guid PlanId)> CreatePlanAsync(LedgerScenario stock,
+        HttpClient export, Guid marketId, Guid commodityId, Guid qualityAttributeId, string targetMassKg, string targetProduct)
+    {
+        var order = await LedgerScenario.SendAsync(export, HttpMethod.Post, "/api/export-orders", new
+        {
+            operationId = Guid.NewGuid(),
+            marketId = marketId,
+            commodityId = commodityId,
+            requiredRiceVarietyId = stock.RiceVarietyId, requiredMass = targetMassKg,
+            unit = "KG",
+            shippingFrom = "2026-11-10",
+            shippingTo = "2026-11-20",
+            limits = new[] { new { attributeId = qualityAttributeId, minValue = (string?)null, maxValue = "14" } },
+            containers = new[] { new { targetMass = targetMassKg, unit = "KG" } }
+        });
+        var containers = await LedgerScenario.GetAsync(export, $"/api/export-orders/{order.GetProperty("id").GetGuid()}/containers");
+        var container = Assert.Single(containers.GetProperty("items").EnumerateArray()); var cid = container.GetProperty("id").GetGuid();
+        var draft = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/export-containers/{cid}/blend-plans/drafts", new CreateBlendPlanDraftRequest(
+            Guid.NewGuid(), order.GetProperty("version").GetInt32(), container.GetProperty("version").GetInt32(), targetProduct));
+        return (cid, draft.GetProperty("id").GetGuid());
+    }
+
+    internal static async Task<JsonElement> PreviewAsync(HttpClient export, Guid facilityId, Guid containerId, Guid planId)
+    {
+        var candidates = await LedgerScenario.GetAsync(export, $"/api/export-containers/{containerId}/candidates?facilityId={facilityId}&planId={planId}");
+        return await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/blend-plans/{planId}/preview",
+            new PreviewBlendPlanRequest(facilityId, candidates.GetProperty("scopeRevision").GetString()!));
+    }
+
     internal ActualLoadRequest Load(int version, string kg)
     {
         // Match the timestamp authority used by the loading endpoint, even when

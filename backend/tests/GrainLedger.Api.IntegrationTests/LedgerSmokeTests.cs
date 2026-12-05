@@ -16,7 +16,13 @@ public sealed class LedgerSmokeTests(ApiFactory factory, ITestOutputHelper outpu
         var receipt = await s.ReceiptAsync("50000", "30000", "20000"); var sources = Lots(receipt);
         Assert.Equal(100000m, (await Task.WhenAll(sources.Select(id => s.LotAsync(id)))).Sum(lot => Quantity(lot)));
         output.WriteLine("2 PASS committed source lots 50,000 / 30,000 / 20,000 kg; total 100,000 kg.");
-        var drying = await s.CommitAsync(await s.DraftAsync("DRYING", [(sources[0], "50000"), (sources[1], "30000"), (sources[2], "20000")], [("DRIED_PADDY", "88000")], "12000"));
+        (Guid, string)[] dryingInputs = [(sources[0], "50000"), (sources[1], "30000"), (sources[2], "20000")];
+        var invalidDrying = await s.DraftAsync("DRYING", dryingInputs, [("DRIED_PADDY", "88001")], "12000");
+        var invalidId = invalidDrying.GetProperty("id").GetGuid();
+        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{invalidId}/commit", new { });
+        Assert.Equal(new[] { 50000m, 30000m, 20000m },
+            (await Task.WhenAll(sources.Select(id => s.LotAsync(id)))).Select(lot => Quantity(lot, "availableKg")));
+        var drying = await s.CommitAsync(await s.DraftAsync("DRYING", dryingInputs, [("DRIED_PADDY", "88000")], "12000"));
         Assert.Equal(88000m, Quantity(await s.LotAsync(Output(drying)))); Assert.Equal(12000m, Decimal(drying.GetProperty("declaredLossKg"))); Assert.Equal(0m, Decimal(drying.GetProperty("varianceKg")));
         output.WriteLine("3 PASS drying 88,000 kg output, 12,000 kg declared loss, 0 kg variance.");
         var milling = await s.CommitAsync(await s.DraftAsync("MILLING", [(Output(drying), "88000")], [("HEAD_RICE", "58000"), ("BROKEN_RICE", "8000"), ("BRAN", "6000"), ("HUSK", "15700")], "300"));
