@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Nodes;
 using GrainLedger.Api.Features.Identity;
 using Microsoft.AspNetCore.Builder;
@@ -12,6 +13,30 @@ public static class LedgerEndpoints
     {
         var group = endpoints.MapGroup("/api/ledger").RequireAuthorization().AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>().AddEndpointFilter<LedgerErrorFilter>();
         group.MapTraceability();
+        group.MapContainers();
+        group.MapGet("/business-history", async (HttpRequest request, ICurrentAccess access, LedgerService ledger, CancellationToken ct) =>
+        {
+            if (!await access.HasPermissionAsync(Permissions.HistoryRead, ct) &&
+                !await access.HasPermissionAsync(Permissions.IdentityManage, ct)) return Results.Forbid();
+            var query = new JsonObject();
+            foreach (var key in new[] { "category", "eventType", "search", "page", "pageSize" })
+            {
+                if (!request.Query.TryGetValue(key, out var value)) continue;
+                if (value.Count != 1 || string.IsNullOrWhiteSpace(value[0]))
+                    return Results.BadRequest(new { message = $"Provide one value for {key}." });
+                query[key] = value[0]!.Trim();
+            }
+            foreach (var key in new[] { "from", "to" })
+            {
+                if (!request.Query.TryGetValue(key, out var value)) continue;
+                if (value.Count != 1 || !DateOnly.TryParseExact(value[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+                    || key == "to" && day == DateOnly.MaxValue)
+                    return Results.BadRequest(new { message = $"Use YYYY-MM-DD for {key}." });
+                query[key == "from" ? "from" : "before"] = (key == "from" ? day : day.AddDays(1))
+                    .ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).ToString("O", CultureInfo.InvariantCulture);
+            }
+            return Results.Ok(await ledger.BusinessHistoryAsync(query, ct));
+        });
         foreach (var route in new[] { "setup", "lookups" })
         {
             var action = route;
@@ -32,6 +57,17 @@ public static class LedgerEndpoints
                 return Results.Ok(await ledger.ReadAsync(action, query, ct));
             });
         }
+        group.MapGet("/locations/{id:guid}/stock", async (Guid id, HttpRequest request, LedgerService ledger, CancellationToken ct) =>
+        {
+            var query = new JsonObject();
+            foreach (var key in new[] { "page", "pageSize" })
+            {
+                if (!request.Query.TryGetValue(key, out var value)) continue;
+                if (value.Count != 1 || string.IsNullOrWhiteSpace(value[0])) throw new LedgerException(400, "Invalid query value");
+                query[key] = value[0];
+            }
+            return Results.Ok(await ledger.LocationStockAsync(id, query, ct));
+        });
         group.MapGet("/lots/{id:guid}", async (Guid id, LedgerService ledger, CancellationToken ct) => Results.Ok(await ledger.ReadAsync("lot", new JsonObject { ["lotId"] = id }, ct)));
         group.MapGet("/operations/{id:guid}", async (Guid id, LedgerService ledger, CancellationToken ct) => Results.Ok(await ledger.ReadAsync("operation", new JsonObject { ["id"] = id }, ct)));
         group.MapGet("/receiving/{id:guid}", async (Guid id, LedgerService ledger, CancellationToken ct) =>
@@ -85,7 +121,8 @@ public static class LedgerEndpoints
             Guid[] lotIds, DateTimeOffset? at, LedgerService ledger, ICurrentAccess access, CancellationToken ct) =>
         {
             if (!await access.HasPermissionAsync(Permissions.BlendPropose, ct) &&
-                !await access.HasPermissionAsync(Permissions.BlendQualityEvidenceManage, ct))
+                !await access.HasPermissionAsync(Permissions.BlendQualityEvidenceManage, ct) &&
+                !await access.HasPermissionAsync(Permissions.BlendAssessmentPolicyManage, ct))
                 return Results.Forbid();
             return Results.Ok(await ledger.ReadPlanningQualityObservationsAsync(ownerId,
                 facilityId, lotIds, at, ct));
@@ -101,6 +138,7 @@ public static class LedgerEndpoints
         LedgerManagementEndpoints.MapManagementRoutes(group);
         ResidueEvaluationEndpoints.MapResidueEvaluationRoutes(group);
         ResidueEvaluationEndpoints.MapResiduePreviewRoute(endpoints);
+        endpoints.MapResidueRiskRoutes();
         return endpoints;
     }
 }

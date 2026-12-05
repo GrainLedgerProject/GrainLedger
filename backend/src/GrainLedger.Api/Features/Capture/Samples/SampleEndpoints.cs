@@ -18,9 +18,9 @@ public sealed record CaptureSampleRequest(string? DeviceId, Guid ClientOperation
     DateTimeOffset CapturedAt, int PayloadSchemaVersion, SampleInput? Payload);
 public sealed record SampleResponse(Guid Id, Guid SourceLotId, string Code, string SealCode,
     Guid CollectedBy, DateTimeOffset CollectedAt, DateTimeOffset CapturedAt,
-    DateTimeOffset RecordedAt, int HandoverCount, string? MaterialDescription);
+    DateTimeOffset RecordedAt, int HandoverCount, string? MaterialDescription, string? SourceLotCode = null);
 public sealed record SampleSummary(Guid Id, Guid SourceLotId, string Code, string SealCode,
-    Guid CollectedBy, DateTimeOffset CollectedAt, int HandoverCount, string? MaterialDescription);
+    Guid CollectedBy, DateTimeOffset CollectedAt, int HandoverCount, string? MaterialDescription, string? SourceLotCode = null);
 public sealed record SampleListResponse(IReadOnlyList<SampleSummary> Items, int Page, int PageSize, bool HasMore);
 
 public sealed record SampleHandoverInput(Guid EntityId, string? FromParty, string? ToParty,
@@ -119,8 +119,9 @@ public static class SampleEndpoints
         var sample = new Sample { Id = payload.EntityId, CompanyId = companyId.Value, SourceLotId = payload.SourceLotId,
             Code = code, SealCode = sealCode, CollectedBy = actorId, CollectedAt = collectedAt,
             MaterialDescription = materialDescription };
+        var sourceCodes = await SampleSourceLotCodes.ReadAsync(db, companyId.Value, [sample.SourceLotId], ct);
         var response = new SampleResponse(sample.Id, sample.SourceLotId, code, sealCode,
-            actorId, collectedAt, capturedAt, now, 0, materialDescription);
+            actorId, collectedAt, capturedAt, now, 0, materialDescription, sourceCodes.GetValueOrDefault(sample.SourceLotId));
         var ev = new CaptureBusinessEvent { CompanyId = companyId, ActorId = actorId, EventType = SampleEvent,
             OccurredAt = capturedAt, RecordedAt = now, CorrelationId = request.ClientOperationId,
             Payload = JsonSerializer.Serialize(new { schemaVersion = 1, sampleId = sample.Id, response }) };
@@ -265,9 +266,13 @@ public static class SampleEndpoints
             .Select(x => new SampleSummary(x.Id, x.SourceLotId, x.Code, x.SealCode,
                 x.CollectedBy, x.CollectedAt,
                 db.SampleHandovers.Count(h => h.CompanyId == companyId && h.SampleId == x.Id),
-                x.MaterialDescription))
+                x.MaterialDescription, null))
             .ToListAsync(ct);
-        return Results.Ok(new SampleListResponse(rows.Take(size).ToArray(), page, size, rows.Count > size));
+        var sourceCodes = await SampleSourceLotCodes.ReadAsync(db, companyId.Value,
+            rows.Take(size).Select(x => x.SourceLotId).Distinct().ToArray(), ct);
+        return Results.Ok(new SampleListResponse(rows.Take(size)
+            .Select(x => x with { SourceLotCode = sourceCodes.GetValueOrDefault(x.SourceLotId) }).ToArray(),
+            page, size, rows.Count > size));
     }
 
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal,
@@ -283,9 +288,10 @@ public static class SampleEndpoints
             x.EventType == SampleEvent && EF.Functions.JsonContains(x.Payload, eventFilter), ct);
         if (ev is null) return Problem(500, "SAMPLE_EVENT_MISSING", "The sample history is incomplete.");
         var count = await db.SampleHandovers.CountAsync(x => x.CompanyId == companyId && x.SampleId == id, ct);
+        var sourceCodes = await SampleSourceLotCodes.ReadAsync(db, companyId.Value, [sample.SourceLotId], ct);
         return Results.Ok(new SampleResponse(sample.Id, sample.SourceLotId, sample.Code, sample.SealCode,
             sample.CollectedBy, sample.CollectedAt, ev.OccurredAt, ev.RecordedAt, count,
-            sample.MaterialDescription));
+            sample.MaterialDescription, sourceCodes.GetValueOrDefault(sample.SourceLotId)));
 
     }
     private static async Task<IResult> ListHandoversAsync(Guid id, HttpContext http,

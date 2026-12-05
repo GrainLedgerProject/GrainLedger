@@ -44,7 +44,7 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
         count.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)pattern ?? DBNull.Value });
         var totalCount = Convert.ToInt32(await count.ExecuteScalarAsync(ct), CultureInfo.InvariantCulture);
         await using var command = new NpgsqlCommand($"""
-            SELECT f.id,f.name,l.id,l.name FROM grainledger.ledger_locations l JOIN grainledger.ledger_facilities f ON f.id=l.facility_id
+            SELECT f.id,f.name,l.id,l.name,l.kind,l.mixed_bulk FROM grainledger.ledger_locations l JOIN grainledger.ledger_facilities f ON f.id=l.facility_id
             WHERE NOT l.is_deleted AND NOT f.is_deleted AND l.kind IN ('STORE','SILO','COMPARTMENT')
               AND (l.owner_id=$1 OR l.owner_id IS NULL AND (l.kind<>'COMPARTMENT' OR l.cleared))
               AND ($2::uuid IS NULL OR f.id=$2)
@@ -63,7 +63,7 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
         {
             while (await reader.ReadAsync(ct))
                 options.Add(new(reader.GetGuid(0), reader.GetGuid(0).ToString("N"), reader.GetString(1),
-                    reader.GetGuid(2), reader.GetString(3)));
+                    reader.GetGuid(2), reader.GetString(3), reader.GetString(4), reader.GetBoolean(5)));
         }
         await transaction.CommitAsync(ct);
         return new ProcurementReceivingOptionsPage(options, totalCount);
@@ -191,7 +191,7 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
         if (ids.Length == 0) return [];
         await using var connection = await OpenAsync(ct);
         await using var command = new NpgsqlCommand(
-            "SELECT source_lot_id,current_stock_lot_id,current_stock_lot_code,location_id,on_hand_kg,available_kg,pool_total_kg,is_mixed_bulk,pool_revision FROM grainledger.ledger_procurement_stock_bulk($1,$2)",
+            "SELECT stock.source_lot_id,stock.current_stock_lot_id,stock.current_stock_lot_code,stock.location_id,stock.on_hand_kg,stock.available_kg,stock.pool_total_kg,stock.is_mixed_bulk,stock.pool_revision,location.name FROM grainledger.ledger_procurement_stock_bulk($1,$2) stock JOIN grainledger.ledger_locations location ON location.id=stock.location_id",
             connection);
         command.Parameters.AddWithValue(companyId);
         command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = ids });
@@ -203,7 +203,7 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
                 reader.GetDecimal(4).ToString("0.######", CultureInfo.InvariantCulture),
                 reader.GetDecimal(5).ToString("0.######", CultureInfo.InvariantCulture),
                 reader.GetDecimal(6).ToString("0.######", CultureInfo.InvariantCulture),
-                reader.GetBoolean(7), reader.IsDBNull(8) ? null : reader.GetInt64(8)));
+                reader.GetBoolean(7), reader.IsDBNull(8) ? null : reader.GetInt64(8), reader.GetString(9)));
         }
         return positions;
     }

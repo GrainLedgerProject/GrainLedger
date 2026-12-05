@@ -141,6 +141,28 @@ public sealed class LedgerListTests(ApiFactory factory) : IClassFixture<ApiFacto
     }
 
     [Fact]
+    public async Task History_search_matches_event_id_without_bypassing_scope_or_filters()
+    {
+        using var s = await CreateAsync(factory);
+        var source = Lots(await s.ReceiptAsync("10"))[0];
+        var history = await GetAsync(s.Operator, $"/api/ledger/history?lotId={source}&kind=RECEIPT");
+        var receipt = Assert.Single(history.GetProperty("items").EnumerateArray());
+        var eventId = Id(receipt);
+
+        foreach (var search in new[] { eventId.ToString(), eventId.ToString()[..8].ToUpperInvariant() })
+        {
+            var found = await GetAsync(s.Operator, $"/api/ledger/history?ownerId={s.OwnerId}&lotId={source}&kind=RECEIPT&search={search}&pageSize=1");
+            AssertPage(found, 1, 1, 1, false);
+            Assert.Equal(eventId, Id(found.GetProperty("items")[0]));
+            Assert.Equal(0, (await GetAsync(s.ForeignCustomer, $"/api/ledger/history?search={search}")).GetProperty("totalCount").GetInt32());
+            Assert.Equal(0, (await GetAsync(s.Operator, $"/api/ledger/history?kind=NO_SUCH_KIND&search={search}")).GetProperty("totalCount").GetInt32());
+        }
+
+        var kindSearch = await GetAsync(s.Operator, $"/api/ledger/history?lotId={source}&search=RECEIPT");
+        Assert.Contains(kindSearch.GetProperty("items").EnumerateArray(), item => Id(item) == eventId);
+    }
+
+    [Fact]
     public async Task Soft_deleted_setup_rows_stay_stored_but_leave_lookups_and_assignments_revoke_scope()
     {
         using var s = await CreateAsync(factory);

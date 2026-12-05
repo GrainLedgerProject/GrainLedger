@@ -117,6 +117,7 @@ public static class LedgerDatabase
                 grainledger."catalog_blend_assessment_policies",
                 grainledger."catalog_residue_policy_setting_versions",
                 grainledger."catalog_residue_rule_versions",
+                grainledger."catalog_residue_rule_retirements",
                 grainledger."ledger_arrival_measurement_sets",
                 grainledger."ledger_arrival_measurements",
                 grainledger."ledger_arrival_operations",
@@ -165,6 +166,7 @@ public static class LedgerDatabase
                             grainledger.ledger_residue_graph(uuid,uuid),grainledger.ledger_residue_history(uuid,uuid,uuid),
                             grainledger.ledger_residue_replay(uuid,uuid,uuid,jsonb),grainledger.ledger_residue_append(uuid,uuid,uuid,jsonb,jsonb),
                             grainledger.catalog_publish_residue_rule(uuid,jsonb),grainledger.catalog_publish_residue_policy_setting(uuid,jsonb),grainledger.capture_publish_residue_group(uuid,jsonb),
+                            grainledger.catalog_retire_residue_rule(uuid,uuid,text),
                             grainledger.catalog_publish_blend_assessment_policy(uuid,jsonb),
                             grainledger.capture_publish_residue_selection(uuid,jsonb),
                             grainledger.ledger_can_read_lot(uuid,uuid),grainledger.ledger_assigned(uuid,uuid),
@@ -172,6 +174,72 @@ public static class LedgerDatabase
              TO {role};
             """, connection, transaction);
         await grant.ExecuteNonQueryAsync(ct);
+        await using var approvalGrants = new NpgsqlCommand("""
+            DO $grants$
+            DECLARE runtime_role text := current_setting('grainledger.runtime_role');
+            BEGIN
+                IF to_regprocedure('grainledger.ledger_export_container_command(uuid,uuid,text,jsonb,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_export_container_command(uuid,uuid,text,jsonb,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_export_container_read(uuid,uuid,text,integer,integer)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_export_container_read(uuid,uuid,text,integer,integer) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_container_targets(uuid,uuid,uuid[])') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_container_targets(uuid,uuid,uuid[]) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_container_action(uuid,text,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_container_action(uuid,text,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_container_trace_graph(uuid,uuid)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_container_trace_graph(uuid,uuid) TO %I', runtime_role);
+                END IF;
+                IF to_regclass('grainledger.exports_blend_plan_decisions') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT, INSERT ON grainledger.exports_blend_plan_decisions TO %I', runtime_role);
+                    EXECUTE format('GRANT SELECT, INSERT, DELETE ON grainledger.exports_active_blend_approvals TO %I', runtime_role);
+                    EXECUTE format('GRANT SELECT ON grainledger.ledger_blend_reservations, grainledger.ledger_blend_reservation_events TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_reserve_approved_blend(uuid,uuid)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_reserve_approved_blend(uuid,uuid) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_container_production(uuid,uuid,text,jsonb,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_container_production(uuid,uuid,text,jsonb,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_residue_job(uuid,uuid,integer,text,uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_residue_job(uuid,uuid,integer,text,uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.exports_residue_job(uuid,uuid,integer,text,uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.exports_residue_job(uuid,uuid,integer,text,uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.exports_residue_freshness_read(uuid,text,uuid,text)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.exports_residue_freshness_read(uuid,text,uuid,text) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_residue_change_claim(uuid,integer,integer)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_residue_change_claim(uuid,integer,integer) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_residue_change_read(uuid,text,uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_residue_change_read(uuid,text,uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_byproduct_variety_policy(uuid,text,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_byproduct_variety_policy(uuid,text,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_closed_order_kg(uuid,uuid)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_closed_order_kg(uuid,uuid) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_business_history(uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_business_history(uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_location_stock(uuid,uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_location_stock(uuid,uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_container_workflow(uuid,uuid,text,jsonb,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_container_workflow(uuid,uuid,text,jsonb,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.ledger_release_revoked_blend(uuid,uuid)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_release_revoked_blend(uuid,uuid) TO %I', runtime_role);
+                END IF;
+            END $grants$;
+            """, connection, transaction);
+        await approvalGrants.ExecuteNonQueryAsync(ct);
         await EnsureRuntimeRoleAsync(connection, transaction, runtimeRole, ct);
         await transaction.CommitAsync(ct);
     }
@@ -228,6 +296,7 @@ public static class LedgerDatabase
               ('catalog_quality_attributes',true,true,true,true),
               ('catalog_residue_policy_setting_versions',true,false,false,false),
               ('catalog_residue_rule_versions',true,false,false,false),
+              ('catalog_residue_rule_retirements',true,false,false,false),
               ('catalog_rice_varieties',true,true,true,true),
               ('exports_blend_plan_drafts',true,true,true,true),
               ('exports_blend_plan_events',true,true,true,true),
@@ -287,6 +356,42 @@ public static class LedgerDatabase
               ('ledger_receiving_threshold_history',false,false,false,false),
               ('ledger_receiving_threshold_overrides',false,false,false,false),
               ('ledger_residue_evaluations',false,false,false,false)
+            ), optional_table(name,can_select,can_insert,can_update,can_delete) AS (VALUES
+              ('ledger_bulk_location_last_lots',false,false,false,false),
+              ('ledger_byproduct_variety_policy_revisions',false,false,false,false),
+              ('ledger_residue_frontier',false,false,false,false),
+              ('ledger_residue_current',false,false,false,false),
+              ('exports_residue_freshness',false,false,false,false),
+              ('ledger_residue_changes',false,false,false,false),
+              ('ledger_residue_change_targets',false,false,false,false),
+              ('ledger_residue_risk_events',false,false,false,false),
+              ('ledger_container_execution',false,false,false,false),
+              ('ledger_container_batches',false,false,false,false),
+              ('ledger_container_output_claims',false,false,false,false),
+              ('ledger_container_scope_reviews',false,false,false,false),
+              ('ledger_container_workflow_requests',false,false,false,false),
+              ('ledger_container_handoffs',false,false,false,false),
+              ('ledger_container_claim_transitions',false,false,false,false),
+              ('ledger_container_documents',false,false,false,false),
+              ('ledger_container_supplements',false,false,false,false),
+              ('ledger_container_notices',false,false,false,false),
+              ('ledger_container_hold_responses',false,false,false,false),
+              ('ledger_container_loads',false,false,false,false),
+              ('ledger_container_load_lines',false,false,false,false),
+              ('ledger_container_load_sources',false,false,false,false),
+              ('ledger_container_source_balances',false,false,false,false),
+              ('ledger_container_holds',false,false,false,false),
+              ('ledger_container_closures',false,false,false,false),
+              ('ledger_container_execution_requests',false,false,false,false),
+              ('ledger_container_execution_events',false,false,false,false),
+              ('ledger_containers',false,false,false,false),
+              ('ledger_container_loading_drafts',false,false,false,false),
+              ('ledger_container_events',false,false,false,false),
+              ('ledger_container_requests',false,false,false,false),
+              ('exports_blend_plan_decisions',true,true,false,false),
+              ('exports_active_blend_approvals',true,true,false,true),
+              ('ledger_blend_reservations',true,false,false,false),
+              ('ledger_blend_reservation_events',true,false,false,false)
             ), expected_function(signature) AS (VALUES
               ('grainledger.ledger_command(uuid,text,jsonb)'),
               ('grainledger.ledger_read(uuid,text,jsonb)'),
@@ -315,6 +420,7 @@ public static class LedgerDatabase
               ('grainledger.ledger_residue_replay(uuid,uuid,uuid,jsonb)'),
               ('grainledger.ledger_residue_append(uuid,uuid,uuid,jsonb,jsonb)'),
               ('grainledger.catalog_publish_residue_rule(uuid,jsonb)'),
+              ('grainledger.catalog_retire_residue_rule(uuid,uuid,text)'),
               ('grainledger.catalog_publish_residue_policy_setting(uuid,jsonb)'),
               ('grainledger.capture_publish_residue_group(uuid,jsonb)'),
               ('grainledger.catalog_publish_blend_assessment_policy(uuid,jsonb)'),
@@ -323,9 +429,33 @@ public static class LedgerDatabase
               ('grainledger.ledger_assigned(uuid,uuid)'),
               ('grainledger.ledger_own(uuid,uuid)'),
               ('grainledger.ledger_role(uuid)')
+            ), optional_function(signature) AS (VALUES ('grainledger.ledger_reserve_approved_blend(uuid,uuid)'),
+              ('grainledger.ledger_byproduct_variety_policy(uuid,text,jsonb)'),
+              ('grainledger.ledger_release_revoked_blend(uuid,uuid)'),
+              ('grainledger.ledger_container_action(uuid,text,jsonb)'),
+              ('grainledger.ledger_export_container_read(uuid,uuid,text,integer,integer)'),
+              ('grainledger.ledger_container_targets(uuid,uuid,uuid[])'),
+              ('grainledger.ledger_container_trace_graph(uuid,uuid)'),
+              ('grainledger.ledger_export_container_command(uuid,uuid,text,jsonb,jsonb)'),
+              ('grainledger.ledger_container_production(uuid,uuid,text,jsonb,jsonb)'),
+              ('grainledger.ledger_container_workflow(uuid,uuid,text,jsonb,jsonb)'),
+              ('grainledger.ledger_residue_change_claim(uuid,integer,integer)'),
+              ('grainledger.ledger_residue_change_read(uuid,text,uuid,jsonb)'),
+              ('grainledger.exports_residue_job(uuid,uuid,integer,text,uuid,jsonb)'),
+              ('grainledger.exports_residue_freshness_read(uuid,text,uuid,text)'),
+              ('grainledger.ledger_residue_job(uuid,uuid,integer,text,uuid,jsonb)'),
+              ('grainledger.ledger_location_stock(uuid,uuid,jsonb)'),
+              ('grainledger.ledger_closed_order_kg(uuid,uuid)'),
+              ('grainledger.ledger_business_history(uuid,jsonb)')
+            ), private_function(signature) AS (VALUES
+              ('grainledger.ledger_bulk_refill_guard(uuid,uuid)'),
+              ('grainledger.ledger_separate_bulk_deferred_guard()'),
+              ('grainledger.ledger_effective_byproduct_variety_policy(uuid,text)'),
+              ('grainledger.ledger_resolve_lot_variety(uuid,text,uuid[])')
             ), expected_sequence(name,can_usage,can_select,can_update) AS (VALUES
               ('identity_audit_events_Id_seq',true,true,false),
-              ('ledger_lot_code_serial',false,false,false)
+              ('ledger_lot_code_serial',false,false,false),
+              ('ledger_residue_change_serial',false,false,false)
             ), app_tables AS (
               SELECT c.oid,c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
               WHERE n.nspname='grainledger' AND c.relkind IN ('r','p','v','m','f')
@@ -352,7 +482,7 @@ public static class LedgerDatabase
              OR NOT coalesce(has_schema_privilege($1,to_regnamespace('grainledger'),'USAGE'),false)
              OR coalesce(has_schema_privilege($1,to_regnamespace('grainledger'),'CREATE'),false)
              OR EXISTS (SELECT 1 FROM expected_table e LEFT JOIN app_tables t ON t.relname=e.name WHERE t.oid IS NULL)
-             OR EXISTS (SELECT 1 FROM app_tables t LEFT JOIN expected_table e ON e.name=t.relname WHERE
+             OR EXISTS (SELECT 1 FROM app_tables t LEFT JOIN (SELECT * FROM expected_table UNION ALL SELECT * FROM optional_table) e ON e.name=t.relname WHERE
                 has_table_privilege($1,t.oid,'SELECT') IS DISTINCT FROM coalesce(e.can_select,false)
                 OR has_table_privilege($1,t.oid,'INSERT') IS DISTINCT FROM coalesce(e.can_insert,false)
                 OR has_table_privilege($1,t.oid,'UPDATE') IS DISTINCT FROM coalesce(e.can_update,false)
@@ -363,7 +493,9 @@ public static class LedgerDatabase
                 OR (NOT coalesce(e.can_update,false) AND has_any_column_privilege($1,t.oid,'UPDATE'))
                 OR has_any_column_privilege($1,t.oid,'REFERENCES'))
              OR EXISTS (SELECT 1 FROM expected_function e WHERE to_regprocedure(e.signature) IS NULL OR NOT has_function_privilege($1,to_regprocedure(e.signature),'EXECUTE'))
-             OR EXISTS (SELECT 1 FROM app_functions f WHERE has_function_privilege($1,f.oid,'EXECUTE') AND NOT EXISTS (SELECT 1 FROM expected_function e WHERE to_regprocedure(e.signature)=f.oid))
+             OR EXISTS (SELECT 1 FROM optional_function e WHERE to_regprocedure(e.signature) IS NOT NULL AND NOT has_function_privilege($1,to_regprocedure(e.signature),'EXECUTE'))
+             OR EXISTS (SELECT 1 FROM private_function e WHERE to_regprocedure(e.signature) IS NOT NULL AND has_function_privilege($1,to_regprocedure(e.signature),'EXECUTE'))
+             OR EXISTS (SELECT 1 FROM app_functions f WHERE has_function_privilege($1,f.oid,'EXECUTE') AND NOT EXISTS (SELECT 1 FROM (SELECT * FROM expected_function UNION ALL SELECT * FROM optional_function) e WHERE to_regprocedure(e.signature)=f.oid))
              OR EXISTS (SELECT 1 FROM expected_sequence e LEFT JOIN app_sequences s ON s.relname=e.name WHERE s.oid IS NULL)
              OR EXISTS (SELECT 1 FROM app_sequences s LEFT JOIN expected_sequence e ON e.name=s.relname WHERE
                 has_sequence_privilege($1,s.oid,'USAGE') IS DISTINCT FROM coalesce(e.can_usage,false)
@@ -375,7 +507,7 @@ public static class LedgerDatabase
                 SELECT 1 FROM reachable_roles reachable
                 WHERE (
                     coalesce(has_schema_privilege(reachable.oid,to_regnamespace('grainledger'),'CREATE'),false)
-                    OR EXISTS (SELECT 1 FROM app_tables t LEFT JOIN expected_table e ON e.name=t.relname WHERE
+                    OR EXISTS (SELECT 1 FROM app_tables t LEFT JOIN (SELECT * FROM expected_table UNION ALL SELECT * FROM optional_table) e ON e.name=t.relname WHERE
                         (NOT coalesce(e.can_select,false) AND (has_table_privilege(reachable.oid,t.oid,'SELECT') OR has_any_column_privilege(reachable.oid,t.oid,'SELECT')))
                         OR (NOT coalesce(e.can_insert,false) AND (has_table_privilege(reachable.oid,t.oid,'INSERT') OR has_any_column_privilege(reachable.oid,t.oid,'INSERT')))
                         OR (NOT coalesce(e.can_update,false) AND (has_table_privilege(reachable.oid,t.oid,'UPDATE') OR has_any_column_privilege(reachable.oid,t.oid,'UPDATE')))
@@ -383,7 +515,7 @@ public static class LedgerDatabase
                         OR has_table_privilege(reachable.oid,t.oid,'TRUNCATE,REFERENCES,TRIGGER')
                         OR has_any_column_privilege(reachable.oid,t.oid,'REFERENCES'))
                     OR EXISTS (SELECT 1 FROM app_functions f WHERE has_function_privilege(reachable.oid,f.oid,'EXECUTE')
-                        AND NOT EXISTS (SELECT 1 FROM expected_function e WHERE to_regprocedure(e.signature)=f.oid))
+                        AND NOT EXISTS (SELECT 1 FROM (SELECT * FROM expected_function UNION ALL SELECT * FROM optional_function) e WHERE to_regprocedure(e.signature)=f.oid))
                     OR EXISTS (SELECT 1 FROM app_sequences s LEFT JOIN expected_sequence e ON e.name=s.relname WHERE
                         (NOT coalesce(e.can_usage,false) AND has_sequence_privilege(reachable.oid,s.oid,'USAGE'))
                         OR (NOT coalesce(e.can_select,false) AND has_sequence_privilege(reachable.oid,s.oid,'SELECT'))
@@ -402,6 +534,10 @@ public static class LedgerModuleRegistration
     {
         services.AddScoped<LedgerService>();
         services.AddScoped<ResidueEvaluationService>();
+        services.AddScoped<ResiduePropagationRunner>();
+        services.AddScoped<GrainLedger.Api.Features.Exports.ExportResiduePropagation>();
+        services.AddScoped<ResidueRiskReadService>();
+        services.AddHostedService<ResiduePropagationWorker>();
         services.AddScoped<ProcurementLedgerPort>();
         services.AddScoped<CommodityLedgerPort>();
         return services;

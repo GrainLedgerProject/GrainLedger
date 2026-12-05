@@ -101,7 +101,7 @@ Ambiguous multi-position residual attribution, mismatched identities, absent pol
 - Independent HOLD/restrictions cannot be cleared by correction. Held original cannot be corrected as a release path; replacement retains applicable HOLD.
 - Evidence bytes, committed source receipt/header/items and postings remain durable and immutable; downloads require current owner/facility scope. Official Capture does not expose arrival observations or receipt corrections.
 
-Exact routes/DTO implementations: [Capture module](../../backend/src/GrainLedger.Modules.Capture), [Catalog module](../../backend/src/GrainLedger.Modules.Catalogs), and [Ledger module](../../backend/src/GrainLedger.Modules.Ledger). See [procurement API](../api/procurement-api.md). Retired `/api/capture-mock/*` routes return 404.
+Exact routes/DTO implementations: [Capture module](../../backend/src/GrainLedger.Api/Features/Capture), [Catalog module](../../backend/src/GrainLedger.Api/Features/Catalogs), and [Ledger module](../../backend/src/GrainLedger.Api/Features/Ledger). See [procurement API](../api/procurement-api.md). Retired `/api/capture-mock/*` routes return 404.
 
 ## 4. Stage matrix — implementation baseline
 
@@ -166,3 +166,44 @@ Backend integration tests require Docker/Testcontainers. Browser test host is te
 | Reprocessing | Undefined repeated stages/actions rejected. | Explicit operation/stage/product/mass-balance rules. |
 
 A blocked lot/action does not block unrelated eligible work. No live-stock pilot may rely on omitting unsupported physical movement from ledger.
+
+
+## Correction of an output location
+
+Migration `20261201000000_CorrectionOutputLocations` permits an evidence-reviewed replacement output to use a different active, non-isolation location in the original facility. The original owner and facility cannot change. Normal startup does not install this migration; shared deployment requires explicit approval.
+
+The operator prepares the replacement with the original inputs and explicit `originalLotId` links for unchanged output products. The manager reconciles every current recorded position of the original outputs, uploads evidence, and reviews the exact replacement version and destination changes. The recorded positions must remain truthful; do not substitute the intended new location in `reconciliation`.
+
+Operator package commit reverses the original postings and records the replacement atomically. It drains the old output lots, credits the replacement lots at the reviewed destinations, and leaves the original input consumed exactly once. Original events, code origins and correction history remain available. Retries cannot duplicate compensation. Existing downstream-use, HOLD, receiving, mixed-bulk, clearance, balance-policy, scope, and stale-version checks still apply.
+
+Example: a 14,000 kg milling input produces 8,400 kg head rice, 1,400 kg broken rice, 1,120 kg bran, 2,800 kg husk and 280 kg declared loss. Correct only the broken-rice destination from the finished store to the broken-rice store. The unchanged products retain their codes through new replacement lot identities. A real movement from a correctly recorded original location uses a transfer instead.
+
+
+### Finished-lot quality confirmation by mill operators
+
+- `POST /api/ledger/planning-quality-observations` requires `blend.quality-evidence.manage`, assigned exclusively to MillOperator. CustomerManager retains assessment policy management and read access to its own observations; ExportStaff retains planning read access.
+- Migration `20261201010000_MillOperatorQualityObservations` replaces the write/read functions without rewriting existing observations or changing runtime function grants. Writes require an assigned active facility, positive stock belonging to the requested owner at that facility, matching evidence and units, review metadata and sequential versions. Operator reads enforce the same facility and lot-owner scope.
+- Standalone frontend: `/mill/quality-observations`, menu “Chất lượng lô thành phẩm”. Select the stock owner independently of the operator's mill organization, then facility, lot and measurement. Customer MRL policy remains at `/compliance/safety-margin`.
+- Apply the migration through the owner deployment process only after explicit shared-database approval. Restart the API and refresh the session after deployment. No shared migration or business-data writes are part of implementation verification.
+
+
+### Proposal display labels and saved-allocation rechecks
+
+- Proposal GET/POST allocation rows and decision reservation lines return `locationName` alongside `locationId`. Names are current display labels, fetched in one owner-scoped query; immutable proposal snapshots, references and fingerprints remain unchanged. Decision names are joined in the existing decision/reservation snapshot query. FE renders names and retains IDs as a tooltip/fallback for older responses.
+- Pending proposal read, approval and execution authorization rebind only server-stored allocation revisions to the current scoped candidate snapshot. They keep the exact lot IDs, location IDs, quantities, mode and compatibility rule, and rerun inventory, whole-kg, variety, HOLD, lineage, demand, residue, MRL, QC and yield checks. Dependency revisions must still match the original evidence. Approval retains its transaction/advisory lock and atomic reservation.
+- Public preview, manual adjustment and proposing a preview still require the original current scope revision. Unrelated transfers or reservations no longer invalidate a saved proposal, while changes affecting its selected stock or evidence continue to block it.
+- No database migration is required. Restart the API after deploying the new build; existing pending proposals can then be rechecked without rewriting or resubmitting them.
+
+
+### F14 finding labels
+
+- Preview responses and proposal assessment projections enrich `RESIDUE_LIMIT` findings with `substanceCode` and `substanceName`, resolved from the existing `reference` UUID. `QUALITY_LIMIT` findings similarly include `attributeCode` and `attributeName`. Both use bulk catalog reads. Unknown references retain the original finding without guessed labels.
+- Enrichment occurs outside persisted preview/proposal snapshots and their fingerprints; checks, thresholds, quantities, evidence and `reference` remain unchanged. Existing saved proposals receive names when read. No migration or data backfill is needed.
+- FE preview cards and proposal detail render these labels with the original finding code as a backward-compatible fallback. The existing preview `substanceNames` dictionary remains available.
+
+
+### Production and loading residue product scope
+
+- Production request, commit and output review, loading, scope review and closure use the same PADDY-derived finished-rice commodity matching as proposal assessment. A complete scoped residue result for HEAD_RICE, BROKEN_RICE or BLENDED_RICE may be assessed against a RICE order; bagging may retain that rice product identity at BAGGED_RICE stage. Raw paddy and unrelated products or commodities are not converted by this rule.
+- Physical commodity IDs, product stages and source-lab evidence remain unchanged. Source coverage, required analytes, units, applicable MRL, safety margin, quality, variety, current evidence revisions, HOLDs, permissions and stock transactions still apply.
+- HTTP regression tests cover native and RICE orders through production, output review, loading and closure, plus current MRL failure, source-lab retest conflict and HOLD rejection without input consumption. No database migration or shared-data update is required.

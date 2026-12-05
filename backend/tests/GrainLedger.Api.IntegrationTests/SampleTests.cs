@@ -13,7 +13,7 @@ namespace GrainLedger.Api.IntegrationTests;
 
 public sealed class SampleTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
-    private async Task<(Guid CompanyId, Guid SourceLotId, HttpClient Client, LedgerScenario Scenario)> SeedSourceAsync(bool foreign = false)
+    private async Task<(Guid CompanyId, Guid SourceLotId, string LotCode, HttpClient Client, LedgerScenario Scenario)> SeedSourceAsync(bool foreign = false)
     {
         var scenario = await LedgerScenario.CreateAsync(factory, policies: false);
         var companyId = foreign ? scenario.ForeignOwnerId : scenario.OwnerId;
@@ -22,7 +22,7 @@ public sealed class SampleTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var receipt = await SendAsync(client, HttpMethod.Post, "/api/procurements",
             scenario.ReceiptBody(Guid.NewGuid(), ["100"], farmerId: source.Farmer, plotSeasonId: source.PlotSeason));
         var sourceLotId = receipt.GetProperty("items")[0].GetProperty("sourceLotId").GetGuid();
-        return (companyId, sourceLotId, client, scenario);
+        return (companyId, sourceLotId, receipt.GetProperty("items")[0].GetProperty("lotCode").GetString()!, client, scenario);
     }
 
     private static object SampleRequest(Guid sourceLotId, Guid entityId, Guid operationId,
@@ -59,6 +59,7 @@ public sealed class SampleTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var sample = (await created.Content.ReadFromJsonAsync<SampleResponse>())!;
         Assert.Null(sample.MaterialDescription);
         Assert.Equal(source.SourceLotId, sample.SourceLotId);
+        Assert.Equal(source.LotCode, sample.SourceLotCode);
         Assert.Equal(0, sample.HandoverCount);
         Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/samples", request)).StatusCode);
 
@@ -70,8 +71,9 @@ public sealed class SampleTests(ApiFactory factory) : IClassFixture<ApiFactory>
             (await client.PostAsJsonAsync($"/api/samples/{sampleId}/handovers", handover)).StatusCode);
         var detail = await client.GetFromJsonAsync<SampleResponse>($"/api/samples/{sampleId}");
         Assert.Equal(1, detail!.HandoverCount);
+        Assert.Equal(source.LotCode, detail.SourceLotCode);
         var list = await client.GetFromJsonAsync<SampleListResponse>($"/api/samples?sourceLotId={source.SourceLotId}");
-        Assert.Contains(list!.Items, x => x.Id == sampleId && x.HandoverCount == 1);
+        Assert.Contains(list!.Items, x => x.Id == sampleId && x.HandoverCount == 1 && x.SourceLotCode == source.LotCode);
         var history = await client.GetFromJsonAsync<SampleHandoverListResponse>($"/api/samples/{sampleId}/handovers");
         Assert.Single(history!.Items);
         Assert.Equal("HANDOVER", history.Items[0].HandoverKind);

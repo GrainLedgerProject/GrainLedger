@@ -21,6 +21,9 @@ public sealed class ProcurementTests(ApiFactory factory) : IClassFixture<ApiFact
         var reference = await GetAsync(s.Purchaser, $"/api/procurement-reference-data?collectionSiteId={s.FacilityId}");
         Assert.Equal(s.CatalogCommodityId, reference.GetProperty("commodity").GetProperty("id").GetGuid());
         Assert.Contains(reference.GetProperty("receivingOptions").EnumerateArray(), x => x.GetProperty("receivingLocationId").GetGuid() == s.LocationId);
+        var storeOption = reference.GetProperty("receivingOptions").EnumerateArray().Single(x => x.GetProperty("receivingLocationId").GetGuid() == s.LocationId);
+        Assert.Equal("STORE", storeOption.GetProperty("receivingLocationKind").GetString());
+        Assert.False(storeOption.GetProperty("receivingLocationMixedBulk").GetBoolean());
         Assert.DoesNotContain(reference.GetProperty("receivingOptions").EnumerateArray(), x => x.GetProperty("receivingLocationId").GetGuid() == s.IsolationLocationId);
         var optionsPage = await GetAsync(s.Purchaser,
             $"/api/procurement-reference-data?collectionSiteId={s.FacilityId}&search=Synthetic&page=1&pageSize=1&sortBy=receivingLocationCode&sortDirection=desc");
@@ -65,6 +68,8 @@ public sealed class ProcurementTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal("600", source.InitialNetMassKg);
         Assert.Equal("590", source.CurrentStock.Single(x => x.LocationId == s.LocationId).OnHandKg);
         Assert.Equal("10", source.CurrentStock.Single(x => x.LocationId == s.SecondLocationId).OnHandKg);
+        Assert.Equal($"Synthetic STORE {s.LocationId:N}", source.CurrentStock.Single(x => x.LocationId == s.LocationId).LocationName);
+        Assert.Equal($"Synthetic STORE {s.SecondLocationId:N}", source.CurrentStock.Single(x => x.LocationId == s.SecondLocationId).LocationName);
         Assert.Equal(600m, source.CurrentStock.Sum(x => decimal.Parse(x.OnHandKg, CultureInfo.InvariantCulture)));
         Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync($"/api/procurements/{id}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync($"/api/source-lots/{source.Id}")).StatusCode);
@@ -73,6 +78,59 @@ public sealed class ProcurementTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Empty(await scope.ServiceProvider.GetRequiredService<ProcurementLedgerPort>().GetCurrentStockAsync(s.ForeignOwnerId, lotId, default));
         var wrongSource = s.ReceiptBody(Guid.NewGuid(), ["1"]);
         await RejectedAsync(s.Accounts["foreignPurchaser"].Client, HttpMethod.Post, "/api/procurements", wrongSource, HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task Receipt_list_returns_each_lines_moisture_for_its_receipt()
+    {
+        using var s = await CreateAsync(factory);
+        var firstId = Guid.NewGuid();
+        var secondId = Guid.NewGuid();
+        var firstLine = Guid.NewGuid();
+        var secondLine = Guid.NewGuid();
+        var thirdLine = Guid.NewGuid();
+        ProcurementLineInput Line(Guid id, int lineNo, string moisture) =>
+            new(id, lineNo, s.PlotSeasonId, "10", "KG", moisture, Guid.NewGuid(), Guid.NewGuid());
+        object Receipt(Guid id, params ProcurementLineInput[] lines) => CaptureCommand(
+            new ProcurementInput(id, s.FarmerId, s.FacilityId, s.LocationId, s.CatalogCommodityId,
+                DateTimeOffset.UtcNow, lines), 2);
+        await SendAsync(s.Purchaser, HttpMethod.Post, "/api/procurements",
+            Receipt(firstId, Line(firstLine, 1, "12.125"), Line(secondLine, 2, "0")));
+        await SendAsync(s.Purchaser, HttpMethod.Post, "/api/procurements",
+            Receipt(secondId, Line(thirdLine, 1, "100")));
+
+        var page = await GetAsync(s.Purchaser, $"/api/procurements?farmerId={s.FarmerId}&pageSize=50");
+        var receipts = page.GetProperty("items").EnumerateArray().ToDictionary(x => x.GetProperty("id").GetGuid());
+        var first = receipts[firstId].GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal(2, first.Length);
+        Assert.Equal(firstLine, first[0].GetProperty("id").GetGuid());
+        Assert.Equal(1, first[0].GetProperty("lineNo").GetInt32());
+        Assert.Equal("12.125", first[0].GetProperty("moisturePercent").GetString());
+        Assert.Equal(secondLine, first[1].GetProperty("id").GetGuid());
+        Assert.Equal(2, first[1].GetProperty("lineNo").GetInt32());
+        Assert.Equal("0", first[1].GetProperty("moisturePercent").GetString());
+        var second = Assert.Single(receipts[secondId].GetProperty("items").EnumerateArray());
+        Assert.Equal(thirdLine, second.GetProperty("id").GetGuid());
+        Assert.Equal(1, second.GetProperty("lineNo").GetInt32());
+        Assert.Equal("100", second.GetProperty("moisturePercent").GetString());
+    }
+
+    [Fact]
+    public async Task Single_lot_bulk_rejects_multiple_receipt_lines_before_registration()
+    {
+        using var s = await CreateAsync(factory);
+        var silo = Guid.NewGuid();
+        await SendAsync(s.Admin, HttpMethod.Post, "/api/ledger/locations",
+            new { id = silo, facilityId = s.FacilityId, name = "Single lot silo", kind = "SILO", mixedBulk = false });
+        var options = await GetAsync(s.Purchaser, $"/api/procurement-reference-data?collectionSiteId={s.FacilityId}");
+        var option = options.GetProperty("receivingOptions").EnumerateArray().Single(x => x.GetProperty("receivingLocationId").GetGuid() == silo);
+        Assert.Equal("SILO", option.GetProperty("receivingLocationKind").GetString());
+        Assert.False(option.GetProperty("receivingLocationMixedBulk").GetBoolean());
+        var id = Guid.NewGuid();
+        using var response = await RawAsync(s.Purchaser, HttpMethod.Post, "/api/procurements", s.ReceiptBody(id, ["10", "8"], silo));
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Contains("Choose separated storage or register one line for this bulk location", await response.Content.ReadAsStringAsync());
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM grainledger.capture_procurements WHERE id=@id", id));
     }
 
     [Fact]

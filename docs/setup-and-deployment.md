@@ -47,6 +47,12 @@ This section provisions a **new, local-only** Compose database. Do not run its r
 
    These example connections are for the new local Compose database only. For an existing database, retain its current connection settings and ask its owner for the intended migration procedure. Runtime role must remain restricted; startup rejects elevated or owner credentials.
 
+### Runtime grants when feature branches share a database
+
+Use a runtime-role configurator that knows every installed public entry point. F12 propagation and the container/history extension must coexist: the approved grant set includes the residue job/read routines and, when installed, `ledger_closed_order_kg(uuid,uuid)` and `ledger_business_history(uuid,jsonb)`.
+
+An older branch can remove another feature's EXECUTE grants when it runs `--configure-runtime-role`, because the command revokes application privileges before rebuilding its allowlist. A branch that does not recognize newer public routines can also reject their existing grants at startup. Compare the exact missing and unexpected signatures with reviewed feature code; do not disable runtime validation, allow arbitrary helpers, or rerun migrations to repair an EXECUTE-only mismatch. Reconfigure through the approved owner procedure using the combined code. Shared-database permission changes still require database-owner approval.
+
 ## Authentication and application configuration
 
 Set only features you intend to use. Key names below correspond to `.env.example`:
@@ -109,9 +115,45 @@ Normal application startup remains separate:
 dotnet run --project backend/src/GrainLedger.Api
 ```
 
+### Runtime grants after branch or deployment changes
+
+PostgreSQL grants persist across machine and API restarts. If startup rejects missing or excess runtime grants, compare the configured login, installed migration history and application version before changing anything. A database upgraded by another teammate can be incompatible with an older feature branch.
+
+When migrations are already installed and only runtime configuration needs repair, the approved migration owner can run this command instead of migrating or seeding:
+
+```bash
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend/src/GrainLedger.Api --no-launch-profile -- --configure-runtime-role
+```
+
+The command requires `ConnectionStrings__GrainLedgerMigration` and `Ledger__RuntimeRole`. Obtain explicit database-owner approval for shared databases. It revokes existing application grants and reapplies the finite list defined by the executing code: **use a branch/build containing every installed feature**, including container entry points when container is deployed. Running it from an older or incomplete branch can remove grants needed by other API instances. Keep normal startup on the restricted runtime connection; do not bypass validation or auto-repair using owner access.
+
+### Physical stock by location
+
+Forward AppDbContext migration `20261126000000_LocationStock` creates `grainledger.ledger_location_stock(uuid,uuid,jsonb)`; `20261127000000_LocationStockVarietyIdentity` adds each lot's catalog variety ID to its response without changing stock. The function revokes PUBLIC access; the matching runtime-role configuration grants the restricted runtime role EXECUTE on this entry function, not direct access to private tables or helpers. Configuration and validation allow the function to be absent before its migration; once installed, validation requires its runtime grant. Migration `Down` is unsupported; plan recovery through an approved backup/restore procedure.
+
+Before applying to a shared database, obtain explicit database-owner approval for both migration and grant changes; confirm target, installed history, compatible builds, backup and recovery. Apply through the approved migration-owner workflow above, then ensure the matching restricted runtime grant is configured before deploying the matching API/web builds. Normal startup neither migrates nor repairs grants. Use a complete current build for any role-configuration command, since it reapplies the finite grant list. No shared-database deployment is implied by this feature.
+
+### Container preparation on the monolith branch
+
+`feat/container` adds forward AppDbContext migration `20261113000000_ContainerPreparation`, embedded `Data/Sql/ContainerPreparation.sql` and the finite runtime grant for `grainledger.ledger_container_action(uuid,text,jsonb)`. The four preparation tables and private helpers remain inaccessible directly to runtime. An absent optional feature migration does not newly block normal startup; its endpoint returns 503. If installed, its entry grant must pass runtime validation. Run the approved migration-owner workflow above only after separate environment approval. Old `20261021`/`20261025` Ledger-context migrations are historical, not an upgrade command for the monolith.
+
+This merge does not migrate/reset shared Supabase, transfer old-schema preparation data or claim the monolith cutover is deployed. Migrating between the old multi-schema database and the new baseline needs a separately reviewed backup/cutover/data-retention procedure. See [completion review](reports/container-completion-review-2026-11-13.md).
+
+### Direct-stock container execution
+
+Forward AppDbContext migration `20261113000100_ContainerExecution` adds private actual loading/source complement/HOLD/closure/request records and the protected planned-container command/read/target routines. Explicit runtime setup grants only these public entries, retaining no direct table/helper writes. It does not migrate legacy preparation into actuals, implement approved blend production or auto-repair startup grants. Apply only through the approved owner migration workflow after environment-specific approval; no shared deployment is asserted. [Execution API](api/container-execution-api.md) and [web guide](guides/container-execution-web-test.md) describe current supported stock and limits.
+
+### Approved container blend production
+
+Forward migration `20261117000000_ContainerProduction` implements one-batch approved production, actual-output review and output reservation for loading. It adds the finite runtime entry `grainledger.ledger_container_production(uuid,uuid,text,jsonb,jsonb)`; private tables/helpers stay denied. It was tested on disposable PostgreSQL, then applied with the single new grant to the configured shared Supabase on 18/11/2026 after explicit user approval; see the [deployment record](reports/container-production-deployment-2026-11-18.md). For other environments follow the [production deployment checklist](guides/container-production-deployment.md), including owner approval, backup and compatible API instances; old code does not understand the new RESERVE events/output authorization. Normal startup does not migrate or seed. See [verification](reports/container-production-implementation-2026-11-18.md).
+
 ### Historical module-era deployment notes
 
 The following migration-specific instructions preserve prior release history only. They describe old per-module schemas/migrations and must not be used as current cutover or deployment instructions. Confirm current database status independently; no reset or deployment is asserted here.
+
+## Container S2 workflow deployment — 18 November 2026
+
+Forward migration `20261118000000_ContainerWorkflow` and the matching API/web build add partial reviews/batches, plan activation/whole-manifest CLOSE, reviewed pool/transfer/bagging handoff, HOLD notices and versioned shipment records. It was verified on disposable PostgreSQL and subsequently applied to the configured shared Supabase after the user's separate explicit S2 approval; see the [deployment record](reports/container-s2-deployment-2026-11-18.md). Existing S1 approval was not reused; no broad ACL rebuild, shared seed or fixture copy was run. Approval for this deployment does not authorize future changes or other environments. Review the [S2 package](guides/container-s2-deployment.md) and obtain explicit approval before this shared migration and the single new EXECUTE grant on `grainledger.ledger_container_workflow(uuid,uuid,text,jsonb,jsonb)`. Do not run seeds, broad runtime-role reconfiguration or owner-credential application startup to enable it. Older writers are incompatible with S2 scope/reservation semantics.
 
 ## Historical mixed-bulk migration and activation
 
@@ -150,6 +192,22 @@ Serve app through HTTPS reverse proxy on one origin. Configure trusted proxy add
 
 Apply the current monolith migrations through an approved migration-owner job before deploying the matching API. Pause Capture and Ledger writes during cutover; inventory pending receipts without lot-code reservations and older processing drafts first. Those records cannot proceed through the new write paths without an explicit remediation plan. Stored records are not rewritten. See [lot-code guide](guides/unified-lot-code-guide.md) and [Capture code guide](guides/companion-capture-codes.md).
 
+### Rice variety segregation cutover
+
+Forward migration `20261125000000_RiceVarietySegregation` and its embedded `Data/Sql/RiceVarietySegregation.sql` cover both Capture and Ledger. Deploy the matching API and web together; do not allow old API instances or clients to continue writing against the new schema. This migration is forward-only: agree on backup/restore recovery, not a code-only downgrade. Implementation does not imply deployment.
+
+Before each environment rollout:
+
+1. Obtain separate explicit database-owner approval for the shared environment before migration, grants, seeds, or data-changing verification. Confirm the target database, installed migration history, compatible API/web builds, deployment window and recovery procedure.
+2. Pause Capture and Ledger writes, including background writers and old instances. Back up the database and ensure the approved restore procedure is available before migration; keep writes paused until the coordinated cutover is complete.
+3. Inventory legacy pending procurements and their receiving destinations. Resolve pending legacy receipts destined for pools without variety IDs and multi-line receipts destined for non-mixed physical compartments through an approved process **before** cutover. If any remain unresolved, do not roll out that environment. Do not automatically reroute receipts or rewrite their snapshots.
+4. Inspect positive balances by physical location, including `SILO`, `COMPARTMENT` and mixed-bulk locations. A non-mixed silo or compartment with multiple positive-balance lots needs an operational plan: after cutover, withdraw or transfer stock to separated storage until the single-lot guard is satisfied; do not backfill stock. Non-mixed `STORE` holds physically separated lots and is not a shared bulk compartment.
+5. Identify legacy Plot Seasons and lots without verified catalog variety IDs. Existing lots become `UNKNOWN`; old text is not evidence for assigning a variety. Do not pool or merge unknown lots. Eligible single-lot drying, milling or bagging retains `UNKNOWN`; use permitted separated or isolation flows where appropriate. Assign an ID to an eligible legacy Plot Season only through the authorized application workflow; it does not rewrite old procurement snapshots or lot identities.
+6. Review previously used physical locations and arrange evidence-backed clearance when required. An emptied location is not automatically cleared: previously used locations with unknown last contents require clearance before refill, and changes of contents may also require it. Use the existing clearance workflow with an empty location, evidence and reason; do not treat setup edits or zero balance as clearance.
+7. Apply the migration through the approved object-owner job and configure only the matching build's finite restricted-runtime grants. Private tables and helpers remain inaccessible directly to runtime; never substitute owner credentials, broad grants or startup auto-repair. Start only matching API/web instances, then resume writes under the approved deployment procedure.
+
+Migration does not automatically rewrite historical receipts, events, postings, quantities, lot codes or procurement snapshots. Existing mixed or unknown stock is not silently converted to a verified single variety.
+
 ### External laboratory workflow
 
 Deploy the API/web changes with Capture migration `20261020000000_ExternalLaboratoryWorkflow` through the approved migration-owner procedure above. It adds sample material/laboratory handover fields, company-scoped original report bytes/result rows, and append-only confirmation guards. Historical sample material remains unknown (`NULL`); old handovers remain `HANDOVER`. It does not rewrite stock, receiving history or HOLDs, and does not install legal limits or assessment policy.
@@ -164,15 +222,17 @@ Original files are stored durably in PostgreSQL, limited to 10 MiB per report, a
 
 ### Residue bounds
 
-Residue bounds deployment requires Catalog migrations `20261022000000_ReviewedResidueRules` and forward-only `20261023000000_CompanyResiduePolicies`, Capture `20261022000000_ReviewedResidueEvidence`, and Ledger `20261022030000_ResidueBounds` in existing module migration order. Check actual installed migration history before applying anything; configured-database inspection on 2026-10-23 found these residue tables already present, but this work did not deploy or migrate features. Apply missing migrations only through explicitly approved migration-owner job. The company-policy migration adds append-only company-scoped rule/settings support and runtime grants; it does not rewrite existing rule payloads or seed/adopt policies. Downgrade is unsupported because company policy history cannot be flattened into global scope; use approved database backup restore if rollback is required. Restart with matching API/web build and reviewed restricted-runtime grant/validation setup. Routine startup must not migrate.
+Whole-flow residue cutover requires forward migration `20261104000000_WholeFlowResidueProfiles`, its embedded SQL resource, and matching API/web versions. Check actual installed migration history and obtain explicit database-owner approval before any shared migration, grants or writes. Back up the database and agree on recovery before cutover. Migration `Down` is unsupported: the old application cannot consume new contracts, so rollback requires an approved backup/restore procedure, not a code-only downgrade. Normal startup does not migrate.
 
-New reviewed system/company rule versions, policy settings, source-group/report-selection payloads and evaluation snapshots are append-only. Include them in backup/restore. Runtime access remains protected: no direct Ledger snapshot writes or private-table reads; Catalog/Capture publication uses narrowly granted protected commands. Existing runtime grants must be refreshed using migration-owner deployment procedure, not owner credentials in normal application startup.
+Migration reuses existing append-only profile, setting, evidence and evaluation storage and replaces protected routines; it does not backfill, combine, delete or convert old approvals. Legacy profile/setting/selection/group records remain stored but are invisible to active readers. Old-engine evaluations remain stored but are absent from new history; detail is not found and replay of their IDs conflicts. Existing laboratory originals and results remain usable after fresh reviewed binding. Include all these records in backup/restore.
 
-No shared database migration, seed, authorization grant or deployment was performed or authorized by this work. Do not treat isolated test data as seed data. Normal use requires explicit reviewed system-profile adoption or company override setting; no default adoption exists. A company override requires full compatible same-Code rule and never falls back when missing/inapplicable. Policy setting/rule versions and provenance are retained.
+Plan fresh reviewed `FLOW` schema-2 profiles with new Codes, explicit company adoption or same-Code company override, and fresh schema-2 source selections/groups. Scientific profile publication and evidence binding require explicit as-received confirmation; identity/transcription confirmation can still succeed without it, but cannot automatically bind residue. Do not infer as-received equivalence from old records. Settings and evidence must cover relevant source and event times. Missing policy or evidence remains `UNRESOLVED`.
 
-Section 15's matrix, combined report confirmation, exact concentration-unit normalization and live preview use existing storage/grants; they add no migration or dependency. A separately approved one-time owner transaction removed exactly 12 verified unreferenced mock rule versions from the configured database on 2026-10-23, retained all three evaluation snapshots and restored immutability guards before commit. This is not standing deletion permission or feature deployment. Cleanup and isolated verification: [section 15](plans/residue-bounds-plan.md#15-substance-matrix-single-action-report-confirmation-and-live-bounds).
+Keep runtime credentials restricted; publication and evaluation use protected commands rather than direct table mutation. Apply any necessary runtime grants only through the approved migration-owner procedure; never give owner credentials to normal application startup. Synthetic examples are not operational policy. Export market `residueBasis` is independently reviewed and must be `AS_RECEIVED` for compatible coverage; unsupported conventions remain incomplete. Residue bounds are not legal PASS, HOLD release or export certification. See [profile field guide](guides/residue-rules-entry-guide.md) and [laboratory API](api/sample-api.md#residue-bounds-for-derived-lots).
 
-Operational numeric use requires actual reviewed interpretation, material/method/residue-definition applicability, source representation, precision and process/fraction factors. `NUMERIC_RELATIVE_UNCERTAINTY` requires an exact nonnegative percent (`10` = 10%), and zero requires explicitly reviewed `RelativeUncertaintyAtZero`; normalized reviewed absolute uncertainty takes priority. Raw nonblank uncertainty without normalized absolute uncertainty remains unresolved. Missing evidence/rules/adoption yields `UNRESOLVED` with null unknown endpoints. Synthetic rules used by isolated tests/browser harness must never be published operationally. Residue bounds are not legal PASS, HOLD release or export certification. Routes, permission matrix and behavior: [residue bounds delivered contracts](plans/residue-bounds-plan.md#9-delivered-residue-bounds-contracts).
+Profile retirement requires forward migration `20261114000000_ResidueProfileRetirement`, its embedded `ResidueProfileRetirement.sql` resource and matching API/web builds. After backup and deployment-owner approval, apply it through the existing migration-owner job and configure restricted runtime grants through the established role procedure before starting the matching API. Normal startup does not migrate or repair grants. Migration rollback is unsupported; plan recovery using an approved backup/restore procedure. No shared database migration, grant change or write is implied by this implementation; check installed migration history and obtain explicit database-owner approval before touching shared Supabase.
+
+The migration adds append-only retirement history and protected retirement commands and guards. Include retirement records in backups. Retirement preserves published versions and saved evaluation snapshots; new evaluations cannot use a retired series or fall back to an older version. See the [retirement API](api/sample-api.md#residue-bounds-for-derived-lots) and [profile field guide](guides/residue-rules-entry-guide.md#retire-a-profile-series).
 
 For isolated Linux tests when Docker bridge/veth creation is unavailable, opt in to a disposable PostgreSQL container using host networking, a distinct port per fixture and `listen_addresses=127.0.0.1`:
 

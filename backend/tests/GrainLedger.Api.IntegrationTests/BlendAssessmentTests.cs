@@ -22,7 +22,7 @@ public sealed class BlendAssessmentTests
         MarketId: Market, CommodityId: Commodity);
     private static ResidueResult Bound(decimal upper) => new(Substance, "COMPLETE", "0",
         upper.ToString(System.Globalization.CultureInfo.InvariantCulture), "mg/kg",
-        "AS_RECEIVED", [], [], [], []);
+        [], [], [], [], "synthetic-profile", Commodity, "BLENDED_RICE", "BLENDED_RICE");
     private static SpecificationLimit QualityLimit => new()
     {
         Id = Guid.NewGuid(), AttributeId = Attribute, AttributeCode = "MOISTURE",
@@ -33,8 +33,31 @@ public sealed class BlendAssessmentTests
     private static BlendQualityObservation Observation => new(Lot, Attribute, 13m, "%",
         Guid.NewGuid(), 1);
 
+    [Theory]
+    [InlineData("0.0099", "0.0095", null)]
+    [InlineData("0.0100", "0.0095", null)]
+    [InlineData("0.0105", "0.0095", "RESIDUE_INPUT_MRL_UNVERIFIED")]
+    [InlineData("0.0105", "0.0101", "RESIDUE_INPUT_MRL_EXCEEDED")]
+    public void Input_screen_uses_the_legal_mrl_before_applying_the_output_margin(string upper, string lower, string? code)
+    {
+        var candidate = new PlanningCandidate(Lot, "HDR-A", Guid.NewGuid(), "Store", Guid.NewGuid(), Commodity,
+            "HEAD_RICE", "HEAD_RICE", 10, 10, "ORDINARY", false, false, null, "revision", 1, true, true, [], []);
+        var snapshot = new PlanningCandidateSnapshot(Guid.NewGuid(), Guid.NewGuid(), 1, 1, "PLANNED", Commodity,
+            9m, DateTimeOffset.UtcNow, "revision", default, null, [candidate]);
+        var physical = Bound(0) with { Lower = lower, Upper = upper, ProductStage = "HEAD_RICE", ProductIdentity = "HEAD_RICE" };
+        var exclusion = BlendInputResidue.Screen(snapshot, [Lot],
+            [new ResidueEvaluationPreview(Lot, Guid.NewGuid(), snapshot.ObservedAt, "test", [physical])], Policy, Mrl);
+        if (code is null) Assert.Empty(exclusion);
+        else
+        {
+            Assert.Equal(code, Assert.Single(exclusion).Code);
+            var assessment = BlendInputResidue.Apply(new BlendAssessmentResult("PASS", 9m, []), exclusion);
+            Assert.NotEqual("PASS", assessment.Status);
+        }
+    }
+
     [Fact]
-    public void MissingPoliciesAndEvidenceFailClosed()
+    public void UT12_missing_policies_and_evidence_fail_closed()
     {
         var result = BlendAssessment.Evaluate("BLEND_INPUT_STOCK", 9m, Allocation,
             null, null, new ApplicableMrlResult("NOT_AVAILABLE", null, null, null,
@@ -46,7 +69,7 @@ public sealed class BlendAssessmentTests
     }
 
     [Fact]
-    public void ExplicitSyntheticRulesCanPassWithoutAssumingDefaultYieldOrMargin()
+    public void UT12_explicit_rules_can_pass_without_default_yield_or_margin()
     {
         var result = BlendAssessment.Evaluate("BLEND_INPUT_STOCK", 9m, Allocation,
             new BlendYieldRule(Guid.NewGuid(), 1, 0.9m, "approved synthetic yield"),
@@ -57,7 +80,34 @@ public sealed class BlendAssessmentTests
     }
 
     [Fact]
-    public void ProvenMrlFailureIsNotHiddenByMissingQualityEvidence()
+    public void UT12_blend_quality_uses_mass_weighted_mean_for_unequal_lots()
+    {
+        var secondLot = Guid.NewGuid();
+        var allocations = new[]
+        {
+            Allocation[0] with { QuantityKg = 6m },
+            new CandidateGroupItem(secondLot, Guid.NewGuid(), 4m, "revision")
+        };
+        var observations = new[]
+        {
+            Observation,
+            Observation with { LotId = secondLot, Value = 15m }
+        };
+        var limit = QualityLimit;
+        limit.MaxValue = 13.8m;
+
+        var result = BlendAssessment.Evaluate("BLEND_INPUT_STOCK", 9m, allocations,
+            new BlendYieldRule(Guid.NewGuid(), 1, 0.9m, "approved synthetic yield"),
+            Policy, Mrl, [Bound(0.008m)], [limit], [QualityRule], observations);
+
+        Assert.Equal("PASS", result.Status);
+        var quality = Assert.Single(result.Findings, finding => finding.Code == "QUALITY_LIMIT");
+        Assert.Equal("13.8", quality.Actual);
+        Assert.Equal("PASS", quality.Status);
+    }
+
+    [Fact]
+    public void UT12_proven_mrl_failure_is_not_hidden_by_missing_quality_evidence()
     {
         var result = BlendAssessment.Evaluate("DIRECT_STOCK", 10m, Allocation,
             null, Policy, Mrl, [Bound(0.0091m)], [QualityLimit], [QualityRule], []);
@@ -67,7 +117,23 @@ public sealed class BlendAssessmentTests
     }
 
     [Fact]
-    public void ConflictingQualityEvidenceCannotBeChosenSilently()
+    public void UT12_residue_bound_must_match_assessment_commodity_and_reviewed_convention()
+    {
+        foreach (var (policy, bound) in new[]
+        {
+            (Policy, Bound(0.001m) with { CommodityId = Guid.NewGuid() }),
+            (Policy with { ResidueBasis = "DRY_WEIGHT" }, Bound(0.001m))
+        })
+        {
+            var result = BlendAssessment.Evaluate("DIRECT_STOCK", 10m, Allocation,
+                null, policy, Mrl, [bound], [], [], []);
+            Assert.Equal("INCOMPLETE", result.Status);
+            Assert.Contains(result.Findings, x => x.Code == "RESIDUE_COVERAGE_INCOMPLETE");
+        }
+    }
+
+    [Fact]
+    public void UT12_conflicting_quality_evidence_cannot_be_chosen_silently()
     {
         var result = BlendAssessment.Evaluate("DIRECT_STOCK", 10m, Allocation,
             null, Policy, Mrl, [Bound(0.001m)], [QualityLimit], [QualityRule],
@@ -77,7 +143,7 @@ public sealed class BlendAssessmentTests
     }
 
     [Fact]
-    public void Direct_lots_do_not_average_away_a_failing_quality_result()
+    public void UT12_direct_lots_do_not_average_away_a_failing_quality_result()
     {
         var second = Guid.NewGuid();
         var allocations = new[] { Allocation[0],
@@ -92,7 +158,7 @@ public sealed class BlendAssessmentTests
     }
 
     [Fact]
-    public void Direct_lots_use_the_highest_residue_upper_bound()
+    public void UT12_direct_lots_use_the_highest_residue_upper_bound()
     {
         var first = new ResidueEvaluationPreview(Guid.NewGuid(), Guid.NewGuid(),
             DateTimeOffset.UtcNow, "synthetic", [Bound(0.001m)]);
@@ -100,5 +166,25 @@ public sealed class BlendAssessmentTests
         var bounds = DirectStockResidueAssessment.ConservativeBounds(
             [first, second], [Substance]);
         Assert.Equal("0.0091", Assert.Single(bounds).Upper);
+    }
+
+    [Fact]
+    public void UT12_direct_lots_with_different_target_metadata_are_incomplete()
+    {
+        var first = new ResidueEvaluationPreview(Guid.NewGuid(), Guid.NewGuid(),
+            DateTimeOffset.UtcNow, "synthetic", [Bound(0.001m)]);
+        foreach (var different in new[]
+        {
+            Bound(0.002m) with { CommodityId = Guid.NewGuid() },
+            Bound(0.002m) with { ProductStage = "HEAD_RICE" },
+            Bound(0.002m) with { ProductIdentity = "HEAD_RICE" }
+        })
+        {
+            var second = first with { LotId = Guid.NewGuid(), Results = [different] };
+            var result = Assert.Single(DirectStockResidueAssessment.ConservativeBounds(
+                [first, second], [Substance]));
+            Assert.Equal("INCOMPLETE", result.Status);
+            Assert.Null(result.Upper);
+        }
     }
 }

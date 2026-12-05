@@ -54,7 +54,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var orderResponse = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "10", unit = "KG" } }
         });
@@ -107,7 +107,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
-    public async Task Blend_preview_uses_policy_output_commodity_and_stays_incomplete_without_yield_and_evidence()
+    public async Task ST14_blend_preview_uses_policy_output_commodity_and_stays_incomplete_without_yield_and_evidence()
     {
         using var scenario = await LedgerScenario.CreateAsync(factory);
         var receipt = await scenario.ReceiptAsync("20");
@@ -133,7 +133,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var orderResponse = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "10", unit = "KG" } }
         });
@@ -205,6 +205,26 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
             .EnumerateArray().ToArray();
         Assert.Equal(20m, selectedBySearch.Sum(x => decimal.Parse(
             x.GetProperty("quantityKg").GetString()!, System.Globalization.CultureInfo.InvariantCulture)));
+
+        var proposalPath = $"/api/blend-plans/{draft.Id}/propose";
+        using var missingReference = await writer.PostAsJsonAsync(proposalPath,
+            new ProposeBlendPlanRequest(Guid.NewGuid(), Guid.Empty));
+        Assert.Equal(HttpStatusCode.BadRequest, missingReference.StatusCode);
+        using var unknownReference = await writer.PostAsJsonAsync(proposalPath,
+            new ProposeBlendPlanRequest(Guid.NewGuid(), Guid.NewGuid()));
+        Assert.Equal(HttpStatusCode.NotFound, unknownReference.StatusCode);
+        using var savedProposal = await writer.GetAsync($"/api/blend-plans/{draft.Id}/proposal");
+        Assert.Equal(HttpStatusCode.NotFound, savedProposal.StatusCode);
+
+        await using var dbScope = factory.Services.CreateAsyncScope();
+        var db = dbScope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.False(await db.BlendPlanProposals.AnyAsync(proposal => proposal.PlanId == draft.Id));
+        foreach (var allocation in selected)
+        {
+            var lot = await scenario.LotAsync(allocation.lotId);
+            Assert.Equal(10m, LedgerScenario.Quantity(lot));
+            Assert.Equal(10m, LedgerScenario.Quantity(lot, "availableKg"));
+        }
     }
 
     [Fact]
@@ -228,7 +248,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "10", unit = "KG" } }
         });
@@ -253,7 +273,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var otherOrderResponse = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = otherCommodity,
-            requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "10", unit = "KG" } }
         });
@@ -365,7 +385,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "20", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "20", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "20", unit = "KG" } }
         });
@@ -420,7 +440,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "10", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "10", unit = "KG" } }
         });
@@ -487,7 +507,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = scenario.CatalogCommodityId,
-            requiredMass = "20", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "20", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "20", unit = "KG" } }
         });
@@ -534,7 +554,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = commodity,
-            requiredMass = "24", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = scenario.RiceVarietyId, requiredMass = "24", unit = "KG", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "24", unit = "KG" } }
         });
@@ -809,7 +829,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = commodity,
-            requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = await OrderTestVarietyAsync(), requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "24", unit = "T" } }
         });
@@ -838,6 +858,90 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Empty(plans!.Items);
     }
 
+    [Fact]
+    public async Task ST15_decision_read_requires_visible_proposal_and_reports_pending_then_rejected()
+    {
+        var (writer, order, _, _) = await EditableOrderAsync();
+        using var client = writer;
+        var container = Assert.Single((await client.GetFromJsonAsync<ExportPage<ExportContainerDto>>(
+            $"/api/export-orders/{order.Id}/containers"))!.Items);
+        using var created = await client.PostAsJsonAsync($"/api/export-containers/{container.Id}/blend-plans/drafts",
+            new CreateBlendPlanDraftRequest(Guid.NewGuid(), order.Version, container.Version, "HEAD_RICE"));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var draft = (await created.Content.ReadFromJsonAsync<BlendPlanDraftDto>())!;
+        var route = $"/api/blend-plans/{draft.Id}/decision";
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(route)).StatusCode);
+
+        // Seed the immutable F14 proposal boundary without running the planner.
+        var proposalId = Guid.NewGuid();
+        var previewId = Guid.NewGuid();
+        await using var owner = new NpgsqlConnection(factory.OwnerConnectionString);
+        await owner.OpenAsync();
+        await using var seed = new NpgsqlCommand("""
+            WITH preview AS (
+                INSERT INTO grainledger.exports_blend_plan_previews
+                    (id, company_id, plan_id, actor_id, request_json, snapshot_json, fingerprint, created_at, expires_at)
+                SELECT $1, company_id, id, created_by, '{}', '{}', repeat('A', 64), now(), now() + interval '1 minute'
+                FROM grainledger.exports_blend_plan_drafts WHERE id = $2
+                RETURNING id, company_id, plan_id, actor_id
+            )
+            INSERT INTO grainledger.exports_blend_plan_proposals
+                (id, company_id, plan_id, preview_id, actor_id, snapshot_json, proposed_at)
+            SELECT $3, company_id, plan_id, id, actor_id, '{}', now() FROM preview
+            """, owner);
+        seed.Parameters.AddWithValue(previewId);
+        seed.Parameters.AddWithValue(draft.Id);
+        seed.Parameters.AddWithValue(proposalId);
+        await seed.ExecuteNonQueryAsync();
+
+        var pending = await client.GetFromJsonAsync<JsonElement>(route);
+        Assert.Equal(proposalId, pending.GetProperty("proposalId").GetGuid());
+        Assert.Equal("PENDING", pending.GetProperty("status").GetString());
+        Assert.Equal(0, pending.GetProperty("decisionVersion").GetInt32());
+        Assert.Equal("0", pending.GetProperty("reservation").GetProperty("remainingKg").GetString());
+
+        var outsiderOrg = await factory.SeedOrganizationAsync(OrganizationKind.Customer);
+        var (outsider, session) = await factory.SeedUserAsync(Roles.ExportStaff, outsiderOrg.Id);
+        using var outsideClient = factory.CreateRealCookieClient(outsider, session);
+        Assert.Equal(HttpStatusCode.NotFound, (await outsideClient.GetAsync(route)).StatusCode);
+
+        await using var tenant = new NpgsqlCommand(
+            "SELECT company_id FROM grainledger.exports_blend_plan_proposals WHERE id = $1", owner);
+        tenant.Parameters.AddWithValue(proposalId);
+        var company = (Guid)(await tenant.ExecuteScalarAsync())!;
+        var (manager, managerSession) = await factory.SeedUserAsync(Roles.CustomerManager, company);
+        using var managerClient = factory.CreateRealCookieClient(manager, managerSession);
+        var csrf = await managerClient.GetFromJsonAsync<JsonElement>("/api/auth/csrf");
+        managerClient.DefaultRequestHeaders.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
+
+        var rejectRoute = $"/api/blend-plans/{draft.Id}/reject";
+        var request = new RejectBlendPlanRequest(Guid.NewGuid(), proposalId, 0, "Fixture reason");
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.PostAsJsonAsync(rejectRoute, request)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await managerClient.PostAsJsonAsync(rejectRoute,
+            request with { ExpectedDecisionVersion = 1 })).StatusCode);
+
+        using var first = await managerClient.PostAsJsonAsync(rejectRoute, request);
+        using var replay = await managerClient.PostAsJsonAsync(rejectRoute, request);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, replay.StatusCode);
+        var firstBody = await first.Content.ReadFromJsonAsync<JsonElement>();
+        var replayBody = await replay.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(JsonElement.DeepEquals(firstBody, replayBody));
+        Assert.Equal(manager.Id, firstBody.GetProperty("actorId").GetGuid());
+        Assert.Equal(HttpStatusCode.Conflict, (await managerClient.PostAsJsonAsync(rejectRoute,
+            request with { Reason = "Changed reason" })).StatusCode);
+
+        var history = await client.GetFromJsonAsync<JsonElement>($"/api/blend-plans/{draft.Id}/history");
+        Assert.Single(history.GetProperty("items").EnumerateArray(),
+            item => item.GetProperty("action").GetString() == "PLAN_REJECTED");
+        var rejected = await client.GetFromJsonAsync<JsonElement>(route);
+        Assert.Equal("REJECTED", rejected.GetProperty("status").GetString());
+        Assert.Equal(1, rejected.GetProperty("decisionVersion").GetInt32());
+        Assert.Equal("Fixture reason", rejected.GetProperty("reason").GetString());
+        Assert.False(rejected.GetProperty("activeApproval").GetBoolean());
+        Assert.Equal("NOT_RESERVED", rejected.GetProperty("reservation").GetProperty("status").GetString());
+    }
+
     private async Task<(long Positions, decimal Mass, long Postings)> StockSnapshotAsync()
     {
         await using var connection = new NpgsqlConnection(factory.OwnerConnectionString);
@@ -864,7 +968,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = commodity,
-            requiredMass = "0.001", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = await OrderTestVarietyAsync(), requiredMass = "0.001", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = "0.000000000001", maxValue = "0.0000001" } },
             containers = new[] { new { targetMass = "0.001", unit = "T" } }
         });
@@ -888,7 +992,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var created = await writer.PostAsJsonAsync("/api/export-orders", new
         {
             operationId = Guid.NewGuid(), marketId = market, commodityId = commodity,
-            requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = await OrderTestVarietyAsync(), requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "24", unit = "T" } }
         });
@@ -915,7 +1019,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
     }
 
     [Fact]
-    public async Task Create_replay_scope_and_allocation_guard_use_real_postgres()
+    public async Task ST13_create_replay_scope_and_allocation_guard_use_real_postgres()
     {
         var company = await factory.SeedOrganizationAsync(OrganizationKind.Customer);
         var otherCompany = await factory.SeedOrganizationAsync(OrganizationKind.Customer);
@@ -947,7 +1051,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var payload = new
         {
             operationId = operation, marketId = market, commodityId = commodity,
-            requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = await OrderTestVarietyAsync(), requiredMass = "48", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "24", unit = "T" }, new { targetMass = "24", unit = "T" } }
         };
@@ -957,9 +1061,21 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Matches(@"^EXP-\d{8}-\d{6,}$", order.Code);
         Assert.Equal("48000", order.RequiredMassKg);
         Assert.Equal("0", order.RemainingMassKg);
+        var initialOrder = await reader.GetFromJsonAsync<ExportOrderDto>($"/api/export-orders/{order.Id}");
+        Assert.NotNull(initialOrder);
+        Assert.Equal(order.Id, initialOrder.Id);
+        Assert.Equal(1, initialOrder.Version);
+        Assert.Equal(1, initialOrder.SpecificationVersion);
         var targets = await writer.GetFromJsonAsync<ExportPage<ExportContainerDto>>($"/api/export-orders/{order.Id}/containers");
         Assert.Equal(2, targets!.TotalCount);
-        Assert.All(targets.Items, x => Assert.Matches(@"^CTN-\d{8}-\d{6,}$", x.InternalCode));
+        Assert.All(targets.Items, target =>
+        {
+            Assert.Matches(@"^CTN-\d{8}-\d{6,}$", target.InternalCode);
+            Assert.Equal(order.Id, target.OrderId);
+            Assert.Equal("24000", target.TargetMassKg);
+            Assert.Equal("PLANNED", target.Status);
+            Assert.Equal(1, target.Version);
+        });
         var replay = await writer.PostAsJsonAsync("/api/export-orders", payload);
         Assert.Equal(HttpStatusCode.Created, replay.StatusCode);
         var replayedOrder = (await replay.Content.ReadFromJsonAsync<ExportOrderDto>())!;
@@ -968,7 +1084,7 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         var changed = new
         {
             operationId = operation, marketId = market, commodityId = commodity,
-            requiredMass = "49", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
+            requiredRiceVarietyId = await OrderTestVarietyAsync(), requiredMass = "49", unit = "T", shippingFrom = "2026-11-10", shippingTo = "2026-11-20",
             limits = new[] { new { attributeId = attribute, minValue = (string?)null, maxValue = "14" } },
             containers = new[] { new { targetMass = "24", unit = "T" } }
         };
@@ -1024,8 +1140,9 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         Assert.Equal(HttpStatusCode.PreconditionFailed, (await writer.SendAsync(stale)).StatusCode);
         using var scope = factory.Services.CreateScope();
         var exports = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        Assert.Equal(1, await exports.Orders.CountAsync(x => x.CompanyId == company.Id));
-        Assert.Equal(2, await exports.Containers.CountAsync(x => x.OrderId == order.Id));
+        var companyOrder = await exports.Orders.SingleAsync(x => x.CompanyId == company.Id);
+        Assert.Equal(order.Id, companyOrder.Id);
+        Assert.Equal(2, await exports.Containers.CountAsync(x => x.OrderId == order.Id && x.CompanyId == company.Id));
         Assert.Equal(2, await exports.Specifications.CountAsync(x => x.OrderId == order.Id));
         Assert.Equal(stockBefore, await StockAsync());
         await using var rewrite = new NpgsqlCommand("""
@@ -1035,6 +1152,19 @@ public sealed class ExportOrderTests(ApiFactory factory) : IClassFixture<ApiFact
         rewrite.Parameters.AddWithValue(order.Id);
         var violation = await Assert.ThrowsAsync<PostgresException>(() => rewrite.ExecuteNonQueryAsync());
         Assert.Equal(PostgresErrorCodes.CheckViolation, violation.SqlState);
+    }
+
+    private async Task<Guid> OrderTestVarietyAsync()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var variety = await db.RiceVarieties.SingleOrDefaultAsync(x => x.Code == "ORDERTESTST25");
+        if (variety is null)
+        {
+            variety = new RiceVariety { Id = Guid.NewGuid(), Code = "ORDERTESTST25", Name = "ST25" };
+            db.RiceVarieties.Add(variety); await db.SaveChangesAsync();
+        }
+        return variety.Id;
     }
 
     private async Task<(Guid Market, Guid Commodity, Guid Attribute)> CatalogAsync()

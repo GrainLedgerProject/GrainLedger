@@ -47,14 +47,14 @@ Kiểm tra role/permission từ trạng thái persisted, đồng thời kiểm t
 - `complete`, `lotCount`, `edgeCount`: `complete=true` chỉ khi toàn bộ tập trong scope đã xử lý thành công.
 - `lots[]`: `id`, `code`, `stage`, `operationId`, `producedKg`, `positions[]`, `restrictions[]`, `contributions[]` hoặc null; thêm `directHold`, `effectiveHold`, `isCurrentPool`, `poolRevision` (revision khi tạo custody lot, có thể null) và `positivePathSourceIds` (null cho Export).
 - `positions[]`: `locationId`, `facilityId`, `quantityKg`, `availableKg` tại snapshot graph. Không lọc bỏ lô có số dư bằng 0.
-- `contributions[]`: `sourceLotId` là **Ledger source-lot UUID**, `quantityKg`, `denominatorKg`, `percentage`. Giữ cả dòng được phân bổ bằng 0.
+- `contributions[]`: `sourceLotId` là **Ledger source-lot UUID**, `sourceLotCode` là mã lô nguồn đã ghi hoặc null nếu không có, `quantityKg`, `denominatorKg`, `percentage`. Giữ cả dòng được phân bổ bằng 0.
 - `edges[]`: `relationType` (`PROCESSING`/`CUSTODY`), `relationId` (operation/event UUID), nullable `operationId`, nullable `eventId`, `basis` (`RESOLVED_INPUTS`/`RECORDED_CONTENT`/`CUSTODY_ALLOCATION`), `inputLotId`, `outputLotId`, `inputConsumedKg`, `outputProducedKg`, `inputEventKg`, `sourceAllocations`.
 - Processing quantities là input consumed/output produced của công đoạn, không phải kg attribution trên từng pair. Custody `inputConsumedKg` là mass trên cạnh; `outputProducedKg` là tổng lô được tạo; `inputEventKg` là tổng input ấy qua event (bao gồm nhánh không xuất hiện trong hướng truy hiện tại). Graph dùng `inputEventKg` để không đếm một input split hai lần. Không cộng repeated output amounts qua fan-in.
 - `sourceAllocations[]`: persisted positive `{ sourceLotId, quantityKg }` theo cạnh. Null khi Export hoặc legacy thiếu detail; empty array khác null và không xóa structural zero relationship. `positivePathSourceIds` mang cùng source identity dọc các cạnh có allocation dương từ target, theo hướng query. Không dùng flattened lot composition để chứng minh đường đi, không dùng graph này để suy nồng độ/HOLD mới. Với `PARTIAL_LEGACY`, không có positive path không phải bằng chứng không có nguồn.
 - `custodyEvents[]`: `id`, `action` (`INGRESS`/`WITHDRAW`), `locationId`, `revision`, `occurredAt`, `primaryOutputLotId`. WITHDRAW có thể có aliquot và remainder; remainder không được vẽ thành sấy/xay.
 - `operations[]`: `id`, `kind`, `status`, `occurredAt`, `declaredLossKg`, `varianceKg`.
 - `corrections[]`: `id`, `originalOperationId`, `replacementOperationId`, `status`; chỉ là liên kết kế toán, không tạo cạnh sản xuất đảo.
-- `sources[]`: `lotId`, `status` và `provenance`. Status `RECORDED` có source record/procurement/item, farmer, plot, season, plot-season IDs, rice variety và giá trị/đơn vị/kg kỳ vọng gốc; `LEGACY_SOURCE_UNAVAILABLE` có provenance null.
+- `sources[]`: `lotId`, `lotCode` (mã lô nguồn đã ghi hoặc null nếu không có), `status` và `provenance`. Status `RECORDED` có source record/procurement/item, farmer, plot, season, plot-season IDs, rice variety và giá trị/đơn vị/kg kỳ vọng gốc; `LEGACY_SOURCE_UNAVAILABLE` có provenance null. Mã lô và provenance là hai thông tin độc lập: nguồn legacy vẫn có thể có mã lô.
 
 Khối lượng là decimal string, kg giữ precision của dữ liệu đã ghi. `producedKg` là tổng attribution lúc tạo lô; không cộng qua các tầng để ra tổng tồn/ảnh hưởng. `percentage` được backend làm tròn sáu chữ số để hiển thị; số liệu đối chiếu chính là `quantityKg / denominatorKg`. Không dùng JavaScript float cho khối lượng. Không suy dư lượng hoặc compliance verdict từ tỷ lệ.
 
@@ -70,7 +70,7 @@ Source metadata được Capture cung cấp theo tập từ immutable procuremen
 - Không tự đưa replacement thành hậu duệ vật lý của original; xem `corrections` để hiểu thay thế.
 - Source đang pending arrival chưa có Ledger lot: bị từ chối như một identity chưa khả dụng trong scope. Không tạo stock, không tự cân/nhận hàng.
 
-Graph, positions, restrictions và attribution được đọc theo tập trong một câu SQL ở READ COMMITTED. Audit cùng transaction với graph và source enrichment; enrichment lỗi thì không commit success audit. Không dùng global stock-write lock hoặc response cache. Kết quả không phải snapshot ổn định qua nhiều lần chạy; cần chạy lại khi stock/evidence thay đổi.
+Graph, positions, restrictions, attribution và actual container loading được đọc theo tập trong transaction REPEATABLE READ; authority được kiểm tra lại bằng connection mới trước khi commit. Audit cùng transaction với graph và source enrichment; enrichment lỗi thì không commit success audit. Không dùng global stock-write lock hoặc response cache. Kết quả không phải snapshot ổn định qua nhiều lần chạy; cần chạy lại khi stock/evidence thay đổi.
 
 ## Lỗi và giới hạn
 
@@ -91,7 +91,7 @@ Sau **Run trace**, chọn **Table** hoặc **Flowchart** tại phần Trace resu
 - Chọn một node lô để xem stock/restrictions và phần source composition được API cho phép. Export Staff vẫn không có source composition.
 - Mỗi công đoạn chỉ có một node dùng chung cho các nhánh vào/ra. Quan hệ chỉ hiển thị trong phạm vi trace được trả; một công đoạn có thể còn inputs/outputs khác nằm ngoài hướng truy hiện tại. Các kg input/output xem trong **Operation quantities and exact relationships**, giữ nguyên decimal string, không cộng lặp các cặp input–output.
 - Correction references vẫn tách riêng, không dựng cạnh vật liệu ngược hay cạnh tự động original → replacement. Bản CORRECTED trong History giữ đúng status trên node công đoạn.
-- Để giữ thao tác tương tác gọn, Flowchart hỗ trợ tối đa **250 node lô/công đoạn/sự kiện kho và 500 quan hệ API**. Quá giới hạn thì thông báo rõ và cho **Show table**; không vẽ một phần rồi coi là đầy đủ. Giới hạn API 5.000 lô/20.000 cạnh vẫn giữ nguyên.
+- Để giữ thao tác tương tác gọn, Flowchart hỗ trợ tối đa **250 node lô/công đoạn/sự kiện kho/container và 500 quan hệ API hoặc 500 connections được vẽ (áp dụng cả loading)**. Quá giới hạn thì thông báo rõ và cho **Show table**; không vẽ một phần rồi coi là đầy đủ. Giới hạn API 5.000 lô/20.000 cạnh vẫn giữ nguyên.
 - Table hiện xếp lô bắt đầu trước, sau đó theo từng tầng truy xuất và mã lô trong cùng nhánh. Thứ tự hiển thị không còn phụ thuộc UUID và không thay đổi dữ liệu API.
 
 Flowchart được vẽ bằng HTML/SVG với React đang có; không thêm dependency, không cần migration mới và không thay đổi authorization/accounting backend.
@@ -167,3 +167,23 @@ Trên web, confirmed result có **Trace forward from result**. Chỉ chuẩn b�
 Panel **Residue evidence — selected lot** chỉ cho actor có `residue.evaluate` (không Admin). Bấm **View residue bounds for selected lot** mới mount component hiện có: live preview/history đọc riêng, không tải toàn graph; đổi node đóng panel. Table/Flowchart không chạy lại trace. Lock snapshot là thao tác ghi tường minh của residue module; không tự HOLD/release, không xem accounting shares là nồng độ.
 
 Forward migration `20261024000000_TraceEntryPoints` thêm selector và private metadata helper, thay trace routine bằng bản additive v2; không rewrite stock/history. Approved migration workflow cấu hình EXECUTE cho `ledger.trace_starts(uuid,text,text,uuid,uuid,integer,integer)` cùng trace routine hiện có. Runtime không được gọi trực tiếp `ledger.trace_lot_metadata(uuid,uuid[])`, không grant PUBLIC. Startup xác minh cả entry/helper ACL; nếu thiếu thì dừng với lỗi deployment rõ, không tự sửa quyền hoặc đổi sang owner connection. Đã áp dụng migration/grants mới lên shared DB theo yêu cầu sửa lỗi tiếp theo của người dùng; xem plan mục 13.3.
+
+
+## Container nodes và backward từ container
+
+Migration `20261118010000_ContainerTracingFlowchart` mở rộng contract đọc, không thay đổi stock hoặc history. Cần áp dụng migration và cấp riêng EXECUTE cho `grainledger.ledger_container_trace_graph(uuid,uuid)` trước khi nghiệm thu shared runtime; normal startup không tự cài đặt.
+
+- Lot trace giữ `targetLotId`, schemaVersion 2 và route cũ; thêm `root: { type: "lot", id }`.
+- Forward thêm `loadingEdges[]`: `lotId`, `containerId`, `quantityKg` (decimal string), `basis: ACTUAL_LOADING`, `lines[]` chứa `lineId`, `loadId`, `locationId`, `proposalId`, `loadedAt`, `quantityKg`. Chỉ từ actual committed load lines, giữ source-positive filtering cho source root. Không gửi source allocations cho Export.
+- Mỗi container trong `actualContainers` là một node trên graph; cạnh lot → container gom exact kg theo lot/container. Nhiều lần load vẫn giữ từng line reference và proposal gốc. Tài khoản có `export-orders.read` có thể mở chi tiết container từ node.
+- `linkedLoadedKg` chỉ là loading của các lots trên đường trace, có thể là một phần manifest; không phải số kg riêng của source đang trace. `sourceLoadedKg` trả kg quy thuộc trực tiếp từ các dòng phân bổ đã lưu nếu bắt đầu ở lô nguồn và người gọi có quyền đọc thành phần nguồn. `held` là HOLD của container, còn `restricted` xét hạn chế của các lô đã nạp trong toàn manifest.
+- `affectedPlans[]` liệt kê phương án đã lưu có lựa chọn hoặc reservation trên đường truy vết, gồm phiên bản, quyết định, container và cờ phê duyệt còn hiệu lực. Phương án xuất hiện trước khi nạp hàng và có basis `SAVED_PLANNING`.
+- Backward bắt đầu từ lot không có downstream container. Bộ chọn starting lot không thêm chế độ container.
+- CM ở trang container dùng **Trace container sources** → Table/Flowchart. Endpoint cũ `POST /api/export-containers/{id}/execution/trace` trả thêm `graph` với `root: { type: "container", id }`, không có `targetLotId`; graph hợp nhất ancestry tất cả actual-loaded lots bằng một bulk traversal, không gọi/audit từng lot.
+- Container graph giữ `sourceContributionsVisible`, historical `lots/edges/operations/custodyEvents/corrections/sources` và chỉ một `actualContainers` header của container đang mở. Loading lines có thêm `sourceContributions` chính xác đã lưu. Source totals ở response ngoài cùng là actual kg của container; lot contributions trong graph vẫn là historical whole-lot composition. `plotContributions[]` gom kg thực nạp theo thửa, lấy tổng kg container làm mẫu số. Dòng có nguồn thiếu provenance được báo riêng và không gán thửa suy đoán.
+- `sourceContributions[]` ở response container và trong `graph.loadingEdges[].lines[]` có `sourceLotCode` tương ứng; các mã dùng cùng snapshot và owner của trace, không tạo mã từ UUID.
+- Container chưa load: node riêng, nguồn rỗng, `NO_ACTUAL_LOADING`, complete false. Thiếu provenance hoặc thiếu source ancestor trả findings/incomplete, không tự tạo lineage.
+- Table giữ đủ lots/relationships/loading refs, phân trang cục bộ; Flowchart vượt limit không cắt graph và chuyển sang Table. Table/Flowchart/zoom/focus không gửi thêm trace hoặc audit.
+- Export không được gọi backward endpoint hoặc SQL graph đọc nguồn; CM own company/Administrator giữ scope hiện tại. Graph và provenance nằm cùng snapshot, fresh authority recheck trước commit. Mỗi lần trace container ghi một audit `TRACEBACK` có ID trùng `traceId` ở response và graph. Lỗi khi đọc graph hoặc provenance rollback audit.
+
+Hướng dẫn nghiệm thu: [container tracing web test](../guides/container-tracing-flowchart-web-test.md). Đã áp dụng migration và nghiệm thu luồng web chính sau phê duyệt; xem [deployment/web report](../reports/container-tracing-deployment-2026-11-18.md) và giới hạn quyền/fixtures ghi tại đó.

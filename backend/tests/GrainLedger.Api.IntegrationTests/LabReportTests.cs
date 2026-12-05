@@ -50,6 +50,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         Assert.Equal("PENDING_REVIEW", revised.GetProperty("status").GetString());
         Assert.Equal("Correct laboratory", revised.GetProperty("laboratoryName").GetString());
         Assert.Equal("Correct number", revised.GetProperty("reportNumber").GetString());
+        Assert.Equal(JsonValueKind.Null, revised.GetProperty("replacementReportNumber").ValueKind);
         Assert.Equal("2026-10-18", revised.GetProperty("issuedOn").GetString());
         Assert.Equal("Corrected conclusion", revised.GetProperty("laboratoryConclusion").GetString());
         Assert.Equal("Printed standard", revised.GetProperty("statedStandard").GetString());
@@ -65,6 +66,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         var retired = await GetAsync(s.Customer, $"/api/lab-reports/{id}");
         Assert.Equal("SUPERSEDED", retired.GetProperty("status").GetString());
         Assert.Equal(replacement, retired.GetProperty("replacementReportId").GetGuid());
+        Assert.Equal("Correct number", retired.GetProperty("replacementReportNumber").GetString());
         AssertOriginalFacts(before, retired);
         await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/residue-review/preview",
             new { companyId = s.OwnerId, rows = Array.Empty<object>() }, HttpStatusCode.Conflict);
@@ -76,6 +78,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         await ExpectCodeAsync(s.Customer, HttpMethod.Put, $"/api/lab-reports/{id}", EditRequest(request), "LAB_REPORT_RETIRED");
         await ExpectCodeAsync(s.Customer, HttpMethod.Delete, $"/api/lab-reports/{id}", DeleteRequest(), "LAB_REPORT_RETIRED");
         await ExpectAsync(s.Customer, HttpMethod.Delete, $"/api/lab-reports/{replacement}", DeleteRequest(), HttpStatusCode.NoContent);
+        Assert.Equal("Correct number", (await GetAsync(s.Customer, $"/api/lab-reports/{id}")).GetProperty("replacementReportNumber").GetString());
         var replay = await SendAsync(s.Customer, HttpMethod.Put, $"/api/lab-reports/{id}", edit);
         Assert.Equal(revised.GetRawText(), replay.GetRawText());
         var changed = edit.DeepClone().AsObject();
@@ -154,6 +157,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         var deleted = await GetAsync(s.Customer, $"/api/lab-reports/{id}");
         Assert.Equal("DELETED", deleted.GetProperty("status").GetString());
         Assert.Equal(JsonValueKind.Null, deleted.GetProperty("replacementReportId").ValueKind);
+        Assert.Equal(JsonValueKind.Null, deleted.GetProperty("replacementReportNumber").ValueKind);
         AssertOriginalFacts(before, deleted);
         await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/residue-review/preview",
             new { companyId = s.OwnerId, rows = Array.Empty<object>() }, HttpStatusCode.Conflict);
@@ -345,7 +349,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
     {
         foreach (var property in original.EnumerateObject())
         {
-            if (property.Name is "status" or "replacementReportId") continue;
+            if (property.Name is "status" or "replacementReportId" or "replacementReportNumber") continue;
             if (allowConfirmation && property.Name is "confirmedBy" or "confirmedAt" or "resultSets" or "assessmentStatus" or "assessmentReasons") continue;
             Assert.Equal(property.Value.GetRawText(), current.GetProperty(property.Name).GetRawText());
         }
@@ -588,6 +592,8 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         var id = EntityId(request);
         await ExpectAsync(s.Customer, HttpMethod.Post, "/api/lab-reports", request, HttpStatusCode.Created);
         var before = await GetAsync(s.Customer, $"/api/lab-reports/{id}");
+        Assert.All(before.GetProperty("resultSets").EnumerateArray(),
+            set => Assert.Equal(JsonValueKind.Null, set.GetProperty("sourceLotCode").ValueKind));
         Assert.Equal("PENDING_REVIEW", before.GetProperty("status").GetString());
         await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/confirm", ConfirmRequest(before, first, second), HttpStatusCode.OK);
         var confirmed = await GetAsync(s.Customer, $"/api/lab-reports/{id}");
@@ -598,6 +604,11 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         var secondSet = sets.Single(x => x.GetProperty("confirmedSampleId").GetGuid() == second.Id);
         Assert.Equal(first.SourceLotId, firstSet.GetProperty("sourceLotId").GetGuid());
         Assert.Equal(second.SourceLotId, secondSet.GetProperty("sourceLotId").GetGuid());
+        Assert.Equal(first.Receipt.GetProperty("items")[0].GetProperty("lotCode").GetString(), firstSet.GetProperty("sourceLotCode").GetString());
+        Assert.Equal(second.Receipt.GetProperty("items")[0].GetProperty("lotCode").GetString(), secondSet.GetProperty("sourceLotCode").GetString());
+        var listed = await GetAsync(s.Customer, $"/api/lab-reports?sourceLotId={first.SourceLotId}");
+        var listedReport = listed.GetProperty("items").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == id);
+        Assert.Equal(firstSet.GetProperty("sourceLotCode").GetString(), listedReport.GetProperty("resultSets")[0].GetProperty("sourceLotCode").GetString());
         var rows = firstSet.GetProperty("results").EnumerateArray().ToArray();
         Assert.Equal(300, rows.Length);
         for (var i = 0; i < rows.Length; i++)
@@ -657,6 +668,9 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         var alteredConfirmation = confirmation.DeepClone().AsObject();
         alteredConfirmation["payload"]!["matches"]![0]!["evidenceRef"] = "Changed evidence";
         await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/confirm", alteredConfirmation, HttpStatusCode.Conflict);
+        var changedConvention = confirmation.DeepClone().AsObject();
+        changedConvention["payload"]!["asReceivedConfirmed"] = false;
+        await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/confirm", changedConvention, HttpStatusCode.Conflict);
         await ExpectAsync(s.Customer, HttpMethod.Post, $"/api/lab-reports/{id}/confirm", ConfirmRequest(detail, sample), HttpStatusCode.Conflict);
         var list = await GetAsync(s.Customer, $"/api/lab-reports?sampleId={sample.Id}");
         Assert.Single(list.GetProperty("items").EnumerateArray());
@@ -781,7 +795,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
 
     internal static JsonObject ConfirmRequest(JsonElement report, params SampleIdentity[] samples) => Envelope(new
     {
-        identityChecked = true, transcriptionChecked = true,
+        identityChecked = true, transcriptionChecked = true, asReceivedConfirmed = true,
         matches = report.GetProperty("resultSets").EnumerateArray().Select((set, index) => new
         {
             resultSetId = set.GetProperty("id").GetGuid(), sampleId = samples[index].Id, identityBasis = "SAMPLE_CODE", evidenceRef = (string?)null

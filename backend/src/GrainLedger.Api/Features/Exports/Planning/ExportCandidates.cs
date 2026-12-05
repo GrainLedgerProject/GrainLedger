@@ -14,11 +14,13 @@ internal sealed record PlanningCandidate(Guid LotId, string LotCode, Guid Locati
     Guid LedgerCommodityId, Guid CatalogCommodityId, string Stage, string ProductIdentity, decimal OnHandKg, decimal AvailableKg, string StockKind,
     bool IsCurrentPool, bool CustodyDerived, string? PoolRevision, string CandidateRevision,
     int SourceCount, bool LineageComplete, bool InventoryEligible, string[] Restrictions, string[] Reasons,
-    string? CatalogCommodityCode = null)
+    string? CatalogCommodityCode = null, Guid? RiceVarietyId = null, string? RiceVariety = null, string VarietyStatus = "UNKNOWN")
 {
-    public object ToResponse(string productCompatibility = "NOT_EVALUATED") => new
+    public object ToResponse(string productCompatibility = "NOT_EVALUATED", string? varietyExclusion = null) => new
     {
         lotId = LotId, lotCode = LotCode, locationId = LocationId, locationName = LocationName,
+        riceVarietyId = RiceVarietyId, riceVariety = RiceVariety, varietyStatus = VarietyStatus,
+        varietyCompatible = varietyExclusion is null, varietyExclusion,
         catalogCommodityId = CatalogCommodityId, stage = Stage, productIdentity = ProductIdentity, onHandKg = ExportRules.Text(OnHandKg),
         availableKg = ExportRules.Text(AvailableKg), stockKind = StockKind, isCurrentPool = IsCurrentPool,
         custodyDerived = CustodyDerived, poolRevision = PoolRevision, candidateRevision = CandidateRevision,
@@ -31,7 +33,8 @@ internal sealed record PlanningCandidate(Guid LotId, string LotCode, Guid Locati
 internal sealed record PlanningCandidateSnapshot(Guid ContainerId, Guid FacilityId, int OrderVersion,
     int ContainerVersion, string ContainerStatus, Guid CatalogCommodityId, decimal TargetMassKg, DateTimeOffset ObservedAt,
     string ScopeRevision, JsonElement Ledger, JsonElement? Compatibilities,
-    IReadOnlyList<PlanningCandidate> Candidates, string? OrderCommodityCode = null);
+    IReadOnlyList<PlanningCandidate> Candidates, string? OrderCommodityCode = null,
+    IReadOnlyDictionary<Guid, string>? CommodityCodes = null, Guid? RequiredRiceVarietyId = null, string? RequiredRiceVarietyName = null);
 
 internal sealed class CandidateDemandChangedException : Exception;
 
@@ -78,7 +81,7 @@ public static partial class ExportModule
         if (string.IsNullOrWhiteSpace(target))
             return Problem(409, "PLAN_TARGET_MISSING", "Create a draft with a target product.");
         var planRevision = PlanScopeRevision(snapshot, plan, target);
-        var group = CandidateGroupValidator.Validate(snapshot with { ScopeRevision = planRevision }, selected, target,
+        var group = CandidateGroupValidator.Validate(snapshot with { ScopeRevision = planRevision, TargetMassKg = plan.TargetMassKg }, selected, target,
             request.Mode, request.ScopeRevision, request.CompatibilityPolicyId);
         if (group.Findings.Contains("CANDIDATE_SNAPSHOT_STALE"))
             return Problem(409, "CANDIDATE_SNAPSHOT_STALE", "Candidate inventory or blend policy changed. Reload candidates.");
@@ -98,7 +101,7 @@ public static partial class ExportModule
         var residueSelection = await residue.PreviewSelectionAsync(
             selected.GroupBy(x => x.LotId).Select(x => new HypotheticalBlendInput(
                 x.Key, ExportRules.Text(x.Sum(y => y.QuantityKg)))).ToArray(),
-            outputLedgerCommodityId, request.SubstanceIds, ct);
+            outputLedgerCommodityId, request.SubstanceIds, ct, requireSourceLab: true);
         PlanningYieldRule? publishedYield = null;
         if (request.Mode == "BLEND_INPUT_STOCK" && request.CompatibilityPolicyId is { } yieldCompatibility)
         {
@@ -107,7 +110,7 @@ public static partial class ExportModule
             catch (LedgerException ex) when (ex.StatusCode == 503) { /* Unapplied optional policy schema. */ }
         }
         if (publishedYield is not null)
-            group = CandidateGroupValidator.Validate(snapshot with { ScopeRevision = planRevision },
+            group = CandidateGroupValidator.Validate(snapshot with { ScopeRevision = planRevision, TargetMassKg = plan.TargetMassKg },
                 selected, target, request.Mode, request.ScopeRevision,
                 request.CompatibilityPolicyId, outputYieldPolicyAvailable: true);
         var previews = residueSelection.Inputs;
@@ -153,9 +156,17 @@ public static partial class ExportModule
                 CultureInfo.InvariantCulture), publishedYield.EvidenceId.ToString());
         // Confirmed per-lot quality observations remain unavailable. Even
         // published yield and coverage policies cannot authorize PASS alone.
+        var assessmentBounds = request.Mode == "DIRECT_STOCK" && assessmentRule is not null
+            ? DirectStockResidueAssessment.ConservativeBounds(previews, assessmentRule.RequiredSubstances)
+            : hypothetical?.Results;
         var assessment = BlendAssessment.Evaluate(request.Mode, plan.TargetMassKg, selected,
-            yieldRule, assessmentRule, mrl, hypothetical?.Results, specification, qualityRules, []);
-        return Results.Ok(new { status = group.Status, group.Findings,
+            yieldRule, assessmentRule, mrl, assessmentBounds, specification, qualityRules, [],
+            ExportProductMatch.AssessmentResidueScope(snapshot, target, selected, request.CompatibilityPolicyId));
+        var inputResidueExclusions = request.Mode == "BLEND_INPUT_STOCK"
+            ? BlendInputResidue.Screen(snapshot, selected.Select(x => x.LotId).Distinct().ToArray(), previews, assessmentRule, mrl)
+            : [];
+        assessment = BlendInputResidue.Apply(assessment, inputResidueExclusions);
+        return Results.Ok(new { status = group.Status, group.Findings, inputResidueExclusions,
             inputMassKg = ExportRules.Text(group.InputMassKg), scopeRevision = planRevision,
             residueSnapshotAt = residueSelection.SnapshotAt, residue = previews,
             evidenceStatus = unresolved.Length == 0 ? "INPUT_BOUNDS_AVAILABLE" : "INCOMPLETE",
@@ -192,16 +203,16 @@ public static partial class ExportModule
     // Ledger compatibility is an exact set rule for a physical BLENDING operation.
     // One candidate can only be a possible input; approval requires the full set.
     private static string ProductCompatibility(PlanningCandidate candidate, string target,
-        Guid outputCatalogCommodityId, string? outputCommodityCode, JsonElement policies)
+        PlanningCandidateSnapshot snapshot)
     {
-        if (ExportProductMatch.IsDirect(candidate, target, outputCatalogCommodityId, outputCommodityCode))
+        if (ExportProductMatch.IsDirect(candidate, target, snapshot.CatalogCommodityId, snapshot.OrderCommodityCode))
             return "DIRECT_MATCH";
         if (target != "BLENDED_RICE" || candidate.Stage is not ("HEAD_RICE" or "BROKEN_RICE" or "BLENDED_RICE"))
             return "PRODUCT_MISMATCH";
         var key = candidate.LedgerCommodityId.ToString() + ":" + candidate.ProductIdentity;
-        return policies.EnumerateArray().Any(policy =>
-            policy.GetProperty("outputCatalogCommodityId").ValueKind == JsonValueKind.String &&
-            policy.GetProperty("outputCatalogCommodityId").GetGuid() == outputCatalogCommodityId &&
+        return snapshot.Compatibilities!.Value.EnumerateArray().Any(policy =>
+            ExportProductMatch.TryMatchBlendOutput(policy, snapshot.CatalogCommodityId, snapshot.OrderCommodityCode,
+                snapshot.CommodityCodes, out _) &&
             policy.GetProperty("inputProducts").EnumerateArray().Any(input => input.GetString() == key))
             ? "POSSIBLE_BLEND_INPUT" : "BLEND_POLICY_MISSING";
     }
@@ -235,12 +246,14 @@ public static partial class ExportModule
 
     private static async Task<PlanningCandidateSnapshot> CandidateSnapshotAsync(Guid id, Guid company,
         Guid facilityId, AppDbContext db, LedgerService ledger, CancellationToken ct,
-        bool withCompatibility = false)
+        bool withCompatibility = false,
+        IReadOnlyDictionary<(Guid LotId, Guid LocationId), decimal>? ownReservations = null)
     {
         var container = await db.Containers.AsNoTracking()
             .SingleOrDefaultAsync(x => x.Id == id && x.CompanyId == company, ct);
         if (container is null) throw new KeyNotFoundException();
         var order = await db.Orders.AsNoTracking().SingleAsync(x => x.Id == container.OrderId, ct);
+        var specification = await db.Specifications.AsNoTracking().SingleAsync(x => x.OrderId == order.Id && x.VersionNo == order.CurrentSpecificationVersion, ct);
         var orderCommodityCode = await db.Commodities.AsNoTracking()
             .Where(x => x.Id == order.CommodityId).Select(x => x.Code).SingleAsync(ct);
         var (data, compatibilities) = withCompatibility
@@ -255,9 +268,12 @@ public static partial class ExportModule
             currentOrder.CommodityId != order.CommodityId)
             throw new CandidateDemandChangedException();
         var positions = data.GetProperty("positions").EnumerateArray().ToArray();
-        var commodityIds = positions.Select(x => x.GetProperty("catalogCommodityId"))
-            .Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetGuid())
-            .Distinct().ToArray();
+        var compatibilityOutputs = compatibilities?.EnumerateArray()
+            .Select(x => x.GetProperty("outputCatalogCommodityId")) ?? [];
+        var positionCommodityIds = positions.Select(x => x.GetProperty("catalogCommodityId"))
+            .Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetGuid()).ToHashSet();
+        var commodityIds = positionCommodityIds.Concat(compatibilityOutputs
+            .Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetGuid())).Distinct().ToArray();
         var commodityCodes = await db.Commodities.AsNoTracking()
             .Where(x => commodityIds.Contains(x.Id))
             .ToDictionaryAsync(x => x.Id, x => x.Code, ct);
@@ -276,19 +292,33 @@ public static partial class ExportModule
         // Exclude the observation time and pagination from the canonical fingerprint.
         // The Ledger arrays are ordered by stable IDs; the position projection strips
         // the unordered display-only positions array from lot_json.
+        string? AvailableForPlan(JsonElement lot, JsonElement position)
+        {
+            var available = position.GetProperty("availableKg").GetString();
+            if (ownReservations is null || lot.GetProperty("restrictions").GetArrayLength() != 0 ||
+                !ownReservations.TryGetValue((lot.GetProperty("id").GetGuid(),
+                    position.GetProperty("locationId").GetGuid()), out var held))
+                return available;
+            var mass = LedgerMass(position.GetProperty("availableKg")) + held;
+            if (mass > LedgerMass(lot.GetProperty("onHandKg")))
+                throw new CandidateDemandChangedException();
+            return mass.ToString("0.000000", CultureInfo.InvariantCulture);
+        }
+
         var canonicalPositions = positions.Select(p => new
         {
             lotId = p.GetProperty("id").GetGuid(), locationId = p.GetProperty("locationId").GetGuid(),
             onHand = p.GetProperty("onHandKg").GetString(),
-            available = p.GetProperty("positions").EnumerateArray()
-                .FirstOrDefault(x => x.GetProperty("locationId").GetGuid() == p.GetProperty("locationId").GetGuid())
-                .GetProperty("availableKg").GetString(),
+            available = AvailableForPlan(p, p.GetProperty("positions").EnumerateArray()
+                .First(x => x.GetProperty("locationId").GetGuid() == p.GetProperty("locationId").GetGuid())),
             mapping = p.GetProperty("catalogCommodityId"), restrictions = p.GetProperty("restrictions"),
             poolRevision = p.GetProperty("positionPoolRevision"), currentPool = p.GetProperty("isCurrentPoolAtLocation"),
-            cleared = p.GetProperty("locationCleared"), owner = p.GetProperty("locationOwnerId")
+            cleared = p.GetProperty("locationCleared"), owner = p.GetProperty("locationOwnerId"),
+            varietyStatus = p.GetProperty("varietyStatus"), riceVarietyId = p.GetProperty("riceVarietyId")
         }).OrderBy(x => x.lotId).ThenBy(x => x.locationId).ToArray();
-        var state = JsonSerializer.Serialize(new { orderVersion = order.Version, containerVersion = container.Version, order.CommodityId,
-            orderCommodityCode, commodityCodes = commodityCodes.OrderBy(x => x.Key).ToArray(),
+        var state = JsonSerializer.Serialize(new { orderVersion = order.Version, containerVersion = container.Version, order.CommodityId, specification.RequiredRiceVarietyId,
+            orderCommodityCode, commodityCodes = commodityCodes.Where(x => positionCommodityIds.Contains(x.Key))
+                .OrderBy(x => x.Key).ToArray(),
             container.TargetMassKg, facilityId, positions = canonicalPositions,
             nodes = data.GetProperty("nodes"), edges = data.GetProperty("edges"),
             composition = data.GetProperty("composition"), operations = data.GetProperty("operations") });
@@ -303,7 +333,8 @@ public static partial class ExportModule
             if (position.ValueKind == JsonValueKind.Undefined)
                 throw new InvalidOperationException("Ledger candidate position is missing from lot inventory.");
             var onHand = LedgerMass(p.GetProperty("onHandKg"));
-            var available = LedgerMass(position.GetProperty("availableKg"));
+            var available = ownReservations is null ? LedgerMass(position.GetProperty("availableKg"))
+                : decimal.Parse(AvailableForPlan(p, position)!, CultureInfo.InvariantCulture);
             var restrictions = p.GetProperty("restrictions").EnumerateArray().Select(x => x.GetString()!).ToArray();
             var composition = compositions.GetValueOrDefault(lotId, []);
             var ancestry = Ancestors(lotId, byOutput, allNodes);
@@ -350,7 +381,9 @@ public static partial class ExportModule
                 CandidateHash(revision + ":" + lotId + ":" + locationId), composition.Length,
                 lineageComplete, reasons.Count == 0, restrictions, reasons.Distinct().ToArray(),
                 commodityCodes.GetValueOrDefault(p.GetProperty("catalogCommodityId").ValueKind == JsonValueKind.Null
-                    ? Guid.Empty : p.GetProperty("catalogCommodityId").GetGuid())));
+                    ? Guid.Empty : p.GetProperty("catalogCommodityId").GetGuid()),
+                p.GetProperty("riceVarietyId").ValueKind == JsonValueKind.String ? p.GetProperty("riceVarietyId").GetGuid() : null,
+                p.GetProperty("riceVariety").GetString(), p.GetProperty("varietyStatus").GetString() ?? "UNKNOWN"));
         }
         // Use the database clock for point-in-time evidence reads. An API host
         // clock a few milliseconds behind PostgreSQL can otherwise miss a
@@ -359,7 +392,7 @@ public static partial class ExportModule
             "SELECT clock_timestamp() AS \"Value\"").SingleAsync(ct);
         return new PlanningCandidateSnapshot(id, facilityId, order.Version, container.Version, container.Status,
             order.CommodityId, container.TargetMassKg, observedAt, revision, data,
-            compatibilities, candidates, orderCommodityCode);
+            compatibilities, candidates, orderCommodityCode, commodityCodes, specification.RequiredRiceVarietyId, specification.RequiredRiceVarietyName);
     }
 
     private static IResult CandidateFailure(Exception ex) => ex switch
@@ -423,25 +456,21 @@ public static partial class ExportModule
         var expected = http.Request.Query["scopeRevision"].ToString();
         if (expected.Length > 0 && expected != revision)
             return Problem(409, "CANDIDATE_SNAPSHOT_STALE", "Candidate inventory changed. Reload candidates.");
-        var eligible = snapshot.Candidates.Where(x => x.InventoryEligible).ToArray();
+        var eligible = snapshot.Candidates.Where(x => x.InventoryEligible && (plan is null || RiceVarietyEligibility.Reason(snapshot, x, targetProductIdentity!) is null)).ToArray();
         var filtered = bool.TryParse(http.Request.Query["includeExcluded"], out var include) && include
             ? snapshot.Candidates : eligible;
         if (plan is not null && bool.TryParse(http.Request.Query["productMatchOnly"], out var matchOnly) && matchOnly)
-            filtered = filtered.Where(x => ProductCompatibility(x, targetProductIdentity!,
-                snapshot.CatalogCommodityId, snapshot.OrderCommodityCode,
-                snapshot.Compatibilities!.Value) != "PRODUCT_MISMATCH").ToArray();
+            filtered = filtered.Where(x => ProductCompatibility(x, targetProductIdentity!, snapshot) != "PRODUCT_MISMATCH").ToArray();
         var items = filtered.Skip((page - 1) * size).Take(size).Select(x => x.ToResponse(
-            plan is null ? "NOT_EVALUATED" : ProductCompatibility(x, targetProductIdentity!,
-                snapshot.CatalogCommodityId, snapshot.OrderCommodityCode, snapshot.Compatibilities!.Value))).ToArray();
+            plan is null ? "NOT_EVALUATED" : ProductCompatibility(x, targetProductIdentity!, snapshot),
+            plan is null ? null : RiceVarietyEligibility.Reason(snapshot, x, targetProductIdentity!))).ToArray();
         var eligibleMass = eligible.Sum(x => x.AvailableKg);
         var matchingMass = plan is null ? (decimal?)null : eligible
-            .Where(x => ProductCompatibility(x, targetProductIdentity!, snapshot.CatalogCommodityId,
-                snapshot.OrderCommodityCode,
-                snapshot.Compatibilities!.Value) == "DIRECT_MATCH")
+            .Where(x => ProductCompatibility(x, targetProductIdentity!, snapshot) == "DIRECT_MATCH")
             .Sum(x => x.AvailableKg);
         return Results.Ok(new
         {
-            containerId = id, facilityId, planId, targetProductIdentity,
+            containerId = id, facilityId, planId, targetProductIdentity, snapshot.RequiredRiceVarietyId, snapshot.RequiredRiceVarietyName,
             snapshot.OrderVersion, snapshot.ContainerVersion,
             snapshot.CatalogCommodityId, targetMassKg = ExportRules.Text(snapshot.TargetMassKg),
             snapshot.ObservedAt, scopeRevision = revision, scopeComplete = true,

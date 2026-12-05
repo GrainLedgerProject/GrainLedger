@@ -8,6 +8,7 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.18.0" />
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
+    <PackageReference Include="Google.OrTools" Version="9.15.6755" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.13" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
     <PackageReference Include="MailKit" Version="4.18.1" />
@@ -21,9 +22,28 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Data/Sql/MillOperatorQualityObservations.sql" LogicalName="GrainLedger.Data.Sql.MillOperatorQualityObservations.sql" />
     <EmbeddedResource Include="Data/Sql/InitialSchema.sql" LogicalName="GrainLedger.Data.Sql.InitialSchema.sql" />
+    <EmbeddedResource Include="Data/Sql/CorrectionOutputLocations.sql" LogicalName="GrainLedger.Data.Sql.CorrectionOutputLocations.sql" />
     <EmbeddedResource Include="Data/Sql/InitialReferenceData.sql" LogicalName="GrainLedger.Data.Sql.InitialReferenceData.sql" />
     <EmbeddedResource Include="Data/Sql/InitialConstraints.sql" LogicalName="GrainLedger.Data.Sql.InitialConstraints.sql" />
+    <EmbeddedResource Include="Data/Sql/WholeFlowResidueProfiles.sql" LogicalName="GrainLedger.Data.Sql.WholeFlowResidueProfiles.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueProfileRetirement.sql" LogicalName="GrainLedger.Data.Sql.ResidueProfileRetirement.sql" />
+    <EmbeddedResource Include="Data/Sql/BlendApprovalReservation.sql" LogicalName="GrainLedger.Data.Sql.BlendApprovalReservation.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerPreparation.sql" LogicalName="GrainLedger.Data.Sql.ContainerPreparation.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerExecution.sql" LogicalName="GrainLedger.Data.Sql.ContainerExecution.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerProduction.sql" LogicalName="GrainLedger.Data.Sql.ContainerProduction.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerWorkflow.sql" LogicalName="GrainLedger.Data.Sql.ContainerWorkflow.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerTracingFlowchart.sql" LogicalName="GrainLedger.Data.Sql.ContainerTracingFlowchart.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueChanges.sql" LogicalName="GrainLedger.Data.Sql.ResidueChanges.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueChangePublication.sql" LogicalName="GrainLedger.Data.Sql.ResidueChangePublication.sql" />
+    <EmbeddedResource Include="Data/Sql/ResiduePropagation.sql" LogicalName="GrainLedger.Data.Sql.ResiduePropagation.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueExportPropagation.sql" LogicalName="GrainLedger.Data.Sql.ResidueExportPropagation.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueRiskReads.sql" LogicalName="GrainLedger.Data.Sql.ResidueRiskReads.sql" />
+    <EmbeddedResource Include="Data/Sql/ResidueRiskTargetLabels.sql" LogicalName="GrainLedger.Data.Sql.ResidueRiskTargetLabels.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerTraceCompletion.sql" LogicalName="GrainLedger.Data.Sql.ContainerTraceCompletion.sql" />
+    <EmbeddedResource Include="Data/Sql/ContainerTraceCorrections.sql" LogicalName="GrainLedger.Data.Sql.ContainerTraceCorrections.sql" />
+    <EmbeddedResource Include="Data/Sql/RiceVarietySegregation.sql" LogicalName="GrainLedger.Data.Sql.RiceVarietySegregation.sql" />
     <InternalsVisibleTo Include="GrainLedger.Api.IntegrationTests" />
   </ItemGroup>
 </Project>

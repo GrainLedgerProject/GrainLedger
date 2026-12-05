@@ -4,6 +4,7 @@ using GrainLedger.Api.Features.Identity;
 using GrainLedger.Api.Features.Ledger;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -58,11 +59,12 @@ public static partial class ExportModule
             x.CompanyId == scope.Value.Company, ct))
             return Problem(409, "PLAN_ALREADY_PROPOSED", "This draft already has a proposal.");
         var previewRequest = JsonSerializer.Deserialize<PreviewBlendPlanRequest>(preview.RequestJson);
-        if (previewRequest is null)
+        var saved = ReadSavedBlendSelection(preview.SnapshotJson);
+        if (previewRequest is null || saved is null)
             return Problem(409, "PLAN_PREVIEW_INVALID", "Run a new preview before proposing.");
         var recomputed = await ComputeBlendPlanPreviewAsync(id, previewRequest,
             http, access, db, ledger, residue, applicableMrl,
-            assessmentPolicies, clock, false, Permissions.BlendPropose, ct);
+            assessmentPolicies, clock, false, Permissions.BlendPropose, ct, saved.Value.Selection);
         if (recomputed is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
             recomputed is not IValueHttpResult { Value: { } value }) return recomputed;
         using var document = JsonDocument.Parse(JsonSerializer.Serialize(value,
@@ -70,7 +72,7 @@ public static partial class ExportModule
         var data = document.RootElement;
         if (data.GetProperty("outcome").GetString() != "PASS" ||
             data.GetProperty("assessmentStatus").GetString() != "PASS" ||
-            data.GetProperty("snapshotFingerprint").GetString() != preview.Fingerprint)
+            data.GetProperty("dependencyRevision").GetString() != saved.Value.DependencyRevision)
             return Problem(409, "PLAN_PREVIEW_STALE", "Stock, demand, evidence or policy changed. Run a new preview.");
         var plan = await db.BlendPlanDrafts.AsNoTracking().SingleAsync(x => x.Id == id, ct);
         var now = clock.GetUtcNow();
@@ -87,7 +89,7 @@ public static partial class ExportModule
             new { planId = id, proposalId = proposal.Id, previewId = preview.Id }, now);
         await db.SaveChangesAsync(ct);
         var response = new { proposal.Id, planId = id, proposal.PreviewId,
-            proposal.ProposedAt, assessment = JsonSerializer.Deserialize<JsonElement>(proposal.SnapshotJson),
+            proposal.ProposedAt, assessment = await BlendAssessmentWithLocationNamesAsync(proposal.SnapshotJson, scope.Value.Company, db, ct),
             freshness = "NOT_RECHECKED", stockReserved = false };
         await StoreResultAsync(db, new ExportOperation
         {
@@ -118,15 +120,36 @@ public static partial class ExportModule
         var order = await db.Orders.AsNoTracking().SingleAsync(x => x.Id == plan.OrderId, ct);
         var storedPreview = await db.BlendPlanPreviews.AsNoTracking()
             .SingleAsync(x => x.Id == proposal.PreviewId && x.CompanyId == scope.Value.Company, ct);
+        var assessment = await BlendAssessmentWithLocationNamesAsync(proposal.SnapshotJson, scope.Value.Company, db, ct);
+        var residueFreshness = await ReadResidueFreshnessAsync(db, scope.Value.Actor, id, proposal.Id, ct);
+        // F14 availability excludes reservations, including this plan's own.
+        // The decision endpoint reports recorded reservation state; execution revalidates separately.
+        try
+        {
+            var decision = await ReadBlendDecisionRowsAsync(db, id, scope.Value.Company, ct);
+            if (decision.Count > 0 && decision[0].Status != "PENDING")
+                return Results.Ok(new { proposal.Id, proposal.PlanId, proposal.PreviewId,
+                    proposal.ProposedAt, assessment,
+                    demandCurrent = DemandIsCurrent(plan, order, container),
+                    stockAndEvidenceCurrent = (bool?)null,
+                    residueFreshness,
+                    freshness = residueFreshness?.GetProperty("freshness").GetString() ?? "NOT_RECHECKED",
+                    freshnessReasons = residueFreshness?.GetProperty("freshness").GetString() is "STALE" or "REVIEW_REQUIRED"
+                        ? new[] { "RESIDUE_REASSESSMENT_CHANGED" } : Array.Empty<string>(),
+                    stockReserved = decision.Any(row => row.ReservedKg > row.ReleasedKg + row.ConsumedKg) });
+        }
+        catch (PostgresException ex) when (DecisionStorageUnavailable(ex)) { }
+
         var storedRequest = JsonSerializer.Deserialize<PreviewBlendPlanRequest>(storedPreview.RequestJson);
         var reasons = new List<string>();
         if (!DemandIsCurrent(plan, order, container)) reasons.Add("DEMAND_CHANGED");
-        if (storedRequest is null) reasons.Add("PREVIEW_INVALID");
-        if (reasons.Count == 0)
+        var storedSelection = ReadSavedBlendSelection(proposal.SnapshotJson);
+        if (storedRequest is null || storedSelection is null) reasons.Add("PREVIEW_INVALID");
+        if (storedRequest is not null && storedSelection is { } selected && reasons.Count == 0)
         {
-            var current = await ComputeBlendPlanPreviewAsync(id, storedRequest!,
+            var current = await ComputeBlendPlanPreviewAsync(id, storedRequest,
                 http, access, db, ledger, residue, applicableMrl,
-                assessmentPolicies, clock, false, Permissions.ExportOrdersRead, ct);
+                assessmentPolicies, clock, false, Permissions.ExportOrdersRead, ct, selected.Selection, recheckSavedSelection: true);
             if (current is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
                 current is not IValueHttpResult { Value: { } value })
                 reasons.Add("PLANNING_INPUTS_CHANGED_OR_UNAVAILABLE");
@@ -137,15 +160,37 @@ public static partial class ExportModule
                 var data = document.RootElement;
                 if (data.GetProperty("outcome").GetString() != "PASS" ||
                     data.GetProperty("assessmentStatus").GetString() != "PASS" ||
-                    data.GetProperty("snapshotFingerprint").GetString() != storedPreview.Fingerprint)
+                    data.GetProperty("dependencyRevision").GetString() != selected.DependencyRevision)
                     reasons.Add("PREVIEW_DEPENDENCIES_CHANGED");
             }
         }
         return Results.Ok(new { proposal.Id, proposal.PlanId, proposal.PreviewId,
-            proposal.ProposedAt, assessment = JsonSerializer.Deserialize<JsonElement>(proposal.SnapshotJson),
+            proposal.ProposedAt, assessment,
             demandCurrent = DemandIsCurrent(plan, order, container),
+            residueFreshness,
             stockAndEvidenceCurrent = reasons.Count == 0,
             freshness = reasons.Count == 0 ? "CURRENT" : "STALE",
             freshnessReasons = reasons, stockReserved = false });
+    }
+
+    // This projection reports background compliance only; it cannot authorize execution.
+    private static async Task<JsonElement?> ReadResidueFreshnessAsync(AppDbContext db, Guid actor, Guid plan,
+        Guid proposal, CancellationToken ct)
+    {
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        var close = connection.State != System.Data.ConnectionState.Open;
+        if (close) await connection.OpenAsync(ct);
+        try
+        {
+            await using var ready = new NpgsqlCommand("SELECT to_regprocedure('grainledger.exports_residue_freshness_read(uuid,text,uuid,text)') IS NOT NULL", connection);
+            if (await ready.ExecuteScalarAsync(ct) is not true) return null;
+            await using var query = new NpgsqlCommand("SELECT grainledger.exports_residue_freshness_read($1,'PLAN',$2,$3)::text", connection);
+            query.Parameters.AddWithValue(actor); query.Parameters.AddWithValue(plan); query.Parameters.AddWithValue(proposal.ToString());
+            var raw = await query.ExecuteScalarAsync(ct);
+            if (raw is not string text) return null;
+            using var doc = JsonDocument.Parse(text);
+            return doc.RootElement.Clone();
+        }
+        finally { if (close) await connection.CloseAsync(); }
     }
 }

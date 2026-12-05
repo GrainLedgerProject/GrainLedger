@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Nodes;
 using GrainLedger.Api.Features.Capture;
 using GrainLedger.Api.Features.Catalogs;
 using GrainLedger.Api.Features.Identity;
@@ -25,7 +26,12 @@ public sealed record HypotheticalBlendInput(Guid LotId, string QuantityKg);
 public sealed record HypotheticalBlendPreview(DateTimeOffset SnapshotAt, string EngineVersion,
     IReadOnlyList<ResidueResult> Results);
 public sealed record ResidueSelectionPreview(DateTimeOffset SnapshotAt,
-    IReadOnlyList<ResidueEvaluationPreview> Inputs, HypotheticalBlendPreview? HypotheticalBlend);
+    IReadOnlyList<ResidueEvaluationPreview> Inputs, HypotheticalBlendPreview? HypotheticalBlend)
+{
+    [JsonIgnore]
+    internal IReadOnlyDictionary<Guid, IReadOnlyList<ResidueResult>> PlanningBlendBounds { get; init; } =
+        new Dictionary<Guid, IReadOnlyList<ResidueResult>>();
+}
 
 public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource, LedgerService ledger,
     ResiduePolicyReader policyReader, ResidueEvidenceReader evidenceReader)
@@ -57,11 +63,22 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
         var results = CalculateResults(lotId, substances, materialized.Nodes, materialized.Evidence, materialized.Policies, snapshotAt);
         var snapshot = new ResidueEvaluation(request.Id, lotId, materialized.Nodes.Single(x => x.LotId == lotId).CompanyId,
             snapshotAt, null, ResidueCalculator.EngineVersion, results);
+        var appendSnapshot = JsonSerializer.SerializeToNode(snapshot, Json)!.AsObject();
+        appendSnapshot["retiredProfileIds"] = JsonSerializer.SerializeToNode(materialized.Policies.Rules
+            .Where(x => x.Retirement is not null).Select(x => x.Retirement!.ProfileId).Distinct().ToArray(), Json);
         await using var persist = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
-        var appended = (string)(await ExecuteAsync(connection, persist,
-            "SELECT grainledger.ledger_residue_append($1,$2,$3,$4,$5)::text", ct, actor, lotId, request.Id,
-            JsonSerializer.SerializeToElement(new { substanceIds = substances }, Json),
-            JsonSerializer.SerializeToElement(snapshot, Json)))!;
+        string appended;
+        try
+        {
+            appended = (string)(await ExecuteAsync(connection, persist,
+                "SELECT grainledger.ledger_residue_append($1,$2,$3,$4,$5)::text", ct, actor, lotId, request.Id,
+                JsonSerializer.SerializeToElement(new { substanceIds = substances }, Json),
+                JsonSerializer.SerializeToElement(appendSnapshot, Json)))!;
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.SerializationFailure)
+        {
+            throw new LedgerException(409, "Residue policy changed during evaluation; submit a new evaluation.");
+        }
         await persist.CommitAsync(ct);
         return Parse(appended);
     }
@@ -81,18 +98,29 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
 
     // F14 can read several selected lots at one database snapshot. Each graph
     // remains owner-scoped by Ledger; this method does not append evaluations.
+    // Export requires source lab throughout the graph; ordinary F12 keeps reviewed groups.
     public async Task<IReadOnlyList<ResidueEvaluationPreview>> PreviewLotsAsync(
-        IReadOnlyList<Guid> lotIds, IReadOnlyList<Guid> substanceIds, CancellationToken ct)
+        IReadOnlyList<Guid> lotIds, IReadOnlyList<Guid> substanceIds, CancellationToken ct, bool requireSourceLab = false)
     {
         return (await PreviewSelectionAsync(lotIds.Select(x => new HypotheticalBlendInput(x, "1")).ToArray(),
-            null, substanceIds, ct)).Inputs;
+            null, substanceIds, ct, requireSourceLab)).Inputs;
     }
 
     // All input bounds and the optional in-memory BLENDING output share one
     // repeatable-read snapshot and one evidence/policy selection.
-    public async Task<ResidueSelectionPreview> PreviewSelectionAsync(
+    public Task<ResidueSelectionPreview> PreviewSelectionAsync(
         IReadOnlyList<HypotheticalBlendInput> inputs, Guid? outputLedgerCommodityId,
-        IReadOnlyList<Guid> substanceIds, CancellationToken ct)
+        IReadOnlyList<Guid> substanceIds, CancellationToken ct, bool requireSourceLab = false) =>
+        ReadSelectionAsync(inputs, outputLedgerCommodityId, substanceIds, false, ct, requireSourceLab);
+
+    internal Task<ResidueSelectionPreview> PreviewPlanningBlendBoundsAsync(IReadOnlyList<Guid> lotIds,
+        Guid outputLedgerCommodityId, IReadOnlyList<Guid> substanceIds, CancellationToken ct, bool requireSourceLab = false) =>
+        ReadSelectionAsync(lotIds.Select(id => new HypotheticalBlendInput(id, "1")).ToArray(),
+            outputLedgerCommodityId, substanceIds, true, ct, requireSourceLab);
+
+    private async Task<ResidueSelectionPreview> ReadSelectionAsync(
+        IReadOnlyList<HypotheticalBlendInput> inputs, Guid? outputLedgerCommodityId,
+        IReadOnlyList<Guid> substanceIds, bool planningBounds, CancellationToken ct, bool requireSourceLab)
     {
         if (inputs.Count is < 1 or > 100 || outputLedgerCommodityId == Guid.Empty ||
             inputs.Any(x => x.LotId == Guid.Empty) || inputs.Select(x => x.LotId).Distinct().Count() != inputs.Count ||
@@ -128,6 +156,7 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
             foreach (var node in graphNodes) nodes.TryAdd(node.LotId, node);
         }
         Guid? syntheticId = null;
+        var planningTargets = new Dictionary<Guid, ResidueNode>();
         if (outputLedgerCommodityId is { } output)
         {
             // residue_graph exposes Catalog commodity IDs for physical nodes.
@@ -140,16 +169,32 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
                 throw new LedgerException(422, "Hypothetical blend output has no Catalog commodity mapping");
             // A transient random ID would change the F12 dependency graph on
             // every read and make an otherwise identical F14 preview stale.
-            var syntheticKey = output.ToString("N") + ":" + string.Join(";",
-                inputs.OrderBy(x => x.LotId).Select(x =>
-                    $"{x.LotId:N}:{x.QuantityKg}"));
-            syntheticId = new Guid(SHA256.HashData(
-                Encoding.UTF8.GetBytes(syntheticKey)).AsSpan(0, 16));
-            if (nodes.ContainsKey(syntheticId.Value))
-                throw new LedgerException(409, "Hypothetical blend identity collides with a physical lot");
-            nodes.Add(syntheticId.Value, new ResidueNode(syntheticId.Value, company!.Value,
-                catalogCommodityId, "BLENDED_RICE", "BLENDED_RICE", at,
-                "BLENDING", null, null, inputs.Select(x => new ResidueParent(x.LotId, x.QuantityKg)).ToArray()));
+            if (planningBounds)
+            {
+                foreach (var input in inputs)
+                {
+                    var boundTargetId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(
+                        $"planning:{output:N}:{input.LotId:N}")).AsSpan(0, 16));
+                    if (nodes.ContainsKey(boundTargetId))
+                        throw new LedgerException(409, "Planning blend identity collides with a physical lot");
+                    planningTargets.Add(input.LotId, new ResidueNode(boundTargetId, company!.Value,
+                        catalogCommodityId, "BLENDED_RICE", "BLENDED_RICE", at,
+                        "BLENDING", null, null, [new ResidueParent(input.LotId, "1")]));
+                }
+            }
+            else
+            {
+                var syntheticKey = output.ToString("N") + ":" + string.Join(";",
+                    inputs.OrderBy(x => x.LotId).Select(x =>
+                        $"{x.LotId:N}:{x.QuantityKg}"));
+                syntheticId = new Guid(SHA256.HashData(
+                    Encoding.UTF8.GetBytes(syntheticKey)).AsSpan(0, 16));
+                if (nodes.ContainsKey(syntheticId.Value))
+                    throw new LedgerException(409, "Hypothetical blend identity collides with a physical lot");
+                nodes.Add(syntheticId.Value, new ResidueNode(syntheticId.Value, company!.Value,
+                    catalogCommodityId, "BLENDED_RICE", "BLENDED_RICE", at,
+                    "BLENDING", null, null, inputs.Select(x => new ResidueParent(x.LotId, x.QuantityKg)).ToArray()));
+            }
         }
         var substances = substanceIds.ToArray();
         var owner = company ?? throw new LedgerException(400, "Preview needs at least one owned lot");
@@ -161,11 +206,16 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
         var snapshotNodes = nodes.Values.ToArray();
         var previews = inputs.Select(x => new ResidueEvaluationPreview(x.LotId, owner, at,
             ResidueCalculator.EngineVersion,
-            CalculateResults(x.LotId, substances, snapshotNodes, evidence, policies, at))).ToArray();
+            CalculateResults(x.LotId, substances, snapshotNodes, evidence, policies, at, requireSourceLab: requireSourceLab))).ToArray();
         var hypothetical = syntheticId is { } id
             ? new HypotheticalBlendPreview(at, ResidueCalculator.EngineVersion,
-                CalculateResults(id, substances, snapshotNodes, evidence, policies, at)) : null;
-        return new ResidueSelectionPreview(at, previews, hypothetical);
+                CalculateResults(id, substances, snapshotNodes, evidence, policies, at, requireSourceLab: requireSourceLab)) : null;
+        return new ResidueSelectionPreview(at, previews, hypothetical)
+        {
+            PlanningBlendBounds = planningTargets.ToDictionary(x => x.Key, x =>
+                CalculateResults(x.Value.LotId, substances, [.. snapshotNodes, x.Value],
+                    evidence, policies, at, requireHomogeneousTargetStep: true, requireSourceLab: requireSourceLab))
+        };
     }
 
     private async Task<(ResidueNode[] Nodes, ResiduePolicySnapshot Policies, ResidueEvidenceSnapshot Evidence)> ReadSnapshotAsync(
@@ -181,19 +231,20 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
         return (nodes, policies, evidence);
     }
 
-    private static IReadOnlyList<ResidueResult> CalculateResults(Guid lotId, Guid[] substances,
-        IReadOnlyList<ResidueNode> nodes, ResidueEvidenceSnapshot evidence, ResiduePolicySnapshot policies, DateTimeOffset snapshotAt)
+    internal static IReadOnlyList<ResidueResult> CalculateResults(Guid lotId, Guid[] substances,
+        IReadOnlyList<ResidueNode> nodes, ResidueEvidenceSnapshot evidence, ResiduePolicySnapshot policies,
+        DateTimeOffset snapshotAt, bool requireHomogeneousTargetStep = false, bool requireSourceLab = false)
     {
-        var sources = ResidueEvidenceResolver.Resolve(nodes, substances, evidence, policies, snapshotAt);
+        var sources = ResidueEvidenceResolver.Resolve(nodes, substances, evidence, policies, snapshotAt, requireSourceLab);
         return ResidueCalculator.Calculate(lotId, substances, nodes, sources,
-            ResidueEvidenceResolver.Factors(policies.Rules), policies);
+            ResidueEvidenceResolver.Factors(policies.Rules), policies, requireHomogeneousTargetStep);
     }
 
     public async Task<ResidueSourceBound> PreviewAsync(ResidueReportSelection request, CancellationToken ct)
     {
         if (request.Id == Guid.Empty || request.CompanyId == Guid.Empty || request.SourceId == Guid.Empty
             || request.SubstanceId == Guid.Empty || request.SelectedResultId == Guid.Empty
-            || string.IsNullOrWhiteSpace(request.MaterialBasis) || string.IsNullOrWhiteSpace(request.ResidueDefinition)
+            || request.SchemaVersion != 2 || string.IsNullOrWhiteSpace(request.ProfileCode) || string.IsNullOrWhiteSpace(request.ResidueDefinition)
             || request.EffectiveTo is { } end && end <= request.EffectiveFrom
             || request.SupersededResultIds is null || request.SupersededResultIds.Length > 1000
             || request.SupersededResultIds.Contains(request.SelectedResultId)
@@ -230,7 +281,21 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
             && (!evidence.Selections.Any(x => x.Id == prior && x.SourceId == request.SourceId && x.SubstanceId == request.SubstanceId)
                 || evidence.Selections.Any(x => x.SupersedesId == prior)))
             throw new LedgerException(409, "Selection ID or reviewed supersession conflicts with history");
+        if (!request.AsReceivedConfirmed)
+        {
+            await tx.CommitAsync(ct);
+            return new ResidueSourceBound(lotId, request.SubstanceId, null, null, null, null,
+                ["As-received concentration confirmation required for residue bounds"], [], []);
+        }
         var policies = await policyReader.ReadAsync(connection, tx, sourceNode.CompanyId, substances, snapshotAt, ct);
+        var source = evidence.Sources.Single(x => x.SourceId == request.SourceId);
+        var selectedPolicy = ResidueEvidenceResolver.SelectPolicy(policies, request.CompanyId, source.ReceivedAt,
+            sourceNode.CommodityId, request.SubstanceId, request.ProfileCode);
+        if (selectedPolicy.Reason is null && selectedPolicy.Rules.Count == 1)
+        {
+            var binding = selectedPolicy.Rules[0];
+            request = request with { ProfileRuleId = binding.Rule.Id, ProfileSettingId = binding.Setting.Id, LaboratoryMethod = selected.Method };
+        }
         var proposed = evidence with { Selections = evidence.Selections.Append(request).ToArray() };
         var preview = ResidueEvidenceResolver.Resolve([sourceNode], substances, proposed, policies, snapshotAt).Single();
         await tx.CommitAsync(ct);
