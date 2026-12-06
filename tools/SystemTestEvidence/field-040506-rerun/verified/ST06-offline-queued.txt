@@ -1,0 +1,68 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+1
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Ngoại tuyến (1 bản ghi cục bộ)
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+LẬP PHIẾU THU MUA & TẠO LÔ NGUỒN
+Phiếu Thu Mua Lúa Tươi Tại Bờ Ruộng
+
+Ghi nhận khối lượng cân thực tế, tỷ lệ độ ẩm và sinh Lô Nguồn (Source Lot) bất biến trên sổ cái.
+
+Lập Phiếu Thu Mua mới
+
+Chế độ hiện trường ngoại tuyến (Offline)
+
+Đang dùng dữ liệu nông hộ trên thiết bị. Phiếu mới được lưu vào hàng đợi; bạn cần bấm Đồng bộ để gửi.
+
+Xem hàng đợi đồng bộ
+Đã lưu phiếu trên thiết bị. Vào Hàng đợi thu mua và bấm Đồng bộ để gửi phiếu.
+Tất cả nông hộ
+Test source farmer (FRM-0001)
+ST04 Synthetic Farmer 1796496857599 (FRM-0002)
+Ngày cân
+Mã phiếu
+Trạng thái
+Giảm
+Tăng
+Phiếu chờ đồng bộ ngoại tuyến (khớp bộ lọc): 1
+(2 nông hộ sẵn sàng)
+Áp dụng lọc
+MÃ PHIẾU	THỜI ĐIỂM CÂN	NÔNG HỘ	SỐ DÒNG	KHỐI LƯỢNG CÂN (KG)	TỒN CÒN LẠI (KG)	TỒN KHẢ DỤNG (KG)	ĐỘ ẨM (%)	TRẠNG THÁI SỔ CÁI
+OFFLINE-9AEE4B90	
+6/12/2026
+	
+ST04 Synthetic Farmer 1796496857599
+	1	
+55 kg
+	—	—	
+21.5%
+	
+Chờ đồng bộ
+
+Trang 1 · Tổng 1
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

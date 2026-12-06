@@ -1,0 +1,98 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Kiểm tra lại đề xuất",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu hồi phê duyệt",
+    "value": "",
+    "type": "submit",
+    "disabled": true
+  }
+]

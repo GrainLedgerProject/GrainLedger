@@ -1,0 +1,126 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-ce724f2dc85848a4bd56c126c9e62b22
+Tenant Isolated
+KIỂM ĐỊNH TUÂN THỦ MRL
+Đánh Giá Tuân Thủ Dư Lượng Thuốc BVTV
+
+Kiểm tra mức độ đáp ứng giới hạn MRL theo các chuẩn EU, Mỹ, Nhật Bản, Hàn Quốc và biên an toàn.
+
+Nhập Báo Cáo Mới
+Tổng số báo cáo
+5
+Chứng thư từ các phòng kiểm nghiệm
+Đạt chuẩn MRL
+0
+Trong giới hạn MRL theo thị trường và phạm vi đã đánh giá
+Cảnh báo / Vượt ngưỡng
+0
+Cần kích hoạt lệnh HOLD cách ly lô
+Chờ xác nhận
+2
+Cần cán bộ kiểm tra đối soát
+Tất cả kết quả đánh giá
+Đạt chuẩn MRL (0)
+Vượt ngưỡng MRL (0)
+Chờ đối soát (2)
+Hiển thị:
+Hiển thị 5 trên tổng số 5 báo cáo kiểm nghiệm
+Chuẩn định lượng LOQ / LOD
+LAB-e69e222610e9488fa12814545472e632
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-159eb3facc5d4c3e9f094da30f95123f
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 2
+Xem chi tiết & Đối soát
+LAB-864fecd9ff7b4fa0b0277c9a42d912ce
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-9018f27220ec43c2a178923edd21c19c
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-006b31d335454cb88b4b9873925c363c
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+Trang 1
+Trang trước
+Trang sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

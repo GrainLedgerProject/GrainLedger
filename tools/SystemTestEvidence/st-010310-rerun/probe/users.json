@@ -1,0 +1,225 @@
+{
+  "status": 200,
+  "data": [
+    {
+      "id": "2cb854f1-2518-49ae-aab2-2246e523e4ab",
+      "email": "1069b25ce8b94ee2a863f8f496aab5f1@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "PurchasingStaff",
+      "organizationId": "d2b5fe14-dfb1-40ee-b998-bdefb0cbfeb1",
+      "organizationName": "Customer-ab27d01bc6244d40b4e3a7978b375a15",
+      "isActive": true,
+      "etag": "f4e97aac29554ee2b55308ca5b3870b1"
+    },
+    {
+      "id": "fff5baa8-bae0-4752-876a-b662ad8a4a26",
+      "email": "1488c43a84184343ac25d182e69f30c6@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "PurchasingStaff",
+      "organizationId": "b5a57695-06c6-4b5e-88b4-13da8e2ba283",
+      "organizationName": "Customer-a3a57ce09fac4b93baa69d2bbf304999",
+      "isActive": true,
+      "etag": "60edc0fbdc8644af8d0cc3c42bd07598"
+    },
+    {
+      "id": "248ecf4c-bea2-43a4-adcd-b2b7889ee380",
+      "email": "31a3dd0134fc4b8ea7f7ea54c3858f89@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "Administrator",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "ab1ef0d12c784323a1656d3fb90fe16a"
+    },
+    {
+      "id": "7a12c84a-5177-4fec-9378-e3ce18d448c8",
+      "email": "454cf039e38d4d689e2137c922fb3207@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "ExportStaff",
+      "organizationId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+      "organizationName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+      "isActive": true,
+      "etag": "917189ead6924c8e9b61f275f7d4a4ca"
+    },
+    {
+      "id": "6efe0aa8-3d51-4d01-a426-4027913b83e0",
+      "email": "4c3fd180d2b34c948cbbf35cbdc9eaa8@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": null,
+      "organizationId": null,
+      "organizationName": null,
+      "isActive": true,
+      "etag": "f3eb265bf2ff42e3852873e8d6a24dda"
+    },
+    {
+      "id": "b9ff7faf-b034-4fbd-b64f-5e691f51f5bd",
+      "email": "4f80897c96624c3c8a2d6cd41a8ccd74@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "MillOperator",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "ae5fd9471c494176866f80fc29358f4e"
+    },
+    {
+      "id": "6ad44335-6832-4265-b4fe-6a62e9db98ed",
+      "email": "53f350dfddf24f74a1e662220a9e7c0b@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "ExportStaff",
+      "organizationId": "d2b5fe14-dfb1-40ee-b998-bdefb0cbfeb1",
+      "organizationName": "Customer-ab27d01bc6244d40b4e3a7978b375a15",
+      "isActive": true,
+      "etag": "325838863a8b49eea7576b8ae0a5801d"
+    },
+    {
+      "id": "af54a7a4-2b89-41a1-ba5b-a5d052ec4659",
+      "email": "5e5fa489d24440a0b3c53594941382aa@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "MillManager",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "9233116084cf47b681437f4bc022e688"
+    },
+    {
+      "id": "00978c9c-9d2b-490e-8dd4-f3a8b48b2028",
+      "email": "61625e068acc4428ba63d35224b01a59@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "PurchasingStaff",
+      "organizationId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+      "organizationName": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a",
+      "isActive": true,
+      "etag": "bab3c461af2247a2ba50196826017592"
+    },
+    {
+      "id": "655eb209-06e0-48e1-8747-1d9dc136e398",
+      "email": "700ea98c75ce4784a2819c10c8c9fa21@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "PurchasingStaff",
+      "organizationId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+      "organizationName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+      "isActive": true,
+      "etag": "975291da834144a8b1b84e189866b5cd"
+    },
+    {
+      "id": "690e3787-5799-4af7-9f79-785c2fa7f65d",
+      "email": "88bfa7443b9a4addbee3dd74af14f043@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "CustomerManager",
+      "organizationId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+      "organizationName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+      "isActive": true,
+      "etag": "428c3d2368d44d9699b5329716518f3d"
+    },
+    {
+      "id": "a1805e43-4ced-4cd8-9008-2757830663a7",
+      "email": "8bb8bb037abe409fb15f8763176c7344@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "MillOperator",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "1e909607e18c4ab4b134c8b6792e3f3a"
+    },
+    {
+      "id": "d027aae5-1e44-441b-acc6-504d55ffd2c7",
+      "email": "b6debf2eb11c41d2a3640d336bec124c@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "ExportStaff",
+      "organizationId": "d2b5fe14-dfb1-40ee-b998-bdefb0cbfeb1",
+      "organizationName": "Customer-ab27d01bc6244d40b4e3a7978b375a15",
+      "isActive": true,
+      "etag": "6ee20e3995684e4a8c442944db9b227c"
+    },
+    {
+      "id": "22b5a28e-5c0d-4307-bb8d-b85abe8ea728",
+      "email": "browser-password@example.com",
+      "displayName": "Browser Password User",
+      "phoneNumber": null,
+      "role": null,
+      "organizationId": null,
+      "organizationName": null,
+      "isActive": true,
+      "etag": "26adef10ab00417eb6f361fd2ba391cf"
+    },
+    {
+      "id": "e6e53a24-53da-42cb-beeb-969c2ecc2072",
+      "email": "c6a150b44ad24ee8a0ccf6301e488ef2@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "CustomerManager",
+      "organizationId": "b5a57695-06c6-4b5e-88b4-13da8e2ba283",
+      "organizationName": "Customer-a3a57ce09fac4b93baa69d2bbf304999",
+      "isActive": true,
+      "etag": "dae5f080d9254cbdbe48f3f788ecb592"
+    },
+    {
+      "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+      "email": "ce47aa6bdf7f46be8939d1b2c4ed993b@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": null,
+      "organizationId": null,
+      "organizationName": null,
+      "isActive": true,
+      "etag": "b5a564451ab54231ac27fd669a9a318c"
+    },
+    {
+      "id": "14c7edc2-fc1a-43e6-acce-9c811f9b9bb3",
+      "email": "d34a00e3d3614da796c45a668e0aee2b@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "CustomerManager",
+      "organizationId": "d2b5fe14-dfb1-40ee-b998-bdefb0cbfeb1",
+      "organizationName": "Customer-ab27d01bc6244d40b4e3a7978b375a15",
+      "isActive": true,
+      "etag": "3199097948284203952fc379c2e12478"
+    },
+    {
+      "id": "91f7628b-6050-4a8f-b129-ccc5b7b770d8",
+      "email": "e0187714f9dd4684afeb561ce0a4883a@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "MillManager",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "be6cf9a1807f4af298a0f144378e3f81"
+    },
+    {
+      "id": "139b9cf6-c376-4576-bef8-da67afd76e48",
+      "email": "e22f394f143140d5bda9d071b0412a93@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "Administrator",
+      "organizationId": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+      "organizationName": "Mill-2154fbe822944cbfb11f57d01649319f",
+      "isActive": true,
+      "etag": "8b6ea9bfac5f43beb9c3311f883cbbff"
+    },
+    {
+      "id": "bc8f7c91-9030-415d-bd6d-836d5bb1edbc",
+      "email": "f5bd7b87fa3f4f95bed8ebffd2ed41ea@example.com",
+      "displayName": "Test User",
+      "phoneNumber": null,
+      "role": "CustomerManager",
+      "organizationId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+      "organizationName": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a",
+      "isActive": true,
+      "etag": "3fcd0f8099f64cd194f471763da12abd"
+    }
+  ]
+}

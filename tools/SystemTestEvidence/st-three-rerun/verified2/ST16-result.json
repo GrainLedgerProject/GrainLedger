@@ -1,0 +1,5 @@
+{
+  "case": "ST-16",
+  "status": "PARTIAL",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- false\n\n    at C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st16.cjs:11:92\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:453:9)\n    at process.callbackTrampoline (node:internal/async_hooks:130:17)"
+}

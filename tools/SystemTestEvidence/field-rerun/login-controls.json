@@ -1,0 +1,40 @@
+[
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": ""
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "VI"
+  },
+  {
+    "tag": "INPUT",
+    "type": "email",
+    "placeholder": "ten.ban@congty.com",
+    "text": ""
+  },
+  {
+    "tag": "INPUT",
+    "type": "password",
+    "placeholder": "••••••••••••",
+    "text": ""
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": ""
+  },
+  {
+    "tag": "INPUT",
+    "type": "checkbox",
+    "placeholder": "",
+    "text": ""
+  },
+  {
+    "tag": "BUTTON",
+    "type": "submit",
+    "text": "Đăng nhập"
+  }
+]

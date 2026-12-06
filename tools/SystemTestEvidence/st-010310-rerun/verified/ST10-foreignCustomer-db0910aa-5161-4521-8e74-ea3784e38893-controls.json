@@ -1,0 +1,280 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "stock-lot-search",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kiếm",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nCustomer-9c1f5a85c7234154ad4fb54cc0a0d40a",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+        "text": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility",
+    "value": "db0910aa-5161-4521-8e74-ea3784e38893",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "9cc2661e-5f68-4649-9642-549d84eae19e",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "db0910aa-5161-4521-8e74-ea3784e38893",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "0a691d2b-2d8d-4e70-b213-4af52979e2a2",
+        "text": "Unassigned test facility"
+      },
+      {
+        "value": "316aa522-0cc7-441c-9f92-06959fdbe15b",
+        "text": "Unassigned test facility"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSYNTHETIC residue pool\nSynthetic ISOLATION 7a816f6e1cee4fa2b3a10a415a95be5c\nSynthetic STORE 88150a8760f74403843a1cc012f62de6\nSynthetic STORE 9b2519c4bd1642099dd6fefa2eeea01b\nTrace mixed store",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "62c95e94-5c1c-4857-814a-211b0476441f",
+        "text": "SYNTHETIC residue pool"
+      },
+      {
+        "value": "7a816f6e-1cee-4fa2-b3a1-0a415a95be5c",
+        "text": "Synthetic ISOLATION 7a816f6e1cee4fa2b3a10a415a95be5c"
+      },
+      {
+        "value": "88150a87-60f7-4403-843a-1cc012f62de6",
+        "text": "Synthetic STORE 88150a8760f74403843a1cc012f62de6"
+      },
+      {
+        "value": "9b2519c4-bd16-4209-9dd6-fefa2eeea01b",
+        "text": "Synthetic STORE 9b2519c4bd1642099dd6fefa2eeea01b"
+      },
+      {
+        "value": "f76cf915-9e65-4ab0-be3a-51fd832ac344",
+        "text": "Trace mixed store"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nLúa tươi\nLúa khô\nGạo nguyên\nGạo tấm\nCám\nTrấu\nGạo phối trộn\nGạo đóng bao",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "RAW_PADDY",
+        "text": "Lúa tươi"
+      },
+      {
+        "value": "DRIED_PADDY",
+        "text": "Lúa khô"
+      },
+      {
+        "value": "HEAD_RICE",
+        "text": "Gạo nguyên"
+      },
+      {
+        "value": "BROKEN_RICE",
+        "text": "Gạo tấm"
+      },
+      {
+        "value": "BRAN",
+        "text": "Cám"
+      },
+      {
+        "value": "HUSK",
+        "text": "Trấu"
+      },
+      {
+        "value": "BLENDED_RICE",
+        "text": "Gạo phối trộn"
+      },
+      {
+        "value": "BAGGED_RICE",
+        "text": "Gạo đóng bao"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Mặc định\nMã lô\nCông đoạn\nChủ sở hữu\nKhối lượng",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Mặc định"
+      },
+      {
+        "value": "code",
+        "text": "Mã lô"
+      },
+      {
+        "value": "stage",
+        "text": "Công đoạn"
+      },
+      {
+        "value": "owner",
+        "text": "Chủ sở hữu"
+      },
+      {
+        "value": "quantity",
+        "text": "Khối lượng"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000033",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

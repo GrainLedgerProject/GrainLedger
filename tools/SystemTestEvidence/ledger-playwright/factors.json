@@ -1,0 +1,559 @@
+[
+  {
+    "method": "POST",
+    "url": "/api/residue-rules",
+    "body": {
+      "id": "9c281aaa-4489-41dd-bcbd-6bc483d8b429",
+      "code": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+      "versionNo": 1,
+      "kind": "FLOW",
+      "schemaVersion": 2,
+      "commodityId": "646436be-22c5-48f4-8511-8a573a255363",
+      "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+      "residueDefinition": "SYNTHETIC_ANALYTE",
+      "unit": "mg/kg",
+      "decimalPlaces": 12,
+      "laboratory": [
+        {
+          "analyticalMethod": "SYNTHETIC_METHOD",
+          "numericInterpretationKind": "NUMERIC_ABSOLUTE_UNCERTAINTY",
+          "relativeUncertaintyPercent": null,
+          "relativeUncertaintyAtZero": false,
+          "belowLimit": true,
+          "ndThresholdKind": "REPORTING_THRESHOLD"
+        }
+      ],
+      "steps": [
+        {
+          "id": "625d5ab3-8b7f-42ea-ab06-32e66cef11c6",
+          "process": "DRYING",
+          "inputStage": "RAW_PADDY",
+          "outputStage": "DRIED_PADDY",
+          "outputFraction": "DRIED_PADDY",
+          "conditions": "UNCONDITIONAL",
+          "factorLower": "1",
+          "factorUpper": "1",
+          "factorSemantics": "STEP_CONCENTRATION",
+          "anchorStage": null,
+          "homogeneousMixing": true
+        },
+        {
+          "id": "2ec44ebd-7941-4e8a-8600-987bf52054c1",
+          "process": "MILLING",
+          "inputStage": "DRIED_PADDY",
+          "outputStage": "HEAD_RICE",
+          "outputFraction": "HEAD_RICE",
+          "conditions": "UNCONDITIONAL",
+          "factorLower": "0.5",
+          "factorUpper": "0.5",
+          "factorSemantics": "STEP_CONCENTRATION",
+          "anchorStage": null,
+          "homogeneousMixing": true
+        },
+        {
+          "id": "04313d6d-96ac-4efe-81e1-f148c05eba03",
+          "process": "BLENDING",
+          "inputStage": "HEAD_RICE",
+          "outputStage": "BLENDED_RICE",
+          "outputFraction": "BLENDED_RICE",
+          "conditions": "UNCONDITIONAL",
+          "factorLower": "1",
+          "factorUpper": "1",
+          "factorSemantics": "STEP_CONCENTRATION",
+          "anchorStage": null,
+          "homogeneousMixing": true
+        },
+        {
+          "id": "61c0c3bf-6cb0-447f-8272-87139f212e79",
+          "process": "CUSTODY_INGRESS",
+          "inputStage": "BLENDED_RICE",
+          "outputStage": "BLENDED_RICE",
+          "outputFraction": "BLENDED_RICE",
+          "conditions": "UNCONDITIONAL",
+          "factorLower": "1",
+          "factorUpper": "1",
+          "factorSemantics": "STEP_CONCENTRATION",
+          "anchorStage": null,
+          "homogeneousMixing": true
+        },
+        {
+          "id": "b1f3d31f-f8cd-477d-aa3d-d2cebdcd4b54",
+          "process": "CUSTODY_WITHDRAW",
+          "inputStage": "BLENDED_RICE",
+          "outputStage": "BLENDED_RICE",
+          "outputFraction": "BLENDED_RICE",
+          "conditions": "UNCONDITIONAL",
+          "factorLower": "1",
+          "factorUpper": "1",
+          "factorSemantics": "STEP_CONCENTRATION",
+          "anchorStage": null,
+          "homogeneousMixing": true
+        }
+      ],
+      "asReceivedConfirmed": true,
+      "effectiveFrom": "2025-12-05T17:09:45.593Z",
+      "effectiveTo": null,
+      "supersedesId": null,
+      "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "reviewedBy": "Synthetic reviewer",
+      "reviewAuthority": "Isolated integration test",
+      "reviewedAt": "2026-12-05T17:08:45.593Z"
+    },
+    "response": {
+      "status": 201,
+      "data": {
+        "id": "9c281aaa-4489-41dd-bcbd-6bc483d8b429",
+        "code": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+        "versionNo": 1,
+        "kind": "FLOW",
+        "schemaVersion": 2,
+        "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+        "commodityId": "646436be-22c5-48f4-8511-8a573a255363",
+        "residueDefinition": "SYNTHETIC_ANALYTE",
+        "unit": "mg/kg",
+        "decimalPlaces": 12,
+        "laboratory": [
+          {
+            "analyticalMethod": "SYNTHETIC_METHOD",
+            "numericInterpretationKind": "NUMERIC_ABSOLUTE_UNCERTAINTY",
+            "relativeUncertaintyPercent": null,
+            "relativeUncertaintyAtZero": false,
+            "belowLimit": true,
+            "ndThresholdKind": "REPORTING_THRESHOLD"
+          }
+        ],
+        "steps": [
+          {
+            "id": "625d5ab3-8b7f-42ea-ab06-32e66cef11c6",
+            "process": "DRYING",
+            "inputStage": "RAW_PADDY",
+            "outputStage": "DRIED_PADDY",
+            "outputFraction": "DRIED_PADDY",
+            "conditions": "UNCONDITIONAL",
+            "factorLower": "1",
+            "factorUpper": "1",
+            "factorSemantics": "STEP_CONCENTRATION",
+            "anchorStage": null,
+            "homogeneousMixing": true
+          },
+          {
+            "id": "2ec44ebd-7941-4e8a-8600-987bf52054c1",
+            "process": "MILLING",
+            "inputStage": "DRIED_PADDY",
+            "outputStage": "HEAD_RICE",
+            "outputFraction": "HEAD_RICE",
+            "conditions": "UNCONDITIONAL",
+            "factorLower": "0.5",
+            "factorUpper": "0.5",
+            "factorSemantics": "STEP_CONCENTRATION",
+            "anchorStage": null,
+            "homogeneousMixing": true
+          },
+          {
+            "id": "04313d6d-96ac-4efe-81e1-f148c05eba03",
+            "process": "BLENDING",
+            "inputStage": "HEAD_RICE",
+            "outputStage": "BLENDED_RICE",
+            "outputFraction": "BLENDED_RICE",
+            "conditions": "UNCONDITIONAL",
+            "factorLower": "1",
+            "factorUpper": "1",
+            "factorSemantics": "STEP_CONCENTRATION",
+            "anchorStage": null,
+            "homogeneousMixing": true
+          },
+          {
+            "id": "61c0c3bf-6cb0-447f-8272-87139f212e79",
+            "process": "CUSTODY_INGRESS",
+            "inputStage": "BLENDED_RICE",
+            "outputStage": "BLENDED_RICE",
+            "outputFraction": "BLENDED_RICE",
+            "conditions": "UNCONDITIONAL",
+            "factorLower": "1",
+            "factorUpper": "1",
+            "factorSemantics": "STEP_CONCENTRATION",
+            "anchorStage": null,
+            "homogeneousMixing": true
+          },
+          {
+            "id": "b1f3d31f-f8cd-477d-aa3d-d2cebdcd4b54",
+            "process": "CUSTODY_WITHDRAW",
+            "inputStage": "BLENDED_RICE",
+            "outputStage": "BLENDED_RICE",
+            "outputFraction": "BLENDED_RICE",
+            "conditions": "UNCONDITIONAL",
+            "factorLower": "1",
+            "factorUpper": "1",
+            "factorSemantics": "STEP_CONCENTRATION",
+            "anchorStage": null,
+            "homogeneousMixing": true
+          }
+        ],
+        "asReceivedConfirmed": true,
+        "effectiveFrom": "2025-12-05T17:09:45.593+00:00",
+        "effectiveTo": null,
+        "supersedesId": null,
+        "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "reviewedBy": "Synthetic reviewer",
+        "reviewAuthority": "Isolated integration test",
+        "reviewedAt": "2026-12-05T17:08:45.593+00:00",
+        "publishedBy": "ab216b40-a134-4c38-861c-d71552ad99a2",
+        "publishedAt": "2026-12-05T17:09:50.191158+00:00",
+        "companyId": null
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "/api/residue-policy-settings",
+    "body": {
+      "id": "7a1c7c83-54a3-498d-8c87-43108840b993",
+      "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+      "ruleCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+      "versionNo": 1,
+      "mode": "SYSTEM_DEFAULT",
+      "effectiveFrom": "2025-12-05T17:09:45.593Z",
+      "effectiveTo": null,
+      "supersedesId": null,
+      "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "reviewedBy": "Synthetic reviewer",
+      "reviewAuthority": "Isolated integration test",
+      "reviewedAt": "2026-12-05T17:08:45.593Z"
+    },
+    "response": {
+      "status": 201,
+      "data": {
+        "id": "7a1c7c83-54a3-498d-8c87-43108840b993",
+        "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+        "ruleCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+        "versionNo": 1,
+        "mode": "SYSTEM_DEFAULT",
+        "effectiveFrom": "2025-12-05T17:09:45.593+00:00",
+        "effectiveTo": null,
+        "supersedesId": null,
+        "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "reviewedBy": "Synthetic reviewer",
+        "reviewAuthority": "Isolated integration test",
+        "reviewedAt": "2026-12-05T17:08:45.593+00:00",
+        "publishedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "publishedAt": "2026-12-05T17:09:55.783311+00:00"
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "/api/lab-reports/07dd4ffb-e195-4e5b-a119-195d28f57936",
+    "response": {
+      "status": 200,
+      "data": {
+        "id": "07dd4ffb-e195-4e5b-a119-195d28f57936",
+        "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+        "laboratoryName": "External Test Laboratory",
+        "reportNumber": "LAB-a9f41fc7da984f91a3115bfd5a8ba28e",
+        "issuedOn": "2026-10-19",
+        "receivedAt": "2026-10-20T03:00:00+00:00",
+        "reportKind": "FINAL",
+        "relatedReportId": null,
+        "relationshipReason": null,
+        "laboratoryConclusion": "Laboratory states pass",
+        "statedStandard": "Laboratory reference only; not verified legal policy",
+        "fileName": "original-report.pdf",
+        "contentType": "application/pdf",
+        "fileSize": 12,
+        "sha256": "54EB2761C1637D2ED8B176D5C9DE55FE72D41A3E9333FF5383B874AC3C2E284B",
+        "recordedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "capturedAt": "2026-10-20T03:00:00+00:00",
+        "recordedAt": "2026-12-05T17:01:10.229929+00:00",
+        "status": "CONFIRMED",
+        "confirmedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "confirmedAt": "2026-12-05T17:01:10.670201+00:00",
+        "resultSets": [
+          {
+            "id": "9aea5fbb-8f40-47e7-8df3-716c49da9f45",
+            "sampleId": "5454f149-c14d-40b1-a680-3041e69bac84",
+            "confirmedSampleId": "5454f149-c14d-40b1-a680-3041e69bac84",
+            "sourceLotId": "f676c970-49db-47fa-848d-e580449d5423",
+            "laboratorySampleReference": null,
+            "statedSampleCode": "SMP-20261020-0001",
+            "statedSealCode": "SEAL-5454f149c14d40b1a6803041e69bac84",
+            "sectionReference": "page 2",
+            "identityStatus": "CONFIRMED",
+            "results": [
+              {
+                "id": "d60db3f1-887c-4f7e-b062-7a07f9115e79",
+                "testLabel": "SYNTHETIC residue analyte",
+                "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+                "originalResultText": "0.15",
+                "resultKind": "NUMERIC",
+                "numericValue": "0.15",
+                "unit": "mg/kg",
+                "lod": "0.01",
+                "loq": "0.02",
+                "method": "SYNTHETIC_METHOD",
+                "uncertainty": "±0.05",
+                "reference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval."
+              }
+            ],
+            "sourceLotCode": "RAW-20261206-000005"
+          }
+        ],
+        "relatedReports": [],
+        "assessmentStatus": "NOT_ASSESSED",
+        "suggestedMarketCode": "VN",
+        "assessmentReasons": [
+          "LEGAL_DATA_NOT_APPROVED",
+          "INTERPRETATION_POLICY_NOT_APPROVED",
+          "COVERAGE_POLICY_NOT_APPROVED"
+        ],
+        "residueBindings": null,
+        "replacementReportId": null,
+        "replacementReportNumber": null
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "/api/residue-report-selections",
+    "body": {
+      "id": "cb25bdc7-7352-44f1-ac23-13f45c896917",
+      "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+      "sourceId": "f676c970-49db-47fa-848d-e580449d5423",
+      "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+      "selectedResultId": "d60db3f1-887c-4f7e-b062-7a07f9115e79",
+      "supersededResultIds": [],
+      "schemaVersion": 2,
+      "asReceivedConfirmed": true,
+      "profileCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+      "residueDefinition": "SYNTHETIC_ANALYTE",
+      "absoluteUncertainty": "0.05",
+      "reportingThreshold": null,
+      "effectiveFrom": "2025-12-05T17:09:45.593Z",
+      "effectiveTo": null,
+      "supersedesId": null,
+      "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "reviewedBy": "Synthetic reviewer",
+      "reviewAuthority": "Isolated integration test",
+      "reviewedAt": "2026-12-05T17:08:45.593Z"
+    },
+    "response": {
+      "status": 201,
+      "data": {
+        "id": "cb25bdc7-7352-44f1-ac23-13f45c896917",
+        "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+        "sourceId": "f676c970-49db-47fa-848d-e580449d5423",
+        "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+        "selectedResultId": "d60db3f1-887c-4f7e-b062-7a07f9115e79",
+        "supersededResultIds": [],
+        "residueDefinition": "SYNTHETIC_ANALYTE",
+        "absoluteUncertainty": "0.05",
+        "reportingThreshold": null,
+        "effectiveFrom": "2025-12-05T17:09:45.593+00:00",
+        "effectiveTo": null,
+        "supersedesId": null,
+        "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "reviewedBy": "Synthetic reviewer",
+        "reviewAuthority": "Isolated integration test",
+        "reviewedAt": "2026-12-05T17:08:45.593+00:00",
+        "publishedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "publishedAt": "2026-12-05T17:09:56.043252+00:00",
+        "bindingReportId": null,
+        "profileRuleId": "9c281aaa-4489-41dd-bcbd-6bc483d8b429",
+        "profileSettingId": "7a1c7c83-54a3-498d-8c87-43108840b993",
+        "bindingRequest": null,
+        "bindingFingerprint": null,
+        "bindingNote": null,
+        "schemaVersion": 2,
+        "asReceivedConfirmed": true,
+        "profileCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+        "laboratoryMethod": "SYNTHETIC_METHOD",
+        "selectedResult": {
+          "substanceName": "SYNTHETIC residue analyte",
+          "testLabel": "SYNTHETIC residue analyte",
+          "resultKind": "NUMERIC",
+          "originalResultText": "0.15",
+          "numericValue": "0.15",
+          "unit": "mg/kg"
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "/api/lab-reports/6e8d01b6-917d-4201-a92a-e58b2474132c",
+    "response": {
+      "status": 200,
+      "data": {
+        "id": "6e8d01b6-917d-4201-a92a-e58b2474132c",
+        "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+        "laboratoryName": "External Test Laboratory",
+        "reportNumber": "LAB-14a0cc4342cf4c6b940bd75a762ea388",
+        "issuedOn": "2026-10-19",
+        "receivedAt": "2026-10-20T03:00:00+00:00",
+        "reportKind": "FINAL",
+        "relatedReportId": null,
+        "relationshipReason": null,
+        "laboratoryConclusion": "Laboratory states pass",
+        "statedStandard": "Laboratory reference only; not verified legal policy",
+        "fileName": "original-report.pdf",
+        "contentType": "application/pdf",
+        "fileSize": 12,
+        "sha256": "54EB2761C1637D2ED8B176D5C9DE55FE72D41A3E9333FF5383B874AC3C2E284B",
+        "recordedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "capturedAt": "2026-10-20T03:00:00+00:00",
+        "recordedAt": "2026-12-05T17:01:11.098736+00:00",
+        "status": "CONFIRMED",
+        "confirmedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "confirmedAt": "2026-12-05T17:04:46.554854+00:00",
+        "resultSets": [
+          {
+            "id": "9c23137c-58d6-4e06-aeec-78a776bc5b82",
+            "sampleId": "e26f8cfb-5779-4b96-aec0-b5c605f602ca",
+            "confirmedSampleId": "e26f8cfb-5779-4b96-aec0-b5c605f602ca",
+            "sourceLotId": "f219c494-a764-427b-92a9-b5ddfb3dcd42",
+            "laboratorySampleReference": null,
+            "statedSampleCode": "SMP-20261020-0002",
+            "statedSealCode": "SEAL-e26f8cfb57794b96aec0b5c605f602ca",
+            "sectionReference": "page 2",
+            "identityStatus": "CONFIRMED",
+            "results": [
+              {
+                "id": "7f9a2b2f-f978-47bf-a109-02563012ba03",
+                "testLabel": "SYNTHETIC residue analyte",
+                "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+                "originalResultText": "0.55",
+                "resultKind": "NUMERIC",
+                "numericValue": "0.55",
+                "unit": "mg/kg",
+                "lod": "0.01",
+                "loq": "0.02",
+                "method": "SYNTHETIC_METHOD",
+                "uncertainty": "±0.25",
+                "reference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval."
+              }
+            ],
+            "sourceLotCode": "RAW-20261206-000006"
+          }
+        ],
+        "relatedReports": [],
+        "assessmentStatus": "NOT_ASSESSED",
+        "suggestedMarketCode": "VN",
+        "assessmentReasons": [
+          "LEGAL_DATA_NOT_APPROVED",
+          "INTERPRETATION_POLICY_NOT_APPROVED",
+          "COVERAGE_POLICY_NOT_APPROVED"
+        ],
+        "residueBindings": null,
+        "replacementReportId": null,
+        "replacementReportNumber": null
+      }
+    }
+  },
+  {
+    "method": "POST",
+    "url": "/api/residue-report-selections",
+    "body": {
+      "id": "9e691c25-960f-434d-8b05-d4c982cf77a0",
+      "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+      "sourceId": "f219c494-a764-427b-92a9-b5ddfb3dcd42",
+      "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+      "selectedResultId": "7f9a2b2f-f978-47bf-a109-02563012ba03",
+      "supersededResultIds": [],
+      "schemaVersion": 2,
+      "asReceivedConfirmed": true,
+      "profileCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+      "residueDefinition": "SYNTHETIC_ANALYTE",
+      "absoluteUncertainty": "0.25",
+      "reportingThreshold": null,
+      "effectiveFrom": "2025-12-05T17:09:45.593Z",
+      "effectiveTo": null,
+      "supersedesId": null,
+      "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+      "reviewedBy": "Synthetic reviewer",
+      "reviewAuthority": "Isolated integration test",
+      "reviewedAt": "2026-12-05T17:08:45.593Z"
+    },
+    "response": {
+      "status": 201,
+      "data": {
+        "id": "9e691c25-960f-434d-8b05-d4c982cf77a0",
+        "companyId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+        "sourceId": "f219c494-a764-427b-92a9-b5ddfb3dcd42",
+        "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+        "selectedResultId": "7f9a2b2f-f978-47bf-a109-02563012ba03",
+        "supersededResultIds": [],
+        "residueDefinition": "SYNTHETIC_ANALYTE",
+        "absoluteUncertainty": "0.25",
+        "reportingThreshold": null,
+        "effectiveFrom": "2025-12-05T17:09:45.593+00:00",
+        "effectiveTo": null,
+        "supersedesId": null,
+        "evidenceRef": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "applicabilityStatement": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+        "reviewedBy": "Synthetic reviewer",
+        "reviewAuthority": "Isolated integration test",
+        "reviewedAt": "2026-12-05T17:08:45.593+00:00",
+        "publishedBy": "270345e5-7991-4642-84c0-90c3353e839c",
+        "publishedAt": "2026-12-05T17:09:56.281693+00:00",
+        "bindingReportId": null,
+        "profileRuleId": "9c281aaa-4489-41dd-bcbd-6bc483d8b429",
+        "profileSettingId": "7a1c7c83-54a3-498d-8c87-43108840b993",
+        "bindingRequest": null,
+        "bindingFingerprint": null,
+        "bindingNote": null,
+        "schemaVersion": 2,
+        "asReceivedConfirmed": true,
+        "profileCode": "SYNTHETIC-c262c69f-a370-4a27-91ce-d5ab3f9e5c4a",
+        "laboratoryMethod": "SYNTHETIC_METHOD",
+        "selectedResult": {
+          "substanceName": "SYNTHETIC residue analyte",
+          "testLabel": "SYNTHETIC residue analyte",
+          "resultKind": "NUMERIC",
+          "originalResultText": "0.55",
+          "numericValue": "0.55",
+          "unit": "mg/kg"
+        }
+      }
+    }
+  },
+  {
+    "method": "GET",
+    "url": "/api/active-substances?pageSize=100",
+    "response": {
+      "status": 200,
+      "data": {
+        "items": [
+          {
+            "id": "7474906f-b86a-4f2e-8c21-89054d3ac3e5",
+            "code": "RES1D6E40FA3D4F4A7EB2E460FADB97B2E4",
+            "name": "SYNTHETIC residue panel gap"
+          },
+          {
+            "id": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+            "code": "RES4C873875D4984B83BCAFBA6DEF8BB01E",
+            "name": "SYNTHETIC residue analyte"
+          },
+          {
+            "id": "96b1739f-bdb0-4d88-a001-69b683a13328",
+            "code": "RES57608B33346845CBA526F5195C832D54",
+            "name": "SYNTHETIC residue analyte"
+          },
+          {
+            "id": "73a664c1-a04b-4b63-a740-2e6f12f0ec97",
+            "code": "RES7D8DBC50958D41DEA0542758D7F1526A",
+            "name": "SYNTHETIC residue panel gap"
+          }
+        ],
+        "page": 1,
+        "pageSize": 100,
+        "hasMore": false
+      }
+    }
+  }
+]

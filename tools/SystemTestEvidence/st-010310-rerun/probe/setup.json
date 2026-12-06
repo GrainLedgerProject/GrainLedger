@@ -1,0 +1,9 @@
+{
+  "status": 403,
+  "data": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.4",
+    "title": "Setup access denied",
+    "status": 403,
+    "traceId": "00-d0455c353d9af06a56787582fb9c4ab8-cc8248036cb942ae-00"
+  }
+}

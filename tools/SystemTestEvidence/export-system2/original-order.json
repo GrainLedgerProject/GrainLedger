@@ -1,0 +1,30 @@
+{
+  "id": "6326dccb-9f7c-456a-90ff-d90d94abff8d",
+  "code": "EXP-20261206-000001",
+  "marketId": "e9cd2dd6-18df-459c-ad96-0ae40e5682a2",
+  "commodityId": "ba15b75c-a94b-490f-8803-bc6cef9cc259",
+  "requiredMassKg": "10",
+  "originalMass": "10",
+  "originalUnit": "KG",
+  "shippingFrom": "2026-11-10",
+  "shippingTo": "2026-11-20",
+  "version": 1,
+  "specificationVersion": 1,
+  "limits": [
+    {
+      "attributeId": "da6b868e-aa4f-448b-866b-8760bf55ee60",
+      "attributeCode": "Qda6b868eaa4f448b866b8760bf55ee60",
+      "attributeName": "Synthetic quality",
+      "unit": "%",
+      "minValue": null,
+      "maxValue": "14"
+    }
+  ],
+  "allocatedMassKg": "10",
+  "remainingMassKg": "0",
+  "completedMassKg": "10",
+  "fulfillmentStatus": "COMPLETE",
+  "canEdit": true,
+  "requiredRiceVarietyId": "ac8d5f8b-67cf-4d20-a7af-36e4b97fdcf6",
+  "requiredRiceVarietyName": "ST25"
+}

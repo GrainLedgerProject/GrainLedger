@@ -1,0 +1,55 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+LỊCH CANH TÁC
+Quản lý vụ mùa
+
+Tra cứu lịch vụ mùa, thửa ruộng và giống lúa đã đăng ký.
+
+Tìm theo tên vụ mùa
+Sắp xếp
+Ngày bắt đầu mới nhất
+Ngày bắt đầu cũ nhất
+Tên A–Z
+Tên Z–A
+Tìm
+Danh sách vụ mùa
+TÊN VỤ MÙA	THỜI GIAN
+Test season	
+1 thg 1, 2026
+–
+đến
+31 thg 12, 2026
+
+Trang 1 · Tổng 1
+
+Chi tiết vụ mùa
+
+Chọn một vụ để xem chi tiết.
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

@@ -1,0 +1,104 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Chi tiết đề xuất phối trộn
+Kiểm tra lại đề xuất
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+Về danh sách phương án
+Phương án v1
+
+Gạo phối trộn
+
+Mở phiên bản phương án
+
+10 kg
+
+Dữ liệu hiện hành
+Đề xuất lúc: 00:15:58 6/12/2026
+Đánh giá và lô nguyên liệu
+
+Kết quả đánh giá: Đạt
+
+Phương thức: Xuất trực tiếp từ tồn kho
+Giống yêu cầu: ST25
+Đầu ra dự kiến: 10 kg
+Phân bổ nguyên liệu đề xuất
+LÔ NGUYÊN LIỆU	VỊ TRÍ	KHỐI LƯỢNG (KG)
+BLD-20261206-000030	Synthetic STORE 206f1194b58440e6a8908d119f263a55	10
+KẾT QUẢ KIỂM TRA TIÊU CHUẨN (3)
+Khối lượng đầu ra dự kiến
+Đạt
+10 / ≥ 10 kg
+Giới hạn dư lượng hoạt chất (MRL) · SYNTHETIC residue analyte (RESB32B945CB07143AE8324EF637A36B342)
+Đạt
+0.1 / ≤ 0.9 mg/kg
+Chỉ tiêu chất lượng · Synthetic quality (Qda6b868eaa4f448b866b8760bf55ee60)
+Đạt
+13 / ≤ 14 %
+CHI TIẾT KẾT QUẢ DƯ LƯỢNG THEO HOẠT CHẤT
+Kết quả dư lượng theo hoạt chất
+HOẠT CHẤT	CẬN DƯ LƯỢNG ƯỚC TÍNH	NGƯỠNG MRL THỊ TRƯỜNG	HỒ SƠ & CÔNG ĐOẠN	TRẠNG THÁI
+SYNTHETIC residue analyte (RESB32B945CB07143AE8324EF637A36B342)	
+≤ 0.1 mg/kg
+Lab gốc: 0.15 ± 0.05 mg/kg
+	
+1 mg/kg
+Sau biên an toàn: ≤ 0.9 mg/kg
+	
+SYNTHETIC-423088f946e6468a9406502f83fa6678
+Gạo phối trộn
+	
+Hoàn tất
+
+ĐÃ BẢO LƯU (KG)
+
+0
+
+CÒN BẢO LƯU (KG)
+
+0
+
+ĐÃ SỬ DỤNG (KG)
+
+0
+
+ĐÃ GIẢI PHÓNG (KG)
+
+0
+
+Quyết định hiện tại
+Chờ quyết định
+Phiên bản quyết định
+v0
+Bảo lưu
+Chưa bảo lưu

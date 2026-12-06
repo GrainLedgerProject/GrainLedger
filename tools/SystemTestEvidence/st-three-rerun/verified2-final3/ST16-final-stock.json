@@ -1,0 +1,305 @@
+{
+  "id": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+  "code": "BLD-20261206-000030",
+  "stage": "BLENDED_RICE",
+  "history": {
+    "page": 1,
+    "items": [
+      {
+        "id": "537910f4-4ac4-4c56-801c-8b7ad733ab7a",
+        "kind": "BLENDING",
+        "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+        "actorId": "02c572c5-21bd-4541-abea-393c40c56952",
+        "details": {
+          "content": {
+            "id": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+            "kind": "BLENDING",
+            "inputs": [
+              {
+                "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              },
+              {
+                "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "code": "BLD-20261206-000030",
+                "stage": "BLENDED_RICE",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "20",
+                "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+                "productIdentity": "BLENDED_RICE"
+              }
+            ],
+            "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+            "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+            "occurredAt": "2026-12-05T18:28:23.5260923+00:00",
+            "equipmentId": "3c6e07b6-da45-4ab0-ba06-ab23770984d4",
+            "declaredLossKg": "0"
+          },
+          "policyId": "cc51149e-54f8-4822-9cbb-3d23e46e408b",
+          "varianceKg": "0.000000",
+          "declaredLossKg": "0.000000",
+          "resolvedInputs": [
+            {
+              "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "logicalLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474"
+            },
+            {
+              "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "logicalLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf"
+            }
+          ],
+          "allowedVarianceKg": "0.000000000000000000000000"
+        },
+        "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "ownerName": "Customer-455a4a3242c849778f3786f418955122",
+        "postingId": "52767174-1a3b-4496-b864-9ab57b73df9d",
+        "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+        "occurredAt": "2026-12-05T18:28:23.526092+00:00",
+        "quantityKg": "20.000000",
+        "operationId": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+        "equipmentName": "Synthetic equipment",
+        "reversesPostingId": null
+      },
+      {
+        "id": "537910f4-4ac4-4c56-801c-8b7ad733ab7a",
+        "kind": "BLENDING",
+        "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+        "actorId": "02c572c5-21bd-4541-abea-393c40c56952",
+        "details": {
+          "content": {
+            "id": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+            "kind": "BLENDING",
+            "inputs": [
+              {
+                "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              },
+              {
+                "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "code": "BLD-20261206-000030",
+                "stage": "BLENDED_RICE",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "20",
+                "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+                "productIdentity": "BLENDED_RICE"
+              }
+            ],
+            "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+            "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+            "occurredAt": "2026-12-05T18:28:23.5260923+00:00",
+            "equipmentId": "3c6e07b6-da45-4ab0-ba06-ab23770984d4",
+            "declaredLossKg": "0"
+          },
+          "policyId": "cc51149e-54f8-4822-9cbb-3d23e46e408b",
+          "varianceKg": "0.000000",
+          "declaredLossKg": "0.000000",
+          "resolvedInputs": [
+            {
+              "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "logicalLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474"
+            },
+            {
+              "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "logicalLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf"
+            }
+          ],
+          "allowedVarianceKg": "0.000000000000000000000000"
+        },
+        "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "ownerName": "Customer-455a4a3242c849778f3786f418955122",
+        "postingId": "97647635-649e-4d28-a75f-1a17c7849732",
+        "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+        "occurredAt": "2026-12-05T18:28:23.526092+00:00",
+        "quantityKg": "-10.000000",
+        "operationId": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+        "equipmentName": "Synthetic equipment",
+        "reversesPostingId": null
+      },
+      {
+        "id": "537910f4-4ac4-4c56-801c-8b7ad733ab7a",
+        "kind": "BLENDING",
+        "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+        "actorId": "02c572c5-21bd-4541-abea-393c40c56952",
+        "details": {
+          "content": {
+            "id": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+            "kind": "BLENDING",
+            "inputs": [
+              {
+                "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              },
+              {
+                "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "10"
+              }
+            ],
+            "outputs": [
+              {
+                "id": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "code": "BLD-20261206-000030",
+                "stage": "BLENDED_RICE",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "20",
+                "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+                "productIdentity": "BLENDED_RICE"
+              }
+            ],
+            "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+            "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+            "occurredAt": "2026-12-05T18:28:23.5260923+00:00",
+            "equipmentId": "3c6e07b6-da45-4ab0-ba06-ab23770984d4",
+            "declaredLossKg": "0"
+          },
+          "policyId": "cc51149e-54f8-4822-9cbb-3d23e46e408b",
+          "varianceKg": "0.000000",
+          "declaredLossKg": "0.000000",
+          "resolvedInputs": [
+            {
+              "lotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474",
+              "logicalLotId": "8b41d929-6c67-4c05-964e-c2d7c951e474"
+            },
+            {
+              "lotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "quantityKg": "10",
+              "actualLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf",
+              "logicalLotId": "91c85e61-eebf-440c-8d6f-c38cb34fcdaf"
+            }
+          ],
+          "allowedVarianceKg": "0.000000000000000000000000"
+        },
+        "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "ownerName": "Customer-455a4a3242c849778f3786f418955122",
+        "postingId": "b9e94129-4c4a-4c10-bc34-b9e2e4aaf63a",
+        "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+        "occurredAt": "2026-12-05T18:28:23.526092+00:00",
+        "quantityKg": "-10.000000",
+        "operationId": "2e1e593a-acda-4cc6-bd25-088ee6122293",
+        "equipmentName": "Synthetic equipment",
+        "reversesPostingId": null
+      },
+      {
+        "id": "ed813069-f4f8-4504-a5c9-6e28b48029c1",
+        "kind": "CONTAINER_LOADING",
+        "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+        "actorId": "e65d5b2e-40ec-44d1-90d0-e40b48c83971",
+        "details": {
+          "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+          "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+          "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+          "containerId": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+          "operationId": "d8f599f3-7af2-4862-b2c8-55e9b25cfaf9"
+        },
+        "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "ownerName": "Customer-455a4a3242c849778f3786f418955122",
+        "postingId": "e0c74603-6378-4e36-8841-4e6aa412d5e5",
+        "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+        "occurredAt": "2026-12-05T18:38:16.133941+00:00",
+        "quantityKg": "-4.000000",
+        "operationId": null,
+        "reversesPostingId": null
+      },
+      {
+        "id": "563dce2b-ab8c-4b2a-a310-9d1ae47f37e3",
+        "kind": "CONTAINER_LOADING",
+        "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+        "actorId": "e65d5b2e-40ec-44d1-90d0-e40b48c83971",
+        "details": {
+          "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+          "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+          "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+          "containerId": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+          "operationId": "255760d9-667e-4808-86c1-fdf0cd741bbd"
+        },
+        "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "ownerName": "Customer-455a4a3242c849778f3786f418955122",
+        "postingId": "4741770f-101e-49b1-a880-21a32d60572f",
+        "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+        "occurredAt": "2026-12-05T18:38:17.574384+00:00",
+        "quantityKg": "-6.000000",
+        "operationId": null,
+        "reversesPostingId": null
+      }
+    ],
+    "hasMore": false,
+    "pageSize": 25,
+    "totalCount": 5
+  },
+  "ownerId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+  "mixedBulk": false,
+  "positions": [
+    {
+      "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+      "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+      "quantityKg": "10.000000",
+      "availableKg": "10.000000"
+    }
+  ],
+  "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+  "riceVariety": "ST25",
+  "custodyLinks": [],
+  "poolRevision": null,
+  "restrictions": [],
+  "contributions": [
+    {
+      "quantityKg": "10.000000",
+      "sourceLotId": "bbe3e3f0-50c7-41bd-bc7e-6e4744ae5670"
+    },
+    {
+      "quantityKg": "10.000000",
+      "sourceLotId": "d69731d3-7be9-4107-bc42-d81d604212a6"
+    }
+  ],
+  "isCurrentPool": false,
+  "riceVarietyId": "6b24c2df-7264-4a0e-bb16-41aee021c57c",
+  "varietyStatus": "SINGLE",
+  "custodyDerived": false,
+  "poolLocationId": null,
+  "productIdentity": "BLENDED_RICE",
+  "sourceComposition": [
+    {
+      "quantityKg": "10.000000",
+      "sourceLotId": "bbe3e3f0-50c7-41bd-bc7e-6e4744ae5670",
+      "sourceLotCode": "RAW-20261206-000022"
+    },
+    {
+      "quantityKg": "10.000000",
+      "sourceLotId": "d69731d3-7be9-4107-bc42-d81d604212a6",
+      "sourceLotCode": "RAW-20261206-000026"
+    }
+  ]
+}

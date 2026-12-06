@@ -1,0 +1,37 @@
+{
+  "request": {
+    "deviceId": "grainledger-web",
+    "clientOperationId": "2085bdb3-429c-4c81-9cae-99d87288177e",
+    "capturedAt": "2026-12-05T18:54:22.718Z",
+    "payloadSchemaVersion": 1,
+    "payload": {
+      "entityId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+      "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+      "riceVariety": null,
+      "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b"
+    }
+  },
+  "data": {
+    "id": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+    "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "riceVariety": "ST25",
+    "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b"
+  },
+  "readback": {
+    "id": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+    "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "plotCode": "PLT-0002-01",
+    "seasonName": "Test season",
+    "riceVariety": "ST25",
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": true,
+    "canDelete": true,
+    "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+    "canAssignRiceVariety": false,
+    "riceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+  }
+}

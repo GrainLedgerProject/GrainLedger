@@ -1,0 +1,83 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Danh sách container
+/
+Đóng niêm container
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000001
+Đã niêm phong
+
+Mã đơn hàng: 6326dccb-9f7c-456a-90ff-d90d94abff8d
+
+Tiến độ nạp hàng
+100%
+Mục tiêu
+10.000000 kg
+Đã thực xếp
+10.000000 kg
+Còn lại
+0.000000 kg
+Trạng thái
+CLOSED
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Thông tin niêm phong
+
+Mục tiêu theo container: 10.000000 kg · Đã thực xếp: 10.000000 kg
+
+Container đã được đóng niêm. Xem hồ sơ để tải snapshot đã phát hành.
+Quay lại Xếp hàng
+Xem Hồ sơ & Chứng từ
+Phương án liên quan
+v1
+Đã gửi đề xuất
+Đã phê duyệt · Bảo lưu tồn
+·
+10 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+Đóng niêm phong container và phát hành hồ sơ
+12/6/2026, 12:06:53 AM
+Cập nhật số container và số niêm phong (seal)
+12/6/2026, 12:06:52 AM
+Ghi nhận xếp hàng lên container
+12/6/2026, 12:05:49 AM
+Ghi nhận xếp hàng lên container
+12/6/2026, 12:04:42 AM
+Trước
+1
+Sau

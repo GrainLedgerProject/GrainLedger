@@ -1,0 +1,68 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+QUẢN LÝ MẪU NIÊM PHONG
+Lấy mẫu và bàn giao
+
+Ghi nhận mẫu theo lô nguồn và theo dõi lịch sử bàn giao.
+
+Về danh sách mẫu
+Về lô nguồn
+SMP-20261206-0007
+Lô nguồn: RAW-20261206-000025
+Mã niêm phong
+ST06-SIM-6adf8103
+Lấy mẫu lúc
+02:04 6 thg 12, 2026
+Mô tả mẫu
+ST06 SIMULATED paddy sample
+Phiếu thu mua
+PRC-20261206-0013
+Nông hộ
+ST04 Synthetic Farmer 1796496857599
+Thửa ruộng
+PLT-0002-01
+Vụ mùa & Giống lúa
+Test season · ST25
+Lịch sử bàn giao
+
+Chưa có bàn giao.
+
+Ghi nhận bàn giao
+Thông tin bàn giao
+Loại bàn giao
+Bàn giao mẫu
+Gửi đến phòng xét nghiệm
+Phòng xét nghiệm xác nhận nhận mẫu
+Bàn giao lúc *
+Bên giao *
+Bên nhận *
+Tình trạng niêm phong *
+Tham chiếu chứng cứ
+Lưu bàn giao
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

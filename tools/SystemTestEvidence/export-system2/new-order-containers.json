@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "25033857-cded-410c-aea1-5614cfca0871",
+      "orderId": "1d2fa866-e042-4d78-b432-3e8f20b3f164",
+      "internalCode": "CTN-20261206-000002",
+      "targetMassKg": "10",
+      "originalMass": "10",
+      "originalUnit": "KG",
+      "status": "PLANNED",
+      "version": 1
+    }
+  ],
+  "page": 1,
+  "pageSize": 25,
+  "totalCount": 1,
+  "hasMore": false
+}

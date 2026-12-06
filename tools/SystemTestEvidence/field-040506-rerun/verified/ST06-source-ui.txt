@@ -1,0 +1,94 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+NGUỒN GỐC & THEO DÕI LÔ THU MUA
+RAW-20261206-000025
+
+Theo dõi nguồn gốc canh tác, trạng thái tiếp nhận kho, tồn kho định danh và hồ sơ lấy mẫu kiểm nghiệm.
+
+PRC-20261206-0013
+Lấy mẫu từ lô này
+Khối lượng lúc thu mua
+55,000
+kg
+
+Lúa tươi · ST25
+
+Tồn khả dụng
+0,000
+kg
+
+Chờ về nhà máy
+
+Độ ẩm
+21.5%
+
+PLT-0002-01
+
+Mẫu & Kiểm nghiệm
+0
+
+0 mẫu niêm phong
+
+Nguồn gốc
+Chờ về nhà máy
+Lịch sử phun thuốc
+Nông hộ
+ST04 Synthetic Farmer 1796496857599
+Thửa ruộng
+PLT-0002-01
+Vụ mùa
+Test season
+Giống lúa
+ST25
+Giai đoạn sản phẩm
+Lúa tươi
+Phiếu thu mua
+PRC-20261206-0013
+Khối lượng lúc thu mua
+55,000
+kg
+Độ ẩm
+21.5%
+Khả dụng
+0,000
+kg
+Vị trí tồn kho và dòng dõi
+0 vị trí tồn kho
+
+Chưa có vị trí tồn kho.
+
+Mẫu và kết quả xét nghiệm
+Mở danh sách mẫu (0)
+
+Mẫu niêm phong gắn với lô nguồn
+
+Chưa có mẫu niêm phong nào được lấy từ lô nguồn này.
+
+Xem chi tiết mẫu
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

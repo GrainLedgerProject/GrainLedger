@@ -1,0 +1,107 @@
+{
+  "id": "11711d19-1f27-4c26-9105-20132dce9195",
+  "code": "RAW-20261206-000031",
+  "stage": "RAW_PADDY",
+  "history": {
+    "page": 1,
+    "items": [
+      {
+        "id": "f5bb4c9f-52b9-483f-a11f-b1908782109f",
+        "kind": "RECEIPT",
+        "lotId": "11711d19-1f27-4c26-9105-20132dce9195",
+        "actorId": "b9ff7faf-b034-4fbd-b64f-5e691f51f5bd",
+        "details": {
+          "plotId": "64d0e7c0-2c6b-4a47-9c62-995decefb66e",
+          "farmerId": "e97ebefc-d454-4cb3-b9d9-4b694ca65e49",
+          "seasonId": "fe821ec2-bd16-47f1-87da-3cc8fe1bea65",
+          "managerId": null,
+          "receiptId": "95720544-db7d-4d71-a7e9-29a16e4ed401",
+          "evidenceId": null,
+          "quantityKg": "17.000000",
+          "arrivalUnit": "KG",
+          "riceVariety": "ST25",
+          "sourceLotId": "cf44c159-5254-4065-96e0-e39f0d38cb2d",
+          "originalUnit": "KG",
+          "plotSeasonId": "89cd0983-e805-4983-971f-b0e75a03f180",
+          "receiptLineId": "efcd1eb1-1e9d-40d9-b5c6-9fa2ea6511e4",
+          "riceVarietyId": "5799b77a-9ede-49a4-82c6-9285f60cd856",
+          "captureEventId": "fde9bd62-87d7-42db-998f-8c739f116298",
+          "arrivalQuantity": "17.000000000000",
+          "managerReviewId": null,
+          "moisturePercent": "22.500000000000",
+          "receivingStatus": "RECEIVED_MATCHED",
+          "measurementSetId": "105de9fc-b72f-4f66-9928-f2510d9b0aca",
+          "originalQuantity": "17.000000000000",
+          "sourceQuantityKg": "17.000000",
+          "catalogCommodityId": "ed5bbdd4-071c-4728-a266-e2c8a7d6754f"
+        },
+        "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+        "ownerName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+        "postingId": "e8389ab4-2d70-4eff-bb61-185bf20f92b5",
+        "locationId": "88150a87-60f7-4403-843a-1cc012f62de6",
+        "occurredAt": "2026-12-06T02:39:32.452+00:00",
+        "quantityKg": "17.000000",
+        "operationId": null,
+        "reversesPostingId": null
+      },
+      {
+        "id": "da323759-22a9-48e6-9f58-ec42ef4cca1a",
+        "kind": "HOLD",
+        "lotId": "11711d19-1f27-4c26-9105-20132dce9195",
+        "actorId": "690e3787-5799-4af7-9f79-785c2fa7f65d",
+        "details": {
+          "id": "7c9d82e8-be69-4f57-99e2-dbc7c8420c2d",
+          "lotId": "11711d19-1f27-4c26-9105-20132dce9195",
+          "reason": "ST10 SYNTHETIC restriction"
+        },
+        "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+        "ownerName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+        "postingId": null,
+        "locationId": null,
+        "occurredAt": "2026-12-06T02:39:45.891906+00:00",
+        "quantityKg": null,
+        "operationId": null,
+        "reversesPostingId": null
+      }
+    ],
+    "hasMore": false,
+    "pageSize": 25,
+    "totalCount": 2
+  },
+  "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+  "mixedBulk": false,
+  "positions": [
+    {
+      "facilityId": "db0910aa-5161-4521-8e74-ea3784e38893",
+      "locationId": "88150a87-60f7-4403-843a-1cc012f62de6",
+      "quantityKg": "17.000000",
+      "availableKg": "0.000000"
+    }
+  ],
+  "commodityId": "1aa98153-0d70-4f57-8f79-56ade312e692",
+  "riceVariety": "ST25",
+  "custodyLinks": [],
+  "poolRevision": null,
+  "restrictions": [
+    "HOLD"
+  ],
+  "contributions": [
+    {
+      "quantityKg": "17.000000",
+      "sourceLotId": "11711d19-1f27-4c26-9105-20132dce9195"
+    }
+  ],
+  "isCurrentPool": false,
+  "riceVarietyId": "5799b77a-9ede-49a4-82c6-9285f60cd856",
+  "varietyStatus": "SINGLE",
+  "custodyDerived": false,
+  "poolLocationId": null,
+  "productIdentity": "RAW_PADDY",
+  "sourceComposition": [
+    {
+      "quantityKg": "17.000000",
+      "sourceLotId": "11711d19-1f27-4c26-9105-20132dce9195",
+      "sourceLotCode": "RAW-20261206-000031"
+    }
+  ]
+}

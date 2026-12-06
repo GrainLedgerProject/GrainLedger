@@ -1,0 +1,312 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Chất lượng & Rủi ro",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Nông hộ",
+    "type": "",
+    "href": "/field/farmers/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thửa ruộng",
+    "type": "",
+    "href": "/field/plots/new"
+  },
+  {
+    "tag": "A",
+    "text": "Vụ mùa",
+    "type": "",
+    "href": "/field/crop-seasons"
+  },
+  {
+    "tag": "A",
+    "text": "Khai báo thuốc BVTV",
+    "type": "",
+    "href": "/field/declarations/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thu mua lúa",
+    "type": "",
+    "href": "/field/receipts/new"
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Duyệt phương án",
+    "type": "",
+    "href": "/export/plans/pending"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Biên an toàn",
+    "type": "",
+    "href": "/compliance/safety-margin"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Trộn phụ phẩm theo giống",
+    "type": "",
+    "href": "/compliance/byproduct-mixing"
+  },
+  {
+    "tag": "A",
+    "text": "Chứng cứ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-evidence"
+  },
+  {
+    "tag": "A",
+    "text": "Chính sách dư lượng doanh nghiệp",
+    "type": "",
+    "href": "/compliance/company-policies"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Lệnh giữ HOLD",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Báo cáo kiểm nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Làm mới",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "LAB-97e8b283091748de9288cd6afc4ff379",
+    "type": "",
+    "href": "/compliance/lab-results/0e172f47-f018-4de1-a814-25825c453037"
+  },
+  {
+    "tag": "A",
+    "text": "LAB-b7a1b7aa9c744035b4116a46ea096749",
+    "type": "",
+    "href": "/compliance/lab-results/eae79e29-c463-4e29-be19-3916950a21c3"
+  },
+  {
+    "tag": "A",
+    "text": "Báo cáo kiểm nghiệm\n\nĐối chiếu và xác nhận chứng thư",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Duyệt phương án\n\nThẩm định đề xuất và quyết định phối trộn",
+    "type": "",
+    "href": "/export/plans/pending"
+  },
+  {
+    "tag": "A",
+    "text": "Quản lý HOLD\n\nKiểm tra các lô đang bị hạn chế",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều\n\nTheo dõi nguồn gốc và các lô liên quan",
+    "type": "",
+    "href": "/risk/traceback"
+  }
+]

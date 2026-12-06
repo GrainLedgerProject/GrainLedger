@@ -1,0 +1,24 @@
+restart log:
+nfr2-api [service] — ready — up 1m54s — pid 176982
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[@_8__locals1_companyId='?' (DbType = Guid), @ids='?' (DbType = Object)], CommandType='Text', CommandTimeout='30']
+      SELECT c.procurement_id AS "ProcurementId", c.id AS "Id", c.line_no AS "LineNo", c.net_mass_kg AS "NetMassKg", c.moisture_percent AS "MoisturePercent"
+      FROM grainledger.capture_procurement_items AS c
+      WHERE c.company_id = @_8__locals1_companyId AND c.procurement_id = ANY (@ids)
+      ORDER BY c.line_no
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (3ms) [Parameters=[@_8__locals1_companyId='?' (DbType = Guid), @ids='?' (DbType = Object)], CommandType='Text', CommandTimeout='30']
+      SELECT c0.procurement_id AS "ProcurementId", c.lot_id AS "SourceLotId"
+      FROM grainledger.capture_source_lots AS c
+      INNER JOIN grainledger.capture_procurement_items AS c0 ON c.company_id = c0.company_id AND c.procurement_item_id = c0.id
+      WHERE c.company_id = @_8__locals1_companyId AND c0.procurement_id = ANY (@ids)
+versions:
+10.0.404
+865dbca4d8e87ac66b0c5055771dfb051c393800
+18f26f99e630f75b0c0ec9c48e12c57ec7cda452
+v26.14.0
+Chromium 158.0.8127.107 Arch Linux
+psql (PostgreSQL) 17.11
+Linux AbyssCachy 7.3.7-2-cachyos #1 SMP PREEMPT_DYNAMIC Thu, 03 Dec 2026 10:41:20 +0000 x86_64 GNU/Linux
+CPU(s):                                  8
+Model name:                              Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz

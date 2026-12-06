@@ -1,0 +1,43 @@
+{
+  "container": {
+    "id": "e659d577-e47e-40f9-8683-f6808cca5556",
+    "code": "CTN-20261206-000001",
+    "holds": [
+      {
+        "id": "0351ca0d-ef83-4eba-9504-1ce2e2669498",
+        "reason": "Synthetic adverse result hold ST-19",
+        "evidenceId": null,
+        "recordedAt": "2026-12-05T17:07:10.539439+00:00"
+      }
+    ],
+    "loads": [],
+    "status": "PLANNED",
+    "orderId": "7c3ae575-2d5c-47f0-8e5a-ab948fd13bbb",
+    "version": 2,
+    "approval": null,
+    "loadedKg": "0.000000",
+    "targetKg": "10.000000",
+    "companyId": "b67bcc23-57a0-4aaa-805b-205a76e44c49",
+    "facilityId": null,
+    "proposalId": null,
+    "sealNumber": null,
+    "remainingKg": "10.000000",
+    "containerNumber": null,
+    "dossierAvailable": false,
+    "workflowAvailable": true
+  },
+  "readiness": {
+    "phase": "LOADING",
+    "checkedAt": "2026-12-05T17:07:17.8684613+00:00",
+    "assessmentStatus": "INCOMPLETE",
+    "findings": [
+      "CONTAINER_HOLD",
+      "ACTIVE_APPROVAL_REQUIRED"
+    ],
+    "dependencyRevision": null,
+    "evidence": null,
+    "planAuthorization": null,
+    "outputAuthorization": null,
+    "calculationVersion": "F16_DIRECT_STOCK_V1"
+  }
+}

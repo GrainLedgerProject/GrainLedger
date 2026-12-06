@@ -1,0 +1,330 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "1",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tải lại dữ liệu",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xoá nháp",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xay xát lúa (Milling)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sấy lúa tươi (Drying)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Phối trộn gạo (Blending)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đóng bao & Xuất kho",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "lot-silo-select",
+    "text": "BLD-20261206-000014 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 25 kg\nBLD-20261206-000015 — SYNTHETIC residue pool — Paddy — Khả dụng: 75 kg\nBLD-20261206-000034 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 5 kg\nBRN-20261206-000033 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 3 kg\nDRY-20261206-000002 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 8 kg\nRAW-20261206-000017 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg\nRAW-20261206-000018 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg\nRAW-20261206-000019 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg",
+    "value": "34d1f9de-32de-42f3-81b9-6d5f0ebdb40f",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "bda580a1-b5fe-4abf-b035-a10b4dc7281c",
+        "text": "BLD-20261206-000014 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 25 kg"
+      },
+      {
+        "value": "f00ba915-32f4-4c4b-b36a-3a4aa55b20f2",
+        "text": "BLD-20261206-000015 — SYNTHETIC residue pool — Paddy — Khả dụng: 75 kg"
+      },
+      {
+        "value": "34d1f9de-32de-42f3-81b9-6d5f0ebdb40f",
+        "text": "BLD-20261206-000034 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 5 kg"
+      },
+      {
+        "value": "a8657dce-278e-4d84-a7fd-8d4c1408072a",
+        "text": "BRN-20261206-000033 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 3 kg"
+      },
+      {
+        "value": "a1ada7f5-f147-4c4c-80ad-1ec0603df0f0",
+        "text": "DRY-20261206-000002 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 8 kg"
+      },
+      {
+        "value": "7581cf6a-4b1a-44dd-8f4a-232d2c444244",
+        "text": "RAW-20261206-000017 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg"
+      },
+      {
+        "value": "33a8fc8c-15ae-4e1b-851c-46f834b480ac",
+        "text": "RAW-20261206-000018 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg"
+      },
+      {
+        "value": "56574b0b-a4ed-43b3-a8bb-1a6bb6a3f1ef",
+        "text": "RAW-20261206-000019 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "input-mass-field",
+    "text": "",
+    "value": "5",
+    "type": "number",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Dùng hết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Chọn thiết bị\nSynthetic equipment",
+    "value": "46a958c3-3161-44ad-a526-39b7dcedc7d6",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn thiết bị"
+      },
+      {
+        "value": "46a958c3-3161-44ad-a526-39b7dcedc7d6",
+        "text": "Synthetic equipment"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Chọn vị trí đầu ra\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nSYNTHETIC residue pool · STORE · Mixed-bulk\nSynthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE\nSynthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE\nTrace mixed store · STORE · Mixed-bulk",
+    "value": "a3b7b6ef-7e6c-4226-a54b-108990d0dd11",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn vị trí đầu ra"
+      },
+      {
+        "value": "81d3d36d-a5d0-4ddb-8d49-0c8ac9034d9f",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "945063f3-f718-4ec2-b723-557bf92c8ac4",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "bd48b62f-9982-4c5c-9e57-6cbce541dec1",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "f68c3df4-41c9-4fe1-bbcb-a6b02034bda5",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "987265c7-3bd5-4aff-b126-37f3b66ac879",
+        "text": "SYNTHETIC residue pool · STORE · Mixed-bulk"
+      },
+      {
+        "value": "8ad194cd-1339-4798-acad-d4065be04b27",
+        "text": "Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE"
+      },
+      {
+        "value": "a3b7b6ef-7e6c-4226-a54b-108990d0dd11",
+        "text": "Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE"
+      },
+      {
+        "value": "d3f04e62-125e-49fe-93b7-3078138846f6",
+        "text": "Trace mixed store · STORE · Mixed-bulk"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "head-rice-field",
+    "text": "",
+    "value": "5",
+    "type": "number",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "head-rice-location",
+    "text": "Dùng mặc định: Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nST08 synthetic dry silo · SILO · Tách lô\nSYNTHETIC residue pool · STORE · Mixed-bulk\nSynthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE\nSynthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE\nTrace mixed store · STORE · Mixed-bulk",
+    "value": "a3b7b6ef-7e6c-4226-a54b-108990d0dd11",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Dùng mặc định: Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11"
+      },
+      {
+        "value": "81d3d36d-a5d0-4ddb-8d49-0c8ac9034d9f",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "945063f3-f718-4ec2-b723-557bf92c8ac4",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "bd48b62f-9982-4c5c-9e57-6cbce541dec1",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "f68c3df4-41c9-4fe1-bbcb-a6b02034bda5",
+        "text": "ST08 synthetic dry silo · SILO · Tách lô"
+      },
+      {
+        "value": "987265c7-3bd5-4aff-b126-37f3b66ac879",
+        "text": "SYNTHETIC residue pool · STORE · Mixed-bulk"
+      },
+      {
+        "value": "8ad194cd-1339-4798-acad-d4065be04b27",
+        "text": "Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE"
+      },
+      {
+        "value": "a3b7b6ef-7e6c-4226-a54b-108990d0dd11",
+        "text": "Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE"
+      },
+      {
+        "value": "d3f04e62-125e-49fe-93b7-3078138846f6",
+        "text": "Trace mixed store · STORE · Mixed-bulk"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "declared-loss-field",
+    "text": "",
+    "value": "0",
+    "type": "number",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "loss-reason-field",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Kiểm tra & Ghi vào sổ cái",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  }
+]

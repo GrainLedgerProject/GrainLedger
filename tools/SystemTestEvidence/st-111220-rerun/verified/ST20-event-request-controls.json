@@ -1,0 +1,442 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "1",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Nhật ký sổ cái",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lịch sử nghiệp vụ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "a5e68311-0c7f-4a23-a071-5f6441f1c1f3",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "_r_0_",
+    "text": "Tất cả đối tượng\nLô hàng\nCông đoạn chế biến\nSự kiện khác",
+    "value": "ALL",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "ALL",
+        "text": "Tất cả đối tượng"
+      },
+      {
+        "value": "Lot",
+        "text": "Lô hàng"
+      },
+      {
+        "value": "Operation",
+        "text": "Công đoạn chế biến"
+      },
+      {
+        "value": "Event",
+        "text": "Sự kiện khác"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "_r_1_",
+    "text": "Tất cả loại sự kiện\nTiếp nhận lúa\nChuyển kho\nNhập vào khối lưu trữ\nXuất khỏi khối lưu trữ\nGiải phóng vị trí lưu trữ\nSấy lúa\nXay xát\nGộp lô hàng\nPhối trộn\nĐóng bao\nTạm giữ lô hàng\nPhản hồi lệnh tạm giữ\nXác nhận chênh lệch\nYêu cầu điều chỉnh\nĐối soát thực tế\nHủy kết quả đối soát\nHủy yêu cầu điều chỉnh\nĐảo bút toán chế biến\nXếp hàng vào container\nTruy xuất nguồn gốc",
+    "value": "ALL",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "ALL",
+        "text": "Tất cả loại sự kiện"
+      },
+      {
+        "value": "RECEIPT",
+        "text": "Tiếp nhận lúa"
+      },
+      {
+        "value": "TRANSFER",
+        "text": "Chuyển kho"
+      },
+      {
+        "value": "POOL_INGRESS",
+        "text": "Nhập vào khối lưu trữ"
+      },
+      {
+        "value": "POOL_WITHDRAW",
+        "text": "Xuất khỏi khối lưu trữ"
+      },
+      {
+        "value": "CLEARANCE",
+        "text": "Giải phóng vị trí lưu trữ"
+      },
+      {
+        "value": "DRYING",
+        "text": "Sấy lúa"
+      },
+      {
+        "value": "MILLING",
+        "text": "Xay xát"
+      },
+      {
+        "value": "MERGE",
+        "text": "Gộp lô hàng"
+      },
+      {
+        "value": "BLENDING",
+        "text": "Phối trộn"
+      },
+      {
+        "value": "BAGGING",
+        "text": "Đóng bao"
+      },
+      {
+        "value": "HOLD",
+        "text": "Tạm giữ lô hàng"
+      },
+      {
+        "value": "HOLD_RESPONSE",
+        "text": "Phản hồi lệnh tạm giữ"
+      },
+      {
+        "value": "VARIANCE_CONFIRMATION",
+        "text": "Xác nhận chênh lệch"
+      },
+      {
+        "value": "CORRECTION_REQUEST",
+        "text": "Yêu cầu điều chỉnh"
+      },
+      {
+        "value": "PHYSICAL_RECONCILIATION",
+        "text": "Đối soát thực tế"
+      },
+      {
+        "value": "RECONCILIATION_INVALIDATED",
+        "text": "Hủy kết quả đối soát"
+      },
+      {
+        "value": "CORRECTION_CANCEL_VERIFIED_ORIGINAL",
+        "text": "Hủy yêu cầu điều chỉnh"
+      },
+      {
+        "value": "PROCESSING_COMPENSATION",
+        "text": "Đảo bút toán chế biến"
+      },
+      {
+        "value": "CONTAINER_LOADING",
+        "text": "Xếp hàng vào container"
+      },
+      {
+        "value": "TRACEBACK",
+        "text": "Truy xuất nguồn gốc"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả cơ sở\nSynthetic test facility",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả cơ sở"
+      },
+      {
+        "value": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+        "text": "Synthetic test facility"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả lô hàng\nBLD-20261206-000011\nBLD-20261206-000012\nBLD-20261206-000013\nBLD-20261206-000014\nBLD-20261206-000015\nDRY-20261206-000002\nDRY-20261206-000002\nDRY-20261206-000007\nDRY-20261206-000008\nHDR-20261206-000009\nHDR-20261206-000010\nRAW-20261206-000001\nRAW-20261206-000005\nRAW-20261206-000006\nRAW-20261206-000016\nRAW-20261206-000017\nRAW-20261206-000018\nRAW-20261206-000019\nRAW-20261206-000020\nRAW-20261206-000021",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả lô hàng"
+      },
+      {
+        "value": "31b7e023-92fe-4ce3-897a-e621b1734a89",
+        "text": "BLD-20261206-000011"
+      },
+      {
+        "value": "94ffe5be-60fb-45fe-a09f-1717d18d84ea",
+        "text": "BLD-20261206-000012"
+      },
+      {
+        "value": "9f5a2499-f379-4817-abd3-4261d842d486",
+        "text": "BLD-20261206-000013"
+      },
+      {
+        "value": "7626a484-5ae4-4bbd-878b-521e0b7c5e31",
+        "text": "BLD-20261206-000014"
+      },
+      {
+        "value": "d8fdf94e-dc9a-42ce-bcd8-93af59c6fe58",
+        "text": "BLD-20261206-000015"
+      },
+      {
+        "value": "619921af-c458-4e13-a813-6dc4649ed04c",
+        "text": "DRY-20261206-000002"
+      },
+      {
+        "value": "a120df1f-f60b-4217-aada-4df4fdcec127",
+        "text": "DRY-20261206-000002"
+      },
+      {
+        "value": "b4056031-d965-4fdc-9335-f78523cdafc6",
+        "text": "DRY-20261206-000007"
+      },
+      {
+        "value": "18765f64-faed-487e-a9d7-6b93efd6ab4d",
+        "text": "DRY-20261206-000008"
+      },
+      {
+        "value": "86e62509-ead1-459b-acb3-1a62b70cbe85",
+        "text": "HDR-20261206-000009"
+      },
+      {
+        "value": "6e19d826-af82-4101-9b49-3b96745777e3",
+        "text": "HDR-20261206-000010"
+      },
+      {
+        "value": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+        "text": "RAW-20261206-000001"
+      },
+      {
+        "value": "53819635-7606-4f73-ac52-a7ac1b306c67",
+        "text": "RAW-20261206-000005"
+      },
+      {
+        "value": "5a21a073-a008-4bae-ae3f-662ca412d4c1",
+        "text": "RAW-20261206-000006"
+      },
+      {
+        "value": "99ffa0d0-014d-4b6f-96f1-7aa7d19c3cff",
+        "text": "RAW-20261206-000016"
+      },
+      {
+        "value": "8e6aa0cf-1b4c-40e4-8e59-d5e0ddf3545f",
+        "text": "RAW-20261206-000017"
+      },
+      {
+        "value": "6f24313e-252d-43d3-b886-f70a8efdfba0",
+        "text": "RAW-20261206-000018"
+      },
+      {
+        "value": "6e2d81e4-9647-45b2-8615-3602d4e6df6e",
+        "text": "RAW-20261206-000019"
+      },
+      {
+        "value": "b35c3e56-d7af-4e45-b277-74d8facd16bf",
+        "text": "RAW-20261206-000020"
+      },
+      {
+        "value": "2605562d-3b01-419c-96a2-660f82f5e45d",
+        "text": "RAW-20261206-000021"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Thời gian ghi nhận\nLoại sự kiện\nKhối lượng",
+    "value": "occurredAt",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "occurredAt",
+        "text": "Thời gian ghi nhận"
+      },
+      {
+        "value": "kind",
+        "text": "Loại sự kiện"
+      },
+      {
+        "value": "quantity",
+        "text": "Khối lượng"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Mới / Giảm dần\nCũ / Tăng dần",
+    "value": "desc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "desc",
+        "text": "Mới / Giảm dần"
+      },
+      {
+        "value": "asc",
+        "text": "Cũ / Tăng dần"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trang trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trang sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sao chép mã sự kiện",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đóng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

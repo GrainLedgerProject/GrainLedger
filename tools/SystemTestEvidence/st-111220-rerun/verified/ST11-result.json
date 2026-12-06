@@ -1,0 +1,18 @@
+{
+  "case": "ST-11",
+  "status": "PASS",
+  "reportId": "5c0446d3-f5cd-41cd-b25a-594983a7aa9d",
+  "reportNumber": "ST11-SYN-ac6de3d5",
+  "sampleCode": "SMP-20261206-0007",
+  "sealCode": "ST11-SIM-SEAL",
+  "sourceId": "0b2fae90-b197-4f2f-bbae-8c9c968b0f2f",
+  "result": "0.123456",
+  "unit": "mg/kg",
+  "confirmed": true,
+  "originalBytesAndHashMatch": true,
+  "foreignRead": 404,
+  "foreignFile": 404,
+  "foreignSampleAssociation": 409,
+  "unauthorizedWrite": 403,
+  "scope": "Created report and uploaded matching synthetic original through UI; selected and confirmed sealed sample through UI; exact association/time/value/unit/file readbacks; foreign reads/association and ExportStaff write rejected. Sample preparation used normal API."
+}

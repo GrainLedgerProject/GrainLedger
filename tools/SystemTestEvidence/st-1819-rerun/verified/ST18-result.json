@@ -1,0 +1,32 @@
+{
+  "case": "ST-18",
+  "status": "PASS",
+  "adverseValueMgKg": 8,
+  "syntheticMrlMgKg": 1,
+  "adverseConfirmed": true,
+  "reviewedAdverseSelection": true,
+  "derivedUpperMgKg": "2.062500000000",
+  "affectedClosedShipments": 2,
+  "shipmentLoadedKg": [
+    10,
+    6
+  ],
+  "adverseSourceAttributedKg": [
+    5,
+    3
+  ],
+  "sourceSharesPercent": [
+    50,
+    50
+  ],
+  "plotSharesPercent": [
+    100,
+    100
+  ],
+  "unloadedHeldExcluded": true,
+  "closedDossiersUnchanged": true,
+  "foreignLabTraceStatus": 404,
+  "exportBackwardStatus": 403,
+  "scope": "Actual confirmed adverse source retest; reviewed selection drives derived exceedance; real UI trace from lab and source to both closed shipments, and backward from each shipment to source/plot mass shares. Dataset: two source lots on one plot, two closed shipments and one unloaded held container. Independent SQL confirmed the complete shipment set, source masses and Capture-linked plot contributions.",
+  "independentSqlShipmentAndPlotOracle": true
+}

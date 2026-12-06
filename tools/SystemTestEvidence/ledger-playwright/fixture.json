@@ -1,0 +1,93 @@
+{
+  "api": "http://127.0.0.7:18893",
+  "ui": "http://127.0.0.7:18894",
+  "isolatedTestData": true,
+  "customerOrganizationId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+  "foreignCustomerOrganizationId": "4feb332e-89fd-4bb0-bac6-aab15e4d1126",
+  "facilityId": "77c9309a-8d30-453e-be8a-17ff613dca65",
+  "foreignFacilityId": "a118dc05-6832-4fc7-8a09-c2f04332831b",
+  "locationId": "4dfc7540-3178-49ee-aed6-40928dd11261",
+  "secondLocationId": "3b9fb31e-438d-498c-9b8d-19f3c2184188",
+  "isolationLocationId": "ce766b8c-d5a6-4550-811e-24c6b8a5fe61",
+  "foreignLocationId": "d6c04ead-b61f-41f3-a871-70d1c7b03409",
+  "equipmentId": "fa4b5049-9ca9-4399-9051-35eb56a9ab33",
+  "commodityId": "3ee4299e-9e7d-40e7-a248-aa9789c13634",
+  "catalogCommodityId": "646436be-22c5-48f4-8511-8a573a255363",
+  "farmerId": "f86e547c-20c6-4dff-b195-64d81b539370",
+  "seasonId": "2c62ca57-058f-40ff-8285-866b2677a3b3",
+  "plotSeasonId": "726b62fa-44b8-4bc8-a835-c8c72afa5f90",
+  "residueBounds": {
+    "synthetic": true,
+    "substanceId": "f3f2bd29-de09-4d02-93b6-f5713f0e077d",
+    "uncoveredSubstanceId": "73a664c1-a04b-4b63-a740-2e6f12f0ec97",
+    "sourceLotIds": [
+      "4ae606ad-a102-4f76-b218-fd4857211d2f",
+      "7f507019-7f2c-4125-884b-47d6f19aa9f5"
+    ],
+    "sourceIds": [
+      "f676c970-49db-47fa-848d-e580449d5423",
+      "f219c494-a764-427b-92a9-b5ddfb3dcd42"
+    ],
+    "driedLotIds": [
+      "b99d2cb3-d75d-434c-93ec-ca58011cc8ff",
+      "21fd1626-3630-4a02-ad9e-16d12dbaaabd"
+    ],
+    "headLotIds": [
+      "ba8e85a9-0f33-457b-97ca-8d6c992af65d",
+      "51bad093-5282-4fa1-9eea-7c4dbad8f80f"
+    ],
+    "blendedLotId": "6a624245-afeb-4eeb-8d8f-315fa16d0fc5",
+    "poolLotId": "b63131b3-ae69-44d8-b1a4-1e113d115124",
+    "aliquotLotId": "248721c4-b60e-42a4-9424-3b947a60b201",
+    "remainderLotId": "14fedb22-5b46-42fb-bd16-0af71f989935",
+    "mixedLocationId": "22ada293-2774-4d8a-8fbe-898798c49dbf",
+    "firstReportId": "07dd4ffb-e195-4e5b-a119-195d28f57936",
+    "lateReportId": "6e8d01b6-917d-4201-a92a-e58b2474132c",
+    "initialEvaluationId": "71eb43ef-5b1a-46c6-aa88-b44b526e421b",
+    "aliquotUrl": "http://127.0.0.7:18894/ledger/lots/248721c4-b60e-42a4-9424-3b947a60b201",
+    "remainderUrl": "http://127.0.0.7:18894/ledger/lots/14fedb22-5b46-42fb-bd16-0af71f989935",
+    "exhaustedSourceUrl": "http://127.0.0.7:18894/ledger/lots/4ae606ad-a102-4f76-b218-fd4857211d2f",
+    "actionsUrl": "http://127.0.0.7:18893/__browser/residue-bounds",
+    "lateEvidenceAction": "POST http://127.0.0.7:18893/__browser/residue-bounds/late-evidence",
+    "expectedFreshLower": "0.09",
+    "expectedFreshUpper": "0.22",
+    "unit": "mg/kg"
+  },
+  "companyPolicy": {
+    "synthetic": true,
+    "substanceId": "96b1739f-bdb0-4d88-a001-69b683a13328",
+    "lotId": "ff55d549-a48f-4767-9979-c9e4ad830c08",
+    "sourceId": "4af2e636-c0e4-4531-b95a-f83e522aacac",
+    "reportId": "bf81032d-b482-4ccb-bb3d-0664d38965ed",
+    "ruleId": "c200160a-ad41-4348-b0ce-f256fe9204ae",
+    "ruleCode": "SYNTHETIC-3d3f8ccf237a4075afa773544eb17fa7",
+    "initialEvaluationId": "1e5dccc1-6023-4cbc-b99e-4efb3cd06814",
+    "lotUrl": "http://127.0.0.7:18894/ledger/lots/ff55d549-a48f-4767-9979-c9e4ad830c08",
+    "expectedDefaultLower": "0.135",
+    "expectedDefaultUpper": "0.165",
+    "expectedOverrideLower": "0.12",
+    "expectedOverrideUpper": "0.18",
+    "reviewReportId": "6deb42da-956d-45c4-890a-e6a6ca1417a4",
+    "reviewLotIds": [
+      "d3084213-9ecb-4f1f-943f-b7089faf0219",
+      "439ed0da-f6e7-4873-a1cb-2081429e0aea"
+    ],
+    "reviewSampleIds": [
+      "9ef16135-9de1-40e4-9e36-9f38619e9bf8",
+      "fd36654d-b3a7-414f-8e39-829707d81c77"
+    ],
+    "normalizedReportId": "8d1bc9c5-0f92-4947-bc22-f88cdf992ba1",
+    "normalizedLotId": "906cb025-4ac2-47cb-86c3-ee06fd0ecc85",
+    "normalizedSampleId": "7c9c4316-ffd9-406a-9f83-158cbc1d0b7a",
+    "uncoveredSubstanceId": "7474906f-b86a-4f2e-8c21-89054d3ac3e5"
+  },
+  "evidenceId": "a057d1c2-bab0-48c5-82d9-6b4155573c54",
+  "pendingProcurementId": "f37578ac-3bd6-4c20-bea8-c822e8f59385",
+  "containerWorkflow": null,
+  "containerProduction": null,
+  "containerExecution": null,
+  "traceSourceLotId": "15b02bfc-4c4a-4ddc-8c91-a40dde6673d5",
+  "traceOutputLotId": "0b6cfea9-9b73-4a42-b4e4-6d38340528ed",
+  "mixedRoot": "696ffa99-c023-449c-96f0-a2401420b99d",
+  "mixedPool": "8738c30c-5399-426c-9c97-3b7396da79ae"
+}

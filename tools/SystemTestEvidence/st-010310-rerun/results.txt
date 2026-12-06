@@ -1,0 +1,49 @@
+SYSTEM TEST RERUN - 2026-12-06 - ST-01 / ST-03 / ST-10
+
+Environment
+Backend 865dbca4d8e87ac66b0c5055771dfb051c393800, freshly built existing BrowserWorkflowHost.
+Frontend 337a17d056d38f829eb2ad7604795a5f9cc4b8ce, Vite at 127.0.0.1:32912.
+API 127.0.0.1:32911. PostgreSQL 17 Testcontainers database grainledger_tests.
+Only disposable synthetic test data were written. Shared/application databases and BE/FE source were not changed.
+The host creates real cookie sessions for test users. This is not a password/OAuth login test.
+
+ST-01: PASS
+st01.cjs: two actual admin UI access updates for the disposable pending account.
+PurchasingStaff/company A session could read its farmer and field UI. Admin API denied 403.
+Changing the same user to CustomerManager/company B revoked the existing session: 401 and UI sign-in redirect.
+Fresh session had the saved new role/company. Company A farmer and plot-season denied 404. Admin API still 403.
+verified/ST01-evidence.json, ST01-result.json, ST01-*.png and text/control snapshots.
+
+ST-03: PASS
+st03.cjs: actual loading and closure UI closed 10 kg under MRL version 1, limit 1 mg/kg.
+Admin normal API created version 2, limit 0.5 mg/kg, and published it with If-Match concurrency headers.
+Resolve at closedAt returned v1. Resolve after v2 effectiveFrom returned v2.
+The full manager dossier before and after successor publication was exactly equal and retained the original MRL version.
+finalize.cjs additionally asserted the admin version UI showed both legal source references; snapshots include v1/v2 and effective dates.
+verified/ST03-evidence.json, ST03-result.json, ST03-MRL-versions-verified.* and closure snapshots.
+Synthetic legal limits are test values, not real destination compliance guidance.
+
+ST-10: PASS
+st10.cjs: normal capture/receiving API prepared A=17+11 kg and B=13+23 kg at two facilities.
+Actual stock UI displayed six scopes: A all, B all and each company at each facility.
+Every UI on-hand/available/restricted total matched API. Independent read-only SQL matched on-hand totals in all six scopes.
+A totals: 186 physical / 159 available / 27 restricted kg.
+B totals: 36 physical / 36 available kg. Facility splits A=175+11; B=13+23 kg.
+New 17 kg HOLD kept physical mass and reduced that lot's availability to zero.
+Ledger source composition and capture receipt/source links verified in lot receipt history.
+Foreign lot denied 403. Forged foreign-owner list returned 200 with zero rows. Unassigned facility stock denied 403.
+verified/ST10-evidence.json, ST10-result.json, ST10-independent-db.json and six stock UI snapshots.
+
+Test-only corrections
+Initial Vite module import/navigation failed during warm-up. Navigation waits were corrected and the complete checks rerun.
+The first ST-10 source assertion compared capture_source_lots.id with sourceComposition.sourceLotId. The latter is the ledger root lot ID.
+Receipt linkage is exposed through history.items[].details, not a top-level receiptId. Corrected assertions verify both identifiers in their proper fields.
+The initial partial attempts are superseded by the successful read-only finalizer on the same saved fixture and UI view evidence. No stock was recreated by the finalizer.
+No BE implementation was changed and no business assertion was relaxed to force PASS.
+
+Reproduction
+Use the existing BrowserWorkflowHost with GRAINLEDGER_BROWSER_CONTAINER_EXECUTION=true and the recorded loopback origins.
+Set GRAINLEDGER_TEST_FIXTURE to the generated private session file. Do not publish that file because it contains session material.
+Run st01, st03, st10 using run.ps1. For finalize, set GRAINLEDGER_TEST_DB_CONTAINER to the identified postgres:17-alpine Testcontainers ID.
+The finalizer verifies the image, database name and Testcontainers label before any SELECT.
+Latest full-case results are verified/ST01-result.json, verified/ST03-result.json and verified/ST10-result.json.

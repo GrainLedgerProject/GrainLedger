@@ -1,0 +1,112 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-ce724f2dc85848a4bd56c126c9e62b22
+Tenant Isolated
+KIỂM ĐỊNH TUÂN THỦ MRL
+Đánh Giá Tuân Thủ Dư Lượng Thuốc BVTV
+
+Kiểm tra mức độ đáp ứng giới hạn MRL theo các chuẩn EU, Mỹ, Nhật Bản, Hàn Quốc và biên an toàn.
+
+Nhập Báo Cáo Mới
+Đã xác nhận báo cáo kiểm nghiệm.
+Tổng số báo cáo
+1
+Chứng thư từ các phòng kiểm nghiệm
+Đạt chuẩn MRL
+0
+Trong giới hạn MRL theo thị trường và phạm vi đã đánh giá
+Cảnh báo / Vượt ngưỡng
+0
+Cần kích hoạt lệnh HOLD cách ly lô
+Chờ xác nhận
+0
+Cần cán bộ kiểm tra đối soát
+Tất cả kết quả đánh giá
+Đạt chuẩn MRL (0)
+Vượt ngưỡng MRL (0)
+Chờ đối soát (0)
+Hiển thị:
+Hiển thị 1 trên tổng số 1 báo cáo kiểm nghiệm
+Chuẩn định lượng LOQ / LOD
+ST11-SYN-ac6de3d5
+Đã xác nhận
+ST11 Synthetic Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-12-06
+Tiêu chuẩn áp dụng:
+Chưa nêu tiêu chuẩn
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Báo cáo: ST11-SYN-ac6de3d5
+
+Kết quả phân tích sắc ký & đối soát dư lượng MRL thị trường đích
+
+Đơn vị thử nghiệm:
+ST11 Synthetic Laboratory
+Ngày phát hành:
+2026-12-06
+Đánh giá MRL:
+CHƯA ĐÁNH GIÁ MRL
+Quy chuẩn đối chiếu:
+Chưa nêu tiêu chuẩn
+KẾT LUẬN ĐÁNH GIÁ TỪ HỆ THỐNG GRAINLEDGER
+LEGAL_DATA_NOT_APPROVED
+INTERPRETATION_POLICY_NOT_APPROVED
+COVERAGE_POLICY_NOT_APPROVED
+CHỈ TIÊU PHÂN TÍCH DƯ LƯỢNG HOẠT CHẤT (TEST RESULTS)
+Tải chứng thư gốc (ST11-synthetic-report.txt)
+Phần mẫu #1 · page 1
+Mã mẫu in: SMP-20261206-0007
+·
+Niêm chì: ST11-SIM-SEAL
+·
+Mã Lab: ST11-LAB-SAMPLE
+✓ Mẫu xác nhận SMP-20261206-0007 ↗
+Lô nguồn ↗
+HOẠT CHẤT / CHỈ TIÊU	NỒNG ĐỘ ĐO ĐƯỢC	GIỚI HẠN LOQ	PHƯƠNG PHÁP THỬ	TRUY VẾT
+ST11 synthetic analyte	0.123456 mg/kg	Chưa có dữ liệu	ST11-SIM-METHOD	
+Truy xuôi từ kết quả
+Chọn kết quả cho lô nguồn
+Đóng

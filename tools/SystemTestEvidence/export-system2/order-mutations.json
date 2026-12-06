@@ -1,0 +1,8 @@
+[
+  {
+    "url": "http://127.0.0.1:32272/api/export-orders",
+    "status": 201,
+    "request": "{\"marketId\":\"e9cd2dd6-18df-459c-ad96-0ae40e5682a2\",\"commodityId\":\"ba15b75c-a94b-490f-8803-bc6cef9cc259\",\"requiredRiceVarietyId\":null,\"requiredMass\":\"10\",\"unit\":\"KG\",\"shippingFrom\":\"2026-12-10\",\"shippingTo\":\"2026-12-20\",\"limits\":[{\"attributeId\":\"827e6a08-33bd-4d51-b88a-e9f45452dad3\",\"minValue\":null,\"maxValue\":\"14\"}],\"containers\":[{\"targetMass\":\"10\",\"unit\":\"KG\"}],\"operationId\":\"8a59e82d-6be1-45ab-868e-e955a571e070\"}",
+    "body": "{\"id\":\"1d2fa866-e042-4d78-b432-3e8f20b3f164\",\"code\":\"EXP-20261206-000002\",\"marketId\":\"e9cd2dd6-18df-459c-ad96-0ae40e5682a2\",\"commodityId\":\"ba15b75c-a94b-490f-8803-bc6cef9cc259\",\"requiredMassKg\":\"10\",\"originalMass\":\"10\",\"originalUnit\":\"KG\",\"shippingFrom\":\"2026-12-10\",\"shippingTo\":\"2026-12-20\",\"version\":1,\"specificationVersion\":1,\"limits\":[{\"attributeId\":\"827e6a08-33bd-4d51-b88a-e9f45452dad3\",\"attributeCode\":\"Q827e6a0833bd4d51b88ae9f45452dad3\",\"attributeName\":\"Synthetic quality\",\"unit\":\"%\",\"minValue\":null,\"maxValue\":\"14\"}],\"allocatedMassKg\":\"10\",\"remainingMassKg\":\"0\",\"completedMassKg\":\"0\",\"fulfillmentStatus\":\"IN_PROGRESS\",\"canEdit\":true,\"requiredRiceVarietyId\":null,\"requiredRiceVarietyName\":null}"
+  }
+]

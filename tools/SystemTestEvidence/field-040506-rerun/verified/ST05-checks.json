@@ -1,0 +1,27 @@
+[
+  {
+    "check": "exact replay and changed payload",
+    "exact": 200,
+    "changed": 409
+  },
+  {
+    "check": "missing plot-season",
+    "status": 400
+  },
+  {
+    "check": "missing information source",
+    "status": 400
+  },
+  {
+    "check": "no products or substances",
+    "status": 400
+  },
+  {
+    "check": "legacy rate is unsupported",
+    "status": 400
+  },
+  {
+    "check": "foreign declaration read",
+    "status": 404
+  }
+]

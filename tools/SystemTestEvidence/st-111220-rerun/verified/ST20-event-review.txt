@@ -1,0 +1,182 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn điều hành Quản lý
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Đối soát cân
+Tồn kho theo vị trí
+Đối soát và xác nhận
+Công việc container
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+TUÂN THỦ & KIỂM NGHIỆM
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Cảnh báo HOLD
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Chính sách cân bằng
+Cơ sở & Thiết bị
+[MM]
+Quản lý nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+NHẬT KÝ ĐỐI SOÁT & BẰNG CHỨNG BẤT BIẾN
+Nhật ký Sự kiện Bất biến
+
+Tra cứu bút toán, thời gian ghi nhận, tài khoản thực hiện và dữ liệu chi tiết trong sổ cái.
+
+Nhật ký sổ cái
+Lịch sử nghiệp vụ
+Đối tượng
+Tất cả đối tượng
+Lô hàng
+Công đoạn chế biến
+Sự kiện khác
+Loại sự kiện
+Tất cả loại sự kiện
+Tiếp nhận lúa
+Chuyển kho
+Nhập vào khối lưu trữ
+Xuất khỏi khối lưu trữ
+Giải phóng vị trí lưu trữ
+Sấy lúa
+Xay xát
+Gộp lô hàng
+Phối trộn
+Đóng bao
+Tạm giữ lô hàng
+Phản hồi lệnh tạm giữ
+Xác nhận chênh lệch
+Yêu cầu điều chỉnh
+Đối soát thực tế
+Hủy kết quả đối soát
+Hủy yêu cầu điều chỉnh
+Đảo bút toán chế biến
+Xếp hàng vào container
+Truy xuất nguồn gốc
+Cơ sở nhà máy
+Tất cả cơ sở
+Synthetic test facility
+Lô hàng (Lot)
+Tất cả lô hàng
+BLD-20261206-000011
+BLD-20261206-000012
+BLD-20261206-000013
+BLD-20261206-000014
+BLD-20261206-000015
+DRY-20261206-000002
+DRY-20261206-000002
+DRY-20261206-000007
+DRY-20261206-000008
+HDR-20261206-000009
+HDR-20261206-000010
+RAW-20261206-000001
+RAW-20261206-000005
+RAW-20261206-000006
+RAW-20261206-000016
+RAW-20261206-000017
+RAW-20261206-000018
+RAW-20261206-000019
+RAW-20261206-000020
+RAW-20261206-000021
+Sắp xếp theo
+Thời gian ghi nhận
+Loại sự kiện
+Khối lượng
+Chiều sắp xếp
+Mới / Giảm dần
+Cũ / Tăng dần
+Trang hiện tại: 1 dòng hiển thị · Tổng cộng 1 dòng
+Dữ liệu được giới hạn theo quyền truy cập
+THỜI GIAN	MÃ SỰ KIỆN	ĐỐI TƯỢNG	LOẠI SỰ KIỆN	TÀI KHOẢN GHI	KHỐI LƯỢNG (KG)	CHI TIẾT
+
+10:00:52 06/12/2026
+	f087406f-6d82-4686-94db-028f9b81aeb2	
+Công đoạn chế biến:
+df3800d6-cd0a-4d34-b1c0-10cae2e68f88
+	Đối soát thực tế	6b70bd0b-e70e-4268-a357-78c0e53f21bc	—	
+Xem
+Trang 1
+Trang trước
+Trang sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+
+Chi tiết sự kiện
+
+Đối soát thực tế
+
+10:00:52 6/12/2026
+
+Khối lượng bút toán
+
+Không ghi nhận
+
+Số liệu của bút toán đang xem.
+
+Đơn vị sở hữu
+
+Customer-ce724f2dc85848a4bd56c126c9e62b22
+
+Liên quan đến công đoạn sản xuất.
+
+Nội dung ghi nhận
+Mã định danh
+230ebc40-5626-4fce-a133-780549940790
+Lý do
+ST20 SYNTHETIC physical output 8 kg verified; replace with 9 kg plus 1 kg loss
+Mã bằng chứng
+84969eda-bb13-4500-9471-efdf1aff36fd
+Reconciliation
+
+Mục 1
+
+Mã lô hàng
+619921af-c458-4e13-a813-6dc4649ed04c
+Mã vị trí lưu trữ
+c01fad4d-d794-4b75-99f8-275065e7ea61
+Khối lượng
+8 kg
+Replacement Version
+5b9d867b-d48b-4976-8432-66faf7e11820
+Replacement Operation Id
+60061e98-3f49-4159-8e2e-e335377eebc9
+Mã tham chiếu (4)
+Mã sự kiện
+f087406f-6d82-4686-94db-028f9b81aeb2
+Mã công đoạn
+df3800d6-cd0a-4d34-b1c0-10cae2e68f88
+Mã đơn vị sở hữu
+41fa433b-5ec9-40a0-a5d7-ec1583061807
+Mã người thực hiện
+6b70bd0b-e70e-4268-a357-78c0e53f21bc
+Dữ liệu gốc (JSON)
+
+Dành cho tra cứu kỹ thuật khi cần đối chiếu.
+
+{
+  "id": "230ebc40-5626-4fce-a133-780549940790",
+  "reason": "ST20 SYNTHETIC physical output 8 kg verified; replace with 9 kg plus 1 kg loss",
+  "evidenceId": "84969eda-bb13-4500-9471-efdf1aff36fd",
+  "reconciliation": [
+    {
+      "lotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+      "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+      "quantityKg": "8.000000"
+    }
+  ],
+  "replacementVersion": "5b9d867b-d48b-4976-8432-66faf7e11820",
+  "replacementOperationId": "60061e98-3f49-4159-8e2e-e335377eebc9"
+}
+Sao chép mã sự kiện
+
+Đóng

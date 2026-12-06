@@ -1,0 +1,14 @@
+{
+  "line": {
+    "kg": "55.000000",
+    "unit": "T",
+    "measured": "0.055000000000",
+    "moisture": "21.500000000000",
+    "sourceId": "b7e94251-428c-4c36-b5d8-dd029f7118f3",
+    "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6"
+  },
+  "sampleCount": 1,
+  "sourceCount": 1,
+  "receiptCount": 1,
+  "operationCount": 1
+}

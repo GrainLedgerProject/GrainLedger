@@ -1,0 +1,324 @@
+[
+  {
+    "label": "ST02 create locations",
+    "method": "POST",
+    "path": "/ledger/locations",
+    "body": {
+      "id": "d691c759-873e-4691-b8b2-eb1ddd23a669",
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "name": "Synthetic Field2 locations",
+      "kind": "STORE"
+    },
+    "status": 200,
+    "response": {
+      "id": "d691c759-873e-4691-b8b2-eb1ddd23a669",
+      "kind": "STORE",
+      "name": "Synthetic Field2 locations",
+      "canEdit": true,
+      "cleared": true,
+      "version": "43a664b1-7182-4c62-9da4-5e26f439e09c",
+      "canDelete": true,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "mixedBulk": false,
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "ST02 update locations",
+    "method": "PUT",
+    "path": "/ledger/locations/d691c759-873e-4691-b8b2-eb1ddd23a669",
+    "body": {
+      "name": "Field2 changed locations",
+      "version": "43a664b1-7182-4c62-9da4-5e26f439e09c"
+    },
+    "status": 200,
+    "response": {
+      "id": "d691c759-873e-4691-b8b2-eb1ddd23a669",
+      "kind": "STORE",
+      "name": "Field2 changed locations",
+      "canEdit": true,
+      "cleared": true,
+      "version": "63d6d670-0f6a-4645-b317-0a05751288c8",
+      "canDelete": true,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "mixedBulk": false,
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "ST02 stale locations",
+    "method": "PUT",
+    "path": "/ledger/locations/d691c759-873e-4691-b8b2-eb1ddd23a669",
+    "body": {
+      "name": "Stale",
+      "version": "43a664b1-7182-4c62-9da4-5e26f439e09c"
+    },
+    "status": 409,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Command retry conflicts with original actor or payload\",\"status\":409,\"traceId\":\"00-f990a3a2e1e44a29f55b00d4ddf72dad-8d646420c6962111-00\"}"
+  },
+  {
+    "label": "ST02 create equipment",
+    "method": "POST",
+    "path": "/ledger/equipment",
+    "body": {
+      "id": "befffe8a-e353-41fa-9fec-baa7047f1e2b",
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "name": "Synthetic Field2 equipment"
+    },
+    "status": 200,
+    "response": {
+      "id": "befffe8a-e353-41fa-9fec-baa7047f1e2b",
+      "name": "Synthetic Field2 equipment",
+      "canEdit": true,
+      "version": "17d92b66-9e5e-4e9a-b3fd-a2e8109d4446",
+      "canDelete": true,
+      "canRetire": false,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "ST02 update equipment",
+    "method": "PUT",
+    "path": "/ledger/equipment/befffe8a-e353-41fa-9fec-baa7047f1e2b",
+    "body": {
+      "name": "Field2 changed equipment",
+      "version": "17d92b66-9e5e-4e9a-b3fd-a2e8109d4446"
+    },
+    "status": 200,
+    "response": {
+      "id": "befffe8a-e353-41fa-9fec-baa7047f1e2b",
+      "name": "Field2 changed equipment",
+      "canEdit": true,
+      "version": "0ccb6bf2-ad4d-40c0-bc74-34e302f5e8c2",
+      "canDelete": true,
+      "canRetire": false,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "ST02 stale equipment",
+    "method": "PUT",
+    "path": "/ledger/equipment/befffe8a-e353-41fa-9fec-baa7047f1e2b",
+    "body": {
+      "name": "Stale",
+      "version": "17d92b66-9e5e-4e9a-b3fd-a2e8109d4446"
+    },
+    "status": 409,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Setup record version stale\",\"status\":409,\"traceId\":\"00-fdc2dbff172487c35476286302abc271-de96e34897f6472b-00\"}"
+  },
+  {
+    "label": "ST02 read setup",
+    "method": "GET",
+    "path": "/ledger/setup",
+    "body": null,
+    "status": 200,
+    "response": {
+      "owners": [],
+      "policies": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000008",
+          "kind": "DRYING",
+          "evidenceId": "6c656467-6572-4000-8000-000000000007",
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "effectiveFrom": "2026-01-01T00:00:00+00:00",
+          "tolerancePercent": "0.000000"
+        }
+      ],
+      "equipment": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000005",
+          "name": "Demo Dryer",
+          "canEdit": true,
+          "version": "93b67f4a-dc30-48a4-aa13-8f4469574622",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000006",
+          "name": "Demo Mill",
+          "canEdit": true,
+          "version": "704f1133-490c-44e7-a79f-89e6882aa108",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "id": "befffe8a-e353-41fa-9fec-baa7047f1e2b",
+          "name": "Field2 changed equipment",
+          "canEdit": true,
+          "version": "0ccb6bf2-ad4d-40c0-bc74-34e302f5e8c2",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84"
+        }
+      ],
+      "locations": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000003",
+          "kind": "STORE",
+          "name": "Demo Dry Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "db3a8a09-dc31-4854-b549-247e6252ce14",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000004",
+          "kind": "ISOLATION",
+          "name": "Demo Isolation",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "c99f7902-bb49-464c-9a9d-ff4b86337cfc",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000002",
+          "kind": "STORE",
+          "name": "Demo Receiving Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "193fae4a-f2b1-4c66-af97-53752ffc4408",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "d691c759-873e-4691-b8b2-eb1ddd23a669",
+          "kind": "STORE",
+          "name": "Field2 changed locations",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "63d6d670-0f6a-4645-b317-0a05751288c8",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "668ecb0e-a422-4826-92c4-da0005365b84",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        }
+      ],
+      "facilities": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000001",
+          "name": "GrainLedger Demo Mill (synthetic)",
+          "canEdit": true,
+          "version": "209d6e4e-c060-45aa-b52b-8300c1b8ea47",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825"
+        },
+        {
+          "id": "668ecb0e-a422-4826-92c4-da0005365b84",
+          "name": "Synthetic Field2 Renamed",
+          "canEdit": true,
+          "version": "345fc596-3840-455b-8c03-b805f983e97e",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825"
+        }
+      ],
+      "assignments": [
+        {
+          "userId": "241d7db7-e337-494d-80bb-49a14dc003a1",
+          "canEdit": true,
+          "version": "bb9e612f-b30e-4ebd-9bbb-45f146c6b9c8",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "userId": "f15bc70e-f658-49e0-af95-2e919349ed63",
+          "canEdit": true,
+          "version": "b9ed0348-455e-4c8d-8f8f-52b96c379cbd",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        }
+      ],
+      "commodities": [
+        {
+          "id": "12840f5a-464a-4311-b374-90340c43b446",
+          "code": "PADDY",
+          "name": "Paddy",
+          "catalogId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7"
+        }
+      ],
+      "compatibilities": [],
+      "mixedBulkPolicies": []
+    }
+  },
+  {
+    "label": "ST04 invalid geometry",
+    "method": "POST",
+    "path": "/plots",
+    "body": {
+      "deviceId": "field2-invalid",
+      "clientOperationId": "bf001887-eb87-42bd-a14c-6f31b2764249",
+      "capturedAt": "2026-12-05T16:00:00Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "a4a2011e-d48c-4c4b-af18-6c28f3994d93",
+        "farmerId": "0a6793f9-75cd-4df2-8b8d-83a735fa1588",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            106.35,
+            100.0
+          ]
+        },
+        "areaHa": 1.25
+      }
+    },
+    "status": 400,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"payload.geometry\":[\"A valid WGS84 Point or Polygon is required.\"]},\"traceId\":\"00-6a08233f4eff1937a6ad6b247c6e9e43-86d2eba94e016f8b-00\"}"
+  },
+  {
+    "label": "ST04 original valid plot",
+    "method": "GET",
+    "path": "/plots/4515b6ec-9cc0-45f1-bdd0-03c0c42f49ee",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "4515b6ec-9cc0-45f1-bdd0-03c0c42f49ee",
+      "farmerId": "0a6793f9-75cd-4df2-8b8d-83a735fa1588",
+      "code": "PLT-0002-01",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.015577,
+          10.352917
+        ]
+      },
+      "areaHa": 1.25,
+      "createdBy": "d21e57ff-5faf-4d1c-bed5-08fa279b33d5",
+      "version": 1,
+      "canEdit": false,
+      "canDelete": false
+    }
+  }
+]

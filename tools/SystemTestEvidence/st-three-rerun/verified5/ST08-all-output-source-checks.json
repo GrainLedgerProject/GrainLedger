@@ -1,0 +1,37 @@
+[
+  {
+    "stage": "DRIED_PADDY",
+    "lotId": "0fbcef6b-e21c-4a06-8f92-097461ff478d",
+    "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+    "sourceLinked": true,
+    "currentKg": 0
+  },
+  {
+    "stage": "HEAD_RICE",
+    "lotId": "64f71bed-9174-429f-bb69-e247e95ed928",
+    "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+    "sourceLinked": true,
+    "currentKg": 0
+  },
+  {
+    "stage": "BRAN",
+    "lotId": "a8657dce-278e-4d84-a7fd-8d4c1408072a",
+    "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+    "sourceLinked": true,
+    "currentKg": 3
+  },
+  {
+    "stage": "BLENDED_RICE",
+    "lotId": "34d1f9de-32de-42f3-81b9-6d5f0ebdb40f",
+    "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+    "sourceLinked": true,
+    "currentKg": 0
+  },
+  {
+    "stage": "BAGGED_RICE",
+    "lotId": "adfd3900-bc12-4b91-a008-5123bca57154",
+    "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+    "sourceLinked": true,
+    "currentKg": 5
+  }
+]

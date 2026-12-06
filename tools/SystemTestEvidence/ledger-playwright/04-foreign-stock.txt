@@ -1,0 +1,89 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-28824a4b998046f2ae837acc6b0053e2
+Tồn kho sổ cái
+Phạm vi tồn kho
+Tìm lô
+Tìm kiếm
+Chủ hàng
+Tất cả
+Customer-28824a4b998046f2ae837acc6b0053e2
+Cơ sở
+Tất cả
+Synthetic test facility
+Unassigned test facility
+Vị trí
+Tất cả
+SYNTHETIC residue pool
+Synthetic ISOLATION ce766b8cd5a64550811e24c6b8a5fe61
+Synthetic STORE 3b9fb31e438d498c9b8d19f3c2184188
+Synthetic STORE 4dfc7540317849eeaed640928dd11261
+Synthetic STORE d6c04eadb61f41f3a87170d1c7b03409
+Trace mixed store
+Giai đoạn
+Tất cả
+Lúa tươi
+Lúa khô
+Gạo nguyên
+Gạo tấm
+Cám
+Trấu
+Gạo phối trộn
+Gạo đóng bao
+Sắp xếp theo
+Mặc định
+Mã lô
+Công đoạn
+Chủ sở hữu
+Khối lượng
+Số lô trong phạm vi
+0
+Tồn (kg)
+0,000
+kg
+Khả dụng (kg)
+0,000
+kg
+Bị hạn chế (kg)
+0,000
+kg
+Lô hàng
+0 lô
+
+Không tìm thấy lô trong phạm vi này.

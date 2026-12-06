@@ -1,0 +1,9 @@
+Node:
+v26.14.0
+Playwright:
+1.65.2
+Chromium 158.0.8127.107 Arch Linux
+SDK:
+10.0.404
+Docker version 29.10.1, build c48360f51c
+Linux AbyssCachy 7.3.7-2-cachyos #1 SMP PREEMPT_DYNAMIC Thu, 03 Dec 2026 10:41:20 +0000 x86_64 GNU/Linux

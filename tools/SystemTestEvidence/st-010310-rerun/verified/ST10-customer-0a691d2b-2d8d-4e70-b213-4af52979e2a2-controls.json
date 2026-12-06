@@ -1,0 +1,264 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "2",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "stock-lot-search",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kiếm",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nCustomer-57a38c7a1c8840c58a0b8720a42c41bc",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+        "text": "Customer-57a38c7a1c8840c58a0b8720a42c41bc"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility",
+    "value": "0a691d2b-2d8d-4e70-b213-4af52979e2a2",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "9cc2661e-5f68-4649-9642-549d84eae19e",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "db0910aa-5161-4521-8e74-ea3784e38893",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "0a691d2b-2d8d-4e70-b213-4af52979e2a2",
+        "text": "Unassigned test facility"
+      },
+      {
+        "value": "316aa522-0cc7-441c-9f92-06959fdbe15b",
+        "text": "Unassigned test facility"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSynthetic STORE b38e795fd5aa4cb483aa32462c7f4e0f",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "b38e795f-d5aa-4cb4-83aa-32462c7f4e0f",
+        "text": "Synthetic STORE b38e795fd5aa4cb483aa32462c7f4e0f"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nLúa tươi\nLúa khô\nGạo nguyên\nGạo tấm\nCám\nTrấu\nGạo phối trộn\nGạo đóng bao",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "RAW_PADDY",
+        "text": "Lúa tươi"
+      },
+      {
+        "value": "DRIED_PADDY",
+        "text": "Lúa khô"
+      },
+      {
+        "value": "HEAD_RICE",
+        "text": "Gạo nguyên"
+      },
+      {
+        "value": "BROKEN_RICE",
+        "text": "Gạo tấm"
+      },
+      {
+        "value": "BRAN",
+        "text": "Cám"
+      },
+      {
+        "value": "HUSK",
+        "text": "Trấu"
+      },
+      {
+        "value": "BLENDED_RICE",
+        "text": "Gạo phối trộn"
+      },
+      {
+        "value": "BAGGED_RICE",
+        "text": "Gạo đóng bao"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Mặc định\nMã lô\nCông đoạn\nChủ sở hữu\nKhối lượng",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Mặc định"
+      },
+      {
+        "value": "code",
+        "text": "Mã lô"
+      },
+      {
+        "value": "stage",
+        "text": "Công đoạn"
+      },
+      {
+        "value": "owner",
+        "text": "Chủ sở hữu"
+      },
+      {
+        "value": "quantity",
+        "text": "Khối lượng"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000032",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

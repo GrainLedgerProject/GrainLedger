@@ -1,0 +1,500 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "name": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Đơn hàng & Xuất khẩu",
+    "type": "",
+    "name": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "name": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "name": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "name": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "name": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "name": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Phiên bản MRL",
+    "type": "",
+    "name": "",
+    "href": "/compliance/mrl-versions"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "name": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "name": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "name": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "name": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "name": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Cảnh báo HOLD",
+    "type": "",
+    "name": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "name": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "name": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "name": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thêm đơn hàng",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng xuất khẩu",
+    "type": "",
+    "name": "",
+    "href": "/export/orders?order=6326dccb-9f7c-456a-90ff-d90d94abff8d"
+  },
+  {
+    "tag": "A",
+    "text": "Phương án phối trộn",
+    "type": "",
+    "name": "",
+    "href": "/export/plans?order=6326dccb-9f7c-456a-90ff-d90d94abff8d"
+  },
+  {
+    "tag": "A",
+    "text": "Container xuất khẩu",
+    "type": "",
+    "name": "",
+    "href": "/export/containers?order=6326dccb-9f7c-456a-90ff-d90d94abff8d"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ theo container",
+    "type": "",
+    "name": "",
+    "href": "/export/dossiers?order=6326dccb-9f7c-456a-90ff-d90d94abff8d"
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Tìm mã đơn hàng",
+    "type": "search",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả thị trường\nBrowser test market\nSynthetic container market\nSynthetic container market\nSynthetic container market\nSynthetic container market\nSynthetic container market",
+    "type": "select-one",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả hàng hóa\nPaddy\nRice",
+    "type": "select-one",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "date",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "date",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Ngày bắt đầu giao hàng\nMã đơn hàng\nNgày tạo đơn",
+    "type": "select-one",
+    "value": "shippingFrom",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tăng dần\nGiảm dần",
+    "type": "select-one",
+    "value": "asc",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Xem đơn\n· EXP-20261206-000001",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn thị trường đích —\nBrowser test market\nSynthetic container market\nSynthetic container market\nSynthetic container market\nSynthetic container market\nSynthetic container market",
+    "type": "select-one",
+    "value": "e9cd2dd6-18df-459c-ad96-0ae40e5682a2",
+    "name": "market",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn loại hàng hóa —\nPaddy\nRice",
+    "type": "select-one",
+    "value": "ba15b75c-a94b-490f-8803-bc6cef9cc259",
+    "name": "commodity",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Không bắt buộc / chọn giống lúa —\nST25 (TEST-110560C136D94CE2A182145D487B587C)\nST25 (TEST-45A24CF2C5094C51B87D7623BA873EF8)\nST25 (TEST-5C4F2567EC9046D2A9D017263F16BFE6)\nST25 (TEST-7A55C72E5F2E4248B97702CA07E5103D)\nST25 (TEST-B0A73D86AD20458E81F8549688CF0C15)\nST25 (TEST-DE9F3D552EF5447FA320D2FA2FB45965)",
+    "type": "select-one",
+    "value": "",
+    "name": "requiredRiceVarietyId",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "24000",
+    "type": "text",
+    "value": "10",
+    "name": "requiredMass",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "G\nKG\nT",
+    "type": "select-one",
+    "value": "KG",
+    "name": "unit",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "date",
+    "value": "2026-12-10",
+    "name": "from",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "date",
+    "value": "2026-12-20",
+    "name": "to",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thêm container",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "24000",
+    "type": "text",
+    "value": "11",
+    "name": "containerTarget-0",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thêm chỉ tiêu",
+    "type": "button",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn chỉ tiêu —\nMoisture (%)\nSynthetic quality (%)\nSynthetic quality (%)\nSynthetic quality (%)\nSynthetic quality (%)\nSynthetic quality (%)",
+    "type": "select-one",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Min value",
+    "type": "text",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Max value",
+    "type": "text",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tạo đơn",
+    "type": "submit",
+    "value": "",
+    "name": "",
+    "disabled": false,
+    "href": null
+  }
+]

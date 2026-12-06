@@ -1,0 +1,133 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-455a4a3242c849778f3786f418955122
+Tenant Isolated
+Danh sách container
+/
+QUY TRÌNH CONTAINER
+Xếp hàng lên container
+
+Ghi nhận khối lượng thực xếp theo từng mẻ bảo lưu đã được phê duyệt.
+
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000001
+Đang xếp hàng
+
+Mã đơn hàng: 13031b7e-0c63-4bf5-8b6e-b7e72bcc3c05
+
+Tiến độ nạp hàng
+40%
+Mục tiêu
+10.000000 kg
+Đã thực xếp
+4.000000 kg
+Còn lại
+6.000000 kg
+Trạng thái
+LOADING
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Kiểm tra điều kiện hiện tại
+Đủ điều kiện ở thời điểm kiểm tra · 12/6/2026, 1:38:16 AM
+Ghi nhận thực xếp
+Dữ liệu đã đổi. Nạp số liệu mới và nhập lại khối lượng trước khi ghi nhận.
+Nạp số liệu mới
+Số liệu thực tế
+Thời điểm xếp hàng
+CHI TIẾT CÁC MẺ NẠP VÀO CONTAINER:
+
+BLD-20261206-000030
+·
+Bảo lưu còn lại: 6.000000 kg
+
+Vị trí: 521c1394-8010-4179-8ca2-2b206732b679
+
+Khối lượng nạp
+Điền tối đa (6.000000 kg)
+Thực xếp (kg) · BLD-20261206-000030
+Tổng thực xếp lần này:
+0 kg
+Còn lại sau lần xếp này:
+6 kg
+Tôi xác nhận đây là khối lượng đã thực sự xếp lên container.
+Ghi nhận thực xếp
+Đã ghi nhận trên máy chủ.
+Lần xếp đã ghi nhận
+12/6/2026, 1:38:15 AM
+BLD-20261206-000030
+4.000000 kg
+Phương án phối trộn
+Chuyển sang bước Niêm phong
+Phương án liên quan
+v6
+Đã gửi đề xuất
+Đã phê duyệt · Bảo lưu tồn
+·
+10 kg
+Xem quyết định và bảo lưu
+v5
+Đã gửi đề xuất
+·
+10 kg
+Xem quyết định và bảo lưu
+v4
+Đã gửi đề xuất
+·
+10 kg
+Xem quyết định và bảo lưu
+v3
+Bản nháp
+·
+10 kg
+v2
+Bản nháp
+·
+10 kg
+v1
+Đã gửi đề xuất
+·
+10 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+Ghi nhận xếp hàng lên container
+12/6/2026, 1:38:16 AM
+Trước
+1
+Sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

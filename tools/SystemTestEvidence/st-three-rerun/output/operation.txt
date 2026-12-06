@@ -1,0 +1,139 @@
+GrainLedger
+ISO 22095 CUSTODY
+Hôm nay tại dây chuyền
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Cân đến
+Ghi bước chế biến
+Công việc container
+Yêu cầu sửa
+Đối soát và xác nhận
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Cơ sở & Thiết bị
+[MO]
+Nhân viên vận hành
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+HẠCH TOÁN SỔ CÁI BẢO TOÀN KHỐI LƯỢNG
+Ghi nhận bước chế biến vật lý
+
+Mọi mẻ chế biến được đối chiếu bảo toàn khối lượng và ghi nhận vào sổ cái chỉ-ghi-thêm.
+
+Công đoạn nhiều lô và bản nháp
+Tải lại dữ liệu
+Xoá nháp
+Chọn công đoạn chế biến:
+Xay xát lúa (Milling)
+Sấy lúa tươi (Drying)
+Phối trộn gạo (Blending)
+Đóng bao & Xuất kho
+1. LÔ NGUYÊN LIỆU ĐẦU VÀO (INPUT LOT)
+DUNG SAI ÁP DỤNG: 0.000000%
+Chọn Lô trong Silo
+BLD-20261206-000014 — Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 — Paddy — Khả dụng: 25 kg
+BLD-20261206-000015 — SYNTHETIC residue pool — Paddy — Khả dụng: 75 kg
+DRY-20261206-000002 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 8 kg
+RAW-20261206-000016 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg (Lúa tươi - cần sấy trước)
+RAW-20261206-000017 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg (Lúa tươi - cần sấy trước)
+RAW-20261206-000018 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg (Lúa tươi - cần sấy trước)
+RAW-20261206-000019 — Synthetic STORE 8ad194cd13394798acadd4065be04b27 — Paddy — Khả dụng: 10 kg (Lúa tươi - cần sấy trước)
+Khối lượng đưa vào chế biến *
+kg
+VỊ TRÍ / SILO LƯU TRỮ
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11
+CHỦNG LOẠI & PHÂN ĐOẠN
+Paddy · ST25
+SỐ DƯ KHẢ DỤNG
+25,000
+kg
+ kg
+Dùng hết
+TRẠNG THÁI
+KHẢ DỤNG
+Thiết bị chế biến
+Chọn thiết bị
+Synthetic equipment
+Vị trí lưu đầu ra
+Chọn vị trí đầu ra
+SYNTHETIC residue pool · STORE · Mixed-bulk
+Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE
+Trace mixed store · STORE · Mixed-bulk
+2. CÁC PHÂN ĐOẠN ĐẦU RA & HAO HỤT (OUTPUT FRACTIONS & LOSS)
+Gạo nguyên
+kg
+Vị trí lưu kho
+Gạo nguyên
+Chọn vị trí lưu kho
+SYNTHETIC residue pool · STORE · Mixed-bulk
+Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE
+Trace mixed store · STORE · Mixed-bulk
+Gạo tấm
+kg
+Vị trí lưu kho
+Gạo tấm
+Chọn vị trí lưu kho
+SYNTHETIC residue pool · STORE · Mixed-bulk
+Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE
+Trace mixed store · STORE · Mixed-bulk
+Cám gạo
+kg
+Vị trí lưu kho
+Cám gạo
+Chọn vị trí lưu kho
+SYNTHETIC residue pool · STORE · Mixed-bulk
+Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE
+Trace mixed store · STORE · Mixed-bulk
+Vỏ trấu
+kg
+Vị trí lưu kho
+Vỏ trấu
+Chọn vị trí lưu kho
+SYNTHETIC residue pool · STORE · Mixed-bulk
+Synthetic STORE 8ad194cd13394798acadd4065be04b27 · STORE
+Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11 · STORE
+Trace mixed store · STORE · Mixed-bulk
+Hao hụt cho phép (kg)
+kg
+Lý do hao hụt vật lý
+
+Hao hụt chỉ tính vào cân bằng khối lượng, không tạo lô lưu kho.
+
+Đạt điều kiện cân bằng khối lượng
+Vào: 
+0,000
+kg
+=
+Ra + Hao: 
+0,000
+kg
+(Chênh lệch cân bằng: 
+0,000
+kg
+)
+Dung sai cho phép:
+0,000
+kg
+Bản nháp tự động lưu trên trình duyệt
+Kiểm tra & Ghi vào sổ cái
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

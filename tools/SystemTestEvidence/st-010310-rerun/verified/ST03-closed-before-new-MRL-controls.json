@@ -1,0 +1,146 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tải lại dữ liệu và điều kiện",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "INPUT",
+    "id": "_r_0_-number",
+    "text": "",
+    "value": "ST03-SYNTHETIC-CONTAINER",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "_r_0_-seal",
+    "text": "",
+    "value": "ST03-SYNTHETIC-SEAL",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lưu số container và seal",
+    "value": "",
+    "type": "submit",
+    "disabled": true
+  },
+  {
+    "tag": "INPUT",
+    "id": "_r_0_-confirm",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đang đóng niêm...",
+    "value": "",
+    "type": "submit",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  }
+]

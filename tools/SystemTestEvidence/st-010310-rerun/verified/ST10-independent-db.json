@@ -1,0 +1,44 @@
+[
+  {
+    "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+    "facilityId": null,
+    "sqlPhysicalKg": 186,
+    "uiPhysicalKg": 186,
+    "apiAvailableKg": 159
+  },
+  {
+    "ownerId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "facilityId": null,
+    "sqlPhysicalKg": 36,
+    "uiPhysicalKg": 36,
+    "apiAvailableKg": 36
+  },
+  {
+    "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+    "facilityId": "db0910aa-5161-4521-8e74-ea3784e38893",
+    "sqlPhysicalKg": 175,
+    "uiPhysicalKg": 175,
+    "apiAvailableKg": 148
+  },
+  {
+    "ownerId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+    "facilityId": "0a691d2b-2d8d-4e70-b213-4af52979e2a2",
+    "sqlPhysicalKg": 11,
+    "uiPhysicalKg": 11,
+    "apiAvailableKg": 11
+  },
+  {
+    "ownerId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "facilityId": "db0910aa-5161-4521-8e74-ea3784e38893",
+    "sqlPhysicalKg": 13,
+    "uiPhysicalKg": 13,
+    "apiAvailableKg": 13
+  },
+  {
+    "ownerId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "facilityId": "0a691d2b-2d8d-4e70-b213-4af52979e2a2",
+    "sqlPhysicalKg": 23,
+    "uiPhysicalKg": 23,
+    "apiAvailableKg": 23
+  }
+]

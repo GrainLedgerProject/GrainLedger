@@ -1,0 +1,278 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-57a38c7a1c8840c58a0b8720a42c41bc
+Tenant Isolated
+SỔ CÁI TỒN KHO & ĐỊNH DANH
+Tồn kho sổ cái
+
+Tra cứu tồn kho khả dụng, vị trí lưu trữ và hồ sơ chi tiết từng lô theo chủ hàng, cơ sở và giai đoạn.
+
+Phạm vi tồn kho
+Tìm lô
+Tìm kiếm
+Chủ hàng
+Tất cả
+Customer-57a38c7a1c8840c58a0b8720a42c41bc
+Cơ sở
+Tất cả
+Synthetic test facility
+Synthetic test facility
+Unassigned test facility
+Unassigned test facility
+Vị trí
+Tất cả
+SYNTHETIC residue pool
+Synthetic ISOLATION 7a816f6e1cee4fa2b3a10a415a95be5c
+Synthetic ISOLATION ede5d45f600a4c0391f264b887fb1769
+Synthetic STORE 182f8eca8a7a46a793af9a6e674546c2
+Synthetic STORE 4e5839ad2a184a098662c3fd5983962e
+Synthetic STORE 88150a8760f74403843a1cc012f62de6
+Synthetic STORE 9b2519c4bd1642099dd6fefa2eeea01b
+Synthetic STORE a05733ca13ff4adeba2d621c52389c34
+Synthetic STORE b38e795fd5aa4cb483aa32462c7f4e0f
+Trace mixed store
+Giai đoạn
+Tất cả
+Lúa tươi
+Lúa khô
+Gạo nguyên
+Gạo tấm
+Cám
+Trấu
+Gạo phối trộn
+Gạo đóng bao
+Sắp xếp theo
+Mặc định
+Mã lô
+Công đoạn
+Chủ sở hữu
+Khối lượng
+Số lô trong phạm vi
+19
+Tồn (kg)
+158,000
+kg
+Khả dụng (kg)
+148,000
+kg
+Bị hạn chế (kg)
+10,000
+kg
+Lô hàng
+19 lô
+LÔ	CHỦ HÀNG	GIAI ĐOẠN	GIỐNG LÚA	TỒN (KG)	KHẢ DỤNG (KG)	HẠN CHẾ	THAO TÁC
+BLD-20261206-000011	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo phối trộn	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+BLD-20261206-000012	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo phối trộn	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+BLD-20261206-000013	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo phối trộn	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+BLD-20261206-000014	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo phối trộn	ST25	
+25,000
+kg
+	
+25,000
+kg
+	—	
+Xem chi tiết
+
+BLD-20261206-000015	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo phối trộn	ST25	
+75,000
+kg
+	
+75,000
+kg
+	—	
+Xem chi tiết
+
+DRY-20261206-000002	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa khô	ST25	
+8,000
+kg
+	
+8,000
+kg
+	—	
+Xem chi tiết
+
+DRY-20261206-000007	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa khô	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+DRY-20261206-000008	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa khô	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+HDR-20261206-000009	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo nguyên	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+HDR-20261206-000010	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Gạo nguyên	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000001	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000005	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000006	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+0,000
+kg
+	
+0,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000016	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+10,000
+kg
+	
+10,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000017	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+10,000
+kg
+	
+10,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000018	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+10,000
+kg
+	
+10,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000019	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+10,000
+kg
+	
+10,000
+kg
+	—	
+Xem chi tiết
+
+RAW-20261206-000020	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+0,000
+kg
+	
+0,000
+kg
+	
+HOLD
+	
+Xem chi tiết
+
+RAW-20261206-000021	Customer-57a38c7a1c8840c58a0b8720a42c41bc	Lúa tươi	ST25	
+10,000
+kg
+	
+0,000
+kg
+	
+HOLD
+	
+Xem chi tiết
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

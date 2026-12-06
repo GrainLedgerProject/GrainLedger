@@ -1,0 +1,617 @@
+[
+  {
+    "label": "ST01 purchaser session",
+    "method": "GET",
+    "path": "/auth/session",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "d21e57ff-5faf-4d1c-bed5-08fa279b33d5",
+      "email": "purchasing@grainledger.local",
+      "displayName": "Demo PurchasingStaff",
+      "phoneNumber": null,
+      "role": "PurchasingStaff",
+      "organizationId": "81739daa-2e8e-4971-b1e5-678d1eb6e868",
+      "organizationName": "GrainLedger Demo Customer",
+      "isActive": true,
+      "permissions": [
+        "farms.write",
+        "purchases.write",
+        "history.read"
+      ]
+    },
+    "etag": null
+  },
+  {
+    "label": "ST01 restricted setup",
+    "method": "GET",
+    "path": "/ledger/setup",
+    "body": null,
+    "status": 403,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Setup access denied\",\"status\":403,\"traceId\":\"00-7ca380cb7f28e6529bfb4b6d86af474b-904d1f370c31434e-00\"}",
+    "etag": null
+  },
+  {
+    "label": "ST01 anonymous",
+    "method": "GET",
+    "path": "/auth/session",
+    "body": null,
+    "status": 401,
+    "response": "",
+    "etag": null
+  },
+  {
+    "label": "ST02 create facility",
+    "method": "POST",
+    "path": "/ledger/facilities",
+    "body": {
+      "id": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "name": "Synthetic Field2 Facility"
+    },
+    "status": 200,
+    "response": {
+      "id": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "name": "Synthetic Field2 Facility",
+      "canEdit": true,
+      "version": "3772757a-3bb1-4d66-985f-c9112f7b4887",
+      "canDelete": true,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "is_deleted": false
+    },
+    "etag": null
+  },
+  {
+    "label": "ST02 update facility",
+    "method": "PUT",
+    "path": "/ledger/facilities/668ecb0e-a422-4826-92c4-da0005365b84",
+    "body": {
+      "name": "Synthetic Field2 Renamed",
+      "version": "3772757a-3bb1-4d66-985f-c9112f7b4887"
+    },
+    "status": 200,
+    "response": {
+      "id": "668ecb0e-a422-4826-92c4-da0005365b84",
+      "name": "Synthetic Field2 Renamed",
+      "canEdit": true,
+      "version": "345fc596-3840-455b-8c03-b805f983e97e",
+      "canDelete": true,
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "is_deleted": false
+    },
+    "etag": null
+  },
+  {
+    "label": "ST02 stale facility",
+    "method": "PUT",
+    "path": "/ledger/facilities/668ecb0e-a422-4826-92c4-da0005365b84",
+    "body": {
+      "name": "Stale",
+      "version": "3772757a-3bb1-4d66-985f-c9112f7b4887"
+    },
+    "status": 409,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Setup record version stale\",\"status\":409,\"traceId\":\"00-15ca2eb6094268611f45c3b8e1b28256-45c8b46215621b33-00\"}",
+    "etag": null
+  },
+  {
+    "label": "ST02 persisted setup",
+    "method": "GET",
+    "path": "/ledger/setup",
+    "body": null,
+    "status": 200,
+    "response": {
+      "owners": [],
+      "policies": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000008",
+          "kind": "DRYING",
+          "evidenceId": "6c656467-6572-4000-8000-000000000007",
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "effectiveFrom": "2026-01-01T00:00:00+00:00",
+          "tolerancePercent": "0.000000"
+        }
+      ],
+      "equipment": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000005",
+          "name": "Demo Dryer",
+          "canEdit": true,
+          "version": "93b67f4a-dc30-48a4-aa13-8f4469574622",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000006",
+          "name": "Demo Mill",
+          "canEdit": true,
+          "version": "704f1133-490c-44e7-a79f-89e6882aa108",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        }
+      ],
+      "locations": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000003",
+          "kind": "STORE",
+          "name": "Demo Dry Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "db3a8a09-dc31-4854-b549-247e6252ce14",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000004",
+          "kind": "ISOLATION",
+          "name": "Demo Isolation",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "c99f7902-bb49-464c-9a9d-ff4b86337cfc",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000002",
+          "kind": "STORE",
+          "name": "Demo Receiving Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "193fae4a-f2b1-4c66-af97-53752ffc4408",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        }
+      ],
+      "facilities": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000001",
+          "name": "GrainLedger Demo Mill (synthetic)",
+          "canEdit": true,
+          "version": "209d6e4e-c060-45aa-b52b-8300c1b8ea47",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825"
+        },
+        {
+          "id": "668ecb0e-a422-4826-92c4-da0005365b84",
+          "name": "Synthetic Field2 Renamed",
+          "canEdit": true,
+          "version": "345fc596-3840-455b-8c03-b805f983e97e",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825"
+        }
+      ],
+      "assignments": [
+        {
+          "userId": "241d7db7-e337-494d-80bb-49a14dc003a1",
+          "canEdit": true,
+          "version": "bb9e612f-b30e-4ebd-9bbb-45f146c6b9c8",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "userId": "f15bc70e-f658-49e0-af95-2e919349ed63",
+          "canEdit": true,
+          "version": "b9ed0348-455e-4c8d-8f8f-52b96c379cbd",
+          "canDelete": true,
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        }
+      ],
+      "commodities": [
+        {
+          "id": "12840f5a-464a-4311-b374-90340c43b446",
+          "code": "PADDY",
+          "name": "Paddy",
+          "catalogId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7"
+        }
+      ],
+      "compatibilities": [],
+      "mixedBulkPolicies": []
+    },
+    "etag": null
+  },
+  {
+    "label": "ST03 market",
+    "method": "POST",
+    "path": "/markets",
+    "body": {
+      "code": "FIELD2-MKT",
+      "name": "Synthetic Field2 Market"
+    },
+    "status": 201,
+    "response": {
+      "id": "61919bf2-89a1-446e-b1f2-6acc0f6ff2a3",
+      "code": "FIELD2-MKT",
+      "name": "Synthetic Field2 Market"
+    },
+    "etag": "\"874\""
+  },
+  {
+    "label": "ST03 substance",
+    "method": "POST",
+    "path": "/active-substances",
+    "body": {
+      "code": "FIELD2-SUB",
+      "name": "Synthetic Field2 Substance"
+    },
+    "status": 201,
+    "response": {
+      "id": "af55d5e0-717a-46ea-912e-a39471ee3e4a",
+      "code": "FIELD2-SUB",
+      "name": "Synthetic Field2 Substance"
+    },
+    "etag": "\"875\""
+  },
+  {
+    "label": "ST03 unit",
+    "method": "POST",
+    "path": "/measurement-units",
+    "body": {
+      "code": "MG/KG",
+      "name": "Milligram per kilogram",
+      "quantityKind": "RESIDUE_CONCENTRATION"
+    },
+    "status": 201,
+    "response": {
+      "id": "bfd4c7bd-c8af-43b2-b373-57b6cfad4b47",
+      "code": "MG/KG",
+      "name": "Milligram per kilogram",
+      "quantityKind": "RESIDUE_CONCENTRATION",
+      "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "version": 876,
+      "canEdit": true,
+      "canDelete": true,
+      "isDeleted": false
+    },
+    "etag": "\"876\""
+  },
+  {
+    "label": "ST03 commodity",
+    "method": "GET",
+    "path": "/commodities?page=1&pageSize=100",
+    "body": null,
+    "status": 200,
+    "response": {
+      "items": [
+        {
+          "id": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+          "code": "PADDY",
+          "name": "Paddy",
+          "createdBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+          "version": 793,
+          "canEdit": true,
+          "canDelete": true,
+          "isArchived": false
+        }
+      ],
+      "page": 1,
+      "pageSize": 100,
+      "totalCount": 1,
+      "hasMore": false
+    },
+    "etag": null
+  },
+  {
+    "label": "ST03 draft",
+    "method": "POST",
+    "path": "/mrl-versions",
+    "body": {
+      "marketId": "61919bf2-89a1-446e-b1f2-6acc0f6ff2a3",
+      "commodityId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+      "effectiveFrom": "2027-01-01T00:00:00Z",
+      "sourceRef": "Synthetic test only"
+    },
+    "status": 201,
+    "response": {
+      "id": "32f27e80-61a2-4bb5-a55d-077e28abeb08",
+      "marketId": "61919bf2-89a1-446e-b1f2-6acc0f6ff2a3",
+      "commodityId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+      "versionNo": 1,
+      "status": "DRAFT",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": null,
+      "publishedAt": null,
+      "sourceRef": "Synthetic test only"
+    },
+    "etag": "\"878\""
+  },
+  {
+    "label": "ST03 purchaser draft denied",
+    "method": "GET",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08",
+    "body": null,
+    "status": 403,
+    "response": "",
+    "etag": null
+  },
+  {
+    "label": "ST03 add limit",
+    "method": "PUT",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08/limits/af55d5e0-717a-46ea-912e-a39471ee3e4a",
+    "body": {
+      "limitValue": 0.01,
+      "unit": "mg/kg"
+    },
+    "status": 201,
+    "response": {
+      "id": "d1bda102-efa9-4953-9f93-b1f4e4a30ec2",
+      "mrlVersionId": "32f27e80-61a2-4bb5-a55d-077e28abeb08",
+      "substanceId": "af55d5e0-717a-46ea-912e-a39471ee3e4a",
+      "limitValue": 0.01,
+      "unit": "mg/kg"
+    },
+    "etag": "\"880\""
+  },
+  {
+    "label": "ST03 stale limit",
+    "method": "PUT",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08/limits/af55d5e0-717a-46ea-912e-a39471ee3e4a",
+    "body": {
+      "limitValue": 0.02,
+      "unit": "mg/kg"
+    },
+    "status": 412,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.13\",\"title\":\"The MRL version has changed. Read it again before editing.\",\"status\":412,\"code\":\"MRL_VERSION_STALE\",\"traceId\":\"00-53313dfe251a24996313ad071a75ec14-d1bf6f75a694e3b5-00\"}",
+    "etag": null
+  },
+  {
+    "label": "ST03 publish",
+    "method": "POST",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08/publish",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "32f27e80-61a2-4bb5-a55d-077e28abeb08",
+      "marketId": "61919bf2-89a1-446e-b1f2-6acc0f6ff2a3",
+      "commodityId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+      "versionNo": 1,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "publishedAt": "2026-12-05T16:15:50.94074+00:00",
+      "sourceRef": "Synthetic test only"
+    },
+    "etag": "\"882\""
+  },
+  {
+    "label": "ST03 exporter read",
+    "method": "GET",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "32f27e80-61a2-4bb5-a55d-077e28abeb08",
+      "marketId": "61919bf2-89a1-446e-b1f2-6acc0f6ff2a3",
+      "commodityId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+      "versionNo": 1,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "1901afeb-95fc-4117-ad45-582d42ec3825",
+      "publishedAt": "2026-12-05T16:15:50.94074+00:00",
+      "sourceRef": "Synthetic test only"
+    },
+    "etag": "\"882\""
+  },
+  {
+    "label": "ST03 published edit denied",
+    "method": "PUT",
+    "path": "/mrl-versions/32f27e80-61a2-4bb5-a55d-077e28abeb08/limits/af55d5e0-717a-46ea-912e-a39471ee3e4a",
+    "body": {
+      "limitValue": 0.02,
+      "unit": "mg/kg"
+    },
+    "status": 409,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"A published MRL version cannot be edited.\",\"status\":409,\"code\":\"MRL_VERSION_PUBLISHED\",\"traceId\":\"00-e0cbb098d36a4d497c3678df62743680-077fa362824c92f0-00\"}",
+    "etag": null
+  },
+  {
+    "label": "ST05 create",
+    "method": "POST",
+    "path": "/spray-declarations",
+    "body": {
+      "deviceId": "field2-api",
+      "clientOperationId": "06532f91-97bb-4100-b1dc-239ecc0804cf",
+      "capturedAt": "2026-12-05T16:00:00Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "83278630-463a-42ac-a8d5-c3c93f4daed1",
+        "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+        "appliedOn": "2026-12-04",
+        "informationSource": "Synthetic API record",
+        "evidenceRef": null,
+        "items": [
+          {
+            "productName": "Synthetic product C",
+            "substanceId": null
+          },
+          {
+            "productName": "Synthetic product D",
+            "substanceId": null
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "response": {
+      "id": "83278630-463a-42ac-a8d5-c3c93f4daed1",
+      "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+      "appliedOn": "2026-12-04",
+      "informationSource": "Synthetic API record",
+      "evidenceRef": null,
+      "capturedAt": "2026-12-05T16:00:00+00:00",
+      "recordedAt": "2026-12-05T16:15:50.9801187+00:00",
+      "recordedBy": "d21e57ff-5faf-4d1c-bed5-08fa279b33d5",
+      "items": [
+        {
+          "id": "35d18c03-38d5-4e4f-8c60-517358e4c80b",
+          "productName": "Synthetic product C",
+          "substanceId": null
+        },
+        {
+          "id": "4bc91c0e-50f8-4222-878d-00fc900133ba",
+          "productName": "Synthetic product D",
+          "substanceId": null
+        }
+      ]
+    },
+    "etag": null
+  },
+  {
+    "label": "ST05 replay",
+    "method": "POST",
+    "path": "/spray-declarations",
+    "body": {
+      "deviceId": "field2-api",
+      "clientOperationId": "06532f91-97bb-4100-b1dc-239ecc0804cf",
+      "capturedAt": "2026-12-05T16:00:00Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "83278630-463a-42ac-a8d5-c3c93f4daed1",
+        "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+        "appliedOn": "2026-12-04",
+        "informationSource": "Synthetic API record",
+        "evidenceRef": null,
+        "items": [
+          {
+            "productName": "Synthetic product C",
+            "substanceId": null
+          },
+          {
+            "productName": "Synthetic product D",
+            "substanceId": null
+          }
+        ]
+      }
+    },
+    "status": 200,
+    "response": {
+      "id": "83278630-463a-42ac-a8d5-c3c93f4daed1",
+      "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+      "appliedOn": "2026-12-04",
+      "informationSource": "Synthetic API record",
+      "evidenceRef": null,
+      "capturedAt": "2026-12-05T16:00:00+00:00",
+      "recordedAt": "2026-12-05T16:15:50.9801187+00:00",
+      "recordedBy": "d21e57ff-5faf-4d1c-bed5-08fa279b33d5",
+      "items": [
+        {
+          "id": "35d18c03-38d5-4e4f-8c60-517358e4c80b",
+          "productName": "Synthetic product C",
+          "substanceId": null
+        },
+        {
+          "id": "4bc91c0e-50f8-4222-878d-00fc900133ba",
+          "productName": "Synthetic product D",
+          "substanceId": null
+        }
+      ]
+    },
+    "etag": null
+  },
+  {
+    "label": "ST05 legacy",
+    "method": "POST",
+    "path": "/spray-declarations",
+    "body": {
+      "deviceId": "field2-api",
+      "clientOperationId": "6757b973-b418-48d1-b24a-0f42de7f2bf6",
+      "capturedAt": "2026-12-05T16:00:00Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "0b60ed57-47a5-4169-9bd3-2c6171e580c7",
+        "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+        "appliedOn": "2026-12-04",
+        "informationSource": "Synthetic API record",
+        "evidenceRef": null,
+        "items": [
+          {
+            "productName": "Synthetic product C",
+            "substanceId": null,
+            "rate": "1",
+            "rateUnit": "L"
+          },
+          {
+            "productName": "Synthetic product D",
+            "substanceId": null
+          }
+        ]
+      }
+    },
+    "status": 400,
+    "response": {
+      "title": "Invalid request body",
+      "status": 400,
+      "detail": "Check request field types and formats, then try again."
+    },
+    "etag": null
+  },
+  {
+    "label": "ST01 session before revoke",
+    "method": "GET",
+    "path": "/auth/session",
+    "body": null,
+    "status": 200,
+    "response": {
+      "id": "5f8408ac-8912-4199-8830-4eda5cf34389",
+      "email": "export@grainledger.local",
+      "displayName": "Demo ExportStaff",
+      "phoneNumber": null,
+      "role": "ExportStaff",
+      "organizationId": "81739daa-2e8e-4971-b1e5-678d1eb6e868",
+      "organizationName": "GrainLedger Demo Customer",
+      "isActive": true,
+      "permissions": [
+        "mrl.read",
+        "lots.read.tenant",
+        "lab.read",
+        "blend.propose",
+        "containers.write",
+        "trace.read.tenant",
+        "history.read",
+        "export-orders.read",
+        "export-orders.write",
+        "residue.evaluate"
+      ]
+    },
+    "etag": null
+  },
+  {
+    "label": "ST01 logout",
+    "method": "POST",
+    "path": "/auth/logout",
+    "body": null,
+    "status": 204,
+    "response": "",
+    "etag": null
+  },
+  {
+    "label": "ST01 revoked session",
+    "method": "GET",
+    "path": "/auth/session",
+    "body": null,
+    "status": 401,
+    "response": "",
+    "etag": null
+  }
+]

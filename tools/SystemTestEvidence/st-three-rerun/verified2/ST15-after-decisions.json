@@ -1,0 +1,68 @@
+[
+  {
+    "proposal_id": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+    "version": 1,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "0d244e3a-e5c2-4e86-b93a-669f544d39c0",
+    "action": "APPROVED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:36:16.249356+00:00",
+    "reason": null
+  },
+  {
+    "proposal_id": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+    "version": 2,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "0d244e3a-e5c2-4e86-b93a-669f544d39c0",
+    "action": "REVOKED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:36:22.331146+00:00",
+    "reason": "ST15 synthetic revocation after approval"
+  },
+  {
+    "proposal_id": "632a8cef-f808-4f5e-b870-d32c3d930647",
+    "version": 1,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "726258fb-c4fb-4fb6-b538-9f76323fd266",
+    "action": "REJECTED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:36:33.627056+00:00",
+    "reason": "ST15 synthetic rejected allocation"
+  },
+  {
+    "proposal_id": "b9f80053-aa77-4bab-a101-477230cb0297",
+    "version": 1,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "498ba04c-0e43-4194-bbb2-5d9f72dff4fb",
+    "action": "APPROVED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:29:25.373708+00:00",
+    "reason": null
+  },
+  {
+    "proposal_id": "b9f80053-aa77-4bab-a101-477230cb0297",
+    "version": 2,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "498ba04c-0e43-4194-bbb2-5d9f72dff4fb",
+    "action": "REVOKED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:32:47.115626+00:00",
+    "reason": "ST15 synthetic release of fixture approval"
+  },
+  {
+    "proposal_id": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+    "version": 1,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "89ea14fa-2271-4582-a9a8-12495e7a792f",
+    "action": "APPROVED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:36:45.500123+00:00",
+    "reason": null
+  }
+]

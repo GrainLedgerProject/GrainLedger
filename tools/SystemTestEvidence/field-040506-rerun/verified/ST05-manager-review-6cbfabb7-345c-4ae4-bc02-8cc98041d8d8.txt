@@ -1,0 +1,80 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+NHẬT KÝ ĐỒNG RUỘNG
+Khai báo thuốc BVTV
+
+Ghi nhận và tra cứu các lần phun thuốc theo thửa ruộng và vụ mùa.
+
+Lịch sử khai báo
+Xem tất cả khai báo
+NGÀY PHUN	THỬA RUỘNG VÀ MÙA VỤ	SỐ MỤC	THAO TÁC
+4 thg 12, 2026	
+PLT-0002-01
+Test season
+	1	
+Chi tiết
+
+3 thg 12, 2026	
+PLT-0002-01
+Test season
+	2	
+Chi tiết
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Chi tiết khai báo
+
+2d917e96-5a96-46bd-9c28-c81915aa7ef6
+
+Ngày phun
+4 thg 12, 2026
+Nguồn thông tin
+ST05 synthetic field record 2
+Tham chiếu chứng cứ
+ST05-SIMULATED-EVIDENCE-2
+Thu thập lúc
+01:56:57 6/12/2026
+Ghi nhận lúc
+01:56:58 6/12/2026
+Sản phẩm và hoạt chất
+ST05 Synthetic Product 2A · ST05 Synthetic Active A

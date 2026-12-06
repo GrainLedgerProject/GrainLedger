@@ -1,0 +1,462 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả lô\nTồn kho hiện tại\nLô thu mua",
+    "value": "all",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "all",
+        "text": "Tất cả lô"
+      },
+      {
+        "value": "pools",
+        "text": "Tồn kho hiện tại"
+      },
+      {
+        "value": "sources",
+        "text": "Lô thu mua"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả cơ sở\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả cơ sở"
+      },
+      {
+        "value": "d5e97349-94a0-432e-b6ad-efd3727f7b3a",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "d5ed8064-af84-4533-9447-e80308f0c512",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "3611ea63-2bc3-41f0-b129-07daf1b1b086",
+        "text": "Unassigned test facility"
+      },
+      {
+        "value": "88c380b3-2dc5-4759-ab9d-d565e47a5022",
+        "text": "Unassigned test facility"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả vị trí / silo\nSYNTHETIC residue pool\nSynthetic ISOLATION 16473708c7564e3492ebb81e9fc9a519\nSynthetic ISOLATION b52519f01494466480facb523e57d257\nSynthetic STORE 15e45522370741d29837dba0efb0d81f\nSynthetic STORE 2728178c26634850844dd1e80e252ef9\nSynthetic STORE 301f7f01794543f9b46207e306bf7f6a\nSynthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5\nSynthetic STORE dfd4e5c9d4394112a5de37b430e250e8\nSynthetic STORE ed5aca8ab5ac450195dc84e47918f43a\nTrace mixed store",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả vị trí / silo"
+      },
+      {
+        "value": "8dce20fd-cff6-4f15-bf0f-9a316d469da5",
+        "text": "SYNTHETIC residue pool"
+      },
+      {
+        "value": "16473708-c756-4e34-92eb-b81e9fc9a519",
+        "text": "Synthetic ISOLATION 16473708c7564e3492ebb81e9fc9a519"
+      },
+      {
+        "value": "b52519f0-1494-4664-80fa-cb523e57d257",
+        "text": "Synthetic ISOLATION b52519f01494466480facb523e57d257"
+      },
+      {
+        "value": "15e45522-3707-41d2-9837-dba0efb0d81f",
+        "text": "Synthetic STORE 15e45522370741d29837dba0efb0d81f"
+      },
+      {
+        "value": "2728178c-2663-4850-844d-d1e80e252ef9",
+        "text": "Synthetic STORE 2728178c26634850844dd1e80e252ef9"
+      },
+      {
+        "value": "301f7f01-7945-43f9-b462-07e306bf7f6a",
+        "text": "Synthetic STORE 301f7f01794543f9b46207e306bf7f6a"
+      },
+      {
+        "value": "89a94540-20dc-46c5-ba22-b4332fa1f6b5",
+        "text": "Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5"
+      },
+      {
+        "value": "dfd4e5c9-d439-4112-a5de-37b430e250e8",
+        "text": "Synthetic STORE dfd4e5c9d4394112a5de37b430e250e8"
+      },
+      {
+        "value": "ed5aca8a-b5ac-4501-95dc-84e47918f43a",
+        "text": "Synthetic STORE ed5aca8ab5ac450195dc84e47918f43a"
+      },
+      {
+        "value": "9f47f534-04b7-458e-aaef-a4f211208085",
+        "text": "Trace mixed store"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết UUID",
+    "value": "",
+    "type": "submit",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy vết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Chọn kết quả xét nghiệm",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Xuôi dòng\nNgược dòng",
+    "value": "forward",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "forward",
+        "text": "Xuôi dòng"
+      },
+      {
+        "value": "backward",
+        "text": "Ngược dòng"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Hiện tại\nLịch sử",
+    "value": "current",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "current",
+        "text": "Hiện tại"
+      },
+      {
+        "value": "history",
+        "text": "Lịch sử"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Dạng bảng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sơ đồ dòng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đặt HOLD kèm chứng cứ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000022",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000023",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000024",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BRK-20261206-000025",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000030",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "RAW-20261206-000022 (RAW_PADDY)\nDRY-20261206-000023 (DRIED_PADDY)\nHDR-20261206-000024 (HEAD_RICE)\nBRK-20261206-000025 (BROKEN_RICE)\nBLD-20261206-000030 (BLENDED_RICE)",
+    "value": "9c55d41e-d36a-4aff-83f7-ddf6d924c148",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "9c55d41e-d36a-4aff-83f7-ddf6d924c148",
+        "text": "RAW-20261206-000022 (RAW_PADDY)"
+      },
+      {
+        "value": "a074ef8e-675b-409d-91e4-492861530bb8",
+        "text": "DRY-20261206-000023 (DRIED_PADDY)"
+      },
+      {
+        "value": "7d443bfe-4abc-4a77-b9a0-6a05c71e10c2",
+        "text": "HDR-20261206-000024 (HEAD_RICE)"
+      },
+      {
+        "value": "9857bfb1-e29b-4701-9338-d38362ef75a3",
+        "text": "BRK-20261206-000025 (BROKEN_RICE)"
+      },
+      {
+        "value": "eecc11f0-48a6-433b-86a7-1ac49085c3e5",
+        "text": "BLD-20261206-000030 (BLENDED_RICE)"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chứng cứ nguồn (mẫu & lab)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chứng cứ nguồn (mẫu & lab)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

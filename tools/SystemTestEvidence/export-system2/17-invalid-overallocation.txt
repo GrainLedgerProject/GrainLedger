@@ -1,0 +1,137 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Đơn hàng & Điều phối
+Thêm đơn hàng
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+
+Đơn hàng đang quản lý
+
+1
+
+Tổng khối lượng hợp đồng
+
+10 kg
+
+Danh sách đơn hàng
+
+Chọn một hợp đồng để xem quy cách và quản lý phân bổ container.
+
+Tìm mã đơn hàng
+Thị trường
+Tất cả thị trường
+Browser test market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Hàng hóa
+Tất cả hàng hóa
+Paddy
+Rice
+Giao từ ngày
+Đến ngày
+Sắp xếp đơn hàng
+Ngày bắt đầu giao hàng
+Mã đơn hàng
+Ngày tạo đơn
+Tăng dần
+Giảm dần
+
+1 / 1 đơn hàng
+
+Danh sách hợp đồng xuất khẩu
+ĐƠN HÀNG	LỊCH GIAO HÀNG	KHỐI LƯỢNG HỢP ĐỒNG	CHI TIẾT
+EXP-20261206-000001	
+10/11/2026 – 20/11/2026
+	10 kg	Xem đơn
+· EXP-20261206-000001
+
+Trang 1 · Tổng 1
+
+Tạo đơn xuất khẩu
+
+Khai báo thông tin hợp đồng xuất khẩu, lịch trình và các chỉ tiêu kỹ thuật cam kết.
+
+Nhu cầu xuất khẩu
+HỢP ĐỒNG & HÀNG HÓA
+Thị trường
+— Chọn thị trường đích —
+Browser test market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Hàng hóa
+— Chọn loại hàng hóa —
+Paddy
+Rice
+Giống lúa yêu cầu
+— Không bắt buộc / chọn giống lúa —
+ST25 (TEST-110560C136D94CE2A182145D487B587C)
+ST25 (TEST-45A24CF2C5094C51B87D7623BA873EF8)
+ST25 (TEST-5C4F2567EC9046D2A9D017263F16BFE6)
+ST25 (TEST-7A55C72E5F2E4248B97702CA07E5103D)
+ST25 (TEST-B0A73D86AD20458E81F8549688CF0C15)
+ST25 (TEST-DE9F3D552EF5447FA320D2FA2FB45965)
+Khối lượng hợp đồng
+Đơn vị khối lượng
+G
+KG
+T
+THỜI GIAN GIAO HÀNG
+Giao hàng từ ngày
+Giao hàng đến ngày
+PHÂN BỔ CONTAINER
+Thêm container
+Tổng mục tiêu: 11 / 10 KG
+Vượt khối lượng hợp đồng: 1 KG
+Khối lượng mục tiêu của container đầu tiên
+KG
+CHỈ TIÊU CHẤT LƯỢNG
+Thêm chỉ tiêu
+Chỉ tiêu chất lượng 1
+Chỉ tiêu chất lượng 1
+Thuộc tính
+— Chọn chỉ tiêu —
+Moisture (%)
+Synthetic quality (%)
+Synthetic quality (%)
+Synthetic quality (%)
+Synthetic quality (%)
+Synthetic quality (%)
+Giới hạn dưới
+Giới hạn trên
+Tạo đơn

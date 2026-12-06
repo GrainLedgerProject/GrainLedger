@@ -1,0 +1,95 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Danh sách container
+/
+Xếp hàng lên container
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000001
+Đã lên kế hoạch
+
+Mã đơn hàng: 6326dccb-9f7c-456a-90ff-d90d94abff8d
+
+Tiến độ nạp hàng
+0%
+Mục tiêu
+10.000000 kg
+Đã thực xếp
+0.000000 kg
+Còn lại
+10.000000 kg
+Trạng thái
+PLANNED
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Kiểm tra điều kiện hiện tại
+Đủ điều kiện ở thời điểm kiểm tra · 12/6/2026, 12:03:54 AM
+Ghi nhận thực xếp
+Số liệu thực tế
+Thời điểm xếp hàng
+CHI TIẾT CÁC MẺ NẠP VÀO CONTAINER:
+
+BLD-20261206-000030
+·
+Bảo lưu còn lại: 10.000000 kg
+
+Vị trí: 206f1194-b584-40e6-a890-8d119f263a55
+
+Khối lượng nạp
+Điền tối đa (10.000000 kg)
+Thực xếp (kg) · BLD-20261206-000030
+Tổng thực xếp lần này:
+0 kg
+Còn lại sau lần xếp này:
+10 kg
+Tôi xác nhận đây là khối lượng đã thực sự xếp lên container.
+Ghi nhận thực xếp
+Phương án phối trộn
+Chuyển sang bước Niêm phong
+Phương án liên quan
+v1
+Đã gửi đề xuất
+Đã phê duyệt · Bảo lưu tồn
+·
+10 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+
+Chưa có sự kiện.
+
+Trước
+1
+Sau

@@ -1,0 +1,30 @@
+[
+  {
+    "path": "/api/export-containers/e659d577-e47e-40f9-8683-f6808cca5556/execution/holds",
+    "body": {
+      "operationId": "b5b09f60-06f6-4f7f-8831-842c169b2211",
+      "version": 1,
+      "reason": "Unauthorized synthetic hold"
+    },
+    "status": 403,
+    "response": ""
+  },
+  {
+    "path": "/api/export-containers/e659d577-e47e-40f9-8683-f6808cca5556/execution/loads",
+    "body": {
+      "operationId": "4e444dfb-3406-4c90-a7c3-36a48356fd5a",
+      "proposalId": "7fa56672-e23e-46cf-8d47-006685d72e32",
+      "decisionVersion": 1,
+      "loadedAt": "2026-12-05T17:07:17.874Z",
+      "lines": [
+        {
+          "lotId": "c50483a5-6bf5-4c58-b802-aa1d62cb968c",
+          "locationId": "3b9831d9-67a7-4cf9-871e-a858009e69a6",
+          "quantityKg": "1"
+        }
+      ]
+    },
+    "status": 400,
+    "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"Operation ID and positive current version are required.\",\"status\":400,\"code\":\"CONTAINER_REQUEST_INVALID\",\"traceId\":\"00-2f13b12cb479264d7dc8537a382ee96b-6a35733bb97310a5-00\"}"
+  }
+]

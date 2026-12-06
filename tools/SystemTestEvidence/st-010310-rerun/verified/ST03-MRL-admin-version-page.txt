@@ -1,0 +1,101 @@
+GrainLedger
+ISO 22095 CUSTODY
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+QUẢN LÝ BẢNG GIỚI HẠN DƯ LƯỢNG MRL
+Danh Sách Phiên Bản Ngưỡng MRL
+
+Quản lý phiên bản, ngưỡng hoạt chất và tra cứu quy định áp dụng theo thời điểm quyết định.
+
+Tra cứu MRL
+Nhập JSON
+Tạo phiên bản
+
+Tổng phiên bản
+
+2
+
+Phiên bản đã công bố
+
+2
+
+Phiên bản nháp
+
+0
+
+Tìm phiên bản MRL
+Trạng thái
+Tất cả trạng thái
+Bản nháp
+Đã công bố
+Thị trường
+Tất cả thị trường
+Browser test market
+Synthetic container market
+Hàng hóa
+Tất cả hàng hóa
+Paddy
+Rice
+
+Hiển thị 2 / 2 phiên bản
+
+Danh sách
+Lưới
+Đã công bố
+Synthetic container market
+v2
+
+Paddy
+
+Hiệu lực từ 09:04:52 6/12/2026
+
+Không có ngày kết thúc
+
+Căn cứ pháp lý
+
+ST03 SYNTHETIC successor - test evidence only
+
+Chi tiết
+Đã công bố
+Synthetic container market
+v1
+
+Paddy
+
+Hiệu lực từ 08:55:56 6/12/2026
+
+09:04:52 6/12/2026
+
+Căn cứ pháp lý
+
+Synthetic legal reference
+
+Chi tiết
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

@@ -1,0 +1,206 @@
+{
+  "status": 200,
+  "data": {
+    "owners": [
+      {
+        "id": "3f37ade6-7c57-4035-8cd8-6df734d6cd44",
+        "name": "Customer-5c0a04e7387040a8a4c81dad09b1c74b"
+      }
+    ],
+    "policies": [
+      {
+        "id": "7d6b534b-a0cf-47eb-832b-7318c0b14586",
+        "kind": "DRYING",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:17.149235+00:00",
+        "tolerancePercent": "0.000000"
+      },
+      {
+        "id": "558a082c-c7d9-49b1-9c8b-599ae7e61796",
+        "kind": "MILLING",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:17.162594+00:00",
+        "tolerancePercent": "0.000000"
+      },
+      {
+        "id": "d4816e1a-5915-4515-baf2-c502325b76c9",
+        "kind": "MERGE",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:17.174725+00:00",
+        "tolerancePercent": "0.000000"
+      },
+      {
+        "id": "0d1c8008-627d-4805-8500-2cdb891662bf",
+        "kind": "BLENDING",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:17.187899+00:00",
+        "tolerancePercent": "0.000000"
+      },
+      {
+        "id": "7daa6fbf-a9d2-43b9-8bca-073358dbff6e",
+        "kind": "BAGGING",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:17.200008+00:00",
+        "tolerancePercent": "0.000000"
+      }
+    ],
+    "equipment": [
+      {
+        "id": "46a958c3-3161-44ad-a526-39b7dcedc7d6",
+        "name": "Synthetic equipment",
+        "canEdit": false,
+        "version": "0d1e697c-629f-41c8-9f05-d0e62d5f2fd9",
+        "canDelete": false,
+        "canRetire": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52"
+      }
+    ],
+    "locations": [
+      {
+        "id": "987265c7-3bd5-4aff-b126-37f3b66ac879",
+        "kind": "STORE",
+        "name": "SYNTHETIC residue pool",
+        "canEdit": false,
+        "cleared": false,
+        "ownerId": null,
+        "version": "6a887e28-3383-4321-ba1d-b4ca9210cb20",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "mixedBulk": true,
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "poolRevision": 2,
+        "currentPoolLotId": "f00ba915-32f4-4c4b-b36a-3a4aa55b20f2"
+      },
+      {
+        "id": "2739610a-03d8-4fc4-a76b-eef74bdf4504",
+        "kind": "ISOLATION",
+        "name": "Synthetic ISOLATION 2739610a03d84fc4a76beef74bdf4504",
+        "canEdit": false,
+        "cleared": true,
+        "ownerId": null,
+        "version": "c3aef2f1-993b-4e70-a3af-da6868d6133c",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "mixedBulk": false,
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "poolRevision": null,
+        "currentPoolLotId": null
+      },
+      {
+        "id": "8ad194cd-1339-4798-acad-d4065be04b27",
+        "kind": "STORE",
+        "name": "Synthetic STORE 8ad194cd13394798acadd4065be04b27",
+        "canEdit": false,
+        "cleared": true,
+        "ownerId": null,
+        "version": "022af36a-82b9-4977-a1ac-4e83be22ef49",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "mixedBulk": false,
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "poolRevision": null,
+        "currentPoolLotId": null
+      },
+      {
+        "id": "a3b7b6ef-7e6c-4226-a54b-108990d0dd11",
+        "kind": "STORE",
+        "name": "Synthetic STORE a3b7b6ef7e6c4226a54b108990d0dd11",
+        "canEdit": false,
+        "cleared": true,
+        "ownerId": null,
+        "version": "2066de1d-b935-498d-a3e4-9414e939d65b",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "mixedBulk": false,
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "poolRevision": null,
+        "currentPoolLotId": null
+      },
+      {
+        "id": "d3f04e62-125e-49fe-93b7-3078138846f6",
+        "kind": "STORE",
+        "name": "Trace mixed store",
+        "canEdit": false,
+        "cleared": false,
+        "ownerId": null,
+        "version": "718b3418-2a91-4062-a4ec-be1cbbc59e61",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "mixedBulk": true,
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "poolRevision": 1,
+        "currentPoolLotId": "d7103e03-9b48-46dd-8963-01cfb0d9fe08"
+      }
+    ],
+    "facilities": [
+      {
+        "id": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "name": "Synthetic test facility",
+        "canEdit": false,
+        "version": "c95e609b-57c8-466d-a117-df9ceeb384da",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6"
+      }
+    ],
+    "assignments": [
+      {
+        "userId": "7737397f-39ef-4234-a0ee-960d64ac04eb",
+        "canEdit": false,
+        "version": "9d7a7353-7885-444f-bcaa-452558f8e341",
+        "canDelete": false,
+        "createdBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52"
+      }
+    ],
+    "commodities": [
+      {
+        "id": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+        "code": "PADDY",
+        "name": "Paddy",
+        "catalogId": "85b1f25a-fdb8-44e7-819f-5bcd1ca62dfa"
+      }
+    ],
+    "compatibilities": [
+      {
+        "id": "b19e44b5-dc70-476f-a225-0958a9730127",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "facilityId": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "effectiveFrom": "2026-12-04T18:29:19.979532+00:00",
+        "inputProducts": [
+          "586fa46f-ce5e-4959-b591-24b9c6a7cc31:HEAD_RICE"
+        ],
+        "outputCommodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31"
+      }
+    ],
+    "mixedBulkPolicies": [
+      {
+        "id": "4a21e3b0-9901-4c01-a44f-42b9ed495d95",
+        "stage": "BLENDED_RICE",
+        "ownerId": "3f37ade6-7c57-4035-8cd8-6df734d6cd44",
+        "approvedBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "locationId": "987265c7-3bd5-4aff-b126-37f3b66ac879",
+        "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+        "effectiveFrom": "2026-12-04T18:29:20.262721+00:00",
+        "productIdentity": "BLENDED_RICE"
+      },
+      {
+        "id": "eeeeca60-2c7a-4299-8a2d-ec0dedff4d12",
+        "stage": "RAW_PADDY",
+        "ownerId": "3f37ade6-7c57-4035-8cd8-6df734d6cd44",
+        "approvedBy": "e3aa4fb8-c56a-4a9b-97a7-9a3e7bc1bcc6",
+        "evidenceId": "c0b3bb92-49ff-4ac3-983f-46c49046d8db",
+        "locationId": "d3f04e62-125e-49fe-93b7-3078138846f6",
+        "commodityId": "586fa46f-ce5e-4959-b591-24b9c6a7cc31",
+        "effectiveFrom": "2026-12-04T18:29:21.815114+00:00",
+        "productIdentity": "RAW_PADDY"
+      }
+    ]
+  }
+}

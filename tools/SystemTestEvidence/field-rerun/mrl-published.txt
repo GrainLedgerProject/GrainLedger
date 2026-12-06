@@ -1,0 +1,83 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+Danh Sách Phiên Bản Ngưỡng MRL
+Tra cứu MRL
+Nhập JSON
+Tạo phiên bản
+
+Tổng phiên bản
+
+2
+
+Phiên bản đã công bố
+
+2
+
+Phiên bản nháp
+
+0
+
+Tìm phiên bản MRL
+Trạng thái
+Tất cả trạng thái
+Bản nháp
+Đã công bố
+Thị trường
+Tất cả thị trường
+Field3 Synthetic Market
+Hàng hóa
+Tất cả hàng hóa
+Paddy
+
+Hiển thị 2 / 2 phiên bản
+
+Danh sách
+Lưới
+Đã công bố
+Field3 Synthetic Market
+v2
+
+Paddy
+
+Hiệu lực từ 07:00:00 1/1/2027
+
+Không có ngày kết thúc
+
+Chi tiết
+Đã công bố
+Field3 Synthetic Market
+v1
+
+Paddy
+
+Hiệu lực từ 07:00:00 1/1/2026
+
+07:00:00 1/1/2027
+
+Chi tiết

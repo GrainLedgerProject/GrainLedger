@@ -1,0 +1,200 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lập Phiếu Thu Mua mới",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem hàng đợi đồng bộ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả nông hộ\nTest source farmer (FRM-0001)\nST04 Synthetic Farmer 1796496857599 (FRM-0002)",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả nông hộ"
+      },
+      {
+        "value": "5653fe50-6efb-4606-84a5-2551e15745b1",
+        "text": "Test source farmer (FRM-0001)"
+      },
+      {
+        "value": "3875dd75-e41c-4f52-a633-99268c117c37",
+        "text": "ST04 Synthetic Farmer 1796496857599 (FRM-0002)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Ngày cân\nMã phiếu\nTrạng thái",
+    "value": "receivedAt",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "receivedAt",
+        "text": "Ngày cân"
+      },
+      {
+        "value": "code",
+        "text": "Mã phiếu"
+      },
+      {
+        "value": "status",
+        "text": "Trạng thái"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Giảm\nTăng",
+    "value": "desc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "desc",
+        "text": "Giảm"
+      },
+      {
+        "value": "asc",
+        "text": "Tăng"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Áp dụng lọc",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

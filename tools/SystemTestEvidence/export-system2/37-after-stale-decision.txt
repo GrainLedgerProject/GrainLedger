@@ -1,0 +1,123 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Chi tiết đề xuất phối trộn
+Kiểm tra lại đề xuất
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+Về danh sách phương án
+Phương án v1
+
+Gạo phối trộn
+
+Mở phiên bản phương án
+
+10 kg
+
+Chưa kiểm tra lại dữ liệu
+Đề xuất lúc: 00:15:58 6/12/2026
+
+Đề xuất đã có quyết định. Điều kiện thực thi được kiểm tra lại tại bước xếp hàng.
+
+Đánh giá và lô nguyên liệu
+
+Kết quả đánh giá: Đạt
+
+Phương thức: Xuất trực tiếp từ tồn kho
+Giống yêu cầu: ST25
+Đầu ra dự kiến: 10 kg
+Phân bổ nguyên liệu đề xuất
+LÔ NGUYÊN LIỆU	VỊ TRÍ	KHỐI LƯỢNG (KG)
+BLD-20261206-000030	Synthetic STORE 206f1194b58440e6a8908d119f263a55	10
+KẾT QUẢ KIỂM TRA TIÊU CHUẨN (3)
+Khối lượng đầu ra dự kiến
+Đạt
+10 / ≥ 10 kg
+Giới hạn dư lượng hoạt chất (MRL) · SYNTHETIC residue analyte (RESB32B945CB07143AE8324EF637A36B342)
+Đạt
+0.1 / ≤ 0.9 mg/kg
+Chỉ tiêu chất lượng · Synthetic quality (Qda6b868eaa4f448b866b8760bf55ee60)
+Đạt
+13 / ≤ 14 %
+CHI TIẾT KẾT QUẢ DƯ LƯỢNG THEO HOẠT CHẤT
+Kết quả dư lượng theo hoạt chất
+HOẠT CHẤT	CẬN DƯ LƯỢNG ƯỚC TÍNH	NGƯỠNG MRL THỊ TRƯỜNG	HỒ SƠ & CÔNG ĐOẠN	TRẠNG THÁI
+SYNTHETIC residue analyte (RESB32B945CB07143AE8324EF637A36B342)	
+≤ 0.1 mg/kg
+Lab gốc: 0.15 ± 0.05 mg/kg
+	
+1 mg/kg
+Sau biên an toàn: ≤ 0.9 mg/kg
+	
+SYNTHETIC-423088f946e6468a9406502f83fa6678
+Gạo phối trộn
+	
+Hoàn tất
+
+ĐÃ BẢO LƯU (KG)
+
+10
+
+CÒN BẢO LƯU (KG)
+
+0
+
+ĐÃ SỬ DỤNG (KG)
+
+0
+
+ĐÃ GIẢI PHÓNG (KG)
+
+10
+
+Quyết định hiện tại
+Đã thu hồi
+Phiên bản quyết định
+v2
+Bảo lưu
+Đã giải phóng
+Thời điểm ghi nhận
+00:19:29 6/12/2026
+Lý do
+Synthetic test: release stock for restrictive MRL scenario
+Chi tiết bảo lưu theo lô
+LÔ	VỊ TRÍ	ĐÃ BẢO LƯU (KG)	ĐÃ SỬ DỤNG (KG)	ĐÃ GIẢI PHÓNG (KG)	CÒN BẢO LƯU (KG)
+BLD-20261206-000030	Synthetic STORE 206f1194b58440e6a8908d119f263a55	10	0	10	0

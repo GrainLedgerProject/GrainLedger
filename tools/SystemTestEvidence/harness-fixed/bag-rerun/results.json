@@ -1,0 +1,24 @@
+[
+  {
+    "name": "ST-08 corrected bagging conservation oracle",
+    "status": "PASS",
+    "output": {
+      "oldLotKg": 0,
+      "bagKg": 5,
+      "newCustodyLots": [
+        {
+          "id": "3a6f02d2-744a-440c-bff0-07f6fea0a708",
+          "kg": 0
+        },
+        {
+          "id": "95a0e366-d832-499b-80b1-339fc6a6d744",
+          "kg": 20
+        }
+      ],
+      "sourceContributionsKg": {
+        "eae8ce72-7053-4af9-9dd5-18433f661229": 10,
+        "f6331346-4c4b-4597-a798-c0676d8f3929": 15
+      }
+    }
+  }
+]

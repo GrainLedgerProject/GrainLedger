@@ -1,0 +1,132 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Chủ Nhật, 6 Tháng 12
+Điều phối xuất khẩu
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Dữ liệu theo quyền truy cập
+Đơn hàng xuất khẩu
+Tình hình hiện tại
+Cập nhật 00:11
+Làm mới
+
+Đơn hàng xuất khẩu
+
+2
+
+Trong phạm vi được cấp quyền
+
+Cửa sổ xuất trong 7 ngày
+
+1
+
+Toàn bộ 2 bản ghi
+
+Nhu cầu đơn hàng đã tải
+
+20,000
+kg
+
+Toàn bộ 2 bản ghi
+
+Tồn khả dụng đã tải
+
+30,000
+kg
+
+Toàn bộ 9 bản ghi
+
+GÓC NHÌN DỮ LIỆU
+
+Cửa sổ xuất hàng
+Đơn xuất khẩu
+
+Toàn bộ 2 bản ghi
+
+Đang trong cửa sổ xuất
+0
+Bắt đầu trong 7 ngày
+1
+Kế hoạch sắp tới
+0
+Cửa sổ đã kết thúc
+1
+
+ƯU TIÊN XỬ LÝ
+
+Cần bạn chú ý
+1
+
+Tổng hợp từ dữ liệu đã tải trong phạm vi hiện tại.
+
+01
+
+EXP-20261206-000002
+
+Cửa sổ xuất hàng đang đến gần
+
+THEO DÕI NGHIỆP VỤ
+
+Đơn hàng xuất khẩu
+Toàn bộ 2 bản ghi
+Đơn hàng xuất khẩu
+Thông tin	Chi tiết	Trạng thái / thời điểm
+
+EXP-20261206-000002
+
+2026-12-10 → 2026-12-20
+
+	10,000 kg	
+
+EXP-20261206-000001
+
+2026-11-10 → 2026-11-20
+
+	10,000 kg	
+Hiển thị tối đa 6 bản ghi từ dữ liệu đã tải
+
+TRUY CẬP NHANH
+
+Bắt đầu công việc
+
+Đơn hàng xuất khẩu
+
+Xem nhu cầu và các container mục tiêu
+
+Phương án phối trộn
+
+Tra cứu đề xuất và quyết định đã ghi nhận
+
+Tồn kho định danh
+
+Tra cứu lô, vị trí và lượng khả dụng
+
+Chỉ hiển thị dữ liệu trong phạm vi được cấp quyền
+Khối lượng tính theo kg · Giờ Việt Nam (UTC+7)

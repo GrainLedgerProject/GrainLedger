@@ -1,0 +1,195 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-4743ef4e1d8d4e5fa1aa6fc8dac28881
+Tenant Isolated
+TRUY VẾT PHẢ HỆ & ĐÓNG GÓP NGUỒN
+Truy xuất nguồn container
+
+Truy ngược khối lượng thực xếp của container về các lô nguồn, thửa ruộng thu mua, chứng từ lab và ngưỡng dư lượng.
+
+Truy xuất lô hàng
+Quản lý HOLD
+Chọn container
+
+Nhập UUID container cần kiểm tra phả hệ nguồn gốc và chứng cứ thực xếp.
+
+Đã truy vết
+Chọn nhanh theo đơn xuất khẩu
+3 / 3
+-- Chọn đơn xuất khẩu --
+EXP-20261206-000003 · 4 kg (2026-12-07 → 2026-12-14)
+EXP-20261206-000002 · 6 kg (2026-12-07 → 2026-12-14)
+EXP-20261206-000001 · 10 kg (2026-11-10 → 2026-11-20)
+Chọn container theo mã
+-- Chọn đơn trước --
+Định danh container (UUID)
+Truy xuất
+Khối lượng thực xếp
+6.000000 kg
+
+Mục tiêu: 6.000000 kg · Còn lại: 0.000000 kg
+
+Thửa ruộng nguồn
+1
+
+2 lô nguồn đóng góp
+
+Lô trong phả hệ
+7
+
+6 liên kết chuyển hóa
+
+Lệnh HOLD liên quan
+0
+An toàn
+
+Không phát hiện HOLD trực tiếp hay lô bị HOLD
+
+Nguồn từ khối lượng thực xếp
+CTN-20261206-000002
+CLOSED
+Trace ID: 809602ce-6006-43b2-972e-373fe584e13a
+Tại thời điểm: 12/6/2026, 10:54:01 AM
+Dạng bảng
+Sơ đồ dòng
+Đặt HOLD kèm chứng cứ
+Tổng hợp đóng góp theo thửa ruộng
+THỬA RUỘNG	NÔNG HỘ / PHIẾU THU MUA / GIỐNG	SỐ LÔ NGUỒN	TỔNG KHỐI LƯỢNG (KG)	TỶ LỆ (%)
+PLT-0001-01 (02b22e3b)	Test source farmer · PRC-20261206-0001 · PRC-20261206-0002 · ST25	2	6	100%
+Đóng góp theo từng lô nguồn vào container
+LÔ NGUỒN	THỰC XẾP (KG)	TỶ LỆ (%)	PHIẾU THU MUA / THỬA RUỘNG	CHỨNG CỨ NGUỒN
+RAW-20261206-000022	3.000000	50%	PRC-20261206-0001 · PLT-0001-01 · ST25	
+Mẫu & kết quả lab
+
+RAW-20261206-000026	3.000000	50%	PRC-20261206-0002 · PLT-0001-01 · ST25	
+Mẫu & kết quả lab
+Dòng lô hàng vào container
+
+Điều hướng các lô đầu vào, lô trung tâm đang xem và nhánh đầu ra xếp container.
+
+2 → BLD-20261206-000030 → 1
+Lô đang xem
+HDR-20261206-000024
+DRY-20261206-000027
+HDR-20261206-000028
+RAW-20261206-000022
+DRY-20261206-000023
+RAW-20261206-000026
+BLD-20261206-000030
+
+ĐẦU VÀO
+
+2
+HDR-20261206-000024 → 10 kg
+HDR-20261206-000028 → 10 kg
+LÔ ĐANG XEM
+Trung tâm
+
+BLD-20261206-000030
+
+Mở truy vết ngược
+
+ĐẦU RA
+
+1
+→ Container · 6.000000 kg
+Container đích, phương án & chi tiết từng dòng thực xếp
+1 nhánh xếp container
+BLD-20261206-000030
+→
+CTN-20261206-000002
+CLOSED
+Thực xếp từ nhánh lô: 6.000000 kg
+Liên kết từ lô gốc: 6.000000 kg
+
+Phương án / Đề xuất bị ảnh hưởng: 65f9b0ec-a8be-480b-981a-e6b8544f7c79 · Tổng các dòng xếp: 6 kg
+
+12/6/2026, 10:49:01 AM · 6.000000 kg (thực xếp trên dòng)
+
+Vị trí: Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5 · Phương án: 65f9b0ec-a8be-480b-981a-e6b8544f7c79 · Lần xếp: 03b08156-a802-4368-b76c-106a4a1e539b
+
+Nguồn đóng góp trên dòng:
+RAW-20261206-000022: 3.000000 kg
+RAW-20261206-000026: 3.000000 kg
+Đánh giá dư lượng của lô trong container
+
+Chọn lô cụ thể trong phả hệ để xem tính toán cận dư lượng MRL.
+
+Lô đang đánh giá
+BLD-20261206-000030
+RAW-20261206-000022
+RAW-20261206-000026
+DRY-20261206-000023
+DRY-20261206-000027
+HDR-20261206-000024
+HDR-20261206-000028
+Khoảng dư lượng và lịch sử đánh giá
+BLD-20261206-000030
+Xem trước hoặc lưu kết quả tính toán cận dư lượng MRL và truy vết nguồn lab.
+Danh sách lô tổ tiên lịch sử
+7
+Trước
+1 / 1
+Sau
+Các lô trong phả hệ container
+MÃ LÔ	CÔNG ĐOẠN	SẢN LƯỢNG (KG)	TỒN / KHẢ DỤNG (KG)	TRẠNG THÁI HOLD
+RAW-20261206-000022	RAW_PADDY	20.000000	0 / 0	—
+RAW-20261206-000026	RAW_PADDY	20.000000	0 / 0	—
+DRY-20261206-000023	DRIED_PADDY	20.000000	0 / 0	—
+DRY-20261206-000027	DRIED_PADDY	20.000000	0 / 0	—
+HDR-20261206-000024	HEAD_RICE	10.000000	0 / 0	—
+HDR-20261206-000028	HEAD_RICE	10.000000	0 / 0	—
+BLD-20261206-000030	BLENDED_RICE	20.000000	4 / 4	—
+Liên kết vật tư lịch sử giữa các lô
+6
+Trước
+1 / 1
+Sau
+Quan hệ nguồn gốc
+LÔ ĐẦU VÀO	LOẠI NGHIỆP VỤ	LÔ ĐẦU RA	ĐẦU VÀO (KG)	ĐẦU RA (KG)
+DRY-20261206-000027	Chế biến	HDR-20261206-000028	20	10
+DRY-20261206-000023	Chế biến	HDR-20261206-000024	20	10
+RAW-20261206-000026	Chế biến	DRY-20261206-000027	20	20
+HDR-20261206-000024	Chế biến	BLD-20261206-000030	10	20
+HDR-20261206-000028	Chế biến	BLD-20261206-000030	10	20
+RAW-20261206-000022	Chế biến	DRY-20261206-000023	20	20
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

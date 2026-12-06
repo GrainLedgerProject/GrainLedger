@@ -1,0 +1,220 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tra cứu MRL",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Nhập JSON",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tạo phiên bản",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "mrl-search",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "mrl-status",
+    "text": "Tất cả trạng thái\nBản nháp\nĐã công bố",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả trạng thái"
+      },
+      {
+        "value": "DRAFT",
+        "text": "Bản nháp"
+      },
+      {
+        "value": "PUBLISHED",
+        "text": "Đã công bố"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "mrl-market-filter",
+    "text": "Tất cả thị trường\nBrowser test market\nSynthetic container market",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả thị trường"
+      },
+      {
+        "value": "760264a3-f94a-4a91-9367-42d28fcc55c8",
+        "text": "Browser test market"
+      },
+      {
+        "value": "8c1c41f9-ce7c-4564-bd49-38a456951102",
+        "text": "Synthetic container market"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "mrl-commodity-filter",
+    "text": "Tất cả hàng hóa\nPaddy\nRice",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả hàng hóa"
+      },
+      {
+        "value": "ed5bbdd4-071c-4728-a266-e2c8a7d6754f",
+        "text": "Paddy"
+      },
+      {
+        "value": "74ec1c11-860e-4e2c-9bb5-088ee508a4eb",
+        "text": "Rice"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Danh sách",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lưới",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đã công bố\nSynthetic container market\nv2\n\nPaddy\n\nHiệu lực từ 09:04:52 6/12/2026\n\nKhông có ngày kết thúc\n\nCăn cứ pháp lý\n\nST03 SYNTHETIC successor - test evidence only\n\nChi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đã công bố\nSynthetic container market\nv1\n\nPaddy\n\nHiệu lực từ 08:55:56 6/12/2026\n\n09:04:52 6/12/2026\n\nCăn cứ pháp lý\n\nSynthetic legal reference\n\nChi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

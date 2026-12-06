@@ -1,0 +1,117 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn điều hành Quản lý
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Đối soát cân
+Tồn kho theo vị trí
+Đối soát và xác nhận
+Công việc container
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+TUÂN THỦ & KIỂM NGHIỆM
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Cảnh báo HOLD
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Chính sách cân bằng
+Cơ sở & Thiết bị
+[MM]
+Quản lý nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+ĐỐI SOÁT & XÁC MINH BẰNG CHỨNG (RECONCILIATION WORKFLOW)
+Đối Soát & Xác Nhận Bằng Chứng Điều Chỉnh
+
+Kiểm tra biên bản hiện trường, đối soát chênh lệch khối lượng và xác nhận căn cứ kỹ thuật (Reconcile) trước khi phát hành bút toán đảo ngược vào sổ cái.
+
+CHỜ DUYỆT ĐỐI SOÁT
+1
+
+Cần Quản lý xác minh
+
+ĐÃ ĐỐI SOÁT XONG
+0
+
+Sẵn sàng chốt bút toán bù
+
+ĐÃ CHỐT SỔ CÁI
+0
+
+Bút toán bù đã phát hành
+
+TỔNG YÊU CẦU TRONG KỲ
+1
+
+Hồ sơ kiểm toán ISO 22095
+
+Tất cả (1)
+Chờ duyệt (1)
+Đã đối soát (0)
+Đã chốt bù (0)
+MÃ YÊU CẦU	MÃ CÔNG ĐOẠN	PHÂN LOẠI & LÝ DO SAI SÓT	ĐỀ XUẤT BÙ KHỐI LƯỢNG	NGƯỜI LẬP	TRẠNG THÁI	HÀNH ĐỘNG
+230ebc40-5626-4fce-a133-780549940790	df3800d6-cd0a-4d34-b1c0-10cae2e68f88	
+ST20 SYNTHETIC correction: actual drying output 9 kg and loss 1 kg
+	—	
+Vận hành viên
+6/12/2026
+	
+Chờ Quản lý đối soát	
+Đối soát & Ghi bù
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Hồ sơ bút toán bù
+Chờ Quản lý đối soát
+
+230ebc40-5626-4fce-a133-780549940790
+
+Lý do yêu cầu điều chỉnh
+
+ST20 SYNTHETIC correction: actual drying output 9 kg and loss 1 kg
+
+Công đoạn gốc
+
+df3800d6-cd0a-4d34-b1c0-10cae2e68f88
+
+CÔNG ĐOẠN GỐC BẤT BIẾN
+DRYING
+COMMITTED
+Hao hụt: 2 kg
+ĐẦU VÀO
+9bb2124a-1c0b-4bbb-a37b-c0989da13075 · Synthetic STORE c01fad4dd7944b7599f8275065e7ea61 · 10 kg
+ĐẦU RA
+DRY-20261206-000002 · DRIED_PADDY · Synthetic STORE c01fad4dd7944b7599f8275065e7ea61 · 8 kg
+CHỨNG CỨ BẤT BIẾN
+Tệp biên bản / phiếu cân
+Tải chứng cứ lên
+Tải chứng cứ đã lưu
+
+Đã lưu chứng cứ · ST20-synthetic-weighing.txt
+
+Kết luận đối soát / lý do hủy
+DUYỆT ĐỐI SOÁT
+Tải vị trí tồn kho thực tế hiện tại
+DRY-20261206-000002 · Synthetic STORE c01fad4dd7944b7599f8275065e7ea61
+Khối lượng thực tế đã kiểm tra (kg)
+Bản nháp thay thế
+— Chọn bản nháp thay thế —
+DRYING · DRY-20261206-000002 · 60061e98-3f49-4159-8e2e-e335377eebc9
+Tôi đã kiểm tra mọi vị trí thực tế, chứng cứ và đúng phiên bản công đoạn thay thế trên.
+Duyệt đối soát
+HỦY YÊU CẦU
+Chứng cứ xác nhận bản ghi gốc đúng; yêu cầu điều chỉnh không cần thiết.
+
+Các hạn chế HOLD và tiếp nhận độc lập tiếp tục có hiệu lực.
+
+Hủy yêu cầu theo chứng cứ
+Tải lại hồ sơ và phiên bản
+Đóng

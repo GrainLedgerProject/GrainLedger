@@ -1,0 +1,100 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-ab27d01bc6244d40b4e3a7978b375a15
+Tenant Isolated
+Danh sách container
+/
+QUY TRÌNH CONTAINER
+Đóng niêm container
+
+Cập nhật số hiệu container, số chì niêm phong và khóa chứng thư xuất xưởng.
+
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000001
+Đang xếp hàng
+
+Mã đơn hàng: 67c01c37-e99a-48d5-b140-5e5894771219
+
+Tiến độ nạp hàng
+100%
+Mục tiêu
+10.000000 kg
+Đã thực xếp
+10.000000 kg
+Còn lại
+0.000000 kg
+Trạng thái
+LOADING
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Kiểm tra điều kiện hiện tại
+Đủ điều kiện ở thời điểm kiểm tra · 12/6/2026, 9:04:33 AM
+Thông tin niêm phong
+
+Mục tiêu theo container: 10.000000 kg · Đã thực xếp: 10.000000 kg
+
+Số container và seal
+Số container
+Số seal
+Lưu số container và seal
+Đã ghi nhận trên máy chủ.
+
+Thông tin đã lưu: ST03-SYNTHETIC-CONTAINER · ST03-SYNTHETIC-SEAL
+
+Xác nhận đóng niêm
+Tôi xác nhận số container, số seal đã lưu và khối lượng thực xếp trước khi đóng niêm.
+Đang đóng niêm...
+Quay lại Xếp hàng
+Xem Hồ sơ & Chứng từ
+Phương án liên quan
+v1
+Đã gửi đề xuất
+Đã phê duyệt · Bảo lưu tồn
+·
+10 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+Cập nhật số container và số niêm phong (seal)
+12/6/2026, 9:04:33 AM
+Ghi nhận xếp hàng lên container
+12/6/2026, 9:04:28 AM
+Trước
+1
+Sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

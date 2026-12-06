@@ -1,0 +1,59 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+QUẢN LÝ MẪU NIÊM PHONG
+Lấy mẫu và bàn giao
+
+Ghi nhận mẫu theo lô nguồn và theo dõi lịch sử bàn giao.
+
+Lấy mẫu
+Danh sách mẫu
+MẪU	VẬT LIỆU	NIÊM PHONG	LẤY LÚC	LẦN BÀN GIAO
+SMP-20261020-0001	Procurement paddy	SEAL-1cd3bec611ec4303a6c4bf9df4ecc31f	09:00 20 thg 10, 2026	0
+SMP-20261020-0006	Procurement paddy	SEAL-27f4152493634c9d8fe37f9a734f6869	09:00 20 thg 10, 2026	0
+SMP-20261020-0004	Procurement paddy	SEAL-4c7561f3cb234a869a6f425c254fd823	09:00 20 thg 10, 2026	0
+SMP-20261020-0002	Procurement paddy	SEAL-65142c9738194fd4a1096afd243880f7	09:00 20 thg 10, 2026	0
+SMP-20261020-0003	Procurement paddy	SEAL-659ba8e2e385483b8bee9015645aca6e	09:00 20 thg 10, 2026	0
+SMP-20261020-0005	Procurement paddy	SEAL-92f498b64ccf4428bea7110c2d89f6f1	09:00 20 thg 10, 2026	0
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Ghi nhận lấy mẫu
+Tìm phiếu thu mua
+Tìm
+Phiếu thu mua
+—
+
+Đang tải…
+
+Thông tin mẫu
+Lô nguồn *
+—
+Mã niêm phong *
+Lấy mẫu lúc *
+Mô tả mẫu
+Hủy
+Lưu mẫu

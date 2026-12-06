@@ -1,0 +1,84 @@
+GrainLedger
+ISO 22095 CUSTODY
+Hôm nay tại dây chuyền
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Cân đến
+Ghi bước chế biến
+Công việc container
+Yêu cầu sửa
+Đối soát và xác nhận
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Cơ sở & Thiết bị
+[MO]
+Nhân viên vận hành
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+ĐỀ XUẤT ĐIỀU CHỈNH SỔ CÁI · ISO 22095
+Tạo Yêu Cầu Sửa Bút Toán
+
+Gửi đề xuất sửa đổi công đoạn đã chốt sổ cái để đối soát
+
+Ghi bước chế biến
+Đối soát và xác nhận
+Công đoạn đã chốt khả dụng
+0
+
+Công đoạn COMMITTED có thể đề xuất bù sổ cái
+
+Chờ Quản lý đối soát
+0
+
+Yêu cầu đang chờ xác minh bằng chứng thực tế
+
+Đã đối soát / Chốt bù
+0
+
+Hồ sơ đã hoàn tất đối soát hoặc chốt gói bù
+
+Tạo Yêu Cầu Sửa Bút Toán
+
+Gửi đề xuất sửa đổi công đoạn đã chốt sổ cái để đối soát
+
+ISO 22095
+
+Quy tắc bất biến sổ cái ISO 22095
+
+Các công đoạn đã chốt (COMMITTED) không thể xóa hoặc sửa đè. Yêu cầu này sẽ mở phiên đối soát và tạo bút toán điều chỉnh bù (Reconciliation) giữ nguyên tính toàn vẹn kiểm toán.
+
+Công đoạn đã chốt (COMMITTED) *
+Nhập mã thủ công
+Đang tải công đoạn...
+Đang tải công đoạn.... Đang tải dữ liệu...
+Lý do sai sót & đề xuất điều chỉnh *
+0 ký tự
+
+Nêu rõ các số liệu chênh lệch, bằng chứng cân đo hoặc biên bản kỹ thuật kèm theo.
+
+Xóa nội dung
+Gửi yêu cầu sửa
+Yêu cầu sửa gần đây
+0
+
+Theo dõi trạng thái xử lý của các đề xuất điều chỉnh đã gửi.
+
+Chưa có yêu cầu sửa nào.
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

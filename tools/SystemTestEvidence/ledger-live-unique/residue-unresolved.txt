@@ -1,0 +1,290 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-dcfde4fc7f704540930624aa59874fc1
+Tồn kho sổ cái
+Phạm vi tồn kho
+Tìm lô
+Tìm kiếm
+Chủ hàngTất cả
+Customer-dcfde4fc7f704540930624aa59874fc1
+Cơ sởTất cả
+Synthetic test facility
+Unassigned test facility
+Vị tríTất cả
+SYNTHETIC residue pool
+Synthetic ISOLATION e47908f5c186435c95c78e6b4feaafbe
+Synthetic STORE 0e85d94a6e954840a84875edf0995b36
+Synthetic STORE 1735fb5a3ac34a60959c2a024fac8748
+Synthetic STORE 57af1e9d6a3f427fb55e9ba4e13eba6a
+Trace mixed store
+Giai đoạnTất cả
+Lúa tươi
+Lúa khô
+Gạo nguyên
+Gạo tấm
+Cám
+Trấu
+Gạo phối trộn
+Gạo đóng bao
+Sắp xếp theoMặc định
+Mã lô
+Công đoạn
+Chủ sở hữu
+Khối lượng
+Số lô trong phạm vi
+19
+Tồn (kg)
+158,000
+kg
+Khả dụng (kg)
+148,000
+kg
+Bị hạn chế (kg)
+10,000
+kg
+Lô hàng
+19 lô
+LÔ	CHỦ HÀNG	GIAI ĐOẠN	GIỐNG LÚA	TỒN (KG)	KHẢ DỤNG (KG)	HẠN CHẾ	THAO TÁC
+BLD-20261205-000011	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo phối trộn	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+BLD-20261205-000012	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo phối trộn	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+BLD-20261205-000013	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo phối trộn	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+BLD-20261205-000014	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo phối trộn	ST25	25,000
+kg
+25,000
+kg
+—	
+Xem chi tiết
+
+BLD-20261205-000015	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo phối trộn	ST25	75,000
+kg
+75,000
+kg
+—	
+Xem chi tiết
+
+DRY-20261205-000002	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa khô	ST25	8,000
+kg
+8,000
+kg
+—	
+Xem chi tiết
+
+DRY-20261205-000007	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa khô	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+DRY-20261205-000008	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa khô	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+HDR-20261205-000009	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo nguyên	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+HDR-20261205-000010	Customer-dcfde4fc7f704540930624aa59874fc1	Gạo nguyên	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000001	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000005	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000006	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	0,000
+kg
+0,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000016	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	10,000
+kg
+10,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000017	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	10,000
+kg
+10,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000018	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	10,000
+kg
+10,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000019	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	10,000
+kg
+10,000
+kg
+—	
+Xem chi tiết
+
+RAW-20261205-000020	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	0,000
+kg
+0,000
+kg
+HOLD
+
+Xem chi tiết
+
+RAW-20261205-000021	Customer-dcfde4fc7f704540930624aa59874fc1	Lúa tươi	ST25	10,000
+kg
+0,000
+kg
+HOLD
+
+Xem chi tiết
+
+BLD-20261205-000014
+
+Gạo phối trộn · Gạo phối trộn · Paddy
+
+Mã lô
+BLD-20261205-000014
+Chủ hàng
+Customer-dcfde4fc7f704540930624aa59874fc1
+Giai đoạn
+Gạo phối trộn
+Mặt hàng
+Paddy
+Giống lúa
+ST25
+SINGLE
+Tổng tồn
+25,000
+kg
+Tổng khả dụng
+25,000
+kg
+Vị trí tồn kho
+2 vị trí
+CƠ SỞ	VỊ TRÍ	TỒN (KG)	KHẢ DỤNG (KG)
+Synthetic test facility	SYNTHETIC residue pool	0,000
+kg
+0,000
+kg
+
+Synthetic test facility	Synthetic STORE 1735fb5a3ac34a60959c2a024fac8748	25,000
+kg
+25,000
+kg
+
+Thành phần lô nguồn
+2 lô
+Lịch sử bút toán theo lô
+4 mục
+Khoảng dư lượng và lịch sử đánh giá
+Xem trước hoặc lưu kết quả tính toán cận dư lượng MRL và truy vết nguồn lab.
+Hoạt chất cần đánh giá (tối đa 200)
+1 / 200
+Bỏ chọn
+
+RES978EEC06EE2E4BA9A4E366F1E7C58CB8
+SYNTHETIC residue analyte
+RESBC49FF57BC5349E188996594E974ED8A
+SYNTHETIC residue panel gap
+RESC2DB7F7EF899445E9536B310D3EBAF47
+SYNTHETIC residue analyte
+RESF8FB0589C2114AC09C9B976CF0ACE9B8
+SYNTHETIC residue panel gap
+Xem trước
+Lưu đánh giá
+Đánh giá đã lưu
+1
+12/5/2026, 11:12:28 PM
+Kết quả xem trước
+12/5/2026, 11:13:14 PM
+residue-flow-as-received-3
+SYNTHETIC residue analyte
+— – —
+UNRESOLVED
+Diễn giải:
+Missing reviewed report selection
+No confirmed substance evidence or approved fallback
+Unresolved positive parent dependency
+Nguồn dữ liệu:
+DIRECT · 4c5a7c2f-4817-4807-a653-d701667b9367 · Truy vết kết quả lab
+Truy vết lô
+Đóng

@@ -1,0 +1,109 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn điều hành Quản lý
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Đối soát cân
+Tồn kho theo vị trí
+Đối soát và xác nhận
+Công việc container
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+TUÂN THỦ & KIỂM NGHIỆM
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Cảnh báo HOLD
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Chính sách cân bằng
+Cơ sở & Thiết bị
+[MM]
+Quản lý nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+NHẬT KÝ ĐỐI SOÁT & BẰNG CHỨNG BẤT BIẾN
+Nhật ký Sự kiện Bất biến
+
+Tra cứu bút toán, thời gian ghi nhận, tài khoản thực hiện và dữ liệu chi tiết trong sổ cái.
+
+Nhật ký sổ cái
+Lịch sử nghiệp vụ
+Đối tượng
+Tất cả đối tượng
+Lô hàng
+Công đoạn chế biến
+Sự kiện khác
+Loại sự kiện
+Tất cả loại sự kiện
+Tiếp nhận lúa
+Chuyển kho
+Nhập vào khối lưu trữ
+Xuất khỏi khối lưu trữ
+Giải phóng vị trí lưu trữ
+Sấy lúa
+Xay xát
+Gộp lô hàng
+Phối trộn
+Đóng bao
+Tạm giữ lô hàng
+Phản hồi lệnh tạm giữ
+Xác nhận chênh lệch
+Yêu cầu điều chỉnh
+Đối soát thực tế
+Hủy kết quả đối soát
+Hủy yêu cầu điều chỉnh
+Đảo bút toán chế biến
+Xếp hàng vào container
+Truy xuất nguồn gốc
+Cơ sở nhà máy
+Tất cả cơ sở
+Synthetic test facility
+Lô hàng (Lot)
+Tất cả lô hàng
+BLD-20261206-000011
+BLD-20261206-000012
+BLD-20261206-000013
+BLD-20261206-000014
+BLD-20261206-000015
+DRY-20261206-000002
+DRY-20261206-000002
+DRY-20261206-000007
+DRY-20261206-000008
+HDR-20261206-000009
+HDR-20261206-000010
+RAW-20261206-000001
+RAW-20261206-000005
+RAW-20261206-000006
+RAW-20261206-000016
+RAW-20261206-000017
+RAW-20261206-000018
+RAW-20261206-000019
+RAW-20261206-000020
+RAW-20261206-000021
+Sắp xếp theo
+Thời gian ghi nhận
+Loại sự kiện
+Khối lượng
+Chiều sắp xếp
+Mới / Giảm dần
+Cũ / Tăng dần
+Trang hiện tại: 0 dòng hiển thị · Tổng cộng 0 dòng
+Dữ liệu được giới hạn theo quyền truy cập
+
+Không tìm thấy sự kiện nào phù hợp với bộ lọc.
+
+Vui lòng thử điều chỉnh lại từ khóa tìm kiếm hoặc loại đối tượng.
+
+Trang 1
+Trang trước
+Trang sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

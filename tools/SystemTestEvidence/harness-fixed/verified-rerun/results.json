@@ -1,0 +1,68 @@
+[
+  {
+    "name": "ST-08 corrected bagging conservation oracle",
+    "status": "PASS",
+    "output": {
+      "oldLotKg": 0,
+      "bagKg": 5,
+      "newCustodyLots": [
+        {
+          "id": "13af15ec-d411-41f7-a8ca-0db90e1d887c",
+          "kg": 20
+        },
+        {
+          "id": "87fafbeb-2a63-4da0-b114-5c33ba41abd3",
+          "kg": 0
+        }
+      ],
+      "sourceContributionsKg": {
+        "1780105b-4984-4b7e-9f5a-c72827e05517": 10,
+        "88647b01-8fc5-42d6-b879-c226e96e2385": 15
+      }
+    }
+  },
+  {
+    "name": "Export create-order button locator",
+    "status": "PASS",
+    "output": {
+      "formOpened": true
+    }
+  },
+  {
+    "name": "ST-15 unauthorized approval with valid request contract",
+    "status": "PASS",
+    "output": {
+      "status": 403,
+      "expectedDecisionVersion": 1
+    }
+  },
+  {
+    "name": "MRL fixture prepares supported MG/KG unit",
+    "status": "PASS",
+    "output": {
+      "createStatus": 201,
+      "readStatus": 200,
+      "unit": "MG/KG"
+    }
+  },
+  {
+    "name": "ST-16 two UI loads with fresh snapshot acknowledgement",
+    "status": "PASS",
+    "output": {
+      "responses": [
+        {
+          "kg": "4",
+          "status": 200
+        },
+        {
+          "kg": "6",
+          "status": 200
+        }
+      ],
+      "loadedKg": 10,
+      "remainingKg": 0,
+      "loadCount": 2,
+      "progress": "100%"
+    }
+  }
+]

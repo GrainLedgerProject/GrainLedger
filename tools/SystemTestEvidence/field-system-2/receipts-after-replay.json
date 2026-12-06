@@ -1,0 +1,20 @@
+{
+  "totalCount": 3,
+  "items": [
+    {
+      "id": "ca79c0f4-b330-4958-80cb-20e28cc3b1e8",
+      "code": "PRC-20261205-0003",
+      "totalNetMassKg": "55"
+    },
+    {
+      "id": "9665c693-47c0-4802-8f3a-33d7600f64c2",
+      "code": "PRC-20261205-0002",
+      "totalNetMassKg": "50"
+    },
+    {
+      "id": "6c656467-6572-4000-8000-000000000014",
+      "code": "PRC-20260115-0001",
+      "totalNetMassKg": "600"
+    }
+  ]
+}

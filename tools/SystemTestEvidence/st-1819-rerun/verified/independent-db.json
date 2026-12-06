@@ -1,0 +1,37 @@
+{
+  "shipments": [
+    {
+      "status": "CLOSED",
+      "loadedKg": 6,
+      "sourceKg": 3,
+      "containerId": "48d07a98-4103-48b6-8076-d47295335f3c"
+    },
+    {
+      "status": "CLOSED",
+      "loadedKg": 10,
+      "sourceKg": 5,
+      "containerId": "c3082b4d-0160-49b0-a41a-416575e9f2b0"
+    }
+  ],
+  "plots": [
+    {
+      "plotId": "02b22e3b-3e09-4f97-b528-6cc6af165e01",
+      "plotKg": 6,
+      "containerId": "48d07a98-4103-48b6-8076-d47295335f3c",
+      "sourceCount": 2
+    },
+    {
+      "plotId": "02b22e3b-3e09-4f97-b528-6cc6af165e01",
+      "plotKg": 10,
+      "containerId": "c3082b4d-0160-49b0-a41a-416575e9f2b0",
+      "sourceCount": 2
+    }
+  ],
+  "hold": {
+    "actorId": "d7f733cf-8ae6-48e8-be97-bf263bdf8218",
+    "holdCount": 1,
+    "evidenceId": "89479878-f50c-42f3-81cd-4a2d5c6997a4",
+    "remainingPhysicalKg": 4,
+    "heldContainerLoadCount": 0
+  }
+}

@@ -1,0 +1,216 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+LẬP PHIẾU THU MUA & TẠO LÔ NGUỒN
+Phiếu Thu Mua Lúa Tươi Tại Bờ Ruộng
+
+Ghi nhận khối lượng cân thực tế, tỷ lệ độ ẩm và sinh Lô Nguồn (Source Lot) bất biến trên sổ cái.
+
+Lập Phiếu Thu Mua mới
+Tất cả nông hộ
+Test source farmer (FRM-0001)
+ST04 Synthetic Farmer 1796496857599 (FRM-0002)
+Ngày cân
+Mã phiếu
+Trạng thái
+Giảm
+Tăng
+Tổng số phiếu thu mua: 12
+(2 nông hộ sẵn sàng)
+Áp dụng lọc
+MÃ PHIẾU	THỜI ĐIỂM CÂN	NÔNG HỘ	SỐ DÒNG	KHỐI LƯỢNG CÂN (KG)	TỒN CÒN LẠI (KG)	TỒN KHẢ DỤNG (KG)	ĐỘ ẨM (%)	TRẠNG THÁI SỔ CÁI
+PRC-20261206-0012	
+6/12/2026
+	
+ST04 Synthetic Farmer 1796496857599
+	1	
+55 kg
+	0 kg	0 kg	
+21.5%
+	
+Chờ về nhà máy
+
+PRC-20261206-0011	
+6/12/2026
+	
+ST04 Synthetic Farmer 1796496857599
+	1	
+55 kg
+	0 kg	0 kg	
+21.5%
+	
+Chờ về nhà máy
+
+PRC-20261206-0010	
+6/12/2026
+	
+ST04 Synthetic Farmer 1796496857599
+	1	
+55 kg
+	0 kg	0 kg	
+21.5%
+	
+Chờ về nhà máy
+
+PRC-20261206-0009	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	10 kg	0 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0008	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	10 kg	10 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0007	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	10 kg	10 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0006	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	10 kg	10 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0005	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	10 kg	10 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0004	
+6/12/2026
+	
+Test source farmer
+	1	
+40 kg
+	40 kg	40 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0003	
+6/12/2026
+	
+Test source farmer
+	1	
+60 kg
+	60 kg	60 kg	
+22.5%
+	
+Đã khớp kho
+
+PRC-20261206-0002	
+6/12/2026
+	
+Test source farmer
+	2	
+20 kg
+	0 kg	0 kg	
+22.5% / 22.5%
+	
+Chờ về nhà máy
+
+PRC-20261206-0001	
+6/12/2026
+	
+Test source farmer
+	1	
+10 kg
+	8 kg	8 kg	
+22.5%
+	
+Đã khớp kho
+
+Trang 1 · Tổng 12
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Lập Phiếu Thu Mua Lúa Tươi Mới
+Chọn Nông hộ bán lúa *
+-- Chọn Nông hộ --
+Test source farmer (FRM-0001)
+ST04 Synthetic Farmer 1796496857599 (FRM-0002)
+Thời điểm cân *
+Điểm cân bờ ruộng & Trạm tiếp nhận *
+-- Chọn điểm cân & trạm tiếp nhận --
+Synthetic test facility → Trace mixed store
+Synthetic test facility → Synthetic STORE 4dc03ddef740431983ad79fe835f516b
+Synthetic test facility → SYNTHETIC residue pool
+Synthetic test facility → Synthetic STORE 87629eb0a8b3496b917c7e41cfb521d7
+Unassigned test facility → Synthetic STORE cf5b3db51e924175b22c76f758407f56
+Danh mục hàng hóa:
+Paddy
+Danh sách dòng cân & thửa-vụ (1/100)
+Thêm dòng
+Dòng #1
+Thửa ruộng / Lô mùa vụ *
+-- Chọn thửa ruộng / vụ mùa --
+PLT-0002-01 · Test season (ST25)
+Khối lượng cân thực tế (kg) *
+Đơn vị *
+-- Chọn đơn vị --
+G (G)
+KG (KG)
+T (T)
+Độ ẩm đo tại điểm cân (%) *
+%
+Quy trình bảo toàn dòng chảy khối lượng
+
+Khối lượng lúa tươi ghi nhận tại đây sẽ tạo Source Lot bất biến làm căn cứ đối soát khi xe tải chở lúa cập bến nhà máy sấy.
+
+Huỷ
+Lập Phiếu & Tạo Lô Nguồn

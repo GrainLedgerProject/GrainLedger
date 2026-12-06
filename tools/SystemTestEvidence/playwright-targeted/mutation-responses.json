@@ -1,0 +1,8 @@
+[
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:25654/api/export-containers/e63b8316-fcc5-4e75-bacf-dd8870fb318a/execution/holds",
+    "status": 200,
+    "body": "{\"id\":\"e63b8316-fcc5-4e75-bacf-dd8870fb318a\",\"code\":\"CTN-20261205-000001\",\"holds\":[{\"id\":\"de14fb17-1534-4eef-a159-abcd7b53a72e\",\"reason\":\"Synthetic suspected residue risk: Playwright ST-19\",\"evidenceId\":null,\"recordedAt\":\"2026-12-05T16:54:54.754905+00:00\"}],\"loads\":[],\"status\":\"PLANNED\",\"orderId\":\"43ebc408-155a-49dd-89f6-bdbc3762726e\",\"version\":2,\"approval\":null,\"loadedKg\":\"0.000000\",\"targetKg\":\"10.000000\",\"companyId\":\"f20301c4-f5e8-4493-8017-97c47420f8ce\",\"facilityId\":null,\"proposalId\":null,\"sealNumber\":null,\"remainingKg\":\"10.000000\",\"containerNumber\":null,\"dossierAvailable\":false,\"workflowAvailable\":true}"
+  }
+]

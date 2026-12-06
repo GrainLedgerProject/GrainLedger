@@ -1,0 +1,285 @@
+GrainLedger
+ISO 22095 CUSTODY
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+PHÂN QUYỀN VAI TRÒ & TỔ CHỨC (RBAC)
+Quản Lý Người Dùng & Phân Quyền
+
+Quản lý tài khoản, gán vai trò theo mô hình RBAC và mời thành viên mới vào hệ thống.
+
+Tổng số tài khoản: 20
+NGƯỜI DÙNG	TỔ CHỨC / CÔNG TY	VAI TRÒ VẬN HÀNH	TRẠNG THÁI	THAO TÁC
+
+Test User
+1069b25ce8b94ee2a863f8f496aab5f1@example.com	
+Customer-ab27d01bc6244d40b4e3a7978b375a15
+	
+[PO]
+Nhân viên thu mua
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+1488c43a84184343ac25d182e69f30c6@example.com	
+Customer-a3a57ce09fac4b93baa69d2bbf304999
+	
+[PO]
+Nhân viên thu mua
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+31a3dd0134fc4b8ea7f7ea54c3858f89@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MA]
+Quản trị nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+454cf039e38d4d689e2137c922fb3207@example.com	
+Customer-57a38c7a1c8840c58a0b8720a42c41bc
+	
+[EO]
+Nhân viên xuất khẩu
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+4c3fd180d2b34c948cbbf35cbdc9eaa8@example.com	
+Chưa gán công ty
+	Chưa cấp vai trò	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+4f80897c96624c3c8a2d6cd41a8ccd74@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MO]
+Nhân viên vận hành
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+53f350dfddf24f74a1e662220a9e7c0b@example.com	
+Customer-ab27d01bc6244d40b4e3a7978b375a15
+	
+[EO]
+Nhân viên xuất khẩu
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+5e5fa489d24440a0b3c53594941382aa@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MM]
+Quản lý nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+61625e068acc4428ba63d35224b01a59@example.com	
+Customer-9c1f5a85c7234154ad4fb54cc0a0d40a
+	
+[PO]
+Nhân viên thu mua
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+700ea98c75ce4784a2819c10c8c9fa21@example.com	
+Customer-57a38c7a1c8840c58a0b8720a42c41bc
+	
+[PO]
+Nhân viên thu mua
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+88bfa7443b9a4addbee3dd74af14f043@example.com	
+Customer-57a38c7a1c8840c58a0b8720a42c41bc
+	
+[CM]
+Quản lý khách hàng
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+8bb8bb037abe409fb15f8763176c7344@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MO]
+Nhân viên vận hành
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+b6debf2eb11c41d2a3640d336bec124c@example.com	
+Customer-ab27d01bc6244d40b4e3a7978b375a15
+	
+[EO]
+Nhân viên xuất khẩu
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Browser Password User
+browser-password@example.com	
+Chưa gán công ty
+	Chưa cấp vai trò	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+c6a150b44ad24ee8a0ccf6301e488ef2@example.com	
+Customer-a3a57ce09fac4b93baa69d2bbf304999
+	
+[CM]
+Quản lý khách hàng
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+ce47aa6bdf7f46be8939d1b2c4ed993b@example.com	
+Chưa gán công ty
+	Chưa cấp vai trò	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+d34a00e3d3614da796c45a668e0aee2b@example.com	
+Customer-ab27d01bc6244d40b4e3a7978b375a15
+	
+[CM]
+Quản lý khách hàng
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+e0187714f9dd4684afeb561ce0a4883a@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MM]
+Quản lý nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+e22f394f143140d5bda9d071b0412a93@example.com	
+Mill-2154fbe822944cbfb11f57d01649319f
+	
+[MA]
+Quản trị nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Test User
+f5bd7b87fa3f4f95bed8ebffd2ed41ea@example.com	
+Customer-9c1f5a85c7234154ad4fb54cc0a0d40a
+	
+[CM]
+Quản lý khách hàng
+	
+Đang hoạt động
+	
+Cấp quyền
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Cập nhật quyền truy cập
+
+Cập nhật quyền truy cập hệ thống
+
+Vai trò nghiệp vụ (Role) *
+Chọn vai trò
+Thuộc Doanh nghiệp / Tổ chức *
+-- Chưa gán tổ chức --
+Customer-57a38c7a1c8840c58a0b8720a42c41bc (Khách hàng)
+Customer-9c1f5a85c7234154ad4fb54cc0a0d40a (Khách hàng)
+Customer-a3a57ce09fac4b93baa69d2bbf304999 (Khách hàng)
+Customer-ab27d01bc6244d40b4e3a7978b375a15 (Khách hàng)
+Mill-2154fbe822944cbfb11f57d01649319f (Nhà máy)
+Cho phép tài khoản đăng nhập hoạt động
+Huỷ
+Lưu quyền hạn

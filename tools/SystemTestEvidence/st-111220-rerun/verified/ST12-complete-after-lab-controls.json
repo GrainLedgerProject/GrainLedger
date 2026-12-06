@@ -1,0 +1,772 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "1",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "stock-lot-search",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kiếm",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nCustomer-ce724f2dc85848a4bd56c126c9e62b22",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+        "text": "Customer-ce724f2dc85848a4bd56c126c9e62b22"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "9b668ccc-1cea-418d-a12d-8c6d5ad4939e",
+        "text": "Synthetic test facility"
+      },
+      {
+        "value": "a5b679f6-81aa-4299-a6a1-40f6d8036aca",
+        "text": "Unassigned test facility"
+      },
+      {
+        "value": "e9fc8223-0c08-44ae-8abb-a3faeafcb3c6",
+        "text": "Unassigned test facility"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nSYNTHETIC residue pool\nSynthetic ISOLATION 7f6207aa76b94bc49f179116de791278\nSynthetic ISOLATION c5038ef3a09f49cfae7180e0448aeea8\nSynthetic STORE 0f32cc96383146ea91c06ac959bcf578\nSynthetic STORE 70082a2d10284c26a29992678cb4292f\nSynthetic STORE 79738f6323314828979aa2f6edb7228c\nSynthetic STORE c01fad4dd7944b7599f8275065e7ea61\nSynthetic STORE e6f77536937c41f89e67b8006a3311de\nSynthetic STORE f47aae60d067434aab14cf586e60b34e\nTrace mixed store",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "3509a5b6-e771-430a-aed6-537019419375",
+        "text": "SYNTHETIC residue pool"
+      },
+      {
+        "value": "7f6207aa-76b9-4bc4-9f17-9116de791278",
+        "text": "Synthetic ISOLATION 7f6207aa76b94bc49f179116de791278"
+      },
+      {
+        "value": "c5038ef3-a09f-49cf-ae71-80e0448aeea8",
+        "text": "Synthetic ISOLATION c5038ef3a09f49cfae7180e0448aeea8"
+      },
+      {
+        "value": "0f32cc96-3831-46ea-91c0-6ac959bcf578",
+        "text": "Synthetic STORE 0f32cc96383146ea91c06ac959bcf578"
+      },
+      {
+        "value": "70082a2d-1028-4c26-a299-92678cb4292f",
+        "text": "Synthetic STORE 70082a2d10284c26a29992678cb4292f"
+      },
+      {
+        "value": "79738f63-2331-4828-979a-a2f6edb7228c",
+        "text": "Synthetic STORE 79738f6323314828979aa2f6edb7228c"
+      },
+      {
+        "value": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "text": "Synthetic STORE c01fad4dd7944b7599f8275065e7ea61"
+      },
+      {
+        "value": "e6f77536-937c-41f8-9e67-b8006a3311de",
+        "text": "Synthetic STORE e6f77536937c41f89e67b8006a3311de"
+      },
+      {
+        "value": "f47aae60-d067-434a-ab14-cf586e60b34e",
+        "text": "Synthetic STORE f47aae60d067434aab14cf586e60b34e"
+      },
+      {
+        "value": "2c4f0db4-45b6-4079-acf9-375b5bf7620d",
+        "text": "Trace mixed store"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nLúa tươi\nLúa khô\nGạo nguyên\nGạo tấm\nCám\nTrấu\nGạo phối trộn\nGạo đóng bao",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "RAW_PADDY",
+        "text": "Lúa tươi"
+      },
+      {
+        "value": "DRIED_PADDY",
+        "text": "Lúa khô"
+      },
+      {
+        "value": "HEAD_RICE",
+        "text": "Gạo nguyên"
+      },
+      {
+        "value": "BROKEN_RICE",
+        "text": "Gạo tấm"
+      },
+      {
+        "value": "BRAN",
+        "text": "Cám"
+      },
+      {
+        "value": "HUSK",
+        "text": "Trấu"
+      },
+      {
+        "value": "BLENDED_RICE",
+        "text": "Gạo phối trộn"
+      },
+      {
+        "value": "BAGGED_RICE",
+        "text": "Gạo đóng bao"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Mặc định\nMã lô\nCông đoạn\nChủ sở hữu\nKhối lượng",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Mặc định"
+      },
+      {
+        "value": "code",
+        "text": "Mã lô"
+      },
+      {
+        "value": "stage",
+        "text": "Công đoạn"
+      },
+      {
+        "value": "owner",
+        "text": "Chủ sở hữu"
+      },
+      {
+        "value": "quantity",
+        "text": "Khối lượng"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000011",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000012",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000013",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000014",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000015",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000002",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000002",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000007",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000008",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000009",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000010",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000001",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000005",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000006",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000016",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000017",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000018",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000019",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000020",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000021",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "",
+    "value": "occurredAt",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "occurredAt",
+        "text": "Thời gian"
+      },
+      {
+        "value": "kind",
+        "text": "Loại bút toán"
+      },
+      {
+        "value": "quantity",
+        "text": "Khối lượng"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "",
+    "value": "desc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "desc",
+        "text": "Mới / Cao trước"
+      },
+      {
+        "value": "asc",
+        "text": "Cũ / Thấp trước"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Bỏ chọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem trước",
+    "value": "preview",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lưu đánh giá",
+    "value": "save",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "12/6/2026, 9:52:41 AM",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đóng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

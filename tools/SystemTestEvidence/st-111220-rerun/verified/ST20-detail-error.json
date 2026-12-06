@@ -1,0 +1,3 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(body.includes(event.occurredAt))\n\n    at C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-111220-rerun\\st20-finish.cjs:2:2231"
+}

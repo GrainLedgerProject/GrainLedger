@@ -1,0 +1,33 @@
+{
+  "created": {
+    "status": 201,
+    "etag": "\"2556\"",
+    "body": {
+      "id": "94759ca6-5d00-493e-87f2-cc0a3008e8d6",
+      "marketId": "e9cd2dd6-18df-459c-ad96-0ae40e5682a2",
+      "commodityId": "ba15b75c-a94b-490f-8803-bc6cef9cc259",
+      "versionNo": 2,
+      "status": "DRAFT",
+      "effectiveFrom": "2026-12-05T17:19:46.604+00:00",
+      "effectiveTo": null,
+      "publishedBy": null,
+      "publishedAt": null,
+      "sourceRef": "SYNTHETIC restrictive MRL system test only"
+    }
+  },
+  "limit": {
+    "status": 400,
+    "etag": null,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "One or more validation errors occurred.",
+      "status": 400,
+      "errors": {
+        "unit": [
+          "Configure MG/KG as a residue-concentration measurement unit first."
+        ]
+      },
+      "traceId": "00-c6bbdcd3e18bb36f471fdac1979f1f82-7a1361fe095869c7-00"
+    }
+  }
+}

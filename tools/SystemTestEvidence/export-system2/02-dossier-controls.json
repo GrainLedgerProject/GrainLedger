@@ -1,0 +1,298 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Đơn hàng & Xuất khẩu",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Phiên bản MRL",
+    "type": "",
+    "href": "/compliance/mrl-versions"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Cảnh báo HOLD",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Danh sách container",
+    "type": "",
+    "href": "/export/containers?order=6326dccb-9f7c-456a-90ff-d90d94abff8d"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tải lại dữ liệu và điều kiện",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng xuất khẩu",
+    "type": "",
+    "href": "/export/orders?order=6326dccb-9f7c-456a-90ff-d90d94abff8d&container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "Phương án phối trộn",
+    "type": "",
+    "href": "/export/plans?order=6326dccb-9f7c-456a-90ff-d90d94abff8d&container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "Container xuất khẩu",
+    "type": "",
+    "href": "/export/containers?order=6326dccb-9f7c-456a-90ff-d90d94abff8d&container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ theo container",
+    "type": "",
+    "href": "/export/dossiers?order=6326dccb-9f7c-456a-90ff-d90d94abff8d&container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "Phối trộn",
+    "type": "",
+    "href": "/export/orders/6326dccb-9f7c-456a-90ff-d90d94abff8d/containers/da5d727c-995e-462c-a035-a50f1a1809ab/plan"
+  },
+  {
+    "tag": "A",
+    "text": "Xếp hàng",
+    "type": "",
+    "href": "/export/containers/da5d727c-995e-462c-a035-a50f1a1809ab/loading"
+  },
+  {
+    "tag": "A",
+    "text": "Niêm phong",
+    "type": "",
+    "href": "/export/containers/da5d727c-995e-462c-a035-a50f1a1809ab/closure"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ",
+    "type": "",
+    "href": "/export/containers/da5d727c-995e-462c-a035-a50f1a1809ab/dossier"
+  },
+  {
+    "tag": "A",
+    "text": "Xem bước Niêm phong",
+    "type": "",
+    "href": "/export/containers/da5d727c-995e-462c-a035-a50f1a1809ab/closure"
+  },
+  {
+    "tag": "A",
+    "text": "Xem quyết định và bảo lưu",
+    "type": "",
+    "href": "/export/plans/b13a82eb-5685-4875-9f5f-c9db5221e253/review"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Trước",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Sau",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  }
+]

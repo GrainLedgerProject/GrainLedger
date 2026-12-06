@@ -1,0 +1,145 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Chủ Nhật, 6 Tháng 12
+Chất lượng & rủi ro
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Dữ liệu theo quyền truy cập
+Báo cáo kiểm nghiệm
+Tình hình hiện tại
+Cập nhật 00:16
+Làm mới
+
+Chứng thư chờ xác nhận
+
+0
+
+Toàn bộ 2 bản ghi
+
+Lệnh HOLD đang xử lý
+
+0
+
+Toàn bộ 0 bản ghi
+
+Mẫu chưa bàn giao
+
+2
+
+Toàn bộ 2 bản ghi
+
+Tồn khả dụng đã tải
+
+30,000
+kg
+
+Toàn bộ 9 bản ghi
+
+GÓC NHÌN DỮ LIỆU
+
+Trạng thái báo cáo kiểm nghiệm
+Báo cáo lab
+
+Toàn bộ 2 bản ghi
+
+Đã xác nhận
+2
+
+ƯU TIÊN XỬ LÝ
+
+Cần bạn chú ý
+0
+
+Tổng hợp từ dữ liệu đã tải trong phạm vi hiện tại.
+
+Chưa có mục cần ưu tiên
+
+Trong các bản ghi đã tải. Có thể xem thêm tại từng khu vực nghiệp vụ.
+
+THEO DÕI NGHIỆP VỤ
+
+Báo cáo kiểm nghiệm
+Toàn bộ 2 bản ghi
+Báo cáo kiểm nghiệm
+Thông tin	Chi tiết	Trạng thái / thời điểm
+
+LAB-97e8b283091748de9288cd6afc4ff379
+
+External Test Laboratory
+
+	NOT_ASSESSED	
+Đã xác nhận
+
+19/10/2026
+
+
+
+LAB-b7a1b7aa9c744035b4116a46ea096749
+
+External Test Laboratory
+
+	NOT_ASSESSED	
+Đã xác nhận
+
+19/10/2026
+
+Hiển thị tối đa 6 bản ghi từ dữ liệu đã tải
+
+TRUY CẬP NHANH
+
+Bắt đầu công việc
+
+Báo cáo kiểm nghiệm
+
+Đối chiếu và xác nhận chứng thư
+
+Duyệt phương án
+
+Thẩm định đề xuất và quyết định phối trộn
+
+Quản lý HOLD
+
+Kiểm tra các lô đang bị hạn chế
+
+Truy vết hai chiều
+
+Theo dõi nguồn gốc và các lô liên quan
+
+Chỉ hiển thị dữ liệu trong phạm vi được cấp quyền
+Khối lượng tính theo kg · Giờ Việt Nam (UTC+7)

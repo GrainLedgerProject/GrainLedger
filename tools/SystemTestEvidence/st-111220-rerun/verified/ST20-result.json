@@ -1,0 +1,13 @@
+{
+  "case": "ST-20",
+  "status": "PASS",
+  "originalOutputKg": 8,
+  "correctedOutputKg": 9,
+  "lossKg": 1,
+  "originalEventsRetained": true,
+  "commitRetryStatus": 200,
+  "correctionId": "230ebc40-5626-4fce-a133-780549940790",
+  "uiEventDetailsVerified": 5,
+  "foreignHistoryStatus": 403,
+  "scope": "Actual role-specific UI created correction, replacement, uploaded evidence, reconciled and committed. Original source/output/history and replacement stock verified; exact retry produced no duplicate. Event-search UI opened original/request/review/reversal/replacement detail and checked actor, time, mass and recorded reasons against persisted API. Foreign-company history denied."
+}

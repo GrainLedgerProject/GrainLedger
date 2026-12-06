@@ -1,0 +1,26 @@
+{
+  "status": 200,
+  "data": {
+    "items": [
+      {
+        "id": "c0825eb2-96c6-4104-b35a-a4cae2238f8e",
+        "plotId": "a553f4d5-2707-4fca-882c-b3a7cb8acf30",
+        "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+        "plotCode": "PLT-0001-01",
+        "seasonName": "Test season",
+        "riceVariety": "ST25",
+        "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+        "version": 1,
+        "canEdit": false,
+        "canDelete": false,
+        "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+        "canAssignRiceVariety": false,
+        "riceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+      }
+    ],
+    "page": 1,
+    "pageSize": 25,
+    "totalCount": 1,
+    "hasMore": false
+  }
+}

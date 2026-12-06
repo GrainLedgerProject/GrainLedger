@@ -1,0 +1,54 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+
+HIỆN TRƯỜNG · OFFLINE CAPABLE
+
+Hàng đợi thu mua
+
+Mỗi phiếu giữ nguyên mã thao tác từ lúc cân đến khi ghi vào sổ cái, nên gửi lại không tạo bản ghi trùng.
+
+Đồng bộ
+
+Tự động đồng bộ thu mua
+
+Bật để tự gửi khi có kết nối; tắt để đồng bộ thủ công.
+
+Đã có kết nối — sẵn sàng đồng bộ
+
+Bạn có thể gửi các phiếu đang chờ bất cứ lúc nào.
+
+Đã đồng bộ an toàn 1 phiếu thu mua.
+Phiếu chờ đồng bộ
+0 phiếu
+
+Không còn phiếu chờ
+
+Mọi dữ liệu thu mua trên thiết bị đã được ghi sổ.
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

@@ -1,0 +1,40 @@
+ST-04, ST-05, ST-06 supplemental system run — 2026-12-06 Asia/Saigon
+
+Results: ST-04 PASS, ST-05 PASS, ST-06 PASS for the case criteria and scope below. Real Vite frontend, real backend API, dedicated disposable PostgreSQL 17-alpine Testcontainers database. Existing BrowserWorkflowHost provided synthetic identities, reference data and test-only cookie sessions. No shared database was used, and no backend or frontend application source was changed. This does not test real credential sign-in or establish scientific/legal compliance.
+
+Environment: Windows, .NET SDK 10.0.400, Docker 29.1.2, Vite 8.3.4. Backend checkout 865dbca4d8e87ac66b0c5055771dfb051c393800, frontend checkout 337a17d056d38f829eb2ad7604795a5f9cc4b8ce. Backend built immediately before this fixture. API/UI loopback ports 32901/32902. Locally installed Chromium 1208 used for ST-04/05; Chromium headless shell 1208 used for the verified ST-06 run after one full-Chromium launch encountered a Windows paging-file allocation error. The long-running fixture host is not counted as a completed xUnit pass.
+
+The three cases share one linked dataset. UI registration produced farmer FRM-0002 and plot PLT-0002-01, area 1.25 ha, GeoJSON point [106.006393, 10.351397]. Existing reference season Test season and ST25 variety were selected through the UI. These codes are actual identifiers from this disposable run, not fixed shared-database identifiers.
+
+ST-04 PASS:
+- Created farmer, selected a map point, registered its plot and linked the plot to season/variety through the actual UI.
+- UI refused blank farmer name and zero plot area without a creation POST.
+- API negative requests rejected blank farmer name, negative area, missing owner, invalid latitude and missing geometry with 400.
+- Readback matched farmer contact, plot owner, 1.25 ha, exact clicked GeoJSON, season and variety IDs.
+- Foreign purchaser could not read farmer/plot and could not create a plot referencing the foreign farmer. Returned statuses are recorded in ST04-checks.json. Original company readback remained correct.
+Artifacts: verified/ST04-result.json, ST04-checks.json, ST04-farmer.json, ST04-plot.json, ST04-plot-season.json and ST04 screenshots/text/controls. Command: run.ps1 -Script st04. Exit code 0.
+
+ST-05 PASS:
+- Added two explicitly synthetic active-substance catalog entries using the authorized admin API as test reference preparation.
+- Recorded two separate applications on the ST-04 plot-season through UI. Different application dates were used. First declaration had two distinct product/substance items; second had one.
+- GET readbacks were compared with the captured UI request: exact plot-season, date, product names, substance IDs, information source and nonempty evidence reference. UI detail showed entered values.
+- Exact retry returned 200 with the same declaration ID. Changed-payload retry returned 409, and the plot-season history still contained exactly the two expected declarations.
+- Missing plot-season, blank information source, empty item list and obsolete rate/rateUnit request fields were rejected with 400.
+- Same-company manager could open and review both declaration detail views and evidence references. Foreign purchaser read was denied.
+- This verifies declared information is available for authorized review through plot-season history. It does not assert automatic conversion of pesticide declarations into residue measurements or a calculated risk profile. Application-rate fields are not supported by the current capture contract and were not invented for the test.
+Artifacts: verified/ST05-result.json, ST05-records.json, ST05-checks.json and ST05 application/manager detail screenshots. Command: run.ps1 -Script st05. Exit code 0.
+
+ST-06 PASS:
+- Actual intake UI selected the same farmer/plot-season and fixture receiving facility/store. Input was 0.055 T at 21.5% moisture.
+- Selected the procurement-specific manual-sync switch by its stable ID. With Chromium offline, submitted the receipt and read one durable IndexedDB request. Server lookup after reconnect and before manual synchronization was 404.
+- Navigated to the queue through the app and clicked Sync (1). Actual POST returned 201; queue became empty. GET receipt/source readback matched all input and source reference IDs.
+- Normalized mass is exactly 55.000000 kg. Original measured value/unit and moisture remain 0.055 T and 21.5%. Receipt/source remain PENDING_ARRIVAL with 0 usable kg; registration was not counted as mill receiving.
+- Exact replay returned 200 with identical receipt/event IDs. Independent SELECTs against the identified disposable PostgreSQL container verified one APPLIED operation, one receipt, one source and one linked sample for this request, with stored line values 0.055000000000 T, 55.000000 kg and 21.500000000000%.
+- Followed the source's pesticide-history link and verified the two ST-05 declarations were available.
+- Created a sealed sample and a handover through UI. Verified source/sample IDs, seal, material, collection time, sender, receiver, seal condition and single custody-history entry. Source detail included exactly that sample ID and remained pending arrival.
+Actual run codes: PRC-20261206-0013, RAW-20261206-000025, SMP-20261206-0007.
+Artifacts: verified/ST06-result.json, ST06-queued-request.json, ST06-receipt-source-readback.json, ST06-full-evidence.json, ST06-independent-db.json and ST06 input/queue/source/sample/custody screenshots. Commands: run.ps1 -Script st06; then GRAINLEDGER_TEST_DB_CONTAINER set to the verified Testcontainers ID and node verify-db.cjs. Both exited 0.
+
+Harness corrections: initial ST-06 attempts selected an unrelated role=switch before the queue had finished loading. The manual procurement mode was therefore never set, and reconnect automatically synchronized the receipt. Debug readback showed queue empty and server receipt 200, so this was not data loss or a confirmed product defect. The corrected runner waits for #procurement-sync-mode. It also uses the current line response field netMassKg, not an invented normalizedKg field. Prior ST06-failure/progress artifacts, if present, belong to those superseded attempts; the passing final result and full-evidence files above are authoritative for this run. An explicit headless-shell executable resolved the transient Chromium launch resource issue.
+
+Other ST cases were not rerun. ST-07's broader full-shift/general-capture offline limitations remain separate and were not upgraded by this procurement-only test. No commit or push was performed.

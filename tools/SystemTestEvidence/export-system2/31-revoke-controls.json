@@ -1,0 +1,111 @@
+[
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Kiểm tra lại đề xuất",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu hồi phê duyệt",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "TEXTAREA",
+    "text": "",
+    "type": "textarea",
+    "placeholder": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Quay lại",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu hồi phê duyệt",
+    "type": "submit",
+    "disabled": true
+  }
+]

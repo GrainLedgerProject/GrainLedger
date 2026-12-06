@@ -1,0 +1,304 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "1",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Nhập Báo Cáo Mới",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả kết quả đánh giá\nĐạt chuẩn MRL (0)\nVượt ngưỡng MRL (0)\nChờ đối soát (1)",
+    "value": "ALL",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "ALL",
+        "text": "Tất cả kết quả đánh giá"
+      },
+      {
+        "value": "COMPLIANT",
+        "text": "Đạt chuẩn MRL (0)"
+      },
+      {
+        "value": "NON_COMPLIANT",
+        "text": "Vượt ngưỡng MRL (0)"
+      },
+      {
+        "value": "PENDING",
+        "text": "Chờ đối soát (1)"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem chi tiết & Đối soát",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tải chứng thư gốc (ST11-synthetic-report.txt)",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sửa bản nháp báo cáo",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xóa bản nháp",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "b77b82e4-5172-4e06-808d-3ccd10edbb75-sample",
+    "text": "Chọn một mục\nSMP-20261206-0007 · ST11-SIM-SEAL\nSMP-20261020-0004 · SEAL-0045bd022b874f568cbb21867a647079\nSMP-20261020-0005 · SEAL-e029c15cb2fc48cbb2aae047c49f7958\nSMP-20261020-0003 · SEAL-e24a8289482b4e2c92e2ace801b5d9c0\nSMP-20261020-0002 · SEAL-e856231fdc9041e593bdf32f34b13481\nSMP-20261020-0001 · SEAL-f1dcab6a87514b0b8b6f7a459915a03e\nSMP-20261020-0006 · SEAL-fbf01c450a7e44b09950a7072f55886c",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn một mục"
+      },
+      {
+        "value": "811314ae-6b70-400d-b924-678de3743417",
+        "text": "SMP-20261206-0007 · ST11-SIM-SEAL"
+      },
+      {
+        "value": "0045bd02-2b87-4f56-8cbb-21867a647079",
+        "text": "SMP-20261020-0004 · SEAL-0045bd022b874f568cbb21867a647079"
+      },
+      {
+        "value": "e029c15c-b2fc-48cb-b2aa-e047c49f7958",
+        "text": "SMP-20261020-0005 · SEAL-e029c15cb2fc48cbb2aae047c49f7958"
+      },
+      {
+        "value": "e24a8289-482b-4e2c-92e2-ace801b5d9c0",
+        "text": "SMP-20261020-0003 · SEAL-e24a8289482b4e2c92e2ace801b5d9c0"
+      },
+      {
+        "value": "e856231f-dc90-41e5-93bd-f32f34b13481",
+        "text": "SMP-20261020-0002 · SEAL-e856231fdc9041e593bdf32f34b13481"
+      },
+      {
+        "value": "f1dcab6a-8751-4b0b-8b6f-7a459915a03e",
+        "text": "SMP-20261020-0001 · SEAL-f1dcab6a87514b0b8b6f7a459915a03e"
+      },
+      {
+        "value": "fbf01c45-0a7e-44b0-9950-a7072f55886c",
+        "text": "SMP-20261020-0006 · SEAL-fbf01c450a7e44b09950a7072f55886c"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "b77b82e4-5172-4e06-808d-3ccd10edbb75-basis",
+    "text": "Chọn một mục\nMã mẫu ghi trên báo cáo\nMã niêm phong ghi trên báo cáo\nMã mẫu phòng thử nghiệm",
+    "value": "SEAL_CODE",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn một mục"
+      },
+      {
+        "value": "SAMPLE_CODE",
+        "text": "Mã mẫu ghi trên báo cáo"
+      },
+      {
+        "value": "SEAL_CODE",
+        "text": "Mã niêm phong ghi trên báo cáo"
+      },
+      {
+        "value": "LAB_REFERENCE",
+        "text": "Mã mẫu phòng thử nghiệm"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "lab-identity",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "lab-transcription",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "lab-received",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xác nhận đối chiếu báo cáo",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đóng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

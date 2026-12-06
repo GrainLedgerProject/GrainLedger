@@ -1,0 +1,9 @@
+UTC time: 2026-12-05T17:21:23Z
+backend revision: 865dbca4d8e87ac66b0c5055771dfb051c393800
+frontend revision: 18f26f99e630f75b0c0ec9c48e12c57ec7cda452
+v26.14.0
+Chromium 158.0.8127.107 Arch Linux
+11.0.100
+Docker version 29.10.1, build c48360f51c
+Linux AbyssCachy 7.3.7-2-cachyos #1 SMP PREEMPT_DYNAMIC Thu, 03 Dec 2026 10:41:20 +0000 x86_64 GNU/Linux
+Playwright 1.65.2

@@ -1,0 +1,159 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-dcfde4fc7f704540930624aa59874fc1
+Đánh Giá Tuân Thủ Dư Lượng Thuốc BVTV
+Nhập Báo Cáo Mới
+Tổng số báo cáo
+5
+Chứng thư từ các phòng kiểm nghiệm
+Đạt chuẩn MRL
+0
+Trong giới hạn MRL theo thị trường và phạm vi đã đánh giá
+Cảnh báo / Vượt ngưỡng
+0
+Cần kích hoạt lệnh HOLD cách ly lô
+Chờ xác nhận
+2
+Cần cán bộ kiểm tra đối soát
+
+Tất cả kết quả đánh giá
+Đạt chuẩn MRL (0)
+Vượt ngưỡng MRL (0)
+Chờ đối soát (2)
+Hiển thị:
+Hiển thị 5 trên tổng số 5 báo cáo kiểm nghiệm
+Chuẩn định lượng LOQ / LOD
+LAB-022c65ef33974c04ae9e0635517c0370
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-9abf685d8b664761aba09d03cb5d3945
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 2
+Xem chi tiết & Đối soát
+LAB-a841b995856f440997de5c3aa8605e95
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-f595cb1624c34b5489692a429d4ac9b6
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+LAB-916a3fa4577c445f8a14b2395517242c
+Đã xác nhận
+External Test Laboratory
+CHƯA ĐÁNH GIÁ MRL
+Ngày phát hành:
+2026-10-19
+Tiêu chuẩn áp dụng:
+Laboratory reference only; not verified legal policy
+Kết luận phòng Lab: Laboratory states pass
+Số bộ kết quả: 1
+Xem chi tiết & Đối soát
+Trang 1
+Trang trước
+Trang sau
+Báo cáo: LAB-f595cb1624c34b5489692a429d4ac9b6
+
+Kết quả phân tích sắc ký & đối soát dư lượng MRL thị trường đích
+
+Đơn vị thử nghiệm:
+External Test Laboratory
+Ngày phát hành:
+2026-10-19
+Đánh giá MRL:
+CHƯA ĐÁNH GIÁ MRL
+Quy chuẩn đối chiếu:
+Laboratory reference only; not verified legal policy
+KẾT LUẬN ĐÁNH GIÁ TỪ HỆ THỐNG GRAINLEDGER
+LEGAL_DATA_NOT_APPROVED
+INTERPRETATION_POLICY_NOT_APPROVED
+COVERAGE_POLICY_NOT_APPROVED
+CHỈ TIÊU PHÂN TÍCH DƯ LƯỢNG HOẠT CHẤT (TEST RESULTS)
+Tải chứng thư gốc (original-report.pdf)
+Phần mẫu #1 · page 2
+Mã mẫu in: SMP-20261020-0002
+·
+Niêm chì: SEAL-74165a68110a41e897f32f46d649f6ae
+·
+Mã Lab: —
+Chưa gán mẫu · SMP-20261020-0002
+HOẠT CHẤT / CHỈ TIÊU	NỒNG ĐỘ ĐO ĐƯỢC	GIỚI HẠN LOQ	PHƯƠNG PHÁP THỬ	TRUY VẾT
+SYNTHETIC residue analyte	0.55 mg/kg	0.02	SYNTHETIC_METHOD	—
+Sửa bản nháp báo cáo
+Xóa bản nháp
+XÁC NHẬN ĐỐI CHIẾU BÁO CÁO
+Phần mẫu 1
+Mẫu đã đăng ký *
+Căn cứ đối chiếu mẫu *
+Tôi đã đối chiếu danh tính từng mẫu với báo cáo gốc.
+Tôi đã đối chiếu số liệu đã nhập với báo cáo gốc.
+Tôi xác nhận nồng độ tính trên mẫu nguyên trạng.
+Xác nhận đối chiếu báo cáo
+
+Đang tải…
+
+Đóng

@@ -1,0 +1,15 @@
+{
+  "case": "ST-12",
+  "status": "PASS",
+  "before": "UNRESOLVED",
+  "after": "COMPLETE",
+  "lowerMgKg": "0.09",
+  "upperMgKg": "0.22",
+  "independentArithmeticMatches": true,
+  "untestedDerivedLotId": "7626a484-5ae4-4bbd-878b-521e0b7c5e31",
+  "exportBefore": "INCOMPLETE",
+  "exportBeforeCanPropose": false,
+  "exportAfter": "PASS",
+  "exportAfterCanPropose": true,
+  "scope": "UI preview on committed 60/40 source drying/milling/blend/pool/aliquot lineage. Missing confirmed/selected source lab blocked strict export. UI confirmed late report, normal API selected evidence, exact bounds matched independent arithmetic, fresh export preview passed. Policies/market/order prepared through normal API, all synthetic."
+}

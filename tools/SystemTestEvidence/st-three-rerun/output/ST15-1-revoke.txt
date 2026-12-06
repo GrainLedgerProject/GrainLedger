@@ -1,0 +1,141 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-455a4a3242c849778f3786f418955122
+Tenant Isolated
+
+ĐỀ XUẤT & QUYẾT ĐỊNH
+
+Chi tiết đề xuất phối trộn
+
+Đối chiếu đánh giá, quyết định hiện tại và khối lượng bảo lưu của đúng phiên bản đề xuất.
+
+Kiểm tra lại đề xuất
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+Về danh sách phương án
+Phương án v1
+
+Gạo phối trộn
+
+Mở phiên bản phương án
+
+10 kg
+
+Chưa kiểm tra lại dữ liệu
+Đề xuất lúc: 01:29:25 6/12/2026
+
+Đề xuất đã có quyết định. Điều kiện thực thi được kiểm tra lại tại bước xếp hàng.
+
+Đánh giá và lô nguyên liệu
+
+Kết quả đánh giá: Đạt
+
+Phương thức: Xuất trực tiếp từ tồn kho
+Giống yêu cầu: ST25
+Đầu ra dự kiến: 10 kg
+Phân bổ nguyên liệu đề xuất
+LÔ NGUYÊN LIỆU	VỊ TRÍ	KHỐI LƯỢNG (KG)
+BLD-20261206-000030	Synthetic STORE 521c1394801041798ca22b206732b679	10
+KẾT QUẢ KIỂM TRA TIÊU CHUẨN (3)
+Khối lượng đầu ra dự kiến
+Đạt
+10 / ≥ 10 kg
+Giới hạn dư lượng hoạt chất (MRL) · SYNTHETIC residue analyte (RES785E2564FE754F58A7EA91893D2B084D)
+Đạt
+0.1 / ≤ 0.9 mg/kg
+Chỉ tiêu chất lượng · Synthetic quality (Q19005a3d75d144b787113ee1d7e8a766)
+Đạt
+13 / ≤ 14 %
+CHI TIẾT KẾT QUẢ DƯ LƯỢNG THEO HOẠT CHẤT
+Kết quả dư lượng theo hoạt chất
+HOẠT CHẤT	CẬN DƯ LƯỢNG ƯỚC TÍNH	NGƯỠNG MRL THỊ TRƯỜNG	HỒ SƠ & CÔNG ĐOẠN	TRẠNG THÁI
+SYNTHETIC residue analyte (RES785E2564FE754F58A7EA91893D2B084D)	
+≤ 0.1 mg/kg
+Lab gốc: 0.15 ± 0.05 mg/kg
+	
+1 mg/kg
+Sau biên an toàn: ≤ 0.9 mg/kg
+	
+SYNTHETIC-e01754069ff5446aac66bc919587e671
+Gạo phối trộn
+	
+Hoàn tất
+
+ĐÃ BẢO LƯU (KG)
+
+10
+
+CÒN BẢO LƯU (KG)
+
+0
+
+ĐÃ SỬ DỤNG (KG)
+
+0
+
+ĐÃ GIẢI PHÓNG (KG)
+
+10
+
+Quyết định hiện tại
+Đã thu hồi
+Phiên bản quyết định
+v2
+Bảo lưu
+Đã giải phóng
+Thời điểm ghi nhận
+01:32:47 6/12/2026
+Lý do
+ST15 synthetic release of fixture approval
+Chi tiết bảo lưu theo lô
+LÔ	VỊ TRÍ	ĐÃ BẢO LƯU (KG)	ĐÃ SỬ DỤNG (KG)	ĐÃ GIẢI PHÓNG (KG)	CÒN BẢO LƯU (KG)
+BLD-20261206-000030	Synthetic STORE 521c1394801041798ca22b206732b679	10	0	10	0
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Thu hồi phê duyệt
+
+Quyết định áp dụng cho phiên bản đang xem và có thể thay đổi bảo lưu tồn kho.
+
+Lý do
+Quay lại
+Đang ghi nhận…

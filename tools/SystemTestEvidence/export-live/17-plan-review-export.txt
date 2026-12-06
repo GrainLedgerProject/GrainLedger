@@ -1,0 +1,109 @@
+GrainLedger
+Export Operations Desk
+OPERATIONS
+Orders & Dispatch
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Limit Tables
+Lab Samples
+Lab Test Results
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Alerts
+Event Search
+Container source trace
+[EO]
+Export Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Blend proposal details
+Recheck proposal
+Export orders
+Blend plans
+Export containers
+Container records
+Back to plans
+Plan v1
+
+Blended rice
+
+Open plan version
+
+10 kg
+
+Evidence not rechecked
+Proposed at: 05/12/2026, 23:09:56
+Assessment and source lots
+
+Assessment result: Pass
+
+Method: Direct stock allocation
+Required variety: ST25
+Predicted output: 10 kg
+Proposed source allocations
+SOURCE LOT	LOCATION	MASS (KG)
+BLD-20261205-000030	Synthetic STORE 0dfea819e0124eed9971541a04c35ec6	10
+COMPLIANCE AND QUALITY CHECKS (3)
+Predicted output mass
+Pass
+10 / ≥ 10 kg
+Active substance residue limit (MRL) · SYNTHETIC residue analyte (RESE98866A24AAE437E98AE90340DD10477)
+Pass
+0.1 / ≤ 0.9 mg/kg
+Quality attribute limit · Synthetic quality (Q1e20fcdbcdfa4bbab9b0e558bc016a0c)
+Pass
+13 / ≤ 14 %
+DETAILED RESIDUE RESULTS BY ACTIVE SUBSTANCE
+Residue results by active substance
+ACTIVE SUBSTANCE	ESTIMATED RESIDUE	MARKET MRL	PROFILE & STAGE	STATUS
+SYNTHETIC residue analyte (RESE98866A24AAE437E98AE90340DD10477)	
+≤ 0.1 mg/kg
+Lab result: 0.15 ± 0.05 mg/kg
+	
+1 mg/kg
+With margin: ≤ 0.9 mg/kg
+	
+SYNTHETIC-91c8c03e68cd4eef8353a8df24975e2d
+Blended rice
+	
+Complete
+
+RESERVED (KG)
+
+10
+
+REMAINING RESERVE (KG)
+
+0
+
+CONSUMED (KG)
+
+10
+
+RELEASED (KG)
+
+0
+
+Current decision
+Approved
+Decision version
+v1
+Reservation
+Consumed
+Recorded at
+05/12/2026, 23:09:56
+Reservation by lot
+LOT	LOCATION	RESERVED (KG)	CONSUMED (KG)	RELEASED (KG)	REMAINING (KG)
+BLD-20261205-000030	Synthetic STORE 0dfea819e0124eed9971541a04c35ec6	10	10	0	0

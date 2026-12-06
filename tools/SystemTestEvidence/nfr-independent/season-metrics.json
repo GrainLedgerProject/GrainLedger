@@ -1,0 +1,22 @@
+{
+  "profile": "SYNTHETIC_SEASON_50_SOURCES_1000_CONTAINERS",
+  "sourceCount": 50,
+  "containerCount": 1000,
+  "processingOperations": 101,
+  "loadedKg": "25000000.000000",
+  "containerKg": "25000.000000",
+  "sourceKgPerContainer": "500.000000",
+  "sourceRows": 50000,
+  "forwardHttpAndParseMs": [
+    856.426,
+    764.5723,
+    756.043
+  ],
+  "backwardHttpAndParseMs": [
+    961.8863,
+    947.5657,
+    926.0224
+  ],
+  "ProcessorCount": 8,
+  "conditions": "Disposable PostgreSQL; in-process authenticated real HTTP handlers and JSON parse; warm application/database; no network/TLS or page timing. Bulk history fixture uses a real evaluated basis; not 1000 manual UI runs or production acceptance."
+}

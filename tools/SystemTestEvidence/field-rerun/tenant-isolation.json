@@ -1,0 +1,242 @@
+[
+  {
+    "label": "users before",
+    "method": "GET",
+    "url": "/api/admin/users",
+    "status": 200,
+    "body": [
+      {
+        "id": "12f91751-ce74-452c-a3a1-af1260726edd",
+        "email": "admin@grainledger.local",
+        "displayName": "Demo Administrator",
+        "phoneNumber": null,
+        "role": "Administrator",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "e25337ded07c4a789c9e8cb44a89fb2a"
+      },
+      {
+        "id": "b4581b9b-0be4-416c-abf2-abe72ab731e8",
+        "email": "customer.manager@grainledger.local",
+        "displayName": "Demo CustomerManager",
+        "phoneNumber": null,
+        "role": "CustomerManager",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "a05fe1a5df9447e3b1e664a723342301"
+      },
+      {
+        "id": "656c21eb-b3db-4f9c-baf1-66c51923d01e",
+        "email": "export@grainledger.local",
+        "displayName": "Demo ExportStaff",
+        "phoneNumber": null,
+        "role": "ExportStaff",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "7b210e50f7ce42c19cf9e851b6c685c8"
+      },
+      {
+        "id": "da36bf2e-1692-4a2a-907d-4cfffda35e1f",
+        "email": "mill.manager@grainledger.local",
+        "displayName": "Demo MillManager",
+        "phoneNumber": null,
+        "role": "MillManager",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "b31a2e797e174c2caf6fe0b2409ab0fa"
+      },
+      {
+        "id": "e5e5c00b-6f82-4757-af3e-a5a3c9d3087b",
+        "email": "mill.operator@grainledger.local",
+        "displayName": "Demo MillOperator",
+        "phoneNumber": null,
+        "role": "MillOperator",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "445465b9bd84450b860d04f3ddee5f60"
+      },
+      {
+        "id": "d702da8e-8692-48b1-8277-e9eb9184d992",
+        "email": "purchasing@grainledger.local",
+        "displayName": "Demo PurchasingStaff",
+        "phoneNumber": null,
+        "role": "PurchasingStaff",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "bea1deb73bc6494682de8eb92e1b9653"
+      }
+    ]
+  },
+  {
+    "label": "create company B",
+    "method": "POST",
+    "url": "/api/admin/organizations",
+    "data": {
+      "name": "Synthetic Field Company B",
+      "kind": "Customer"
+    },
+    "status": 201,
+    "body": {
+      "id": "0a3033ec-3e39-4444-81cf-9354f70a6840",
+      "name": "Synthetic Field Company B",
+      "kind": "Customer"
+    }
+  },
+  {
+    "label": "assign manager to B",
+    "method": "PUT",
+    "url": "/api/admin/users/b4581b9b-0be4-416c-abf2-abe72ab731e8/access",
+    "data": {
+      "role": "CustomerManager",
+      "organizationId": "0a3033ec-3e39-4444-81cf-9354f70a6840",
+      "isActive": true
+    },
+    "status": 200,
+    "etag": "\"806faacc643443abb5394c3e7978d008\"",
+    "body": {
+      "id": "b4581b9b-0be4-416c-abf2-abe72ab731e8",
+      "role": "CustomerManager",
+      "organizationId": "0a3033ec-3e39-4444-81cf-9354f70a6840",
+      "isActive": true,
+      "etag": "806faacc643443abb5394c3e7978d008"
+    }
+  },
+  {
+    "label": "A farmer list",
+    "method": "GET",
+    "url": "/api/farmers?page=1&pageSize=20",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "6c656467-6572-4000-8000-00000000000a",
+          "code": "FRM-0001",
+          "name": "Synthetic Demo Farmer",
+          "contact": null,
+          "createdAt": "2026-12-05T17:01:19.068491+00:00",
+          "createdBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+          "version": 1,
+          "canEdit": false,
+          "canDelete": false
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 1,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "B direct foreign farmer",
+    "method": "GET",
+    "url": "/api/farmers/6c656467-6572-4000-8000-00000000000a",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Farmer not found.",
+      "status": 404,
+      "code": "FARMER_NOT_FOUND",
+      "traceId": "00-f98faabef64f3a744b2847e13c0d892c-62ab26ab7435e150-00"
+    }
+  },
+  {
+    "label": "B foreign farmer update",
+    "method": "PUT",
+    "url": "/api/farmers/6c656467-6572-4000-8000-00000000000a",
+    "data": {
+      "name": "Should Not Change",
+      "contact": null,
+      "expectedVersion": 1
+    },
+    "status": 403,
+    "body": ""
+  },
+  {
+    "label": "B farmer list",
+    "method": "GET",
+    "url": "/api/farmers?page=1&pageSize=20",
+    "status": 200,
+    "body": {
+      "items": [],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 0,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "B admin denied",
+    "method": "GET",
+    "url": "/api/admin/users",
+    "status": 403,
+    "body": ""
+  },
+  {
+    "label": "A plot list",
+    "method": "GET",
+    "url": "/api/plots?page=1&pageSize=20",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "6c656467-6572-4000-8000-00000000000b",
+          "farmerId": "6c656467-6572-4000-8000-00000000000a",
+          "code": "PLT-0001-01",
+          "areaHa": 1,
+          "createdBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+          "version": 1,
+          "canEdit": false,
+          "canDelete": false
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 1,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "B direct foreign plot",
+    "method": "GET",
+    "url": "/api/plots/6c656467-6572-4000-8000-00000000000b",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Plot not found.",
+      "status": 404,
+      "code": "PLOT_NOT_FOUND",
+      "traceId": "00-6aa5716a588358a629c94f557a4a2165-3fffb85c4c94abfd-00"
+    }
+  },
+  {
+    "label": "B foreign farmer plot create",
+    "method": "POST",
+    "url": "/api/plots",
+    "data": {
+      "deviceId": "field3",
+      "clientOperationId": "b4179c5f-2d6b-4a8b-8306-268db38af6e4",
+      "capturedAt": "2026-12-05T17:04:28.692Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "be4edff4-94a3-4591-a915-b59c1b120e8e",
+        "farmerId": "6c656467-6572-4000-8000-00000000000a",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            106.35,
+            10.35
+          ]
+        },
+        "areaHa": 1
+      }
+    },
+    "status": 403,
+    "body": ""
+  }
+]

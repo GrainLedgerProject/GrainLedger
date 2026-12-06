@@ -1,0 +1,51 @@
+GrainLedger
+Procurement Desk
+OPERATIONS
+Offline Sync Queue
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Field Sample Seals
+Company receiving threshold
+TRACE & RISK
+Event Search
+[PO]
+Procurement Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+DP
+Demo PurchasingStaff
+GrainLedger Demo Customer
+Pesticide Declarations
+Record application
+Pesticide declaration saved.
+Declaration history
+APPLICATION DATE	PLOT AND SEASON	ITEMS	ACTION
+Dec 5, 2026	
+PLT-0002-01
+GrainLedger Demo 2026 (synthetic)
+	2	
+Details
+Declaration details
+
+PLT-0002-01 · GrainLedger Demo 2026 (synthetic)
+
+Application date
+Dec 5, 2026
+Information source
+Synthetic field record
+Evidence reference
+—
+Captured at
+12/5/2026, 11:14:48 PM
+Recorded at
+12/5/2026, 11:14:48 PM
+Products and substances
+Synthetic Product B
+Synthetic Product A

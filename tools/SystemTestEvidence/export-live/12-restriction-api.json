@@ -1,0 +1,10 @@
+{
+  "unauthorizedHold": {
+    "status": 403,
+    "body": ""
+  },
+  "afterCloseLoad": {
+    "status": 400,
+    "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"Operation ID and positive current version are required.\",\"status\":400,\"code\":\"CONTAINER_REQUEST_INVALID\",\"traceId\":\"00-f33741df8b901474083d206e764b1163-0c6e4eb31be219c8-00\"}"
+  }
+}

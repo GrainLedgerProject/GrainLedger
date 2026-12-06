@@ -1,0 +1,574 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Chất lượng & Rủi ro",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Nông hộ",
+    "type": "",
+    "href": "/field/farmers/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thửa ruộng",
+    "type": "",
+    "href": "/field/plots/new"
+  },
+  {
+    "tag": "A",
+    "text": "Vụ mùa",
+    "type": "",
+    "href": "/field/crop-seasons"
+  },
+  {
+    "tag": "A",
+    "text": "Khai báo thuốc BVTV",
+    "type": "",
+    "href": "/field/declarations/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thu mua lúa",
+    "type": "",
+    "href": "/field/receipts/new"
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Duyệt phương án",
+    "type": "",
+    "href": "/export/plans/pending"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Biên an toàn",
+    "type": "",
+    "href": "/compliance/safety-margin"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Trộn phụ phẩm theo giống",
+    "type": "",
+    "href": "/compliance/byproduct-mixing"
+  },
+  {
+    "tag": "A",
+    "text": "Chứng cứ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-evidence"
+  },
+  {
+    "tag": "A",
+    "text": "Chính sách dư lượng doanh nghiệp",
+    "type": "",
+    "href": "/compliance/company-policies"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Lệnh giữ HOLD",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Tìm theo mã lô...",
+    "type": "text",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả lô\nTồn kho hiện tại\nLô thu mua",
+    "type": "select-one",
+    "value": "all",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả cơ sở\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility",
+    "type": "select-one",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả vị trí / silo\nSYNTHETIC residue pool\nSynthetic ISOLATION 46ba5fac73a746a088b4ca406ab19fcf\nSynthetic ISOLATION 4cbfc44dda814777a8c5335fa9e0d21d\nSynthetic ISOLATION 81c5ae6f4fcb453caac5a8d86ad39beb\nSynthetic ISOLATION 8d9e0f0594224428a62f474840a7d061\nSynthetic ISOLATION cb0c3cee82a943fbb5a0beae5c76ac75\nSynthetic ISOLATION eb2af762a53844edb2e70030b8f240c8\nSynthetic STORE 0b393a623aa9485ba199579c39779b61\nSynthetic STORE 0c2408539a784767b45a9b8262fc30a8\nSynthetic STORE 14783d420c0342ae934c134c1df545d5\nSynthetic STORE 1b6c32f0b7ff4a94bfc51144377eb2c3\nSynthetic STORE 206f1194b58440e6a8908d119f263a55\nSynthetic STORE 2d577ef367fb4b298565aa87feb17bb1\nSynthetic STORE 326fae7d67504b17b3e95cb0ea7765b4\nSynthetic STORE 3b9831d967a74cf9871ea858009e69a6\nSynthetic STORE 50ac7b23f5c146ecafe2dce42f5f9c11\nSynthetic STORE 614f5590caf042aa8be58dcf3a6db922\nSynthetic STORE 649b69734cd040938961718eea132f3e\nSynthetic STORE 664a44cdb19d4710a8b75885a99300dd\nSynthetic STORE c0fc8f6c122f4711b5cfc07f68956357\nSynthetic STORE d0939d5e7f7047f685b70f6eaa80d951\nSynthetic STORE f271bba5bf914c7990f0f070de5c4690\nSynthetic STORE f7c4592640f1446592dbf10bca12fbbc\nSynthetic STORE fc44acfd7485484da52ddfa203ff1114\nSynthetic STORE feac49aea95846a9a2dbc2dea609b9d0\nSynthetic container pool\nTrace mixed store",
+    "type": "select-one",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Hoặc dán UUID lô trực tiếp...",
+    "type": "text",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết UUID",
+    "type": "submit",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Truy vết",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Trước",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Sau",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Chọn kết quả xét nghiệm",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Xuôi dòng\nNgược dòng",
+    "type": "select-one",
+    "value": "forward",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Hiện tại\nLịch sử",
+    "type": "select-one",
+    "value": "current",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Dạng bảng",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Sơ đồ dòng",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Đặt HOLD kèm chứng cứ",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "RAW-20261206-000022",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "DRY-20261206-000023",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "BRK-20261206-000025",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "HDR-20261206-000024",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "BLD-20261206-000030",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "RAW-20261206-000022 (Lúa tươi)\nDRY-20261206-000023 (Lúa khô)\nBRK-20261206-000025 (Gạo tấm)\nHDR-20261206-000024 (Gạo nguyên)\nBLD-20261206-000030 (Gạo phối trộn)",
+    "type": "select-one",
+    "value": "a60b0f60-38b8-4cc9-a960-b1c0bc905231",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "CTN-20261206-000001",
+    "type": "",
+    "href": "/risk/container-trace?container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "Mở phương án →",
+    "type": "",
+    "href": "/export/plans/b13a82eb-5685-4875-9f5f-c9db5221e253/review"
+  },
+  {
+    "tag": "A",
+    "text": "CTN-20261206-000001",
+    "type": "",
+    "href": "/risk/container-trace?container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "A",
+    "text": "CTN-20261206-000001",
+    "type": "",
+    "href": "/risk/container-trace?container=da5d727c-995e-462c-a035-a50f1a1809ab"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Xem chứng cứ nguồn (mẫu & lab)",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/field/receipts/cd4e54fc-5721-4738-a7f4-9d6c649c102d"
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/field/source-lots/176b92f8-b2ae-4a54-ba91-9032795b04cf"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Xem chứng cứ nguồn (mẫu & lab)",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/field/receipts/5a25899e-d9a8-40a4-97bc-83a368e393dd"
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/field/source-lots/0110b121-570b-45f5-be0e-ced5ab57cbc1"
+  }
+]

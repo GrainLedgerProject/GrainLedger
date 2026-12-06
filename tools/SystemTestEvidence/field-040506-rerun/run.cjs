@@ -1,0 +1,3 @@
+const {spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+for(const script of ['st04','st05','st06']){const r=spawnSync(process.execPath,[path.join(__dirname,script+'.cjs')],{env:process.env,stdio:'inherit'});if(r.status!==0){process.exitCode=r.status||1;throw Error(script+' did not complete successfully');}}
+const out=process.env.GRAINLEDGER_TEST_OUTPUT||path.join(__dirname,'verified');const summary=['ST04','ST05','ST06'].map(id=>JSON.parse(fs.readFileSync(path.join(out,id+'-result.json'))));assert.ok(summary.every(x=>x.status==='PASS'));fs.writeFileSync(path.join(out,'summary.json'),JSON.stringify(summary,null,2));console.log('ST-04, ST-05, ST-06: 3 passed, 0 failed.');

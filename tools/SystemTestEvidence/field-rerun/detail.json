@@ -1,0 +1,320 @@
+[
+  {
+    "label": "create facility",
+    "method": "POST",
+    "url": "/api/ledger/facilities",
+    "data": {
+      "id": "a0425e0b-0782-4b06-bb43-55470c71df31",
+      "name": "Field3 Capacity Facility"
+    },
+    "status": 200,
+    "body": {
+      "id": "a0425e0b-0782-4b06-bb43-55470c71df31",
+      "name": "Field3 Capacity Facility",
+      "canEdit": true,
+      "version": "3122dbe8-ec91-4ec8-9775-0d1b07edbed2",
+      "canDelete": true,
+      "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "negative capacity location",
+    "method": "POST",
+    "url": "/api/ledger/locations",
+    "data": {
+      "id": "3e0f9411-e5e0-4365-8e3c-1788f81a2a1d",
+      "facilityId": "a0425e0b-0782-4b06-bb43-55470c71df31",
+      "name": "Negative Capacity Silo",
+      "kind": "SILO",
+      "capacity": -1
+    },
+    "status": 200,
+    "body": {
+      "id": "3e0f9411-e5e0-4365-8e3c-1788f81a2a1d",
+      "kind": "SILO",
+      "name": "Negative Capacity Silo",
+      "canEdit": true,
+      "cleared": true,
+      "version": "42694e79-76a7-4712-ad55-6a8273f1cc4c",
+      "canDelete": true,
+      "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "mixedBulk": false,
+      "facilityId": "a0425e0b-0782-4b06-bb43-55470c71df31",
+      "is_deleted": false
+    }
+  },
+  {
+    "label": "setup after location",
+    "method": "GET",
+    "url": "/api/ledger/setup",
+    "status": 200,
+    "body": {
+      "owners": [],
+      "policies": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000008",
+          "kind": "DRYING",
+          "evidenceId": "6c656467-6572-4000-8000-000000000007",
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "effectiveFrom": "2026-01-01T00:00:00+00:00",
+          "tolerancePercent": "0.000000"
+        }
+      ],
+      "equipment": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000005",
+          "name": "Demo Dryer",
+          "canEdit": true,
+          "version": "57795441-50de-4a64-b384-42058b51a2ff",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000006",
+          "name": "Demo Mill",
+          "canEdit": true,
+          "version": "efe948ad-052c-406d-a9ce-c90d018c0793",
+          "canDelete": true,
+          "canRetire": false,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        }
+      ],
+      "locations": [
+        {
+          "id": "6c656467-6572-4000-8000-000000000003",
+          "kind": "STORE",
+          "name": "Demo Dry Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "aacaa5fb-bc50-446b-970b-65fe35b696d6",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000004",
+          "kind": "ISOLATION",
+          "name": "Demo Isolation",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "443337f7-2ad3-4b0f-883c-5094e5f586b3",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000002",
+          "kind": "STORE",
+          "name": "Demo Receiving Store",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "0bc39b3e-95cd-44b9-8982-87dbfab9d048",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "mixedBulk": false,
+          "facilityId": "6c656467-6572-4000-8000-000000000001",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        },
+        {
+          "id": "3e0f9411-e5e0-4365-8e3c-1788f81a2a1d",
+          "kind": "SILO",
+          "name": "Negative Capacity Silo",
+          "canEdit": true,
+          "cleared": true,
+          "ownerId": null,
+          "version": "42694e79-76a7-4712-ad55-6a8273f1cc4c",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "mixedBulk": false,
+          "facilityId": "a0425e0b-0782-4b06-bb43-55470c71df31",
+          "poolRevision": null,
+          "currentPoolLotId": null
+        }
+      ],
+      "facilities": [
+        {
+          "id": "a0425e0b-0782-4b06-bb43-55470c71df31",
+          "name": "Field3 Capacity Facility",
+          "canEdit": true,
+          "version": "3122dbe8-ec91-4ec8-9775-0d1b07edbed2",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd"
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000001",
+          "name": "GrainLedger Demo Mill (synthetic)",
+          "canEdit": true,
+          "version": "71690df4-e610-4954-ad20-44a4db85365e",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd"
+        }
+      ],
+      "assignments": [
+        {
+          "userId": "da36bf2e-1692-4a2a-907d-4cfffda35e1f",
+          "canEdit": true,
+          "version": "41ab2283-baab-4e23-a962-afc9c6869f73",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        },
+        {
+          "userId": "e5e5c00b-6f82-4757-af3e-a5a3c9d3087b",
+          "canEdit": true,
+          "version": "30e70399-6bd7-49c9-af74-34d04ea29b4c",
+          "canDelete": true,
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "facilityId": "6c656467-6572-4000-8000-000000000001"
+        }
+      ],
+      "commodities": [
+        {
+          "id": "5eea8fba-8633-4f40-8209-ff190bf3a87c",
+          "code": "PADDY",
+          "name": "Paddy",
+          "catalogId": "b731c14a-f603-43be-bdcb-e87977b8aa11"
+        }
+      ],
+      "compatibilities": [],
+      "mixedBulkPolicies": []
+    }
+  },
+  {
+    "label": "create active substance",
+    "method": "POST",
+    "url": "/api/active-substances",
+    "data": {
+      "code": "FIELD3-SUB",
+      "name": "Synthetic Field3 Substance"
+    },
+    "status": 201,
+    "etag": "\"862\"",
+    "body": {
+      "id": "970e0b70-45b2-4f83-82f5-b4dab03470a0",
+      "code": "FIELD3-SUB",
+      "name": "Synthetic Field3 Substance"
+    }
+  },
+  {
+    "label": "plot seasons",
+    "method": "GET",
+    "url": "/api/plot-seasons?page=1&pageSize=20",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "6c656467-6572-4000-8000-00000000000c",
+          "plotId": "6c656467-6572-4000-8000-00000000000b",
+          "seasonId": "b010975d-3ddb-4e16-a88a-a0fb423c3802",
+          "plotCode": "PLT-0001-01",
+          "seasonName": "GrainLedger Demo 2026 (synthetic)",
+          "riceVariety": "ST25 (synthetic demo)",
+          "createdBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+          "version": 1,
+          "canEdit": false,
+          "canDelete": false,
+          "riceVarietyId": "0b132c18-d85b-4ac4-8ab6-55f42ef50209",
+          "canAssignRiceVariety": false,
+          "riceVarietyCode": "DEMO-ST25"
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 1,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "create declaration",
+    "method": "POST",
+    "url": "/api/spray-declarations",
+    "data": {
+      "deviceId": "field3",
+      "clientOperationId": "6ade6f28-4d69-4896-8e6f-a0c5a8a2b748",
+      "capturedAt": "2026-12-05T17:06:14.862Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "11c04ea1-f494-4732-9b60-ad6f640fae49",
+        "plotSeasonId": "6c656467-6572-4000-8000-00000000000c",
+        "appliedOn": "2026-12-01",
+        "informationSource": "Synthetic field observation",
+        "evidenceRef": "SYN-EVIDENCE-001",
+        "items": [
+          {
+            "productName": "Synthetic A",
+            "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+          },
+          {
+            "productName": "Synthetic B",
+            "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "body": {
+      "id": "11c04ea1-f494-4732-9b60-ad6f640fae49",
+      "plotSeasonId": "6c656467-6572-4000-8000-00000000000c",
+      "appliedOn": "2026-12-01",
+      "informationSource": "Synthetic field observation",
+      "evidenceRef": "SYN-EVIDENCE-001",
+      "capturedAt": "2026-12-05T17:06:14.862+00:00",
+      "recordedAt": "2026-12-05T17:06:14.9536761+00:00",
+      "recordedBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+      "items": [
+        {
+          "id": "27bd24aa-38f4-40ed-9cc2-23d25f635162",
+          "productName": "Synthetic B",
+          "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+        },
+        {
+          "id": "9d36abdc-6419-47d4-89c1-dd53d1ac5ce1",
+          "productName": "Synthetic A",
+          "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+        }
+      ]
+    }
+  },
+  {
+    "label": "declaration detail",
+    "method": "GET",
+    "url": "/api/spray-declarations/11c04ea1-f494-4732-9b60-ad6f640fae49",
+    "status": 200,
+    "body": {
+      "id": "11c04ea1-f494-4732-9b60-ad6f640fae49",
+      "plotSeasonId": "6c656467-6572-4000-8000-00000000000c",
+      "appliedOn": "2026-12-01",
+      "informationSource": "Synthetic field observation",
+      "evidenceRef": "SYN-EVIDENCE-001",
+      "capturedAt": "2026-12-05T17:06:14.862+00:00",
+      "recordedAt": "2026-12-05T17:06:14.953676+00:00",
+      "recordedBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+      "items": [
+        {
+          "id": "27bd24aa-38f4-40ed-9cc2-23d25f635162",
+          "productName": "Synthetic B",
+          "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+        },
+        {
+          "id": "9d36abdc-6419-47d4-89c1-dd53d1ac5ce1",
+          "productName": "Synthetic A",
+          "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0"
+        }
+      ]
+    }
+  }
+]

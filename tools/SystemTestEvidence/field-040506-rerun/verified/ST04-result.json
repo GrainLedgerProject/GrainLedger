@@ -1,0 +1,19 @@
+{
+  "case": "ST-04",
+  "status": "PASS",
+  "farmerCode": "FRM-0002",
+  "plotCode": "PLT-0002-01",
+  "areaHa": 1.25,
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      106.006393,
+      10.351397
+    ]
+  },
+  "seasonName": "Test season",
+  "riceVariety": "ST25",
+  "requiredFieldsAndGeometryValidated": true,
+  "foreignTenantDenied": true,
+  "allRegistrationsThroughUI": true
+}

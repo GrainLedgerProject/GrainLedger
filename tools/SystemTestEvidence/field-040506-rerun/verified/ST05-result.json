@@ -1,0 +1,16 @@
+{
+  "case": "ST-05",
+  "status": "PASS",
+  "plotCode": "PLT-0002-01",
+  "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+  "declarations": 2,
+  "itemsPerDeclaration": [
+    2,
+    1
+  ],
+  "distinctApplicationDates": true,
+  "fieldsMatchedToSavedInput": true,
+  "managerCanReviewAllDeclaredEvidence": true,
+  "foreignTenantDenied": true,
+  "scope": "Two UI-recorded applications, API and UI readback of product/substance/date/source/evidence. Available to authorized review through plot-season history; no automatic residue-risk calculation or unsupported application-rate claim."
+}

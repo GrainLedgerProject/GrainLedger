@@ -1,0 +1,36 @@
+GrainLedger
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DP
+Demo PurchasingStaff
+GrainLedger Demo Customer
+Đăng ký Nông hộ & Hồ sơ Canh tác
+Thêm Nông hộ mới
+Tổng số nông hộ: 1
+Doanh nghiệp phụ trách: GrainLedger Demo Customer
+MÃ SỐ	HỌ VÀ TÊN NÔNG DÂN	SỐ ĐIỆN THOẠI / LIÊN HỆ	THỬA RUỘNG LIÊN KẾT	TRẠNG THÁI	THAO TÁC
+FRM-0001	Synthetic Demo Farmer	Chưa ghi nhận	
+Xem thửa ruộng
+	
+Đã xác thực
+	
+
+Trang 1 · Tổng 1

@@ -1,0 +1,268 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-4743ef4e1d8d4e5fa1aa6fc8dac28881
+Tenant Isolated
+DÒNG DI CHUYỂN CỦA LÔ
+Truy xuất nguồn gốc
+
+Tra cứu mối liên hệ giữa các lô, container thực xếp và nguồn thu mua.
+
+Truy xuất container
+Danh sách lô
+Tất cả lô
+Tồn kho hiện tại
+Lô thu mua
+Tất cả cơ sở
+Synthetic test facility
+Synthetic test facility
+Unassigned test facility
+Unassigned test facility
+Tất cả vị trí / silo
+SYNTHETIC residue pool
+Synthetic ISOLATION 16473708c7564e3492ebb81e9fc9a519
+Synthetic ISOLATION b52519f01494466480facb523e57d257
+Synthetic STORE 15e45522370741d29837dba0efb0d81f
+Synthetic STORE 2728178c26634850844dd1e80e252ef9
+Synthetic STORE 301f7f01794543f9b46207e306bf7f6a
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5
+Synthetic STORE dfd4e5c9d4394112a5de37b430e250e8
+Synthetic STORE ed5aca8ab5ac450195dc84e47918f43a
+Trace mixed store
+Truy vết UUID
+
+Trang hiện tại: 9 lô · Tổng cộng 9 lô
+
+Danh sách lô để truy vết
+MÃ LÔ	CÔNG ĐOẠN	THAO TÁC
+BLD-20261206-000030	BLENDED_RICE	
+Truy vết
+BRK-20261206-000025	BROKEN_RICE	
+Truy vết
+BRK-20261206-000029	BROKEN_RICE	
+Truy vết
+DRY-20261206-000023	DRIED_PADDY	
+Truy vết
+DRY-20261206-000027	DRIED_PADDY	
+Truy vết
+HDR-20261206-000024	HEAD_RICE	
+Truy vết
+HDR-20261206-000028	HEAD_RICE	
+Truy vết
+RAW-20261206-000022	RAW_PADDY	
+Truy vết
+RAW-20261206-000026	RAW_PADDY	
+Truy vết
+Hiển thị 1–9 trong số 9
+Trước
+1 / 1
+Sau
+Kết quả truy vết
+Chọn kết quả xét nghiệm
+Xuôi dòng
+Ngược dòng
+Hiện tại
+Lịch sử
+Đầy đủ
+Trace ID: 5c45cb17-251e-4664-836f-6e6a7453bd27
+12/6/2026, 10:53:56 AM
+Dạng bảng
+Sơ đồ dòng
+Đặt HOLD kèm chứng cứ
+Chi tiết dòng truy vết dạng bảng
+5 lô
+4 liên kết
+2 container
+Các lô trong chuỗi truy vết
+Các lô trong kết quả truy vết
+MÃ LÔ	CÔNG ĐOẠN	SẢN LƯỢNG / VẬT LÝ / KHẢ DỤNG (KG)	HẠN CHẾ & VỊ TRÍ
+
+RAW-20261206-000022
+Điểm gốc
+	RAW_PADDY	
+20.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5: 0.000000 kg (khả dụng: 0.000000 kg)
+
+
+DRY-20261206-000023
+	DRIED_PADDY	
+20.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5: 0.000000 kg (khả dụng: 0.000000 kg)
+
+
+HDR-20261206-000024
+	HEAD_RICE	
+10.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5: 0.000000 kg (khả dụng: 0.000000 kg)
+
+
+BRK-20261206-000025
+	BROKEN_RICE	
+10.000000 kg
+10 / 10 kg
+	
+—
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5: 10.000000 kg (khả dụng: 10.000000 kg)
+
+
+BLD-20261206-000030
+	BLENDED_RICE	
+20.000000 kg
+4 / 4 kg
+	
+—
+Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5: 4.000000 kg (khả dụng: 4.000000 kg)
+Liên kết & công đoạn giữa các lô
+Liên kết giữa các lô
+LÔ ĐẦU VÀO	CÔNG ĐOẠN	LÔ ĐẦU RA	TIÊU THỤ / SẢN LƯỢNG (KG)
+DRY-20261206-000023	
+Xay xát
+12/6/2026, 10:44:16 AM
+	HDR-20261206-000024	20 / 10 kg
+DRY-20261206-000023	
+Xay xát
+12/6/2026, 10:44:16 AM
+	BRK-20261206-000025	20 / 10 kg
+HDR-20261206-000024	
+Phối trộn
+12/6/2026, 10:44:17 AM
+	BLD-20261206-000030	10 / 20 kg
+RAW-20261206-000022	
+Sấy
+12/6/2026, 10:44:16 AM
+	DRY-20261206-000023	20 / 20 kg
+Chọn lô trong chuỗi để xem/lưu đánh giá dư lượng
+RAW-20261206-000022 (RAW_PADDY)
+DRY-20261206-000023 (DRIED_PADDY)
+HDR-20261206-000024 (HEAD_RICE)
+BRK-20261206-000025 (BROKEN_RICE)
+BLD-20261206-000030 (BLENDED_RICE)
+Khoảng dư lượng và lịch sử đánh giá
+RAW-20261206-000022 (RAW_PADDY)
+Xem trước hoặc lưu kết quả tính toán cận dư lượng MRL và truy vết nguồn lab.
+Phương án bị ảnh hưởng trước khi nạp container
+3
+CTN-20261206-000003
+v1
+STALE
+b6a9b1d4-ffdb-4c9b-bb88-4c291359ae7f
+Mở phương án →
+CTN-20261206-000002
+v1
+APPROVED · Đang bảo lưu
+65f9b0ec-a8be-480b-981a-e6b8544f7c79
+Mở phương án →
+CTN-20261206-000001
+v1
+APPROVED · Đang bảo lưu
+e75f893d-1cd1-49cb-b053-261a1a553caf
+Mở phương án →
+Container đã thực xếp bị ảnh hưởng
+CTN-20261206-000001
+CLOSED
+Liên kết từ lô nguồn: 10.000000 kg
+Quy thuộc từ nguồn đang truy: 5.000000 kg
+CTN-20261206-000002
+CLOSED
+Liên kết từ lô nguồn: 6.000000 kg
+Quy thuộc từ nguồn đang truy: 3.000000 kg
+Container đích, phương án & chi tiết từng dòng thực xếp
+2 nhánh xếp container
+BLD-20261206-000030
+→
+CTN-20261206-000002
+CLOSED
+Thực xếp từ nhánh lô: 6.000000 kg
+Liên kết từ lô gốc: 6.000000 kg
+Quy thuộc nguồn gốc (container): 3.000000 kg
+
+Phương án / Đề xuất bị ảnh hưởng: 65f9b0ec-a8be-480b-981a-e6b8544f7c79 · Tổng các dòng xếp: 6 kg
+
+12/6/2026, 10:49:01 AM · 6.000000 kg (thực xếp trên dòng)
+
+Vị trí: Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5 · Phương án: 65f9b0ec-a8be-480b-981a-e6b8544f7c79 · Lần xếp: 03b08156-a802-4368-b76c-106a4a1e539b
+
+BLD-20261206-000030
+→
+CTN-20261206-000001
+CLOSED
+Thực xếp từ nhánh lô: 10.000000 kg
+Liên kết từ lô gốc: 10.000000 kg
+Quy thuộc nguồn gốc (container): 5.000000 kg
+
+Phương án / Đề xuất bị ảnh hưởng: e75f893d-1cd1-49cb-b053-261a1a553caf · Tổng các dòng xếp: 10 kg
+
+12/6/2026, 10:48:43 AM · 10.000000 kg (thực xếp trên dòng)
+
+Vị trí: Synthetic STORE 89a9454020dc46c5ba22b4332fa1f6b5 · Phương án: e75f893d-1cd1-49cb-b053-261a1a553caf · Lần xếp: 1bf7ce71-e1b7-4afe-94ef-cb311b10aeab
+
+Đóng góp nguồn theo từng lô
+RAW-20261206-000022
+DRY-20261206-000023
+HDR-20261206-000024
+BRK-20261206-000025
+BLD-20261206-000030
+Thông tin lô nguồn
+
+RAW-20261206-000022
+
+Xem chứng cứ nguồn (mẫu & lab)
+Chi tiết nguồn gốc
+
+PRC-20261206-0001 · ST25 · Test source farmer · PLT-0001-01 · Test season
+
+de9c8dfe-2d85-4fc9-bd36-5bb736617190
+
+Xem chứng cứ nguồn (mẫu & lab)
+Chi tiết nguồn gốc
+
+PRC-20261206-0002 · ST25 · Test source farmer · PLT-0001-01 · Test season
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

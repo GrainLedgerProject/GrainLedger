@@ -1,0 +1,348 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lập Phiếu Thu Mua mới",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả nông hộ\nTest source farmer (FRM-0001)\nST04 Synthetic Farmer 1796496857599 (FRM-0002)",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả nông hộ"
+      },
+      {
+        "value": "5653fe50-6efb-4606-84a5-2551e15745b1",
+        "text": "Test source farmer (FRM-0001)"
+      },
+      {
+        "value": "3875dd75-e41c-4f52-a633-99268c117c37",
+        "text": "ST04 Synthetic Farmer 1796496857599 (FRM-0002)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Ngày cân\nMã phiếu\nTrạng thái",
+    "value": "receivedAt",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "receivedAt",
+        "text": "Ngày cân"
+      },
+      {
+        "value": "code",
+        "text": "Mã phiếu"
+      },
+      {
+        "value": "status",
+        "text": "Trạng thái"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Giảm\nTăng",
+    "value": "desc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "desc",
+        "text": "Giảm"
+      },
+      {
+        "value": "asc",
+        "text": "Tăng"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Áp dụng lọc",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "-- Chọn Nông hộ --\nTest source farmer (FRM-0001)\nST04 Synthetic Farmer 1796496857599 (FRM-0002)",
+    "value": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn Nông hộ --"
+      },
+      {
+        "value": "5653fe50-6efb-4606-84a5-2551e15745b1",
+        "text": "Test source farmer (FRM-0001)"
+      },
+      {
+        "value": "3875dd75-e41c-4f52-a633-99268c117c37",
+        "text": "ST04 Synthetic Farmer 1796496857599 (FRM-0002)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "2026-12-06T01:59",
+    "type": "datetime-local",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "-- Chọn điểm cân & trạm tiếp nhận --\nSynthetic test facility → Trace mixed store\nSynthetic test facility → Synthetic STORE 4dc03ddef740431983ad79fe835f516b\nSynthetic test facility → SYNTHETIC residue pool\nSynthetic test facility → Synthetic STORE 87629eb0a8b3496b917c7e41cfb521d7\nUnassigned test facility → Synthetic STORE cf5b3db51e924175b22c76f758407f56",
+    "value": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa|4dc03dde-f740-4319-83ad-79fe835f516b",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn điểm cân & trạm tiếp nhận --"
+      },
+      {
+        "value": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa|183d7720-734c-4ac6-9c5e-030fc27cc9fa",
+        "text": "Synthetic test facility → Trace mixed store"
+      },
+      {
+        "value": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa|4dc03dde-f740-4319-83ad-79fe835f516b",
+        "text": "Synthetic test facility → Synthetic STORE 4dc03ddef740431983ad79fe835f516b"
+      },
+      {
+        "value": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa|5fc1318a-0f31-4d9c-9d25-2663c58cea0f",
+        "text": "Synthetic test facility → SYNTHETIC residue pool"
+      },
+      {
+        "value": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa|87629eb0-a8b3-496b-917c-7e41cfb521d7",
+        "text": "Synthetic test facility → Synthetic STORE 87629eb0a8b3496b917c7e41cfb521d7"
+      },
+      {
+        "value": "b19e7f12-d059-412c-8071-b5aff4aa4e7e|cf5b3db5-1e92-4175-b22c-76f758407f56",
+        "text": "Unassigned test facility → Synthetic STORE cf5b3db51e924175b22c76f758407f56"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thêm dòng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "-- Chọn thửa ruộng / vụ mùa --\nPLT-0002-01 · Test season (ST25)",
+    "value": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn thửa ruộng / vụ mùa --"
+      },
+      {
+        "value": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+        "text": "PLT-0002-01 · Test season (ST25)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "0.055",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "-- Chọn đơn vị --\nG (G)\nKG (KG)\nT (T)",
+    "value": "T",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn đơn vị --"
+      },
+      {
+        "value": "G",
+        "text": "G (G)"
+      },
+      {
+        "value": "KG",
+        "text": "KG (KG)"
+      },
+      {
+        "value": "T",
+        "text": "T (T)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "21.5",
+    "type": "number",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Huỷ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lập Phiếu & Tạo Lô Nguồn",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  }
+]

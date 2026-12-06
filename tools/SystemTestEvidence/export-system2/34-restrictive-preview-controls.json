@@ -1,0 +1,385 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Đơn hàng & Xuất khẩu",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Phiên bản MRL",
+    "type": "",
+    "href": "/compliance/mrl-versions"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Cảnh báo HOLD",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Về đơn hàng",
+    "type": "",
+    "href": "/export/orders?order=e7f71bd4-8131-4758-87bb-2e7add9e18ec"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tải lại nhu cầu và phiên bản",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng xuất khẩu",
+    "type": "",
+    "href": "/export/orders?order=e7f71bd4-8131-4758-87bb-2e7add9e18ec&container=686f60df-93ab-4cfd-a407-24afb81463eb"
+  },
+  {
+    "tag": "A",
+    "text": "Phương án phối trộn",
+    "type": "",
+    "href": "/export/plans?order=e7f71bd4-8131-4758-87bb-2e7add9e18ec&container=686f60df-93ab-4cfd-a407-24afb81463eb"
+  },
+  {
+    "tag": "A",
+    "text": "Container xuất khẩu",
+    "type": "",
+    "href": "/export/containers?order=e7f71bd4-8131-4758-87bb-2e7add9e18ec&container=686f60df-93ab-4cfd-a407-24afb81463eb"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ theo container",
+    "type": "",
+    "href": "/export/dossiers?order=e7f71bd4-8131-4758-87bb-2e7add9e18ec&container=686f60df-93ab-4cfd-a407-24afb81463eb"
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn sản phẩm phối trộn đích —\nLúa tươi\nLúa khô\nGạo nguyên\nGạo tấm\nCám gạo\nTrấu\nGạo phối trộn",
+    "type": "select-one",
+    "value": "BLENDED_RICE",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tạo bản nháp",
+    "type": "submit",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn phiên bản —\nv2 · Gạo phối trộn · Bản nháp\nv1 · Gạo phối trộn · Bản nháp",
+    "type": "select-one",
+    "value": "f07daf49-99a1-4817-a238-57c01bc60178",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Hủy bản nháp phối trộn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "— Chọn cơ sở chế biến —\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nSynthetic test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility\nUnassigned test facility",
+    "type": "select-one",
+    "value": "744fe9a5-b324-45f5-bcbf-3284754227a7",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "checkbox",
+    "value": "on",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "",
+    "type": "checkbox",
+    "value": "on",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "INPUT",
+    "text": "",
+    "placeholder": "Lọc nhanh theo mã lô, silo, sản phẩm...",
+    "type": "search",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Tất cả ứng viên\nKhả dụng hợp lệ\nCó cảnh báo / bị loại",
+    "type": "select-one",
+    "value": "ALL",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "BRK-20261206-000029",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "BRK-20261206-000025",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "BLD-20261206-000030",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Trang trước",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Trang sau",
+    "type": "button",
+    "value": "",
+    "disabled": true,
+    "href": null
+  },
+  {
+    "tag": "SELECT",
+    "text": "Mặc định\nÍt vị trí nhất\nÍt lô nhất\nGiữ lại gạo nguyên\nTăng biên an toàn dư lượng\nGiảm độ ẩm",
+    "type": "select-one",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tải lại tồn kho ứng viên",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tính và đánh giá phương án",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  }
+]

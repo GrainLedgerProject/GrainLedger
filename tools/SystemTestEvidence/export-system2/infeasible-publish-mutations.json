@@ -1,0 +1,14 @@
+[
+  {
+    "url": "http://127.0.0.1:32272/api/blend-plans/7444f5e1-9324-4c70-8d52-31dcbbd4a4e4/revoke",
+    "status": 200,
+    "request": "{\"operationId\":\"3aaa1734-9905-4b2f-956f-e0626dd2ce2a\",\"proposalId\":\"f996f4a4-c191-4761-b2f0-ca0984d3220e\",\"expectedDecisionVersion\":1,\"reason\":\"Synthetic test: release stock for restrictive MRL scenario\"}",
+    "body": "{\"planId\":\"7444f5e1-9324-4c70-8d52-31dcbbd4a4e4\",\"proposalId\":\"f996f4a4-c191-4761-b2f0-ca0984d3220e\",\"status\":\"REVOKED\",\"decisionVersion\":2,\"actorId\":\"3af09ddb-4e45-45c0-bde4-1b831f079901\",\"recordedAt\":\"2026-12-05T17:19:29.815395+00:00\",\"reason\":\"Synthetic test: release stock for restrictive MRL scenario\",\"activeApproval\":false,\"reservation\":{\"status\":\"RELEASED\",\"reservedKg\":\"10\",\"releasedKg\":\"10\",\"consumedKg\":\"0\",\"remainingKg\":\"0\",\"lines\":[{\"lotId\":\"8a495235-af4c-42d0-a31c-5cf16b802835\",\"locationId\":\"206f1194-b584-40e6-a890-8d119f263a55\",\"locationName\":\"Synthetic STORE 206f1194b58440e6a8908d119f263a55\",\"reservedKg\":\"10\",\"releasedKg\":\"10\",\"consumedKg\":\"0\",\"remainingKg\":\"0\"}]}}"
+  },
+  {
+    "url": "http://127.0.0.1:32272/api/mrl-versions",
+    "status": 201,
+    "request": "{\"marketId\":\"e9cd2dd6-18df-459c-ad96-0ae40e5682a2\",\"commodityId\":\"ba15b75c-a94b-490f-8803-bc6cef9cc259\",\"effectiveFrom\":\"2026-12-05T17:19:46.604Z\",\"sourceRef\":\"SYNTHETIC restrictive MRL system test only\"}",
+    "body": "{\"id\":\"94759ca6-5d00-493e-87f2-cc0a3008e8d6\",\"marketId\":\"e9cd2dd6-18df-459c-ad96-0ae40e5682a2\",\"commodityId\":\"ba15b75c-a94b-490f-8803-bc6cef9cc259\",\"versionNo\":2,\"status\":\"DRAFT\",\"effectiveFrom\":\"2026-12-05T17:19:46.604+00:00\",\"effectiveTo\":null,\"publishedBy\":null,\"publishedAt\":null,\"sourceRef\":\"SYNTHETIC restrictive MRL system test only\"}"
+  }
+]

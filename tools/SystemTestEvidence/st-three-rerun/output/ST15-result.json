@@ -1,0 +1,5 @@
+{
+  "case": "ST-15",
+  "status": "PARTIAL",
+  "error": "AssertionError [ERR_ASSERTION]: {\"status\":400,\"data\":{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.1\",\"title\":\"One or more validation errors occurred.\",\"status\":400,\"errors\":{\"facilityId\":[\"Choose a facility.\"]},\"traceId\":\"00-82385e6f26fbe7ee097bcd61b052f27a-a3b60bb2412bf1dd-00\"}}\n\n400 !== 200\n\n    at ok (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:6:34)\n    at proposal (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:11:413)\n    at async C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:12:9"
+}

@@ -1,0 +1,147 @@
+{
+  "replay": {
+    "status": 200,
+    "data": {
+      "id": "10465ad4-955b-40b0-b1f9-685253eb66a8",
+      "code": "PRC-20261206-0002",
+      "farmerId": "6c656467-6572-4000-8000-00000000000a",
+      "collectionSiteId": "6c656467-6572-4000-8000-000000000001",
+      "receivingLocationId": "6c656467-6572-4000-8000-000000000002",
+      "commodityId": "0944d262-defc-4bc7-8089-bea7172506fb",
+      "status": "PENDING_ARRIVAL",
+      "receivedBy": "7a6b0273-a8d8-4110-8262-ebaf1cfc27d5",
+      "receivedAt": "2026-12-05T17:03:05.192+00:00",
+      "capturedAt": "2026-12-05T17:03:05.192+00:00",
+      "recordedAt": "2026-12-05T17:03:05.537713+00:00",
+      "eventId": "21681a8b-cc1f-48ca-9457-8d0ff5c04a09",
+      "totalNetMassKg": "55",
+      "items": [
+        {
+          "id": "83bfa2bf-38c3-4458-9ebd-f50215e87564",
+          "lineNo": 1,
+          "plotSeasonId": "6c656467-6572-4000-8000-00000000000c",
+          "plotId": "6c656467-6572-4000-8000-00000000000b",
+          "seasonId": "c43433ca-8639-40cd-90dc-6a2934cadf02",
+          "riceVariety": "ST25 (synthetic demo)",
+          "measuredValue": "55",
+          "measuredUnit": "KG",
+          "netMassKg": "55",
+          "moisturePercent": "21",
+          "sourceLotId": "f5b494d9-6d9b-4505-aca3-996b437171eb",
+          "lotId": "de9c6c42-0924-4074-ae8a-b3982d4d71f6",
+          "lotCode": "RAW-20261206-000002",
+          "stage": "RAW_PADDY",
+          "initialStock": {
+            "locationId": "6c656467-6572-4000-8000-000000000002",
+            "receivedKg": "0"
+          },
+          "plotCode": null,
+          "seasonName": null,
+          "riceVarietyId": "c616f8ea-2a6e-46e3-8fbc-aea7d29b5b93",
+          "currentRiceVarietyName": null,
+          "currentRiceVarietyCode": null
+        }
+      ],
+      "receivingVersion": 0,
+      "farmerName": null,
+      "farmerCode": null
+    }
+  },
+  "detail": {
+    "status": 200,
+    "data": {
+      "id": "10465ad4-955b-40b0-b1f9-685253eb66a8",
+      "code": "PRC-20261206-0002",
+      "farmerId": "6c656467-6572-4000-8000-00000000000a",
+      "collectionSiteId": "6c656467-6572-4000-8000-000000000001",
+      "receivingLocationId": "6c656467-6572-4000-8000-000000000002",
+      "commodityId": "0944d262-defc-4bc7-8089-bea7172506fb",
+      "status": "PENDING_ARRIVAL",
+      "receivedBy": "7a6b0273-a8d8-4110-8262-ebaf1cfc27d5",
+      "receivedAt": "2026-12-05T17:03:05.192+00:00",
+      "capturedAt": "2026-12-05T17:03:05.192+00:00",
+      "recordedAt": "2026-12-05T17:03:05.537713+00:00",
+      "eventId": "21681a8b-cc1f-48ca-9457-8d0ff5c04a09",
+      "totalNetMassKg": "55",
+      "items": [
+        {
+          "id": "83bfa2bf-38c3-4458-9ebd-f50215e87564",
+          "lineNo": 1,
+          "plotSeasonId": "6c656467-6572-4000-8000-00000000000c",
+          "plotId": "6c656467-6572-4000-8000-00000000000b",
+          "seasonId": "c43433ca-8639-40cd-90dc-6a2934cadf02",
+          "riceVariety": "ST25 (synthetic demo)",
+          "measuredValue": "55",
+          "measuredUnit": "KG",
+          "netMassKg": "55",
+          "moisturePercent": "21",
+          "sourceLotId": "f5b494d9-6d9b-4505-aca3-996b437171eb",
+          "lotId": "de9c6c42-0924-4074-ae8a-b3982d4d71f6",
+          "lotCode": "RAW-20261206-000002",
+          "stage": "RAW_PADDY",
+          "initialStock": {
+            "locationId": "6c656467-6572-4000-8000-000000000002",
+            "receivedKg": "0"
+          },
+          "plotCode": "PLT-0001-01",
+          "seasonName": "GrainLedger Demo 2026 (synthetic)",
+          "riceVarietyId": "c616f8ea-2a6e-46e3-8fbc-aea7d29b5b93",
+          "currentRiceVarietyName": "ST25 (synthetic demo)",
+          "currentRiceVarietyCode": "DEMO-ST25"
+        }
+      ],
+      "receivingVersion": 0,
+      "farmerName": "Synthetic Demo Farmer",
+      "farmerCode": "FRM-0001"
+    }
+  },
+  "list": {
+    "status": 200,
+    "data": {
+      "items": [
+        {
+          "id": "10465ad4-955b-40b0-b1f9-685253eb66a8",
+          "code": "PRC-20261206-0002",
+          "farmerId": "6c656467-6572-4000-8000-00000000000a",
+          "farmerName": "Synthetic Demo Farmer",
+          "receivedAt": "2026-12-05T17:03:05.192+00:00",
+          "status": "PENDING_ARRIVAL",
+          "itemCount": 1,
+          "totalNetMassKg": "55",
+          "remainingStockKg": "0",
+          "availableStockKg": "0",
+          "items": [
+            {
+              "id": "83bfa2bf-38c3-4458-9ebd-f50215e87564",
+              "lineNo": 1,
+              "moisturePercent": "21"
+            }
+          ]
+        },
+        {
+          "id": "6c656467-6572-4000-8000-000000000014",
+          "code": "PRC-20260115-0001",
+          "farmerId": "6c656467-6572-4000-8000-00000000000a",
+          "farmerName": "Synthetic Demo Farmer",
+          "receivedAt": "2026-01-15T09:00:00+00:00",
+          "status": "RECEIVED_MATCHED",
+          "itemCount": 1,
+          "totalNetMassKg": "600",
+          "remainingStockKg": "600",
+          "availableStockKg": "600",
+          "items": [
+            {
+              "id": "6c656467-6572-4000-8000-000000000015",
+              "lineNo": 1,
+              "moisturePercent": "22.5"
+            }
+          ]
+        }
+      ],
+      "page": 1,
+      "pageSize": 100,
+      "totalCount": 2,
+      "hasMore": false
+    }
+  }
+}

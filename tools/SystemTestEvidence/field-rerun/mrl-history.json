@@ -1,0 +1,241 @@
+[
+  {
+    "label": "market",
+    "method": "POST",
+    "url": "/api/markets",
+    "data": {
+      "code": "FIELD3-MKT",
+      "name": "Field3 Synthetic Market"
+    },
+    "status": 201,
+    "etag": "\"869\"",
+    "body": {
+      "id": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "code": "FIELD3-MKT",
+      "name": "Field3 Synthetic Market"
+    }
+  },
+  {
+    "label": "substances",
+    "method": "GET",
+    "url": "/api/active-substances?page=1&pageSize=100",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "970e0b70-45b2-4f83-82f5-b4dab03470a0",
+          "code": "FIELD3-SUB",
+          "name": "Synthetic Field3 Substance"
+        }
+      ],
+      "page": 1,
+      "pageSize": 100,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "unit",
+    "method": "POST",
+    "url": "/api/measurement-units",
+    "data": {
+      "code": "MG/KG",
+      "name": "Milligram per kilogram",
+      "quantityKind": "RESIDUE_CONCENTRATION"
+    },
+    "status": 201,
+    "etag": "\"870\"",
+    "body": {
+      "id": "22944ae2-d644-4975-bd1c-5501f71f0c8a",
+      "code": "MG/KG",
+      "name": "Milligram per kilogram",
+      "quantityKind": "RESIDUE_CONCENTRATION",
+      "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "version": 870,
+      "canEdit": true,
+      "canDelete": true,
+      "isDeleted": false
+    }
+  },
+  {
+    "label": "commodities",
+    "method": "GET",
+    "url": "/api/commodities?page=1&pageSize=100",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+          "code": "PADDY",
+          "name": "Paddy",
+          "createdBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+          "version": 793,
+          "canEdit": true,
+          "canDelete": true,
+          "isArchived": false
+        }
+      ],
+      "page": 1,
+      "pageSize": 100,
+      "totalCount": 1,
+      "hasMore": false
+    }
+  },
+  {
+    "label": "old draft",
+    "method": "POST",
+    "url": "/api/mrl-versions",
+    "data": {
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "effectiveFrom": "2026-01-01T00:00:00Z",
+      "sourceRef": "Synthetic only"
+    },
+    "status": 201,
+    "etag": "\"872\"",
+    "body": {
+      "id": "6d67190a-7a7f-4a12-8d21-087e0c1969d2",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 1,
+      "status": "DRAFT",
+      "effectiveFrom": "2026-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": null,
+      "publishedAt": null,
+      "sourceRef": "Synthetic only"
+    }
+  },
+  {
+    "label": "old limit",
+    "method": "PUT",
+    "url": "/api/mrl-versions/6d67190a-7a7f-4a12-8d21-087e0c1969d2/limits/970e0b70-45b2-4f83-82f5-b4dab03470a0",
+    "data": {
+      "limitValue": 0.01,
+      "unit": "mg/kg"
+    },
+    "status": 201,
+    "etag": "\"874\"",
+    "body": {
+      "id": "88b56091-65ac-47a0-bab8-9e16f710d62d",
+      "mrlVersionId": "6d67190a-7a7f-4a12-8d21-087e0c1969d2",
+      "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0",
+      "limitValue": 0.01,
+      "unit": "mg/kg"
+    }
+  },
+  {
+    "label": "old publish",
+    "method": "POST",
+    "url": "/api/mrl-versions/6d67190a-7a7f-4a12-8d21-087e0c1969d2/publish",
+    "data": null,
+    "status": 200,
+    "etag": "\"876\"",
+    "body": {
+      "id": "6d67190a-7a7f-4a12-8d21-087e0c1969d2",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 1,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2026-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "publishedAt": "2026-12-05T17:07:07.524221+00:00",
+      "sourceRef": "Synthetic only"
+    }
+  },
+  {
+    "label": "new draft",
+    "method": "POST",
+    "url": "/api/mrl-versions",
+    "data": {
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "effectiveFrom": "2027-01-01T00:00:00Z",
+      "sourceRef": "Synthetic only"
+    },
+    "status": 201,
+    "etag": "\"878\"",
+    "body": {
+      "id": "377a0037-72d9-4675-8841-2ea1e3feb2d0",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 2,
+      "status": "DRAFT",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": null,
+      "publishedAt": null,
+      "sourceRef": "Synthetic only"
+    }
+  },
+  {
+    "label": "new limit",
+    "method": "PUT",
+    "url": "/api/mrl-versions/377a0037-72d9-4675-8841-2ea1e3feb2d0/limits/970e0b70-45b2-4f83-82f5-b4dab03470a0",
+    "data": {
+      "limitValue": 0.02,
+      "unit": "mg/kg"
+    },
+    "status": 201,
+    "etag": "\"880\"",
+    "body": {
+      "id": "826031c1-a45c-4e84-a29f-84c7e9870539",
+      "mrlVersionId": "377a0037-72d9-4675-8841-2ea1e3feb2d0",
+      "substanceId": "970e0b70-45b2-4f83-82f5-b4dab03470a0",
+      "limitValue": 0.02,
+      "unit": "mg/kg"
+    }
+  },
+  {
+    "label": "new publish",
+    "method": "POST",
+    "url": "/api/mrl-versions/377a0037-72d9-4675-8841-2ea1e3feb2d0/publish",
+    "data": null,
+    "status": 200,
+    "etag": "\"882\"",
+    "body": {
+      "id": "377a0037-72d9-4675-8841-2ea1e3feb2d0",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 2,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "publishedAt": "2026-12-05T17:07:07.580925+00:00",
+      "sourceRef": "Synthetic only"
+    }
+  },
+  {
+    "label": "historical resolution",
+    "method": "GET",
+    "url": "/api/mrl-versions/resolve?marketId=ed8737c2-fb73-421d-8304-e82becb482cd&commodityId=b731c14a-f603-43be-bdcb-e87977b8aa11&decisionAt=2026-06-01T00%3A00%3A00Z",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "No published MRL version applies at that decision time.",
+      "status": 404,
+      "code": "MRL_VERSION_NOT_AVAILABLE",
+      "traceId": "00-22a365b05be5e232d05a5b680317a94e-844933d547f46967-00"
+    }
+  },
+  {
+    "label": "successor resolution",
+    "method": "GET",
+    "url": "/api/mrl-versions/resolve?marketId=ed8737c2-fb73-421d-8304-e82becb482cd&commodityId=b731c14a-f603-43be-bdcb-e87977b8aa11&decisionAt=2027-06-01T00%3A00%3A00Z",
+    "status": 200,
+    "etag": "\"882\"",
+    "body": {
+      "id": "377a0037-72d9-4675-8841-2ea1e3feb2d0",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 2,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "publishedAt": "2026-12-05T17:07:07.580925+00:00",
+      "sourceRef": "Synthetic only"
+    }
+  }
+]

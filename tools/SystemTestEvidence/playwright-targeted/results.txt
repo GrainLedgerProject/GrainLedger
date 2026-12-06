@@ -1,0 +1,16 @@
+ST-19 additional Playwright observation, 2026-12-05 — PARTIAL, not a complete system pass.
+
+Fresh disposable Testcontainers PostgreSQL 17-alpine database, real in-process application API exposed on 127.0.0.1:25653, current Vite client on 127.0.0.1:25654, headless system Chromium controlled by Playwright. Synthetic fixture creates users and an approved container through API calls; session bootstrapping uses the test-only fixture endpoint, not real credential login. No production/shared data. See environment.txt for versions and revisions. Synthetic residue reason is not real evidence.
+
+From the workspace root, setup and execution:
+  npm install --prefix /tmp/grainledger-playwright-assignment --no-save --no-package-lock playwright@1.65.2
+  cd GrainLedger
+  GRAINLEDGER_TEST_HOST_NETWORK=true TESTCONTAINERS_RYUK_DISABLED=true GRAINLEDGER_BROWSER_SESSION_FILE=/tmp/grainledger-browser-assignment-session.json GRAINLEDGER_BROWSER_API_URL=http://127.0.0.1:25653 GRAINLEDGER_BROWSER_UI_URL=http://127.0.0.1:25654 GRAINLEDGER_BROWSER_CONTAINER_EXECUTION=true dotnet test backend/tests/GrainLedger.Api.IntegrationTests/GrainLedger.Api.IntegrationTests.csproj --no-build --no-restore --filter 'FullyQualifiedName~BrowserWorkflowHost.Serve_real_cookie_sessions_for_browser_workflow' --logger 'console;verbosity=minimal'
+  cd ../GrainLedger-Frontend/web/grainledger
+  API_PROXY_TARGET=http://127.0.0.1:25653 DEV_PORT=25654 npm run dev -- --host 127.0.0.1 --strictPort
+  cd ../../.. && node reports/SystemTestEvidence_2026-12-05/playwright-targeted/st19.cjs
+The long-running dotnet command hosts the fixture, not a completed xUnit result. The Playwright script exited 0 (run.log); it records page text, screenshots, relevant mutation responses and control disabled states. The script assumes the fixture and Playwright package are present as above.
+
+Observed: customer manager opened PLANNED CTN-20261205-000001 with approved plan and 0/10 kg loaded (01-before-hold.txt/png), typed the synthetic HOLD reason and submitted. POST /execution/holds returned 200 with HOLD record, no loads, 0 kg loaded and 10 kg remaining (mutation-responses.json). After switching to the synthetic export user, the live loading page displayed the HOLD banner and reason, 0 kg loaded and 10 kg remaining, and the submit button was disabled (03-export-loading.txt/png and controls.json). Readiness also said an effective approved plan was required; response after HOLD has approval null. Therefore this demonstrates UI refusal before loading/closure, but cannot isolate HOLD as the sole server-side cause or demonstrate a server-side load attempt. Existing export-live results separately recorded unauthorized HOLD POST 403 for another synthetic container. Evidence text 02-hold-placed was captured while the UI was still processing: the textarea contents alone are not proof of completion; rely on HTTP 200 and the subsequent export page instead.
+
+Gaps: no load request was issued because the UI disabled it; no independent server enforcement with other blockers removed, hold release, or full multi-role workflow in this new Playwright run. Prior browser observations in sibling evidence directories are earlier separate runs, not Playwright output from this run. Other ST cases were not executed by this script; do not classify this as execution of all ST-01–ST-22.

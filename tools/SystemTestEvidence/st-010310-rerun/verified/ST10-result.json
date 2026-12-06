@@ -1,0 +1,21 @@
+{
+  "case": "ST-10",
+  "status": "PASS",
+  "companyA": {
+    "totalKg": 186,
+    "availableKg": 159,
+    "restrictedKg": 27
+  },
+  "companyB": {
+    "totalKg": 36,
+    "availableKg": 36
+  },
+  "positiveCompanyFacilityViews": 4,
+  "independentSqlComparisons": 6,
+  "heldPhysicalKg": 17,
+  "heldAvailableKg": 0,
+  "foreignLotStatus": 403,
+  "forgedOwnerStatus": 200,
+  "unassignedFacilityStatus": 403,
+  "scope": "Real UI totals/filters matched API and independent SQL physical sums in 6 views; both tenants positive in 2 facilities; 17kg HOLD retained physical mass and removed availability; source linkage and tenant/facility denials. Corrected test oracle: sourceComposition.sourceLotId refers to the ledger root lot, not capture_source_lots.id."
+}

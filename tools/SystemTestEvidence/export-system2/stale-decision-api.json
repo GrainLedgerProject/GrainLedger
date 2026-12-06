@@ -1,0 +1,10 @@
+{
+  "payload": {
+    "operationId": "afc37aa4-811a-40be-a0fa-e4445c78a707",
+    "proposalId": "f996f4a4-c191-4761-b2f0-ca0984d3220e",
+    "expectedDecisionVersion": 0,
+    "reason": "Synthetic attempt to overwrite prior decision"
+  },
+  "status": 409,
+  "response": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Only a pending proposal at the expected decision version can be rejected.\",\"status\":409,\"code\":\"PLAN_DECISION_CONFLICT\",\"traceId\":\"00-e24373e12e3bb192da8783ab6743b9cc-4201d39c5ad533d2-00\"}"
+}

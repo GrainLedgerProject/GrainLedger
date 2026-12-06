@@ -1,0 +1,82 @@
+GrainLedger
+Export Operations Desk
+OPERATIONS
+Orders & Dispatch
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Limit Tables
+Lab Samples
+Lab Test Results
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Alerts
+Event Search
+Container source trace
+[EO]
+Export Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Orders & dispatch
+Add order
+Export orders
+Blend plans
+Export containers
+Container records
+
+Managed orders
+
+2
+
+Total contract mass
+
+20 kg
+
+Export order list
+
+Select a contract to inspect its specifications and container allocations.
+
+Search order code
+Market
+All markets
+Browser test market
+Synthetic container market
+Commodity
+All commodities
+Paddy
+Rice
+Shipping from
+Shipping to
+Sort orders
+Shipping start date
+Order code
+Created date
+Ascending
+Descending
+
+2 / 2 orders
+
+Export contracts
+ORDER	SHIPPING WINDOW	CONTRACT MASS	DETAILS
+EXP-20261205-000001	
+2026-11-10 – 2026-11-20
+	10 kg	View order
+· EXP-20261205-000001
+
+EXP-20261205-000002	
+2026-12-10 – 2026-12-20
+	10 kg	View order
+· EXP-20261205-000002
+
+Page 1 · 2 total

@@ -1,0 +1,190 @@
+GrainLedger
+Quality & Risk Coordination
+OPERATIONS
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Orders & Dispatch
+Pending Plan Approvals
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Safety Margin
+Lab Samples
+Lab Test Results
+Byproduct Variety Mixing
+Residue evidence
+Company residue policies
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Quarantine Orders
+Event Search
+Container source trace
+[CM]
+Customer Manager
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Container source trace
+Trace lots
+HOLD management
+Select a container
+
+Enter a container UUID to inspect source lineage and actual loading evidence.
+
+Traced
+Quick pick by export order
+1 / 1
+-- Select export order --
+Pick container by code
+-- Select order first --
+Container ID (UUID)
+Trace
+Actual loaded mass
+10.000000 kg
+
+Target: 10.000000 kg · Remaining: 0.000000 kg
+
+Source plots
+1
+
+2 contributing source lots
+
+Ancestry lots
+7
+
+6 material edges
+
+Related HOLD orders
+0
+Clear
+
+No direct or lineage HOLDs detected
+
+Sources from actual loading
+CTN-20261205-000001
+CLOSED
+Trace ID: c5dabbe9-ff8b-4235-9790-9fa775bca4f6
+As of: 12/5/2026, 11:15:47 PM
+Table
+Flowchart
+Place HOLD with evidence
+Plot-level contributions
+PLOT	FARMER / RECEIPT / VARIETY	SOURCE LOTS	TOTAL MASS (KG)	SHARE (%)
+PLT-0001-01 (1670909e)	Test source farmer · PRC-20261205-0001 · PRC-20261205-0002 · ST25	2	10	100%
+Container source lot contributions
+SOURCE LOT	LOADED MASS (KG)	SHARE (%)	RECEIPT / PLOT	SOURCE EVIDENCE
+RAW-20261205-000022	5.000000	50%	PRC-20261205-0001 · PLT-0001-01 · ST25	
+Samples & lab
+
+RAW-20261205-000026	5.000000	50%	PRC-20261205-0002 · PLT-0001-01 · ST25	
+Samples & lab
+Lot flow into container
+
+Navigate upstream input lots, the active focus lot, and downstream container outputs.
+
+2 → BLD-20261205-000030 → 1
+Selected lot
+BLD-20261205-000030
+DRY-20261205-000027
+RAW-20261205-000022
+HDR-20261205-000024
+DRY-20261205-000023
+RAW-20261205-000026
+HDR-20261205-000028
+
+INPUTS
+
+2
+HDR-20261205-000024 → 10 kg
+HDR-20261205-000028 → 10 kg
+FOCUS LOT
+Focus
+
+BLD-20261205-000030
+
+Open backward trace
+
+OUTPUTS
+
+1
+→ Container · 10.000000 kg
+Target containers, proposals & actual loading lines
+1 loading edges
+BLD-20261205-000030
+→
+CTN-20261205-000001
+CLOSED
+Edge loaded: 10.000000 kg
+Linked from traced lot: 10.000000 kg
+
+Affected proposal(s): a73b8d68-5f33-4582-b4cf-49183337cb7d · Line sum: 10 kg
+
+12/5/2026, 11:13:58 PM · 6.000000 kg (line loaded mass)
+
+Location: Synthetic STORE 0dfea819e0124eed9971541a04c35ec6
+
+Line source shares:
+RAW-20261205-000022: 3.000000 kg
+RAW-20261205-000026: 3.000000 kg
+12/5/2026, 11:13:58 PM · 4.000000 kg (line loaded mass)
+
+Location: Synthetic STORE 0dfea819e0124eed9971541a04c35ec6
+
+Line source shares:
+RAW-20261205-000022: 2.000000 kg
+RAW-20261205-000026: 2.000000 kg
+Evaluate residue bounds for a container lot
+
+Select a lineage lot to inspect MRL residue bound calculations.
+
+Lot under evaluation
+BLD-20261205-000030
+RAW-20261205-000022
+RAW-20261205-000026
+DRY-20261205-000023
+DRY-20261205-000027
+HDR-20261205-000024
+HDR-20261205-000028
+Residue bounds and evaluation history
+BLD-20261205-000030
+Preview or save MRL residue bound evaluations and inspect lab provenance.
+Historical ancestry lots
+7
+Prev
+1 / 1
+Next
+Container ancestry lots
+LOT CODE	STAGE	PRODUCED (KG)	PHYSICAL / AVAILABLE (KG)	HOLD STATUS
+RAW-20261205-000022	Raw paddy	20.000000	0 / 0	—
+RAW-20261205-000026	Raw paddy	20.000000	0 / 0	—
+DRY-20261205-000023	Dried paddy	20.000000	0 / 0	—
+DRY-20261205-000027	Dried paddy	20.000000	0 / 0	—
+HDR-20261205-000024	Head rice	10.000000	0 / 0	—
+HDR-20261205-000028	Head rice	10.000000	0 / 0	—
+BLD-20261205-000030	Blended rice	20.000000	10 / 10	—
+Historical material relationships
+6
+Prev
+1 / 1
+Next
+Ancestry relationships
+INPUT LOT	RELATION	OUTPUT LOT	INPUT (KG)	OUTPUT (KG)
+RAW-20261205-000026	Processing	DRY-20261205-000027	20	20
+RAW-20261205-000022	Processing	DRY-20261205-000023	20	20
+DRY-20261205-000027	Processing	HDR-20261205-000028	20	10
+HDR-20261205-000024	Processing	BLD-20261205-000030	10	20
+HDR-20261205-000028	Processing	BLD-20261205-000030	10	20
+DRY-20261205-000023	Processing	HDR-20261205-000024	20	10

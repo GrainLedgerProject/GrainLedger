@@ -1,0 +1,64 @@
+SYSTEM TEST RERUN - 2026-12-06 - ST-11 / ST-12 / ST-20
+
+Environment
+Existing BrowserWorkflowHost built from backend 865dbca4d8e87ac66b0c5055771dfb051c393800.
+Frontend 337a17d056d38f829eb2ad7604795a5f9cc4b8ce.
+Separate loopback API 127.0.0.1:32921 and Vite 127.0.0.1:32922.
+Disposable PostgreSQL 17 Testcontainers database grainledger_tests. No shared database or app connection configuration changed.
+Existing test host bootstraps real cookie sessions. Password/OAuth login is outside this run.
+Only test scripts/evidence/report were authored. No BE/FE source changes.
+
+ST-11: PASS
+st11.cjs created a new registered sample through the normal procurement/sample API, then entered the full report through actual Customer Manager UI.
+The synthetic original report named the actual test sample/seal and contained the entered 0.123456 mg/kg result and method.
+UI uploaded that original, saved the draft, selected the registered sample and confirmed identity using SEAL_CODE.
+API readback verified CONFIRMED status, sample/source link, seal/code, received timestamp, value, unit and method.
+Downloaded original bytes and SHA-256 matched the uploaded synthetic document.
+Foreign report and original-file reads returned 404. Foreign company attempt to associate the sample returned 409 SAMPLE_NOT_FOUND.
+Export Staff write returned 403. The saved owner report remained unchanged after denial attempts.
+Independent SQL confirmed exactly one row and one confirmation for the tested report.
+Evidence: verified/ST11-result.json, ST11-evidence.json, filled-report and confirmed-report UI snapshots.
+
+ST-12: PASS
+st12.cjs exercised the pre-existing committed synthetic lineage: raw sources 60/40 kg -> drying -> milling -> blending -> mixed pool -> aliquot/remainder.
+Published/adopted a synthetic flow rule using normal API: drying factor 1, head-rice milling factor 0.5, blending and custody factors 1.
+Initially only the first confirmed source report had a reviewed selection. The second report was still unconfirmed.
+Actual derived aliquot UI preview returned UNRESOLVED. No supported compliant destination status was inferred from missing data.
+Prepared a synthetic destination MRL, assessment policy, QC observations and 25 kg export order through normal API.
+Strict export preview returned INCOMPLETE, SOURCE_LAB_REQUIRED and canPropose=false while the source report was unconfirmed/unselected.
+Confirmed the late report through actual UI, then published its reviewed selection through normal API.
+Actual UI preview then returned COMPLETE with bounds [0.090000000000, 0.220000000000] mg/kg.
+Independent arithmetic: first source [0.15-0.05,0.15+0.05]; second [0.55-0.25,0.55+0.25]. Apply milling 0.5 and source fractions 0.6/0.4:
+lower = (0.15-0.05)*0.5*0.6 + (0.55-0.25)*0.5*0.4 = 0.09.
+upper = (0.15+0.05)*0.5*0.6 + (0.55+0.25)*0.5*0.4 = 0.22.
+Fresh strict export preview returned PASS/canPropose=true. This is a synthetic policy test, not a real-market scientific approval.
+Evidence: verified/ST12-result.json, ST12-evidence.json, ST12-after-bounds.json and before/after UI snapshots.
+
+ST-20: PASS
+st20.cjs performed correction request, replacement draft, evidence upload, manager reconciliation and operator commit through actual UI.
+Fixture original: 10 kg drying input, 8 kg output, 2 kg loss. Corrected: same 10 kg input, 9 kg replacement output, 1 kg loss.
+After commit original source remained zero, original output became zero and replacement output was 9 kg.
+All prior history records matched before/after exactly. Exact commit retry returned 200 and did not change history or balances.
+st20-finish.cjs used actual event-ID searches and opened five event details: original, correction request, physical reconciliation, compensation and replacement.
+Compared actor IDs, timestamps at UI display precision, mass and request/review reasons to persisted API records.
+Foreign customer history read returned 403.
+Independent SQL verified original postings [-10,8], compensation [-8,10], two distinct reversed original postings, replacement [-10,9], one request and one review.
+Evidence: verified/ST20-result.json, ST20-evidence.json, ST20-related-history.json, five event detail snapshots and independent-db.json.
+
+Test-only corrections and boundaries
+Original report upload and CSV upload are separate file inputs; the test now selects input[name=file].
+Report confirmation explicitly selects the registered sample; it does not assume a preselected value before options load.
+The correction replacement selector is scoped to its actual select control. The persisted review event type is PHYSICAL_RECONCILIATION.
+Residue preview uses GET /residue-preview. Strict request schemas reject extra metadata fields; synthetic export orders require at least one quality limit.
+The event UI shows localized timestamps and trimmed decimal masses, not the API's raw timestamp/decimal strings. Comparisons use the UI display precision while retaining exact API values in evidence.
+These corrections changed test setup/locators/oracles only. No business assertion was removed to force PASS.
+Earlier incomplete test attempts remain in snapshots and are superseded by verified/*-result.json and the successful continuation on the saved fixture.
+ST-11 reused its prepared sample/draft after test interruption; ST-20 reused the saved correction/replacement and never reposted a new production batch.
+
+Reproduction
+Start existing BrowserWorkflowHost with the recorded API/UI origins and GRAINLEDGER_BROWSER_CONTAINER_EXECUTION=true.
+Use a fresh output folder for a fresh fixture; progress files support continuing the same fixture only.
+Run run.ps1 -Script st11, st12, st20, then st20-finish.
+For verify-db, set GRAINLEDGER_TEST_DB_CONTAINER to the disposable postgres:17-alpine Testcontainers container ID.
+The SQL verifier checks image, database name and Testcontainers labels before read-only queries.
+Do not publish the temporary private fixture session JSON. It is removed after the host stops.

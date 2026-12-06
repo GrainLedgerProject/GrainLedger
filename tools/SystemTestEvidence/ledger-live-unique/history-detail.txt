@@ -1,0 +1,298 @@
+GrainLedger
+Bàn điều hành Quản lý
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Đối soát cân
+Tồn kho theo vị trí
+Đối soát và xác nhận
+Công việc container
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+TUÂN THỦ & KIỂM NGHIỆM
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Cảnh báo HOLD
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Chính sách cân bằng
+Cơ sở & Thiết bị
+[MM]
+Quản lý nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Nhật ký Sự kiện Bất biến
+Nhật ký sổ cái
+Lịch sử nghiệp vụ
+
+Đối tượngTất cả đối tượng
+Lô hàng
+Công đoạn chế biến
+Sự kiện khác
+Loại sự kiệnTất cả loại sự kiện
+Tiếp nhận lúa
+Chuyển kho
+Nhập vào khối lưu trữ
+Xuất khỏi khối lưu trữ
+Giải phóng vị trí lưu trữ
+Sấy lúa
+Xay xát
+Gộp lô hàng
+Phối trộn
+Đóng bao
+Tạm giữ lô hàng
+Phản hồi lệnh tạm giữ
+Xác nhận chênh lệch
+Yêu cầu điều chỉnh
+Đối soát thực tế
+Hủy kết quả đối soát
+Hủy yêu cầu điều chỉnh
+Đảo bút toán chế biến
+Xếp hàng vào container
+Truy xuất nguồn gốc
+Cơ sở nhà máyTất cả cơ sở
+Synthetic test facility
+Lô hàng (Lot)Tất cả lô hàng
+BLD-20261205-000011
+BLD-20261205-000012
+BLD-20261205-000013
+BLD-20261205-000014
+BLD-20261205-000015
+DRY-20261205-000002
+DRY-20261205-000007
+DRY-20261205-000008
+HDR-20261205-000009
+HDR-20261205-000010
+RAW-20261205-000001
+RAW-20261205-000005
+RAW-20261205-000006
+RAW-20261205-000016
+RAW-20261205-000017
+RAW-20261205-000018
+RAW-20261205-000019
+RAW-20261205-000020
+RAW-20261205-000021
+Sắp xếp theoThời gian ghi nhận
+Loại sự kiện
+Khối lượng
+Chiều sắp xếpMới / Giảm dần
+Cũ / Tăng dần
+Trang hiện tại: 25 dòng hiển thị · Tổng cộng 39 dòng
+Dữ liệu được giới hạn theo quyền truy cập
+THỜI GIAN	MÃ SỰ KIỆN	ĐỐI TƯỢNG	LOẠI SỰ KIỆN	TÀI KHOẢN GHI	KHỐI LƯỢNG (KG)	CHI TIẾT
+23:12:29, 05/12/2026
+89fae7fe-cb32-4407-bd07-5f91fdbd9714	
+Lô hàng:
+8c4d88c9-fa21-46cd-944e-5a5e8e76e209
+Tạm giữ lô hàng	4fced6f9-3d44-44d0-9ffe-a2dd02573771	—	
+Xem
+
+23:12:29, 05/12/2026
+26ca3deb-0b34-4430-a48b-01c7f8f4b4d4	
+Lô hàng:
+8c4d88c9-fa21-46cd-944e-5a5e8e76e209
+Nhập vào khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	-10.000000	
+Xem
+
+23:12:29, 05/12/2026
+26ca3deb-0b34-4430-a48b-01c7f8f4b4d4	
+Lô hàng:
+356bbdaf-44fc-4609-9655-1cdf990de16b
+Nhập vào khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:29, 05/12/2026
+26ca3deb-0b34-4430-a48b-01c7f8f4b4d4	
+Sự kiện khác:
+26ca3deb-0b34-4430-a48b-01c7f8f4b4d4
+Nhập kho khi tiếp nhận	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:29, 05/12/2026
+6a874d7d-e342-4cd1-b43b-c62f147686aa	
+Lô hàng:
+8c4d88c9-fa21-46cd-944e-5a5e8e76e209
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:29, 05/12/2026
+4b1bb37d-7fe7-4311-adb7-2f4e3d5bcc30	
+Lô hàng:
+168e9b52-efa0-49d3-8f94-6ee56ee9e00a
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:29, 05/12/2026
+321867ce-d800-4b5d-8a2f-732264e59ba2	
+Lô hàng:
+59be470a-f40d-4357-b83c-23b1bf7f6ba7
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:29, 05/12/2026
+1a9112d3-ec9f-4713-a324-8d6f0aa0005a	
+Lô hàng:
+497e3d87-5d65-4471-80ba-b3716bd6628c
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:28, 05/12/2026
+502b96d3-5868-4472-931e-9184e58e37f7	
+Lô hàng:
+1c6dfe88-e728-4725-8722-2923cf800e19
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	10.000000	
+Xem
+
+23:12:28, 05/12/2026
+35600fbc-acb0-4683-80e7-575a4772f741	
+Lô hàng:
+8f10ba48-f3b9-40b2-b3f9-b246c6da248a
+Xuất khỏi khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	25.000000	
+Xem
+
+23:12:28, 05/12/2026
+35600fbc-acb0-4683-80e7-575a4772f741	
+Lô hàng:
+1ebb10b4-d242-4bc2-a83b-2481a391beef
+Xuất khỏi khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	-100.000000	
+Xem
+
+23:12:28, 05/12/2026
+35600fbc-acb0-4683-80e7-575a4772f741	
+Lô hàng:
+7aa702ac-538f-4dae-b6cc-3d7d0411714f
+Xuất khỏi khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	75.000000	
+Xem
+
+23:12:28, 05/12/2026
+35600fbc-acb0-4683-80e7-575a4772f741	
+Sự kiện khác:
+35600fbc-acb0-4683-80e7-575a4772f741
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	25.000000	
+Xem
+
+23:12:28, 05/12/2026
+8d0060fb-82df-4334-933a-c385eeea4213	
+Lô hàng:
+8f10ba48-f3b9-40b2-b3f9-b246c6da248a
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	25.000000	
+Xem
+
+23:12:28, 05/12/2026
+8d0060fb-82df-4334-933a-c385eeea4213	
+Lô hàng:
+8f10ba48-f3b9-40b2-b3f9-b246c6da248a
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	-25.000000	
+Xem
+
+23:12:28, 05/12/2026
+440191bb-be19-4359-a4d9-e33f397a4706	
+Lô hàng:
+cc08bc48-f8d4-4d3e-b14c-9e9147708747
+Nhập vào khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	-100.000000	
+Xem
+
+23:12:28, 05/12/2026
+440191bb-be19-4359-a4d9-e33f397a4706	
+Lô hàng:
+1ebb10b4-d242-4bc2-a83b-2481a391beef
+Nhập vào khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	100.000000	
+Xem
+
+23:12:28, 05/12/2026
+440191bb-be19-4359-a4d9-e33f397a4706	
+Sự kiện khác:
+440191bb-be19-4359-a4d9-e33f397a4706
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	100.000000	
+Xem
+
+23:12:28, 05/12/2026
+6524cb22-30c7-4128-bf6f-f02b32b88f48	
+Lô hàng:
+db641356-b3f2-4d6f-bcae-70fdf02e6848
+Xuất khỏi khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	-100.000000	
+Xem
+
+23:12:28, 05/12/2026
+6524cb22-30c7-4128-bf6f-f02b32b88f48	
+Lô hàng:
+cc08bc48-f8d4-4d3e-b14c-9e9147708747
+Xuất khỏi khối lưu trữ	cab19895-8740-44c7-990b-5054e99dfc20	100.000000	
+Xem
+
+23:12:28, 05/12/2026
+6524cb22-30c7-4128-bf6f-f02b32b88f48	
+Sự kiện khác:
+6524cb22-30c7-4128-bf6f-f02b32b88f48
+Chuyển vào kho trộn chung	cab19895-8740-44c7-990b-5054e99dfc20	100.000000	
+Xem
+
+23:12:28, 05/12/2026
+20fdca0c-f3db-4fbb-ba2d-8bcb81896fb5	
+Lô hàng:
+cc08bc48-f8d4-4d3e-b14c-9e9147708747
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	-100.000000	
+Xem
+
+23:12:28, 05/12/2026
+20fdca0c-f3db-4fbb-ba2d-8bcb81896fb5	
+Lô hàng:
+cc08bc48-f8d4-4d3e-b14c-9e9147708747
+Chuyển kho	cab19895-8740-44c7-990b-5054e99dfc20	100.000000	
+Xem
+
+23:12:27, 05/12/2026
+9449f241-d351-4485-9ea4-ffb8cf69ff72	
+Lô hàng:
+3730b380-e5a7-450b-955b-c9da105f143c
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	40.000000	
+Xem
+
+23:12:26, 05/12/2026
+a8d37f6f-21f2-4e33-8343-9e1d9c22d108	
+Lô hàng:
+4c5a7c2f-4817-4807-a653-d701667b9367
+Tiếp nhận lúa	cab19895-8740-44c7-990b-5054e99dfc20	60.000000	
+Xem
+
+Trang 1
+Trang trước
+Trang sau
+
+Chi tiết sự kiện
+
+Tạm giữ lô hàng
+
+23:12:29, 5/12/2026
+
+Khối lượng bút toán
+
+Không ghi nhận
+
+Số liệu của bút toán đang xem.
+
+Đơn vị sở hữu
+
+Customer-dcfde4fc7f704540930624aa59874fc1
+
+Liên quan đến lô hàng.
+
+Nội dung ghi nhận
+Mã định danh
+a202f484-4290-468c-8d7a-59608746761e
+Mã lô hàng
+8c4d88c9-fa21-46cd-944e-5a5e8e76e209
+Lý do
+Synthetic customer HOLD
+Mã tham chiếu (4)
+Dữ liệu gốc (JSON)
+
+Sao chép mã sự kiện
+
+Đóng

@@ -1,0 +1,819 @@
+{
+  "before": {
+    "source": {
+      "id": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+      "code": "RAW-20261206-000001",
+      "stage": "RAW_PADDY",
+      "history": {
+        "page": 1,
+        "items": [
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "e4295b7a-486c-4cbd-a592-ec03e62834be",
+            "kind": "RECEIPT",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "6c2eeb83-0b3e-40a7-bf89-796075db533a",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:52:40.148272+00:00",
+            "quantityKg": "10.000000",
+            "operationId": null,
+            "reversesPostingId": null
+          }
+        ],
+        "hasMore": false,
+        "pageSize": 25,
+        "totalCount": 2
+      },
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "mixedBulk": false,
+      "positions": [
+        {
+          "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "0.000000",
+          "availableKg": "0.000000"
+        }
+      ],
+      "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+      "riceVariety": "ST25",
+      "poolRevision": null,
+      "restrictions": [],
+      "isCurrentPool": false,
+      "riceVarietyId": "a12516eb-47cb-425a-9c4f-76d15be3f0d7",
+      "varietyStatus": "SINGLE",
+      "custodyDerived": false,
+      "poolLocationId": null,
+      "productIdentity": "RAW_PADDY",
+      "sourceComposition": [
+        {
+          "quantityKg": "10.000000",
+          "sourceLotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "sourceLotCode": "RAW-20261206-000001"
+        }
+      ]
+    },
+    "output": {
+      "id": "619921af-c458-4e13-a813-6dc4649ed04c",
+      "code": "DRY-20261206-000002",
+      "stage": "DRIED_PADDY",
+      "history": {
+        "page": 1,
+        "items": [
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "7909bb5e-336f-4928-bccc-8caf854f1bc3",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "8.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          }
+        ],
+        "hasMore": false,
+        "pageSize": 25,
+        "totalCount": 2
+      },
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "mixedBulk": false,
+      "positions": [
+        {
+          "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "8.000000",
+          "availableKg": "8.000000"
+        }
+      ],
+      "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+      "riceVariety": "ST25",
+      "poolRevision": null,
+      "restrictions": [],
+      "isCurrentPool": false,
+      "riceVarietyId": "a12516eb-47cb-425a-9c4f-76d15be3f0d7",
+      "varietyStatus": "SINGLE",
+      "custodyDerived": false,
+      "poolLocationId": null,
+      "productIdentity": "DRIED_PADDY",
+      "sourceComposition": [
+        {
+          "quantityKg": "8.000000",
+          "sourceLotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "sourceLotCode": "RAW-20261206-000001"
+        }
+      ]
+    },
+    "history": {
+      "page": 1,
+      "items": [
+        {
+          "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+          "kind": "DRYING",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": "0.000000",
+            "declaredLossKg": "2.000000"
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+          "quantityKg": "-10.000000",
+          "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": null
+        },
+        {
+          "id": "e4295b7a-486c-4cbd-a592-ec03e62834be",
+          "kind": "RECEIPT",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": null,
+            "declaredLossKg": null
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "6c2eeb83-0b3e-40a7-bf89-796075db533a",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T02:52:40.148272+00:00",
+          "quantityKg": "10.000000",
+          "operationId": null,
+          "reversesPostingId": null
+        }
+      ],
+      "hasMore": false,
+      "pageSize": 100,
+      "totalCount": 2
+    }
+  },
+  "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+  "request": {
+    "id": "230ebc40-5626-4fce-a133-780549940790",
+    "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+    "reason": "ST20 SYNTHETIC correction: actual drying output 9 kg and loss 1 kg"
+  },
+  "correction": {
+    "id": "230ebc40-5626-4fce-a133-780549940790"
+  },
+  "replacementRequest": {
+    "id": "60061e98-3f49-4159-8e2e-e335377eebc9",
+    "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+    "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+    "kind": "DRYING",
+    "equipmentId": "f0c8d86b-4086-4a19-8c4f-a41a6b331884",
+    "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+    "inputs": [
+      {
+        "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "10"
+      }
+    ],
+    "outputs": [
+      {
+        "id": "a120df1f-f60b-4217-aada-4df4fdcec127",
+        "stage": "DRIED_PADDY",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "9",
+        "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+        "productIdentity": "DRIED_PADDY",
+        "originalLotId": "619921af-c458-4e13-a813-6dc4649ed04c"
+      }
+    ],
+    "declaredLossKg": "1",
+    "declaredLossReason": "ST20 SYNTHETIC measured moisture loss"
+  },
+  "replacement": {
+    "id": "60061e98-3f49-4159-8e2e-e335377eebc9",
+    "kind": "DRYING",
+    "inputs": [
+      {
+        "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "10"
+      }
+    ],
+    "status": "DRAFT",
+    "canEdit": true,
+    "outputs": [
+      {
+        "id": "a120df1f-f60b-4217-aada-4df4fdcec127",
+        "code": "DRY-20261206-000002",
+        "stage": "DRIED_PADDY",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "9",
+        "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+        "originalLotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+        "productIdentity": "DRIED_PADDY"
+      }
+    ],
+    "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+    "version": "5b9d867b-d48b-4976-8432-66faf7e11820",
+    "canDelete": true,
+    "createdBy": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+    "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+    "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+    "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+    "varianceKg": "0.000000",
+    "confirmedBy": null,
+    "equipmentId": "f0c8d86b-4086-4a19-8c4f-a41a6b331884",
+    "correctionId": null,
+    "equipmentName": "Synthetic equipment",
+    "declaredLossKg": "1",
+    "confirmedVersion": null,
+    "allowedVarianceKg": "0.000000000000000000000000",
+    "boundCorrectionId": null,
+    "declaredLossReason": "ST20 SYNTHETIC measured moisture loss"
+  },
+  "evidenceRequest": {
+    "id": "84969eda-bb13-4500-9471-efdf1aff36fd",
+    "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+    "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+    "fileName": "ST20-synthetic-weighing.txt",
+    "contentType": "text/plain",
+    "contentBase64": "U1lOVEhFVElDIFNUMjAgcmV2aWV3OiBvcmlnaW5hbCBvdXRwdXQgOCBrZyByZW1haW5zIGluIHN0b2NrLCBjb3JyZWN0ZWQgb3V0cHV0IDkga2csIGxvc3MgMSBrZy4gU1QyMCBTWU5USEVUSUMgY29ycmVjdGlvbjogYWN0dWFsIGRyeWluZyBvdXRwdXQgOSBrZyBhbmQgbG9zcyAxIGtn"
+  },
+  "review": {
+    "id": "230ebc40-5626-4fce-a133-780549940790"
+  },
+  "reviewRequest": {
+    "evidenceId": "84969eda-bb13-4500-9471-efdf1aff36fd",
+    "reason": "ST20 SYNTHETIC physical output 8 kg verified; replace with 9 kg plus 1 kg loss",
+    "reconciliation": [
+      {
+        "lotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "8.000000"
+      }
+    ],
+    "replacementOperationId": "60061e98-3f49-4159-8e2e-e335377eebc9",
+    "replacementVersion": "5b9d867b-d48b-4976-8432-66faf7e11820"
+  },
+  "commit": {
+    "id": "60061e98-3f49-4159-8e2e-e335377eebc9",
+    "kind": "DRYING",
+    "inputs": [
+      {
+        "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "10"
+      }
+    ],
+    "status": "COMMITTED",
+    "outputs": [
+      {
+        "id": "a120df1f-f60b-4217-aada-4df4fdcec127",
+        "code": "DRY-20261206-000002",
+        "stage": "DRIED_PADDY",
+        "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+        "quantityKg": "9",
+        "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+        "originalLotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+        "productIdentity": "DRIED_PADDY"
+      }
+    ],
+    "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+    "version": "5b9d867b-d48b-4976-8432-66faf7e11820",
+    "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+    "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+    "varianceKg": "0.000000",
+    "confirmedBy": null,
+    "equipmentId": "f0c8d86b-4086-4a19-8c4f-a41a6b331884",
+    "correctionId": "230ebc40-5626-4fce-a133-780549940790",
+    "declaredLossKg": "1",
+    "confirmedVersion": null,
+    "allowedVarianceKg": "0.000000",
+    "declaredLossReason": "ST20 SYNTHETIC measured moisture loss"
+  },
+  "commitRequest": {
+    "replacementOperationId": "60061e98-3f49-4159-8e2e-e335377eebc9"
+  },
+  "after": {
+    "source": {
+      "id": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+      "code": "RAW-20261206-000001",
+      "stage": "RAW_PADDY",
+      "history": {
+        "page": 1,
+        "items": [
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "e2bee87a-3417-4ad2-b369-2dc0187840e8",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "1.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "27186aed-b254-4ffc-9d5e-6b9bd8d01053",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "60061e98-3f49-4159-8e2e-e335377eebc9",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "e4295b7a-486c-4cbd-a592-ec03e62834be",
+            "kind": "RECEIPT",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "6c2eeb83-0b3e-40a7-bf89-796075db533a",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:52:40.148272+00:00",
+            "quantityKg": "10.000000",
+            "operationId": null,
+            "reversesPostingId": null
+          },
+          {
+            "id": "3a83f160-3ff7-4f0f-86eb-4e42c46f8763",
+            "kind": "PROCESSING_COMPENSATION",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "c1781d6b-f1b9-4b55-9773-241e8edcb5a7",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T03:00:55.218991+00:00",
+            "quantityKg": "10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949"
+          }
+        ],
+        "hasMore": false,
+        "pageSize": 25,
+        "totalCount": 4
+      },
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "mixedBulk": false,
+      "positions": [
+        {
+          "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "0.000000",
+          "availableKg": "0.000000"
+        }
+      ],
+      "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+      "riceVariety": "ST25",
+      "poolRevision": null,
+      "restrictions": [],
+      "isCurrentPool": false,
+      "riceVarietyId": "a12516eb-47cb-425a-9c4f-76d15be3f0d7",
+      "varietyStatus": "SINGLE",
+      "custodyDerived": false,
+      "poolLocationId": null,
+      "productIdentity": "RAW_PADDY",
+      "sourceComposition": [
+        {
+          "quantityKg": "10.000000",
+          "sourceLotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "sourceLotCode": "RAW-20261206-000001"
+        }
+      ]
+    },
+    "oldOutput": {
+      "id": "619921af-c458-4e13-a813-6dc4649ed04c",
+      "code": "DRY-20261206-000002",
+      "stage": "DRIED_PADDY",
+      "history": {
+        "page": 1,
+        "items": [
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+            "kind": "DRYING",
+            "lotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "2.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "7909bb5e-336f-4928-bccc-8caf854f1bc3",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "8.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "a5e68311-0c7f-4a23-a071-5f6441f1c1f3",
+            "kind": "CORRECTION_REQUEST",
+            "lotId": null,
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": null,
+            "locationId": null,
+            "occurredAt": "2026-12-06T02:57:50.526407+00:00",
+            "quantityKg": null,
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "f087406f-6d82-4686-94db-028f9b81aeb2",
+            "kind": "PHYSICAL_RECONCILIATION",
+            "lotId": null,
+            "actorId": "6b70bd0b-e70e-4268-a357-78c0e53f21bc",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": null,
+            "locationId": null,
+            "occurredAt": "2026-12-06T03:00:52.097864+00:00",
+            "quantityKg": null,
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "3a83f160-3ff7-4f0f-86eb-4e42c46f8763",
+            "kind": "PROCESSING_COMPENSATION",
+            "lotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "8d897b80-6fac-40a4-8d87-d787a43a03d6",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T03:00:55.218991+00:00",
+            "quantityKg": "-8.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": "7909bb5e-336f-4928-bccc-8caf854f1bc3"
+          },
+          {
+            "id": "3a83f160-3ff7-4f0f-86eb-4e42c46f8763",
+            "kind": "PROCESSING_COMPENSATION",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": null,
+              "declaredLossKg": null
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "c1781d6b-f1b9-4b55-9773-241e8edcb5a7",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T03:00:55.218991+00:00",
+            "quantityKg": "10.000000",
+            "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949"
+          }
+        ],
+        "hasMore": false,
+        "pageSize": 25,
+        "totalCount": 6
+      },
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "mixedBulk": false,
+      "positions": [
+        {
+          "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "0.000000",
+          "availableKg": "0.000000"
+        }
+      ],
+      "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+      "riceVariety": "ST25",
+      "poolRevision": null,
+      "restrictions": [
+        "SUPERSEDED"
+      ],
+      "isCurrentPool": false,
+      "riceVarietyId": "a12516eb-47cb-425a-9c4f-76d15be3f0d7",
+      "varietyStatus": "SINGLE",
+      "custodyDerived": false,
+      "poolLocationId": null,
+      "productIdentity": "DRIED_PADDY",
+      "sourceComposition": [
+        {
+          "quantityKg": "8.000000",
+          "sourceLotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "sourceLotCode": "RAW-20261206-000001"
+        }
+      ]
+    },
+    "newOutput": {
+      "id": "a120df1f-f60b-4217-aada-4df4fdcec127",
+      "code": "DRY-20261206-000002",
+      "stage": "DRIED_PADDY",
+      "history": {
+        "page": 1,
+        "items": [
+          {
+            "id": "e2bee87a-3417-4ad2-b369-2dc0187840e8",
+            "kind": "DRYING",
+            "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "1.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "27186aed-b254-4ffc-9d5e-6b9bd8d01053",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "-10.000000",
+            "operationId": "60061e98-3f49-4159-8e2e-e335377eebc9",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          },
+          {
+            "id": "e2bee87a-3417-4ad2-b369-2dc0187840e8",
+            "kind": "DRYING",
+            "lotId": "a120df1f-f60b-4217-aada-4df4fdcec127",
+            "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+            "details": {
+              "varianceKg": "0.000000",
+              "declaredLossKg": "1.000000"
+            },
+            "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+            "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+            "postingId": "ccaf89b3-5a3e-406b-afb0-9e03a274a052",
+            "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+            "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+            "quantityKg": "9.000000",
+            "operationId": "60061e98-3f49-4159-8e2e-e335377eebc9",
+            "equipmentName": "Synthetic equipment",
+            "reversesPostingId": null
+          }
+        ],
+        "hasMore": false,
+        "pageSize": 25,
+        "totalCount": 2
+      },
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "mixedBulk": false,
+      "positions": [
+        {
+          "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "9.000000",
+          "availableKg": "9.000000"
+        }
+      ],
+      "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+      "riceVariety": "ST25",
+      "poolRevision": null,
+      "restrictions": [],
+      "isCurrentPool": false,
+      "riceVarietyId": "a12516eb-47cb-425a-9c4f-76d15be3f0d7",
+      "varietyStatus": "SINGLE",
+      "custodyDerived": false,
+      "poolLocationId": null,
+      "productIdentity": "DRIED_PADDY",
+      "sourceComposition": [
+        {
+          "quantityKg": "9.000000",
+          "sourceLotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "sourceLotCode": "RAW-20261206-000001"
+        }
+      ]
+    },
+    "history": {
+      "page": 1,
+      "items": [
+        {
+          "id": "c7c340e1-9126-4bc6-a254-d77f6d3675c6",
+          "kind": "DRYING",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": "0.000000",
+            "declaredLossKg": "2.000000"
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+          "quantityKg": "-10.000000",
+          "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": null
+        },
+        {
+          "id": "e2bee87a-3417-4ad2-b369-2dc0187840e8",
+          "kind": "DRYING",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": "0.000000",
+            "declaredLossKg": "1.000000"
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "27186aed-b254-4ffc-9d5e-6b9bd8d01053",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+          "quantityKg": "-10.000000",
+          "operationId": "60061e98-3f49-4159-8e2e-e335377eebc9",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": null
+        },
+        {
+          "id": "e4295b7a-486c-4cbd-a592-ec03e62834be",
+          "kind": "RECEIPT",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": null,
+            "declaredLossKg": null
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "6c2eeb83-0b3e-40a7-bf89-796075db533a",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T02:52:40.148272+00:00",
+          "quantityKg": "10.000000",
+          "operationId": null,
+          "reversesPostingId": null
+        },
+        {
+          "id": "3a83f160-3ff7-4f0f-86eb-4e42c46f8763",
+          "kind": "PROCESSING_COMPENSATION",
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "actorId": "e6c9f9ed-9b21-483a-af25-11962e0147d8",
+          "details": {
+            "varianceKg": null,
+            "declaredLossKg": null
+          },
+          "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+          "ownerName": "Customer-ce724f2dc85848a4bd56c126c9e62b22",
+          "postingId": "c1781d6b-f1b9-4b55-9773-241e8edcb5a7",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "occurredAt": "2026-12-06T03:00:55.218991+00:00",
+          "quantityKg": "10.000000",
+          "operationId": "df3800d6-cd0a-4d34-b1c0-10cae2e68f88",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": "2d5f93c7-f3b4-4894-8a56-986c2cc2c949"
+        }
+      ],
+      "hasMore": false,
+      "pageSize": 100,
+      "totalCount": 4
+    }
+  },
+  "retry": {
+    "status": 200,
+    "data": {
+      "id": "60061e98-3f49-4159-8e2e-e335377eebc9",
+      "kind": "DRYING",
+      "inputs": [
+        {
+          "lotId": "9bb2124a-1c0b-4bbb-a37b-c0989da13075",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "10"
+        }
+      ],
+      "status": "COMMITTED",
+      "outputs": [
+        {
+          "id": "a120df1f-f60b-4217-aada-4df4fdcec127",
+          "code": "DRY-20261206-000002",
+          "stage": "DRIED_PADDY",
+          "locationId": "c01fad4d-d794-4b75-99f8-275065e7ea61",
+          "quantityKg": "9",
+          "commodityId": "eaf1bf84-3984-4741-99f9-3c3ef4a9d59e",
+          "originalLotId": "619921af-c458-4e13-a813-6dc4649ed04c",
+          "productIdentity": "DRIED_PADDY"
+        }
+      ],
+      "ownerId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+      "version": "5b9d867b-d48b-4976-8432-66faf7e11820",
+      "facilityId": "12fe7e92-dff2-4ee2-b6f3-9f76056206f5",
+      "occurredAt": "2026-12-06T02:51:40.24407+00:00",
+      "varianceKg": "0.000000",
+      "confirmedBy": null,
+      "equipmentId": "f0c8d86b-4086-4a19-8c4f-a41a6b331884",
+      "correctionId": "230ebc40-5626-4fce-a133-780549940790",
+      "declaredLossKg": "1",
+      "confirmedVersion": null,
+      "allowedVarianceKg": "0.000000",
+      "declaredLossReason": "ST20 SYNTHETIC measured moisture loss"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+SYSTEM TEST RERUN - 2026-12-06 - ST-18 / ST-19
+
+Environment
+Existing BrowserWorkflowHost built from backend 865dbca4d8e87ac66b0c5055771dfb051c393800.
+Frontend 337a17d056d38f829eb2ad7604795a5f9cc4b8ce.
+Separate loopback API 127.0.0.1:32931 and Vite 127.0.0.1:32932.
+Disposable PostgreSQL 17 Testcontainers database grainledger_tests. No shared database or app connection configuration changed.
+Test host bootstraps real cookie sessions. Password/OAuth login is outside this run.
+No backend/frontend source changes were required. Only test scripts, evidence and report were authored.
+
+Scenario and execution order
+prepare.cjs reused the synthetic fixture's 20 kg blend with two source roots (10+10 kg contributions).
+Actual UI loaded and closed C1=10 kg and C2=6 kg. C2/C3 orders and draft proposals used normal API; manager approval used UI.
+C3=4 kg remained PLANNED with an active approval, PASS readiness and no findings.
+ST-19 ran before recording the adverse result inside the app, so a changed report could not independently block the baseline loading check.
+Manager uploaded the synthetic external adverse report file and placed HOLD on ready C3 through the actual UI.
+ST-18 then registered the same external file as a RETEST, confirmed the sample through UI, published reviewed selection and traced its affected shipments.
+The dataset has two source lots from one plot, two actual CLOSED shipments and one unloaded held container. Results concern this finite fixture.
+
+ST-19: PASS
+Before HOLD: PLANNED, 0 kg loaded / 4 kg remaining, approved, readiness PASS with no findings.
+Same-company Export Staff HOLD attempt returned 403 and made no change.
+Customer Manager UI uploaded the synthetic adverse file and placed HOLD. Persisted evidence ID and downloaded bytes matched the uploaded file.
+Manager HOLD exact replay returned 200 with one retained HOLD; changed-payload replay returned 409.
+Foreign manager attempt returned 403.
+Export Staff loading UI displayed the exact HOLD reason and no place-HOLD action. Loading was unavailable.
+A direct request using the current container version returned 409 CONTAINER_BLOCKED, including CONTAINER_HOLD.
+Readiness also contained ACTIVE_APPROVAL_REQUIRED: placing HOLD invalidates the active approval. Both are consequences of the same controlled business change.
+This validates the documented active/access-controlled HOLD and alert/loading prohibition. It does not claim HOLD was the sole individual finding or that the approval stayed active.
+The container stayed PLANNED with zero actual loads. Physical blend stock stayed 4 kg. Availability may change because approval reservation is released; physical and reserved quantities are not conflated.
+Independent SQL confirmed one HOLD, correct actor, same evidence ID, zero load rows and 4 kg remaining physical stock.
+Evidence: verified/ST19-result.json, ST19-evidence.json, manager-HOLD and export-alert snapshots, independent-db.json.
+
+ST-18: PASS
+Normal lab API registered ST18-SYN-ADVERSE with result 8 mg/kg, method SYNTHETIC_METHOD, uncertainty 0.05 mg/kg and the exact registered sample/seal.
+Original file bytes were the same synthetic external report used for HOLD. Actual UI confirmed the sealed sample and transcription.
+Published a same-source reviewed selection that superseded the prior result. The blend residue upper bound became 2.0625 mg/kg, above synthetic MRL 1 mg/kg.
+Actual UI trace from the confirmed report/result returned the same root lot and all affected loaded shipments: C1=10 kg and C2=6 kg.
+The adverse root contributed 5 kg to C1 and 3 kg to C2, each 50%. Tracing directly from the source returned the same set.
+The unloaded held C3 was not counted as an actual shipment. Planning links remain a distinct trace concept.
+Backward UI trace for each closed container reconciled two root lots at 50/50 and one plot at 100%, with source count 2 and plot masses 10/6 kg.
+Independent SQL queried all positive stored load-source allocations for the adverse root, without using the trace function. The complete two-shipment set and source masses matched.
+Separate SQL joined stored load-source allocations to Capture source/procurement-item/plot-season tables. Plot IDs, masses and source counts matched backward traces.
+Both original closure dossiers remained exactly unchanged after adverse retest/selection.
+Foreign lab trace returned 404. Export Staff backward container trace returned 403.
+Evidence: verified/ST18-result.json, ST18-evidence.json, confirmed-lab/forward/backward UI snapshots and independent-db.json.
+All scientific values and limits are synthetic. No real-market regulatory conclusion is asserted.
+
+Test-only corrections
+Report receivedAt must precede capturedAt; the initial request was correctly rejected with 400 and the test timestamps were corrected.
+The container trace route parameter is container, not containerId.
+Container HOLD readback exposes reason/evidence/recordedAt, not actorId. Actor attribution was verified independently in SQL.
+Stock assertions compare physical quantity separately from reservation availability released by HOLD.
+No product assertion was removed to force PASS. Saved progress reused existing shipments/HOLD/report after test interruptions.
+Latest full-case outcomes are verified/ST18-result.json and verified/ST19-result.json. Earlier incomplete attempt snapshots are retained.
+
+Reproduction
+Start the existing host with GRAINLEDGER_BROWSER_CONTAINER_EXECUTION=true and the recorded loopback origins.
+Use a fresh output folder for a fresh fixture; saved progress is only for continuing the same fixture.
+Run run.ps1 -Script prepare, then st19, then st18.
+Set GRAINLEDGER_TEST_DB_CONTAINER to the identified postgres:17-alpine Testcontainers ID and run verify-db.
+The verifier checks image, test database name and Testcontainers labels before read-only SQL.
+Do not publish the private fixture session JSON. Stop the host and remove that temporary file after the run.

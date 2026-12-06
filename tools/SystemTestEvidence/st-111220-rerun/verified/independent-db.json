@@ -1,0 +1,20 @@
+{
+  "labRows": 1,
+  "reviewEvents": 1,
+  "requestEvents": 1,
+  "correctionStatus": "COMMITTED",
+  "labConfirmations": 1,
+  "originalQuantities": [
+    -10,
+    8
+  ],
+  "reversalQuantities": [
+    -8,
+    10
+  ],
+  "replacementQuantities": [
+    -10,
+    9
+  ],
+  "distinctReversedPostings": 2
+}

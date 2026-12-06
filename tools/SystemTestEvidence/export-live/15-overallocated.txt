@@ -1,0 +1,121 @@
+GrainLedger
+Export Operations Desk
+OPERATIONS
+Orders & Dispatch
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Limit Tables
+Lab Samples
+Lab Test Results
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Alerts
+Event Search
+Container source trace
+[EO]
+Export Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Orders & dispatch
+Add order
+Export orders
+Blend plans
+Export containers
+Container records
+
+Managed orders
+
+1
+
+Total contract mass
+
+10 kg
+
+Export order list
+
+Select a contract to inspect its specifications and container allocations.
+
+Search order code
+Market
+All markets
+Browser test market
+Synthetic container market
+Commodity
+All commodities
+Paddy
+Rice
+Shipping from
+Shipping to
+Sort orders
+Shipping start date
+Order code
+Created date
+Ascending
+Descending
+
+1 / 1 orders
+
+Export contracts
+ORDER	SHIPPING WINDOW	CONTRACT MASS	DETAILS
+EXP-20261205-000001	
+2026-11-10 – 2026-11-20
+	10 kg	View order
+· EXP-20261205-000001
+
+Page 1 · 1 total
+
+Create export order
+
+Define export contract specifications, delivery timeline and quality requirements.
+
+Export demand
+CONTRACT & COMMODITY
+Market
+— Select market —
+Browser test market
+Synthetic container market
+Commodity
+— Select commodity —
+Paddy
+Rice
+Required rice variety
+— Optional / select rice variety —
+ST25 (TEST-14D6DB4B0C424075BFAA1E363D414A17)
+ST25 (TEST-5310A30953B342E3A0BF566F4E5F89BB)
+Required mass
+Mass unit
+G
+KG
+T
+SHIPPING TIMELINE
+Shipping from
+Shipping to
+CONTAINER ALLOCATIONS
+Add container
+Total allocated: 11 / 10 KG
+Exceeds contract mass: 1 KG
+First container target mass
+KG
+QUALITY LIMITS
+Add limit
+Quality limit 1
+Quality limit 1
+Attribute
+— Select attribute —
+Moisture (%)
+Synthetic quality (%)
+Minimum
+Maximum
+Create order

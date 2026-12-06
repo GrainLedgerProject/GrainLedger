@@ -1,0 +1,126 @@
+[
+  {
+    "request": {
+      "deviceId": "grainledger-web",
+      "clientOperationId": "cc407db0-d835-4ef9-b704-8339673a25e3",
+      "capturedAt": "2026-12-05T18:56:52.944Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "b68498ed-469e-4ea5-8d82-aeaf79f9eef5",
+        "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+        "appliedOn": "2026-12-03",
+        "informationSource": "ST05 synthetic field record 1",
+        "evidenceRef": "ST05-SIMULATED-EVIDENCE-1",
+        "items": [
+          {
+            "productName": "ST05 Synthetic Product 1A",
+            "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+          },
+          {
+            "productName": "ST05 Synthetic Product 1B",
+            "substanceId": "01a42f8d-cd0b-4bf9-afb0-66303f83f877"
+          }
+        ]
+      }
+    },
+    "record": {
+      "id": "b68498ed-469e-4ea5-8d82-aeaf79f9eef5",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-03",
+      "informationSource": "ST05 synthetic field record 1",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-1",
+      "capturedAt": "2026-12-05T18:56:52.944+00:00",
+      "recordedAt": "2026-12-05T18:56:53.1696114+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "9556c8ba-78b3-466a-a8dc-95bc78a7c7af",
+          "productName": "ST05 Synthetic Product 1A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        },
+        {
+          "id": "b5969d75-12bf-43f2-ae82-091d13d39b64",
+          "productName": "ST05 Synthetic Product 1B",
+          "substanceId": "01a42f8d-cd0b-4bf9-afb0-66303f83f877"
+        }
+      ]
+    },
+    "read": {
+      "id": "b68498ed-469e-4ea5-8d82-aeaf79f9eef5",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-03",
+      "informationSource": "ST05 synthetic field record 1",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-1",
+      "capturedAt": "2026-12-05T18:56:52.944+00:00",
+      "recordedAt": "2026-12-05T18:56:53.169611+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "9556c8ba-78b3-466a-a8dc-95bc78a7c7af",
+          "productName": "ST05 Synthetic Product 1A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        },
+        {
+          "id": "b5969d75-12bf-43f2-ae82-091d13d39b64",
+          "productName": "ST05 Synthetic Product 1B",
+          "substanceId": "01a42f8d-cd0b-4bf9-afb0-66303f83f877"
+        }
+      ]
+    }
+  },
+  {
+    "request": {
+      "deviceId": "grainledger-web",
+      "clientOperationId": "7aa842d5-7565-43a2-8ad6-d8eb0d40dc71",
+      "capturedAt": "2026-12-05T18:56:57.951Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "6cbfabb7-345c-4ae4-bc02-8cc98041d8d8",
+        "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+        "appliedOn": "2026-12-04",
+        "informationSource": "ST05 synthetic field record 2",
+        "evidenceRef": "ST05-SIMULATED-EVIDENCE-2",
+        "items": [
+          {
+            "productName": "ST05 Synthetic Product 2A",
+            "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+          }
+        ]
+      }
+    },
+    "record": {
+      "id": "6cbfabb7-345c-4ae4-bc02-8cc98041d8d8",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-04",
+      "informationSource": "ST05 synthetic field record 2",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-2",
+      "capturedAt": "2026-12-05T18:56:57.951+00:00",
+      "recordedAt": "2026-12-05T18:56:58.0072043+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "142af890-a054-43cd-b1a0-6337df115131",
+          "productName": "ST05 Synthetic Product 2A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        }
+      ]
+    },
+    "read": {
+      "id": "6cbfabb7-345c-4ae4-bc02-8cc98041d8d8",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-04",
+      "informationSource": "ST05 synthetic field record 2",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-2",
+      "capturedAt": "2026-12-05T18:56:57.951+00:00",
+      "recordedAt": "2026-12-05T18:56:58.007204+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "142af890-a054-43cd-b1a0-6337df115131",
+          "productName": "ST05 Synthetic Product 2A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        }
+      ]
+    }
+  }
+]

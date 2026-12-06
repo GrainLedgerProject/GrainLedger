@@ -1,0 +1,165 @@
+{
+  "loads": [
+    {
+      "payload": {
+        "operationId": "d8f599f3-7af2-4862-b2c8-55e9b25cfaf9",
+        "version": 1,
+        "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+        "decisionVersion": 1,
+        "loadedAt": "2026-12-05T18:38:15.000Z",
+        "lines": [
+          {
+            "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+            "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+            "quantityKg": "4"
+          }
+        ]
+      },
+      "response": {
+        "id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+        "code": "CTN-20261206-000001",
+        "holds": [],
+        "loads": [
+          {
+            "id": "ed813069-f4f8-4504-a5c9-6e28b48029c1",
+            "lines": [
+              {
+                "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "lotCode": "BLD-20261206-000030",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "4.000000",
+                "restricted": false
+              }
+            ],
+            "loadedAt": "2026-12-05T18:38:15+00:00",
+            "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+            "recordedAt": "2026-12-05T18:38:16.254319+00:00"
+          }
+        ],
+        "status": "LOADING",
+        "orderId": "13031b7e-0c63-4bf5-8b6e-b7e72bcc3c05",
+        "version": 2,
+        "approval": {
+          "mode": "DIRECT_STOCK",
+          "planId": "89ea14fa-2271-4582-a9a8-12495e7a792f",
+          "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+          "allocations": [
+            {
+              "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+              "lotCode": "BLD-20261206-000030",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "reservedKg": "10.000000",
+              "restricted": false,
+              "remainingKg": "6.000000",
+              "loadingPositionReady": true
+            }
+          ],
+          "outputReviewId": null,
+          "decisionVersion": 1,
+          "productionState": null,
+          "specificationId": "7903627c-465c-4977-8eca-842cc0dc2516",
+          "productionOperations": [],
+          "productionOperationId": null
+        },
+        "loadedKg": "4.000000",
+        "targetKg": "10.000000",
+        "companyId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+        "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+        "sealNumber": null,
+        "remainingKg": "6.000000",
+        "containerNumber": null,
+        "dossierAvailable": false,
+        "workflowAvailable": true
+      }
+    },
+    {
+      "payload": {
+        "operationId": "255760d9-667e-4808-86c1-fdf0cd741bbd",
+        "version": 2,
+        "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+        "decisionVersion": 1,
+        "loadedAt": "2026-12-05T18:38:15.000Z",
+        "lines": [
+          {
+            "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+            "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+            "quantityKg": "6"
+          }
+        ]
+      },
+      "response": {
+        "id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+        "code": "CTN-20261206-000001",
+        "holds": [],
+        "loads": [
+          {
+            "id": "ed813069-f4f8-4504-a5c9-6e28b48029c1",
+            "lines": [
+              {
+                "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "lotCode": "BLD-20261206-000030",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "4.000000",
+                "restricted": false
+              }
+            ],
+            "loadedAt": "2026-12-05T18:38:15+00:00",
+            "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+            "recordedAt": "2026-12-05T18:38:16.254319+00:00"
+          },
+          {
+            "id": "563dce2b-ab8c-4b2a-a310-9d1ae47f37e3",
+            "lines": [
+              {
+                "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+                "lotCode": "BLD-20261206-000030",
+                "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+                "quantityKg": "6.000000",
+                "restricted": false
+              }
+            ],
+            "loadedAt": "2026-12-05T18:38:15+00:00",
+            "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+            "recordedAt": "2026-12-05T18:38:17.768477+00:00"
+          }
+        ],
+        "status": "LOADING",
+        "orderId": "13031b7e-0c63-4bf5-8b6e-b7e72bcc3c05",
+        "version": 3,
+        "approval": {
+          "mode": "DIRECT_STOCK",
+          "planId": "89ea14fa-2271-4582-a9a8-12495e7a792f",
+          "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+          "allocations": [
+            {
+              "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+              "lotCode": "BLD-20261206-000030",
+              "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+              "reservedKg": "10.000000",
+              "restricted": false,
+              "remainingKg": "0.000000",
+              "loadingPositionReady": true
+            }
+          ],
+          "outputReviewId": null,
+          "decisionVersion": 1,
+          "productionState": null,
+          "specificationId": "7903627c-465c-4977-8eca-842cc0dc2516",
+          "productionOperations": [],
+          "productionOperationId": null
+        },
+        "loadedKg": "10.000000",
+        "targetKg": "10.000000",
+        "companyId": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+        "facilityId": "2579f65f-51e3-428b-b110-51b71ef151ba",
+        "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+        "sealNumber": null,
+        "remainingKg": "0.000000",
+        "containerNumber": null,
+        "dossierAvailable": false,
+        "workflowAvailable": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+From workspace root; all credentials are throwaway local synthetic values. Each run creates fresh UUIDs and this sequence requires free local ports.
+
+docker run -d --name grainledger-nfr2 --network host -e POSTGRES_PASSWORD=isolated-admin -e POSTGRES_DB=grainledger postgres:17-alpine -c port=25739 -c listen_addresses=127.0.0.1
+docker exec grainledger-nfr2 psql -h 127.0.0.1 -p 25739 -U postgres -d grainledger -v ON_ERROR_STOP=1 -c "CREATE ROLE grainledger_runtime LOGIN PASSWORD 'isolated-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS; CREATE ROLE grainledger_migration LOGIN PASSWORD 'isolated-migration' NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT NOBYPASSRLS; GRANT CONNECT ON DATABASE grainledger TO grainledger_runtime; GRANT CONNECT, CREATE ON DATABASE grainledger TO grainledger_migration;"
+cd GrainLedger
+export ASPNETCORE_ENVIRONMENT=Development ConnectionStrings__GrainLedgerMigration='Host=127.0.0.1;Port=25739;Database=grainledger;Username=grainledger_migration;Password=isolated-migration' ConnectionStrings__GrainLedger='Host=127.0.0.1;Port=25739;Database=grainledger;Username=grainledger_runtime;Password=isolated-runtime' Ledger__RuntimeRole=grainledger_runtime DevelopmentSeed__Password='Synthetic!Pass1234' Authentication__Jwt__SigningKey='synthetic-unique-signing-key-at-least-32-chars' Authentication__Google__ClientId=synthetic Authentication__Google__ClientSecret=synthetic
+dotnet run --no-build --project backend/src/GrainLedger.Api --no-launch-profile -- --migrate
+dotnet run --no-build --project backend/src/GrainLedger.Api --no-launch-profile -- --seed-ledger
+ASPNETCORE_URLS=http://127.0.0.1:25740 dotnet run --no-build --project backend/src/GrainLedger.Api --no-launch-profile
+# separate process:
+cd GrainLedger-Frontend/web/grainledger
+API_PROXY_TARGET=http://127.0.0.1:25740 DEV_PORT=25741 npm run dev -- --host 127.0.0.1 --strictPort
+# workspace root, node requires Playwright 1.65.2 at /tmp/grainledger-playwright-assignment/node_modules/playwright and /usr/bin/chromium:
+node reports/SystemTestEvidence_2026-12-05/nfr-live-2/continuity.cjs
+# Above run reached pre-restart records, then failed: child_process cannot see the o2ctl shell builtin. This failure is retained in continuity.json/log; do not treat the attempted restart in that script as successful.
+# Actual independently executed shell commands, output: original PID 175183, restarted PID 176982:
+o2ctl services status nfr2-api
+o2ctl services restart nfr2-api
+o2ctl services status nfr2-api
+node reports/SystemTestEvidence_2026-12-05/nfr-live-2/after-restart.cjs
+node reports/SystemTestEvidence_2026-12-05/nfr-live-2/lost-response.cjs
+# The above restart is managed by this agent's o2ctl service; in another shell stop the old dotnet process and start it with the same environment instead. Preserve the PostgreSQL container.
+
+# Extra small oracle, independent PostgreSQL test container and in-process real application handlers:
+mkdir -p /tmp/grainledger-nfr-season
+cp GrainLedger/backend/tests/GrainLedger.Api.IntegrationTests/*.cs /tmp/grainledger-nfr-season/
+cp reports/SystemTestEvidence_2026-12-05/nfr-independent/restart-project.csproj.txt /tmp/grainledger-nfr-season/GrainLedger.Api.IntegrationTests.csproj
+cp GrainLedger/global.json /tmp/grainledger-nfr-season/global.json
+cp reports/SystemTestEvidence_2026-12-05/nfr-live-2/SeasonOracleTests.cs /tmp/grainledger-nfr-season/ContainerSeasonBenchmarkTests.cs
+cd /tmp/grainledger-nfr-season
+GRAINLEDGER_TEST_HOST_NETWORK=true dotnet test --filter FullyQualifiedName~Complete_four_by_four_synthetic_season_oracle --logger 'console;verbosity=normal'

@@ -1,0 +1,48 @@
+[
+  {
+    "name": "before-publication",
+    "url": "/api/mrl-versions/resolve?marketId=ed8737c2-fb73-421d-8304-e82becb482cd&commodityId=b731c14a-f603-43be-bdcb-e87977b8aa11&decisionAt=2026-06-01T00%3A00%3A00Z",
+    "status": 404,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "No published MRL version applies at that decision time.",
+      "status": 404,
+      "code": "MRL_VERSION_NOT_AVAILABLE",
+      "traceId": "00-98ad7c442d3719973e6db9eb53c2b76b-8cac01780e0be12f-00"
+    }
+  },
+  {
+    "name": "after-publication-before-successor",
+    "url": "/api/mrl-versions/resolve?marketId=ed8737c2-fb73-421d-8304-e82becb482cd&commodityId=b731c14a-f603-43be-bdcb-e87977b8aa11&decisionAt=2026-12-10T00%3A00%3A00Z",
+    "status": 200,
+    "body": {
+      "id": "6d67190a-7a7f-4a12-8d21-087e0c1969d2",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 1,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2026-01-01T00:00:00+00:00",
+      "effectiveTo": "2027-01-01T00:00:00+00:00",
+      "publishedBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "publishedAt": "2026-12-05T17:07:07.524221+00:00",
+      "sourceRef": "Synthetic only"
+    }
+  },
+  {
+    "name": "after-successor",
+    "url": "/api/mrl-versions/resolve?marketId=ed8737c2-fb73-421d-8304-e82becb482cd&commodityId=b731c14a-f603-43be-bdcb-e87977b8aa11&decisionAt=2027-06-01T00%3A00%3A00Z",
+    "status": 200,
+    "body": {
+      "id": "377a0037-72d9-4675-8841-2ea1e3feb2d0",
+      "marketId": "ed8737c2-fb73-421d-8304-e82becb482cd",
+      "commodityId": "b731c14a-f603-43be-bdcb-e87977b8aa11",
+      "versionNo": 2,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2027-01-01T00:00:00+00:00",
+      "effectiveTo": null,
+      "publishedBy": "12f91751-ce74-452c-a3a1-af1260726edd",
+      "publishedAt": "2026-12-05T17:07:07.580925+00:00",
+      "sourceRef": "Synthetic only"
+    }
+  }
+]

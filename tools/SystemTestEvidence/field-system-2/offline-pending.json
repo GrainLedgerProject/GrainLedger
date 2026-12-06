@@ -1,0 +1,34 @@
+[
+  {
+    "id": "81739daa-2e8e-4971-b1e5-678d1eb6e868:d21e57ff-5faf-4d1c-bed5-08fa279b33d5:27d38c1a-2356-4752-b887-2b658398a863",
+    "ownerKey": "81739daa-2e8e-4971-b1e5-678d1eb6e868:d21e57ff-5faf-4d1c-bed5-08fa279b33d5",
+    "request": {
+      "deviceId": "grainledger-web",
+      "clientOperationId": "27d38c1a-2356-4752-b887-2b658398a863",
+      "capturedAt": "2026-12-05T16:13:11.821Z",
+      "payloadSchemaVersion": 2,
+      "payload": {
+        "entityId": "ca79c0f4-b330-4958-80cb-20e28cc3b1e8",
+        "farmerId": "0a6793f9-75cd-4df2-8b8d-83a735fa1588",
+        "collectionSiteId": "6c656467-6572-4000-8000-000000000001",
+        "receivingLocationId": "6c656467-6572-4000-8000-000000000002",
+        "commodityId": "d20490c0-1592-404d-b9f6-29cb3dbff0c7",
+        "receivedAt": "2026-12-05T16:13:00.000Z",
+        "items": [
+          {
+            "itemId": "319ed241-ce2c-40be-8833-e9e4e3472b18",
+            "lineNo": 1,
+            "plotSeasonId": "5bdac063-912c-4884-bb13-71933b4639ae",
+            "measuredValue": "55",
+            "measuredUnit": "KG",
+            "moisturePercent": "21",
+            "lotId": "36659b8d-a9ba-4ca2-bd7e-1d27ec73c5d3",
+            "sourceLotId": "f7679c9e-9905-4864-9c16-5e7848513460"
+          }
+        ]
+      }
+    },
+    "capturedAt": "2026-12-05T16:13:11.821Z",
+    "attempts": 0
+  }
+]

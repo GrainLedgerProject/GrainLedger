@@ -1,0 +1,21 @@
+{
+  "case": "ST-06",
+  "status": "PASS",
+  "receiptCode": "PRC-20261206-0013",
+  "sourceLotCode": "RAW-20261206-000025",
+  "sampleCode": "SMP-20261206-0007",
+  "inputQuantity": "0.055",
+  "unit": "T",
+  "normalizedKg": "55",
+  "moisturePercent": "21.5",
+  "offlineQueueBefore": 1,
+  "offlineQueueAfter": 0,
+  "exactReplayStatus": 200,
+  "uniqueReceipt": true,
+  "sourceLinksMatch": true,
+  "sampleLinkMatches": true,
+  "handoverCount": 1,
+  "receivingStatus": "PENDING_ARRIVAL",
+  "usableStockKg": "0",
+  "pesticideHistoryLinked": true
+}

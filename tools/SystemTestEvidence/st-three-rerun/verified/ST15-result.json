@@ -1,0 +1,5 @@
+{
+  "case": "ST-15",
+  "status": "PARTIAL",
+  "error": "AssertionError [ERR_ASSERTION]: {\"status\":409,\"data\":{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Reload the candidates before previewing.\",\"status\":409,\"code\":\"CANDIDATE_SNAPSHOT_STALE\",\"traceId\":\"00-56f68f6b5126fd823cc7aaf4f3cab3fb-05e38f553245c0c8-00\"}}\n\n409 !== 200\n\n    at ok (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:6:34)\n    at proposal (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:11:535)\n    at async C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\st-three-rerun\\st15.cjs:12:9"
+}

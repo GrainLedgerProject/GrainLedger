@@ -1,0 +1,138 @@
+[
+  {
+    "action": "approve",
+    "request": {
+      "operationId": "4208b0fe-8a11-4158-9b19-6daea6bed88d",
+      "proposalId": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+      "expectedDecisionVersion": 0
+    },
+    "response": {
+      "planId": "0d244e3a-e5c2-4e86-b93a-669f544d39c0",
+      "proposalId": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+      "status": "APPROVED",
+      "decisionVersion": 1,
+      "actorId": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+      "recordedAt": "2026-12-05T18:36:16.249356+00:00",
+      "reason": null,
+      "activeApproval": true,
+      "reservation": {
+        "status": "HELD",
+        "reservedKg": "10",
+        "releasedKg": "0",
+        "consumedKg": "0",
+        "remainingKg": "10",
+        "lines": [
+          {
+            "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+            "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+            "locationName": "Synthetic STORE 521c1394801041798ca22b206732b679",
+            "reservedKg": "10",
+            "releasedKg": "0",
+            "consumedKg": "0",
+            "remainingKg": "10"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "action": "revoke",
+    "request": {
+      "operationId": "007cf8a5-d373-4c04-a4c0-afaa50366100",
+      "proposalId": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+      "expectedDecisionVersion": 1,
+      "reason": "ST15 synthetic revocation after approval"
+    },
+    "response": {
+      "planId": "0d244e3a-e5c2-4e86-b93a-669f544d39c0",
+      "proposalId": "627abd43-192f-42b7-a384-8fd1d56c33b8",
+      "status": "REVOKED",
+      "decisionVersion": 2,
+      "actorId": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+      "recordedAt": "2026-12-05T18:36:22.331146+00:00",
+      "reason": "ST15 synthetic revocation after approval",
+      "activeApproval": false,
+      "reservation": {
+        "status": "RELEASED",
+        "reservedKg": "10",
+        "releasedKg": "10",
+        "consumedKg": "0",
+        "remainingKg": "0",
+        "lines": [
+          {
+            "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+            "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+            "locationName": "Synthetic STORE 521c1394801041798ca22b206732b679",
+            "reservedKg": "10",
+            "releasedKg": "10",
+            "consumedKg": "0",
+            "remainingKg": "0"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "action": "reject",
+    "request": {
+      "operationId": "047dd2ab-647f-45b4-ad75-b2abbbe64cf1",
+      "proposalId": "632a8cef-f808-4f5e-b870-d32c3d930647",
+      "expectedDecisionVersion": 0,
+      "reason": "ST15 synthetic rejected allocation"
+    },
+    "response": {
+      "planId": "726258fb-c4fb-4fb6-b538-9f76323fd266",
+      "proposalId": "632a8cef-f808-4f5e-b870-d32c3d930647",
+      "status": "REJECTED",
+      "decisionVersion": 1,
+      "actorId": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+      "recordedAt": "2026-12-05T18:36:33.6270561+00:00",
+      "reason": "ST15 synthetic rejected allocation",
+      "activeApproval": false,
+      "reservation": {
+        "status": "NOT_RESERVED",
+        "reservedKg": "0",
+        "releasedKg": "0",
+        "consumedKg": "0",
+        "remainingKg": "0",
+        "lines": []
+      }
+    }
+  },
+  {
+    "action": "approve",
+    "request": {
+      "operationId": "56ffcc73-54dc-4393-9469-aac052d9767d",
+      "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+      "expectedDecisionVersion": 0
+    },
+    "response": {
+      "planId": "89ea14fa-2271-4582-a9a8-12495e7a792f",
+      "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb",
+      "status": "APPROVED",
+      "decisionVersion": 1,
+      "actorId": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+      "recordedAt": "2026-12-05T18:36:45.500123+00:00",
+      "reason": null,
+      "activeApproval": true,
+      "reservation": {
+        "status": "HELD",
+        "reservedKg": "10",
+        "releasedKg": "0",
+        "consumedKg": "0",
+        "remainingKg": "10",
+        "lines": [
+          {
+            "lotId": "0a7f1e5f-f6d9-47d7-bea6-6abf63aaadc7",
+            "locationId": "521c1394-8010-4179-8ca2-2b206732b679",
+            "locationName": "Synthetic STORE 521c1394801041798ca22b206732b679",
+            "reservedKg": "10",
+            "releasedKg": "0",
+            "consumedKg": "0",
+            "remainingKg": "10"
+          }
+        ]
+      }
+    }
+  }
+]

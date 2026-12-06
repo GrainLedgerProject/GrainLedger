@@ -1,0 +1,9 @@
+ST02 create locations 200 {'id': 'd691c759-873e-4691-b8b2-eb1ddd23a669', 'kind': 'STORE', 'name': 'Synthetic Field2 locations', 'canEdit': True, 'cleared': True, 'version': '43
+ST02 update locations 200 {'id': 'd691c759-873e-4691-b8b2-eb1ddd23a669', 'kind': 'STORE', 'name': 'Field2 changed locations', 'canEdit': True, 'cleared': True, 'version': '63d6
+ST02 stale locations 409 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Command retry conflicts with original actor or payload","status":409,"traceId":
+ST02 create equipment 200 {'id': 'befffe8a-e353-41fa-9fec-baa7047f1e2b', 'name': 'Synthetic Field2 equipment', 'canEdit': True, 'version': '17d92b66-9e5e-4e9a-b3fd-a2e8109d4446
+ST02 update equipment 200 {'id': 'befffe8a-e353-41fa-9fec-baa7047f1e2b', 'name': 'Field2 changed equipment', 'canEdit': True, 'version': '0ccb6bf2-ad4d-40c0-bc74-34e302f5e8c2',
+ST02 stale equipment 409 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Setup record version stale","status":409,"traceId":"00-fdc2dbff172487c354762863
+ST02 read setup 200 {'owners': [], 'policies': [{'id': '6c656467-6572-4000-8000-000000000008', 'kind': 'DRYING', 'evidenceId': '6c656467-6572-4000-8000-000000000007', 'fa
+ST04 invalid geometry 400 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"payload.geometr
+ST04 original valid plot 200 {'id': '4515b6ec-9cc0-45f1-bdd0-03c0c42f49ee', 'farmerId': '0a6793f9-75cd-4df2-8b8d-83a735fa1588', 'code': 'PLT-0002-01', 'geometry': {'type': 'Point'

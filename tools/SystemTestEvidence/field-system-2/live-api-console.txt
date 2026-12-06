@@ -1,0 +1,28 @@
+login admin@grainledger.local 200
+login purchasing@grainledger.local 200
+login export@grainledger.local 200
+ST01 purchaser session 200 {'id': 'd21e57ff-5faf-4d1c-bed5-08fa279b33d5', 'email': 'purchasing@grainledger.local', 'displayName': 'Demo PurchasingStaff', 'phoneNumber': None, 'role': 'Pur
+ST01 restricted setup 403 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.4","title":"Setup access denied","status":403,"traceId":"00-7ca380cb7f28e6529bfb4b6d86af474b-904d1f370
+ST01 anonymous 401 
+ST02 create facility 200 {'id': '668ecb0e-a422-4826-92c4-da0005365b84', 'name': 'Synthetic Field2 Facility', 'canEdit': True, 'version': '3772757a-3bb1-4d66-985f-c9112f7b4887', 'canDele
+ST02 update facility 200 {'id': '668ecb0e-a422-4826-92c4-da0005365b84', 'name': 'Synthetic Field2 Renamed', 'canEdit': True, 'version': '345fc596-3840-455b-8c03-b805f983e97e', 'canDelet
+ST02 stale facility 409 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"Setup record version stale","status":409,"traceId":"00-15ca2eb6094268611f45c3b8e1b28256-4
+ST02 persisted setup 200 {'owners': [], 'policies': [{'id': '6c656467-6572-4000-8000-000000000008', 'kind': 'DRYING', 'evidenceId': '6c656467-6572-4000-8000-000000000007', 'facilityId':
+ST03 market 201 {'id': '61919bf2-89a1-446e-b1f2-6acc0f6ff2a3', 'code': 'FIELD2-MKT', 'name': 'Synthetic Field2 Market'}
+ST03 substance 201 {'id': 'af55d5e0-717a-46ea-912e-a39471ee3e4a', 'code': 'FIELD2-SUB', 'name': 'Synthetic Field2 Substance'}
+ST03 unit 201 {'id': 'bfd4c7bd-c8af-43b2-b373-57b6cfad4b47', 'code': 'MG/KG', 'name': 'Milligram per kilogram', 'quantityKind': 'RESIDUE_CONCENTRATION', 'createdBy': '1901afe
+ST03 commodity 200 {'items': [{'id': 'd20490c0-1592-404d-b9f6-29cb3dbff0c7', 'code': 'PADDY', 'name': 'Paddy', 'createdBy': '1901afeb-95fc-4117-ad45-582d42ec3825', 'version': 793,
+commodity keys {'items': [{'id': 'd20490c0-1592-404d-b9f6-29cb3dbff0c7', 'code': 'PADDY', 'name': 'Paddy', 'createdBy': '1901afeb-95fc-4117-ad45-582d42ec3825', 'version': 793, 'canEdit': True, 'canDelete': True, 'isArchived': False}], 'page': 1, 'pageSize': 100, 'totalCount': 1, 'hasMore': False}
+ST03 draft 201 {'id': '32f27e80-61a2-4bb5-a55d-077e28abeb08', 'marketId': '61919bf2-89a1-446e-b1f2-6acc0f6ff2a3', 'commodityId': 'd20490c0-1592-404d-b9f6-29cb3dbff0c7', 'versi
+ST03 purchaser draft denied 403 
+ST03 add limit 201 {'id': 'd1bda102-efa9-4953-9f93-b1f4e4a30ec2', 'mrlVersionId': '32f27e80-61a2-4bb5-a55d-077e28abeb08', 'substanceId': 'af55d5e0-717a-46ea-912e-a39471ee3e4a', 'l
+ST03 stale limit 412 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.13","title":"The MRL version has changed. Read it again before editing.","status":412,"code":"MRL_VERS
+ST03 publish 200 {'id': '32f27e80-61a2-4bb5-a55d-077e28abeb08', 'marketId': '61919bf2-89a1-446e-b1f2-6acc0f6ff2a3', 'commodityId': 'd20490c0-1592-404d-b9f6-29cb3dbff0c7', 'versi
+ST03 exporter read 200 {'id': '32f27e80-61a2-4bb5-a55d-077e28abeb08', 'marketId': '61919bf2-89a1-446e-b1f2-6acc0f6ff2a3', 'commodityId': 'd20490c0-1592-404d-b9f6-29cb3dbff0c7', 'versi
+ST03 published edit denied 409 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.10","title":"A published MRL version cannot be edited.","status":409,"code":"MRL_VERSION_PUBLISHED","t
+ST05 create 201 {'id': '83278630-463a-42ac-a8d5-c3c93f4daed1', 'plotSeasonId': '5bdac063-912c-4884-bb13-71933b4639ae', 'appliedOn': '2026-12-04', 'informationSource': 'Syntheti
+ST05 replay 200 {'id': '83278630-463a-42ac-a8d5-c3c93f4daed1', 'plotSeasonId': '5bdac063-912c-4884-bb13-71933b4639ae', 'appliedOn': '2026-12-04', 'informationSource': 'Syntheti
+ST05 legacy 400 {'title': 'Invalid request body', 'status': 400, 'detail': 'Check request field types and formats, then try again.'}
+ST01 session before revoke 200 {'id': '5f8408ac-8912-4199-8830-4eda5cf34389', 'email': 'export@grainledger.local', 'displayName': 'Demo ExportStaff', 'phoneNumber': None, 'role': 'ExportStaff
+ST01 logout 204 
+ST01 revoked session 401 

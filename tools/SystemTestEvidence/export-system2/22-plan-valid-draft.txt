@@ -1,0 +1,75 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Về đơn hàng
+/
+Phương án phối trộn
+Tải lại nhu cầu và phiên bản
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000003
+Đã lên kế hoạch
+
+Khối lượng mục tiêu · 10 kg
+
+Sản phẩm đích
+— Chọn sản phẩm phối trộn đích —
+Lúa tươi
+Lúa khô
+Gạo nguyên
+Gạo tấm
+Cám gạo
+Trấu
+Gạo phối trộn
+Tạo bản nháp
+Phiên bản phương án
+
+Quản lý các bản nháp phương án và tiến hành mô phỏng theo nhà máy.
+
+Chọn phiên bản
+— Chọn phiên bản —
+v1 · Gạo phối trộn · Bản nháp
+Hủy bản nháp phối trộn
+Nhà máy
+— Chọn cơ sở chế biến —
+Synthetic test facility
+Synthetic test facility
+Synthetic test facility
+Synthetic test facility
+Synthetic test facility
+Synthetic test facility
+Unassigned test facility
+Unassigned test facility
+Unassigned test facility
+Unassigned test facility
+Unassigned test facility
+Unassigned test facility

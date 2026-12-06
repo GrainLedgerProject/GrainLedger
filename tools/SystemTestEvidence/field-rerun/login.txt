@@ -1,0 +1,25 @@
+Trang giới thiệu GrainLedger
+VI
+
+Nền tảng kiểm soát dòng khối lượng từ nông hộ đến container xuất khẩu theo chuẩn ISO 22095:2020
+
+Quy tắc bảo mật hệ thống
+
+Quản trị nhà máy cấp vai trò và phạm vi truy cập. Tài khoản mới xác minh email trước khi được cấp quyền.
+
+Bảo toàn chuỗi lưu giữ
+Hạch toán bảo toàn khối lượng chính xác đến từng kg, bất biến và có thể kiểm toán.
+Cô lập đa khách hàng (Multi-Tenant)
+Mỗi doanh nghiệp sở hữu và quản lý độc lập toàn bộ dữ liệu lô hàng và tồn kho.
+Phiên bản 2026 • ISO 22095:2020
+Đăng nhập vào hệ thống
+
+Truy cập hệ thống sổ cái lưu giữ và kiểm soát xuất khẩu
+
+Địa chỉ email
+Mật khẩu
+Quên mật khẩu?
+Ghi nhớ đăng nhập (30 ngày)
+Đăng nhập
+Tiếp tục với Google
+Đăng ký tài khoản

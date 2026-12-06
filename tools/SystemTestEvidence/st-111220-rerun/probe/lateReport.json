@@ -1,0 +1,67 @@
+{
+  "status": 200,
+  "data": {
+    "id": "5e0857d2-28ff-46c5-a4e7-aabf4996865d",
+    "companyId": "41fa433b-5ec9-40a0-a5d7-ec1583061807",
+    "laboratoryName": "External Test Laboratory",
+    "reportNumber": "LAB-9018f27220ec43c2a178923edd21c19c",
+    "issuedOn": "2026-10-19",
+    "receivedAt": "2026-10-20T03:00:00+00:00",
+    "reportKind": "FINAL",
+    "relatedReportId": null,
+    "relationshipReason": null,
+    "laboratoryConclusion": "Laboratory states pass",
+    "statedStandard": "Laboratory reference only; not verified legal policy",
+    "fileName": "original-report.pdf",
+    "contentType": "application/pdf",
+    "fileSize": 12,
+    "sha256": "54EB2761C1637D2ED8B176D5C9DE55FE72D41A3E9333FF5383B874AC3C2E284B",
+    "recordedBy": "bb291324-3492-4a1e-883b-b4e3fda1358a",
+    "capturedAt": "2026-10-20T03:00:00+00:00",
+    "recordedAt": "2026-12-06T02:52:41.504573+00:00",
+    "status": "PENDING_REVIEW",
+    "confirmedBy": null,
+    "confirmedAt": null,
+    "resultSets": [
+      {
+        "id": "c6a30bda-30c4-4f85-88de-cee8042b5958",
+        "sampleId": "e856231f-dc90-41e5-93bd-f32f34b13481",
+        "confirmedSampleId": null,
+        "sourceLotId": null,
+        "laboratorySampleReference": null,
+        "statedSampleCode": "SMP-20261020-0002",
+        "statedSealCode": "SEAL-e856231fdc9041e593bdf32f34b13481",
+        "sectionReference": "page 2",
+        "identityStatus": "MATCHED",
+        "results": [
+          {
+            "id": "1b49ed28-46dd-4a15-a6c2-066f0b3b178d",
+            "testLabel": "SYNTHETIC residue analyte",
+            "substanceId": "16741737-98de-41bb-a0fb-aef79c8d0c48",
+            "originalResultText": "0.55",
+            "resultKind": "NUMERIC",
+            "numericValue": "0.55",
+            "unit": "mg/kg",
+            "lod": "0.01",
+            "loq": "0.02",
+            "method": "SYNTHETIC_METHOD",
+            "uncertainty": "±0.25",
+            "reference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval."
+          }
+        ],
+        "sourceLotCode": null
+      }
+    ],
+    "relatedReports": [],
+    "assessmentStatus": "NOT_ASSESSED",
+    "suggestedMarketCode": "VN",
+    "assessmentReasons": [
+      "LEGAL_DATA_NOT_APPROVED",
+      "INTERPRETATION_POLICY_NOT_APPROVED",
+      "COVERAGE_POLICY_NOT_APPROVED"
+    ],
+    "residueBindings": null,
+    "replacementReportId": null,
+    "replacementReportNumber": null
+  }
+}

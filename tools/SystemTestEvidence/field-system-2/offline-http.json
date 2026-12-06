@@ -1,0 +1,100 @@
+[
+  {
+    "id": "request-412",
+    "seq": 412,
+    "ts": 1796487228822,
+    "method": "POST",
+    "url": "http://127.0.0.1:25441/api/procurements",
+    "resourceType": "fetch",
+    "status": 201,
+    "ok": true,
+    "durationMs": 112,
+    "requestHeaders": {
+      "sec-ch-ua-platform": "\"Windows\"",
+      "authorization": "[redacted]",
+      "referer": "http://127.0.0.1:25441/field/sync",
+      "accept-language": "en-US,en;q=0.9",
+      "sec-ch-ua": "\"Chromium\";v=\"158\", \" Not A;Brand\";v=\"99\", \"Google Chrome\";v=\"158\"",
+      "sec-ch-ua-mobile": "?0",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "content-type": "application/json"
+    },
+    "responseHeaders": {
+      "access-control-allow-origin": "http://127.0.0.1:25441",
+      "transfer-encoding": "chunked",
+      "vary": "Origin",
+      "cache-control": "no-store",
+      "connection": "close",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sat, 05 Dec 2026 16:13:48 GMT",
+      "location": "/api/procurements/ca79c0f4-b330-4958-80cb-20e28cc3b1e8",
+      "pragma": "no-cache",
+      "server": "Kestrel"
+    },
+    "sizes": {
+      "requestBody": 767
+    }
+  },
+  {
+    "id": "request-470",
+    "seq": 470,
+    "ts": 1796487414521,
+    "method": "POST",
+    "url": "http://127.0.0.1:25441/api/procurements",
+    "resourceType": "fetch",
+    "failureText": "net::ERR_FAILED",
+    "durationMs": 0,
+    "requestHeaders": {
+      "sec-ch-ua-platform": "\"Windows\"",
+      "authorization": "[redacted]",
+      "referer": "http://127.0.0.1:25441/field/sync",
+      "accept-language": "en-US,en;q=0.9",
+      "sec-ch-ua": "\"Chromium\";v=\"158\", \" Not A;Brand\";v=\"99\", \"Google Chrome\";v=\"158\"",
+      "sec-ch-ua-mobile": "?0",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "content-type": "application/json",
+      "accept": "*/*",
+      "cookie": "[redacted]",
+      "origin": "http://127.0.0.1:25441"
+    },
+    "sizes": {
+      "requestBody": 767
+    }
+  },
+  {
+    "id": "request-595",
+    "seq": 595,
+    "ts": 1796487430220,
+    "method": "POST",
+    "url": "http://127.0.0.1:25441/api/procurements",
+    "resourceType": "fetch",
+    "status": 201,
+    "ok": true,
+    "durationMs": 78,
+    "requestHeaders": {
+      "sec-ch-ua-platform": "\"Windows\"",
+      "authorization": "[redacted]",
+      "referer": "http://127.0.0.1:25441/field/sync",
+      "accept-language": "en-US,en;q=0.9",
+      "sec-ch-ua": "\"Chromium\";v=\"158\", \" Not A;Brand\";v=\"99\", \"Google Chrome\";v=\"158\"",
+      "sec-ch-ua-mobile": "?0",
+      "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+      "content-type": "application/json"
+    },
+    "responseHeaders": {
+      "access-control-allow-origin": "http://127.0.0.1:25441",
+      "transfer-encoding": "chunked",
+      "vary": "Origin",
+      "cache-control": "no-store",
+      "connection": "close",
+      "content-type": "application/json; charset=utf-8",
+      "date": "Sat, 05 Dec 2026 16:17:10 GMT",
+      "location": "/api/procurements/5d73ef1c-1e12-4bc3-8b6c-437b7ef7323b",
+      "pragma": "no-cache",
+      "server": "Kestrel"
+    },
+    "sizes": {
+      "requestBody": 767
+    }
+  }
+]

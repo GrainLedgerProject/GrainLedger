@@ -1,0 +1,29 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+Đang tải dữ liệu...

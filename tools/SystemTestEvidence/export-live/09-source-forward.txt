@@ -1,0 +1,233 @@
+GrainLedger
+Quality & Risk Coordination
+OPERATIONS
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Orders & Dispatch
+Pending Plan Approvals
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Safety Margin
+Lab Samples
+Lab Test Results
+Byproduct Variety Mixing
+Residue evidence
+Company residue policies
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Quarantine Orders
+Event Search
+Container source trace
+[CM]
+Customer Manager
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Lot traceability
+Trace container
+Lot list
+All lots
+Current pools
+Procurement sources
+All facilities
+Synthetic test facility
+Synthetic test facility
+Unassigned test facility
+Unassigned test facility
+All silos / locations
+SYNTHETIC residue pool
+Synthetic ISOLATION 219d59888ade4baa892371a9c7b21249
+Synthetic ISOLATION cb94a5877c144027b23a2567878b3b0e
+Synthetic STORE 0176f1c20bda4d89a9ec3bb58c720610
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6
+Synthetic STORE 1073d7afeaed494fb0b8be36b7558e98
+Synthetic STORE 1ad209452ac143a8a8023ea80575e09a
+Synthetic STORE 7bd408d0f7be4fe1ad60f04fc97664f6
+Synthetic STORE ab0ab8a69d2047ee81d420b883e81d84
+Trace mixed store
+Trace UUID
+
+This page: 9 lots · 9 total
+
+Lots available for tracing
+LOT CODE	STAGE	ACTION
+BLD-20261205-000030	Blended rice	
+Trace
+BRK-20261205-000025	Broken rice	
+Trace
+BRK-20261205-000029	Broken rice	
+Trace
+DRY-20261205-000023	Dried paddy	
+Trace
+DRY-20261205-000027	Dried paddy	
+Trace
+HDR-20261205-000024	Head rice	
+Trace
+HDR-20261205-000028	Head rice	
+Trace
+RAW-20261205-000022	Raw paddy	
+Trace
+RAW-20261205-000026	Raw paddy	
+Trace
+Showing 1–9 of 9
+Previous
+1 / 1
+Next
+Trace result
+Choose lab result
+Forward
+Backward
+Current
+History
+Complete
+Trace ID: ef75713e-ef97-4687-9500-0bf9ac162f6f
+12/5/2026, 11:15:57 PM
+Table
+Flowchart
+Place HOLD with evidence
+Tabular trace breakdown
+5 lots
+4 edges
+1 container
+Lots in trace chain
+Lots in the trace result
+LOT CODE	STAGE	PRODUCED / PHYSICAL / AVAILABLE (KG)	RESTRICTIONS & POSITIONS
+
+RAW-20261205-000022
+Focus
+	Raw paddy	
+20.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6: 0.000000 kg (avail: 0.000000 kg)
+
+
+DRY-20261205-000023
+	Dried paddy	
+20.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6: 0.000000 kg (avail: 0.000000 kg)
+
+
+BRK-20261205-000025
+	Broken rice	
+10.000000 kg
+10 / 10 kg
+	
+—
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6: 10.000000 kg (avail: 10.000000 kg)
+
+
+HDR-20261205-000024
+	Head rice	
+10.000000 kg
+0 / 0 kg
+	
+—
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6: 0.000000 kg (avail: 0.000000 kg)
+
+
+BLD-20261205-000030
+	Blended rice	
+20.000000 kg
+10 / 10 kg
+	
+—
+Synthetic STORE 0dfea819e0124eed9971541a04c35ec6: 10.000000 kg (avail: 10.000000 kg)
+Lot relationships & operations
+Lot relationships
+INPUT LOT	OPERATION	OUTPUT LOT	INPUT / OUTPUT (KG)
+RAW-20261205-000022	
+Drying
+12/5/2026, 11:08:53 PM
+	DRY-20261205-000023	20 / 20 kg
+HDR-20261205-000024	
+Blending
+12/5/2026, 11:08:54 PM
+	BLD-20261205-000030	10 / 20 kg
+DRY-20261205-000023	
+Milling
+12/5/2026, 11:08:53 PM
+	BRK-20261205-000025	20 / 10 kg
+DRY-20261205-000023	
+Milling
+12/5/2026, 11:08:53 PM
+	HDR-20261205-000024	20 / 10 kg
+Select lot in trace to view/save residue bounds
+RAW-20261205-000022 (Raw paddy)
+DRY-20261205-000023 (Dried paddy)
+BRK-20261205-000025 (Broken rice)
+HDR-20261205-000024 (Head rice)
+BLD-20261205-000030 (Blended rice)
+Residue bounds and evaluation history
+RAW-20261205-000022 (Raw paddy)
+Preview or save MRL residue bound evaluations and inspect lab provenance.
+Affected blend plans (pre-loading)
+1
+CTN-20261205-000001
+v1
+APPROVED · Reserved
+Open plan →
+Affected actual containers
+CTN-20261205-000001
+CLOSED
+Linked loaded: 10.000000 kg
+Attributed from traced source: 5.000000 kg
+Target containers, proposals & actual loading lines
+1 loading edges
+BLD-20261205-000030
+→
+CTN-20261205-000001
+CLOSED
+Edge loaded: 10.000000 kg
+Linked from traced lot: 10.000000 kg
+Source attributed (container): 5.000000 kg
+
+Affected proposal(s): a73b8d68-5f33-4582-b4cf-49183337cb7d · Line sum: 10 kg
+
+12/5/2026, 11:13:58 PM · 6.000000 kg (line loaded mass)
+
+Location: Synthetic STORE 0dfea819e0124eed9971541a04c35ec6
+
+12/5/2026, 11:13:58 PM · 4.000000 kg (line loaded mass)
+
+Location: Synthetic STORE 0dfea819e0124eed9971541a04c35ec6
+
+Source contributions per lot
+RAW-20261205-000022
+DRY-20261205-000023
+BRK-20261205-000025
+HDR-20261205-000024
+BLD-20261205-000030
+Source lot details
+
+RAW-20261205-000022
+
+View source evidence
+Provenance details
+
+PRC-20261205-0001 · ST25 · Test source farmer · PLT-0001-01 · Test season
+
+RAW-20261205-000026
+
+View source evidence
+Provenance details
+
+PRC-20261205-0002 · ST25 · Test source farmer · PLT-0001-01 · Test season

@@ -1,0 +1,26 @@
+{
+  "case": "ST-15",
+  "status": "PASS",
+  "unauthorizedStatus": 403,
+  "staleStatus": 409,
+  "approved": {
+    "planId": "0d244e3a-e5c2-4e86-b93a-669f544d39c0",
+    "proposalId": "627abd43-192f-42b7-a384-8fd1d56c33b8"
+  },
+  "rejected": {
+    "planId": "726258fb-c4fb-4fb6-b538-9f76323fd266",
+    "proposalId": "632a8cef-f808-4f5e-b870-d32c3d930647"
+  },
+  "loadProposal": {
+    "planId": "89ea14fa-2271-4582-a9a8-12495e7a792f",
+    "proposalId": "e1d050ec-f3a6-4469-9cab-870bac6aabeb"
+  },
+  "approvalVersion": 1,
+  "revocationVersion": 2,
+  "reservedKg": 10,
+  "releasedKg": 10,
+  "priorRowsUnchanged": true,
+  "decisionRowsBefore": 2,
+  "decisionRowsAfter": 6,
+  "scope": "Live manager UI decisions with API draft/proposal preparation and independent isolated-DB history readback"
+}

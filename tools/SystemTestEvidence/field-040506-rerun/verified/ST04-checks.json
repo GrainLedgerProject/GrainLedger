@@ -1,0 +1,36 @@
+[
+  {
+    "check": "UI missing farmer name",
+    "mutationCount": 0
+  },
+  {
+    "check": "API blank farmer name",
+    "status": 400
+  },
+  {
+    "check": "UI zero plot area",
+    "mutationCount": 0
+  },
+  {
+    "check": "negative area",
+    "status": 400
+  },
+  {
+    "check": "missing owner",
+    "status": 400
+  },
+  {
+    "check": "invalid latitude",
+    "status": 400
+  },
+  {
+    "check": "missing geometry",
+    "status": 400
+  },
+  {
+    "check": "foreign tenant denied",
+    "farmer": 404,
+    "plot": 404,
+    "createWithForeignOwner": 409
+  }
+]

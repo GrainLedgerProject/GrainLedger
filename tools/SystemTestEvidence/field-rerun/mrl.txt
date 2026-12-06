@@ -1,0 +1,63 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+Danh Sách Phiên Bản Ngưỡng MRL
+Tra cứu MRL
+Nhập JSON
+Tạo phiên bản
+
+Tổng phiên bản
+
+0
+
+Phiên bản đã công bố
+
+0
+
+Phiên bản nháp
+
+0
+
+Tìm phiên bản MRL
+Trạng thái
+Tất cả trạng thái
+Bản nháp
+Đã công bố
+Thị trường
+Tất cả thị trường
+Hàng hóa
+Tất cả hàng hóa
+Paddy
+
+Hiển thị 0 / 0 phiên bản
+
+Danh sách
+Lưới
+Chưa có phiên bản phù hợp.
+
+Nhấn "Tạo Phiên bản MRL mới" để thiết lập bảng ngưỡng kiểm định dư lượng cho thị trường xuất khẩu.

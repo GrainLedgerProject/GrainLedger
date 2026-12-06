@@ -1,0 +1,382 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "trace-order-picker",
+    "text": "-- Chọn đơn xuất khẩu --\nEXP-20261206-000003 · 4 kg (2026-12-07 → 2026-12-14)\nEXP-20261206-000002 · 6 kg (2026-12-07 → 2026-12-14)\nEXP-20261206-000001 · 10 kg (2026-11-10 → 2026-11-20)",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn đơn xuất khẩu --"
+      },
+      {
+        "value": "0df55de9-c69b-405d-a0e6-824e0320329b",
+        "text": "EXP-20261206-000003 · 4 kg (2026-12-07 → 2026-12-14)"
+      },
+      {
+        "value": "6e8e2902-8988-47a1-a81b-efcac3ff28a3",
+        "text": "EXP-20261206-000002 · 6 kg (2026-12-07 → 2026-12-14)"
+      },
+      {
+        "value": "d50783e9-a9cf-412c-90db-9808350df3f8",
+        "text": "EXP-20261206-000001 · 10 kg (2026-11-10 → 2026-11-20)"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "trace-container-picker",
+    "text": "-- Chọn đơn trước --",
+    "value": "",
+    "type": "select-one",
+    "disabled": true,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chọn đơn trước --"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "48d07a98-4103-48b6-8076-d47295335f3c",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Truy xuất",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Dạng bảng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sơ đồ dòng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Đặt HOLD kèm chứng cứ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Mẫu & kết quả lab",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Mẫu & kết quả lab",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "HDR-20261206-000024\nDRY-20261206-000027\nHDR-20261206-000028\nRAW-20261206-000022\nDRY-20261206-000023\nRAW-20261206-000026\nBLD-20261206-000030",
+    "value": "eecc11f0-48a6-433b-86a7-1ac49085c3e5",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "7d443bfe-4abc-4a77-b9a0-6a05c71e10c2",
+        "text": "HDR-20261206-000024"
+      },
+      {
+        "value": "86ae70c4-275e-44a0-998d-ecc9ffd15bab",
+        "text": "DRY-20261206-000027"
+      },
+      {
+        "value": "8d031cb8-d80e-4f53-a596-02f3af3c89d7",
+        "text": "HDR-20261206-000028"
+      },
+      {
+        "value": "9c55d41e-d36a-4aff-83f7-ddf6d924c148",
+        "text": "RAW-20261206-000022"
+      },
+      {
+        "value": "a074ef8e-675b-409d-91e4-492861530bb8",
+        "text": "DRY-20261206-000023"
+      },
+      {
+        "value": "de9c8dfe-2d85-4fc9-bd36-5bb736617190",
+        "text": "RAW-20261206-000026"
+      },
+      {
+        "value": "eecc11f0-48a6-433b-86a7-1ac49085c3e5",
+        "text": "BLD-20261206-000030"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000024 → 10 kg",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000028 → 10 kg",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "BLD-20261206-000030\nRAW-20261206-000022\nRAW-20261206-000026\nDRY-20261206-000023\nDRY-20261206-000027\nHDR-20261206-000024\nHDR-20261206-000028",
+    "value": "eecc11f0-48a6-433b-86a7-1ac49085c3e5",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "eecc11f0-48a6-433b-86a7-1ac49085c3e5",
+        "text": "BLD-20261206-000030"
+      },
+      {
+        "value": "9c55d41e-d36a-4aff-83f7-ddf6d924c148",
+        "text": "RAW-20261206-000022"
+      },
+      {
+        "value": "de9c8dfe-2d85-4fc9-bd36-5bb736617190",
+        "text": "RAW-20261206-000026"
+      },
+      {
+        "value": "a074ef8e-675b-409d-91e4-492861530bb8",
+        "text": "DRY-20261206-000023"
+      },
+      {
+        "value": "86ae70c4-275e-44a0-998d-ecc9ffd15bab",
+        "text": "DRY-20261206-000027"
+      },
+      {
+        "value": "7d443bfe-4abc-4a77-b9a0-6a05c71e10c2",
+        "text": "HDR-20261206-000024"
+      },
+      {
+        "value": "8d031cb8-d80e-4f53-a596-02f3af3c89d7",
+        "text": "HDR-20261206-000028"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000022",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "RAW-20261206-000026",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000023",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "DRY-20261206-000027",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000024",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "HDR-20261206-000028",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "BLD-20261206-000030",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  }
+]

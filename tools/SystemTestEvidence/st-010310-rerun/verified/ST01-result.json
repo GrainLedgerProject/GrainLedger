@@ -1,0 +1,13 @@
+{
+  "case": "ST-01",
+  "status": "PASS",
+  "uiGrants": [
+    "PurchasingStaff/company A",
+    "CustomerManager/company B"
+  ],
+  "oldSessionAfterRoleChange": 401,
+  "foreignFarmer": 404,
+  "foreignPlotSeason": 404,
+  "unauthorizedAdministration": 403,
+  "scope": "Real admin access UI, separate browser sessions, persisted role/company readback, revoked session redirected to sign-in, fresh company B session and tenant denial. Cookie creation uses existing test host; password/OAuth sign-in not covered."
+}

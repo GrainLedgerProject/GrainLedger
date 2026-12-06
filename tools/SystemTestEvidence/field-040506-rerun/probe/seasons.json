@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "data": {
+    "items": [
+      {
+        "id": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+        "companyId": "c0c26ad7-970c-4bfd-9804-e833fa171ec4",
+        "name": "Test season",
+        "startsOn": "2026-01-01",
+        "endsOn": "2026-12-31",
+        "createdBy": "9950b2b6-595b-49f5-8eb0-b7e66afea5d0",
+        "version": 1,
+        "canEdit": false,
+        "canDelete": false
+      }
+    ],
+    "page": 1,
+    "pageSize": 25,
+    "totalCount": 1,
+    "hasMore": false
+  }
+}

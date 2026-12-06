@@ -1,0 +1,91 @@
+{
+  "firstGrant": {
+    "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+    "role": "PurchasingStaff",
+    "organizationId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+    "isActive": true,
+    "etag": "eb45ea7b69d0477a9d4fb07b16b080f5"
+  },
+  "firstSession": {
+    "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+    "email": "ce47aa6bdf7f46be8939d1b2c4ed993b@example.com",
+    "displayName": "Test User",
+    "phoneNumber": null,
+    "role": "PurchasingStaff",
+    "organizationId": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+    "organizationName": "Customer-57a38c7a1c8840c58a0b8720a42c41bc",
+    "isActive": true,
+    "permissions": [
+      "farms.write",
+      "purchases.write",
+      "history.read"
+    ]
+  },
+  "secondGrant": {
+    "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+    "role": "CustomerManager",
+    "organizationId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "isActive": true,
+    "etag": "3fc1427da4e54260a39c8e0e78ff8014"
+  },
+  "revokedOldSession": {
+    "status": 401,
+    "data": ""
+  },
+  "secondSession": {
+    "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+    "email": "ce47aa6bdf7f46be8939d1b2c4ed993b@example.com",
+    "displayName": "Test User",
+    "phoneNumber": null,
+    "role": "CustomerManager",
+    "organizationId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "organizationName": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a",
+    "isActive": true,
+    "permissions": [
+      "farms.read",
+      "lots.read.tenant",
+      "lab.write",
+      "blend.approve",
+      "holds.manage",
+      "trace.read.tenant",
+      "history.read",
+      "export-orders.read",
+      "residue.company-policy.manage",
+      "residue.evidence.manage",
+      "residue.evaluate",
+      "blend.assessment-policy.manage",
+      "byproduct.variety-policy.manage"
+    ]
+  },
+  "foreignFarmer": {
+    "status": 404,
+    "data": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Farmer not found.",
+      "status": 404,
+      "code": "FARMER_NOT_FOUND",
+      "traceId": "00-8e13cc5c1dd6331b54e06efac28a07bc-11c8671be157213a-00"
+    }
+  },
+  "foreignPlotSeason": {
+    "status": 404,
+    "data": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+      "title": "Plot-season not found.",
+      "status": 404,
+      "code": "PLOT_SEASON_NOT_FOUND",
+      "traceId": "00-e8bf38f07fda05e2e9c25f8894e7fdff-9ab2dd1c84acda82-00"
+    }
+  },
+  "finalAccess": {
+    "id": "82ebd0f3-7d6a-411a-9261-a83eefdc0b10",
+    "email": "ce47aa6bdf7f46be8939d1b2c4ed993b@example.com",
+    "displayName": "Test User",
+    "phoneNumber": null,
+    "role": "CustomerManager",
+    "organizationId": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+    "organizationName": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a",
+    "isActive": true,
+    "etag": "3fc1427da4e54260a39c8e0e78ff8014"
+  }
+}

@@ -1,0 +1,306 @@
+[
+  {
+    "tag": "A",
+    "text": "GrainLedger",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Điều phối Chất lượng & Rủi ro",
+    "type": "",
+    "href": "/home"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Nông hộ",
+    "type": "",
+    "href": "/field/farmers/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thửa ruộng",
+    "type": "",
+    "href": "/field/plots/new"
+  },
+  {
+    "tag": "A",
+    "text": "Vụ mùa",
+    "type": "",
+    "href": "/field/crop-seasons"
+  },
+  {
+    "tag": "A",
+    "text": "Khai báo thuốc BVTV",
+    "type": "",
+    "href": "/field/declarations/new"
+  },
+  {
+    "tag": "A",
+    "text": "Thu mua lúa",
+    "type": "",
+    "href": "/field/receipts/new"
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng & Điều phối",
+    "type": "",
+    "href": "/export/orders"
+  },
+  {
+    "tag": "A",
+    "text": "Duyệt phương án",
+    "type": "",
+    "href": "/export/plans/pending"
+  },
+  {
+    "tag": "A",
+    "text": "Kho hồ sơ xuất khẩu",
+    "type": "",
+    "href": "/export/dossiers"
+  },
+  {
+    "tag": "A",
+    "text": "Ngưỡng tiếp nhận của doanh nghiệp",
+    "type": "",
+    "href": "/receiving-thresholds/company"
+  },
+  {
+    "tag": "A",
+    "text": "Chuẩn bị container",
+    "type": "",
+    "href": "/ledger/container-preparation"
+  },
+  {
+    "tag": "A",
+    "text": "Tồn kho sổ cái",
+    "type": "",
+    "href": "/stock"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TUÂN THỦ & KIỂM NGHIỆM",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Biên an toàn",
+    "type": "",
+    "href": "/compliance/safety-margin"
+  },
+  {
+    "tag": "A",
+    "text": "Mẫu xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-samples"
+  },
+  {
+    "tag": "A",
+    "text": "Kết quả xét nghiệm",
+    "type": "",
+    "href": "/compliance/lab-results"
+  },
+  {
+    "tag": "A",
+    "text": "Trộn phụ phẩm theo giống",
+    "type": "",
+    "href": "/compliance/byproduct-mixing"
+  },
+  {
+    "tag": "A",
+    "text": "Chứng cứ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-evidence"
+  },
+  {
+    "tag": "A",
+    "text": "Chính sách dư lượng doanh nghiệp",
+    "type": "",
+    "href": "/compliance/company-policies"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ dư lượng",
+    "type": "",
+    "href": "/compliance/residue-profiles"
+  },
+  {
+    "tag": "A",
+    "text": "Sự kiện đánh giá lại & Rủi ro dư lượng",
+    "type": "",
+    "href": "/compliance/residue-risk"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TRUY XUẤT & RỦI RO",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Truy vết hai chiều",
+    "type": "",
+    "href": "/risk/traceback"
+  },
+  {
+    "tag": "A",
+    "text": "Lệnh giữ HOLD",
+    "type": "",
+    "href": "/risk/holds"
+  },
+  {
+    "tag": "A",
+    "text": "Tìm sự kiện",
+    "type": "",
+    "href": "/events"
+  },
+  {
+    "tag": "A",
+    "text": "Truy xuất nguồn container",
+    "type": "",
+    "href": "/risk/container-trace"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Thu gọn",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "VI",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "",
+    "type": "",
+    "href": "/"
+  },
+  {
+    "tag": "BUTTON",
+    "text": "TU\nTest User",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "BUTTON",
+    "text": "Kiểm tra lại đề xuất",
+    "type": "button",
+    "value": "",
+    "disabled": false,
+    "href": null
+  },
+  {
+    "tag": "A",
+    "text": "Đơn hàng xuất khẩu",
+    "type": "",
+    "href": "/export/orders?order=b005de6f-fc13-4294-88be-943026863033&container=5cbb90b1-8f64-421f-89fa-8110bf85bb0e"
+  },
+  {
+    "tag": "A",
+    "text": "Phương án phối trộn",
+    "type": "",
+    "href": "/export/plans?order=b005de6f-fc13-4294-88be-943026863033&container=5cbb90b1-8f64-421f-89fa-8110bf85bb0e"
+  },
+  {
+    "tag": "A",
+    "text": "Container xuất khẩu",
+    "type": "",
+    "href": "/export/containers?order=b005de6f-fc13-4294-88be-943026863033&container=5cbb90b1-8f64-421f-89fa-8110bf85bb0e"
+  },
+  {
+    "tag": "A",
+    "text": "Hồ sơ theo container",
+    "type": "",
+    "href": "/export/dossiers?order=b005de6f-fc13-4294-88be-943026863033&container=5cbb90b1-8f64-421f-89fa-8110bf85bb0e"
+  },
+  {
+    "tag": "A",
+    "text": "Về danh sách phương án",
+    "type": "",
+    "href": "/export/plans?order=b005de6f-fc13-4294-88be-943026863033&container=5cbb90b1-8f64-421f-89fa-8110bf85bb0e"
+  },
+  {
+    "tag": "A",
+    "text": "Mở phiên bản phương án",
+    "type": "",
+    "href": "/export/orders/b005de6f-fc13-4294-88be-943026863033/containers/5cbb90b1-8f64-421f-89fa-8110bf85bb0e/plan?plan=bf37893f-fc09-4cdd-9e02-77e96ead44b4"
+  }
+]

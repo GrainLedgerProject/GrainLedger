@@ -1,0 +1,99 @@
+GrainLedger
+ISO 22095 CUSTODY
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-4743ef4e1d8d4e5fa1aa6fc8dac28881
+Tenant Isolated
+Danh sách container
+/
+QUY TRÌNH CONTAINER
+Xếp hàng lên container
+
+Ghi nhận khối lượng thực xếp theo từng mẻ bảo lưu đã được phê duyệt.
+
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+CTN-20261206-000003
+Đã lên kế hoạch
+
+Mã đơn hàng: 0df55de9-c69b-405d-a0e6-824e0320329b
+
+Tiến độ nạp hàng
+0%
+Mục tiêu
+4.000000 kg
+Đã thực xếp
+0.000000 kg
+Còn lại
+4.000000 kg
+Trạng thái
+PLANNED
+CONTAINER ĐANG CÓ LỆNH PHONG TỎA (HOLD)
+ST19 SYNTHETIC adverse lab 8 mg/kg: quarantine shared-source container
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Kiểm tra điều kiện hiện tại
+Cần xử lý trước khi tiếp tục · 12/6/2026, 10:50:45 AM
+Container đang có lệnh HOLD.
+Cần phương án được duyệt còn hiệu lực.
+Ghi nhận thực xếp
+
+Xử lý các điều kiện kiểm tra bên trên rồi tải lại trước khi ghi nhận.
+
+Số liệu thực tế
+Thời điểm xếp hàng
+CHI TIẾT CÁC MẺ NẠP VÀO CONTAINER:
+Tổng thực xếp lần này:
+0 kg
+Còn lại sau lần xếp này:
+4 kg
+Tôi xác nhận đây là khối lượng đã thực sự xếp lên container.
+Ghi nhận thực xếp
+Phương án phối trộn
+Chuyển sang bước Niêm phong
+Phương án liên quan
+v1
+Đã gửi đề xuất
+·
+4 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+Đặt lệnh tạm giữ (HOLD) container
+12/6/2026, 10:49:50 AM
+Trước
+1
+Sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

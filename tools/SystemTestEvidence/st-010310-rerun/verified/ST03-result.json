@@ -1,0 +1,15 @@
+{
+  "case": "ST-03",
+  "status": "PASS",
+  "oldVersionId": "16d6abf3-5859-4e6b-a6e6-d3f37b43d610",
+  "newVersionId": "f89ab62f-4238-490f-887f-79af99336ed9",
+  "oldLimitMgKg": 1,
+  "newLimitMgKg": 0.5,
+  "closedAt": "2026-12-06T02:04:35.188422+00:00",
+  "newEffectiveFrom": "2026-12-06T02:04:52.055Z",
+  "historicalResolution": "16d6abf3-5859-4e6b-a6e6-d3f37b43d610",
+  "successorResolution": "f89ab62f-4238-490f-887f-79af99336ed9",
+  "closedDossierUnchanged": true,
+  "scope": "Actual loading/closure UI; normal administrator version/limit/publish API with ETags; temporal resolution before/after successor and exact closed dossier comparison. Synthetic limits only. Administrator UI shows v1/v2, effective dates and both source references.",
+  "versionUiVerified": true
+}

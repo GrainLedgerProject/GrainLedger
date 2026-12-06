@@ -1,0 +1,93 @@
+GrainLedger
+ISO 22095 CUSTODY
+Hôm nay tại dây chuyền
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Cân đến
+Ghi bước chế biến
+Công việc container
+Yêu cầu sửa
+Đối soát và xác nhận
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Cơ sở & Thiết bị
+[MO]
+Nhân viên vận hành
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+ĐỐI SOÁT & XÁC MINH BẰNG CHỨNG (RECONCILIATION WORKFLOW)
+Đối Soát & Xác Nhận Bằng Chứng Điều Chỉnh
+
+Kiểm tra biên bản hiện trường, đối soát chênh lệch khối lượng và xác nhận căn cứ kỹ thuật (Reconcile) trước khi phát hành bút toán đảo ngược vào sổ cái.
+
+CHỜ DUYỆT ĐỐI SOÁT
+1
+
+Cần Quản lý xác minh
+
+ĐÃ ĐỐI SOÁT XONG
+0
+
+Sẵn sàng chốt bút toán bù
+
+ĐÃ CHỐT SỔ CÁI
+0
+
+Bút toán bù đã phát hành
+
+TỔNG YÊU CẦU TRONG KỲ
+1
+
+Hồ sơ kiểm toán ISO 22095
+
+Tất cả (1)
+Chờ duyệt (1)
+Đã đối soát (0)
+Đã chốt bù (0)
+MÃ YÊU CẦU	MÃ CÔNG ĐOẠN	PHÂN LOẠI & LÝ DO SAI SÓT	ĐỀ XUẤT BÙ KHỐI LƯỢNG	NGƯỜI LẬP	TRẠNG THÁI	HÀNH ĐỘNG
+Không tìm thấy yêu cầu sửa đổi nào phù hợp.
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev
+Hồ sơ bút toán bù
+Chờ Quản lý đối soát
+
+230ebc40-5626-4fce-a133-780549940790
+
+Lý do yêu cầu điều chỉnh
+
+ST20 SYNTHETIC correction: actual drying output 9 kg and loss 1 kg
+
+Công đoạn gốc
+
+df3800d6-cd0a-4d34-b1c0-10cae2e68f88
+
+Đã lưu bản nháp. Bàn giao cho quản lý đối soát trước khi chốt.
+CÔNG ĐOẠN GỐC BẤT BIẾN
+DRYING
+COMMITTED
+Hao hụt: 2 kg
+ĐẦU VÀO
+9bb2124a-1c0b-4bbb-a37b-c0989da13075 · Synthetic STORE c01fad4dd7944b7599f8275065e7ea61 · 10 kg
+ĐẦU RA
+DRY-20261206-000002 · DRIED_PADDY · Synthetic STORE c01fad4dd7944b7599f8275065e7ea61 · 8 kg
+Chuẩn bị công đoạn thay thế từ bản gốc
+
+Đã lưu bản nháp thay thế: 60061e98-3f49-4159-8e2e-e335377eebc9
+
+Tải lại hồ sơ và phiên bản
+Đóng

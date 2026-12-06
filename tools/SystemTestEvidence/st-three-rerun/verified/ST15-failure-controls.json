@@ -1,0 +1,214 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thêm đơn hàng",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "_r_1_",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "_r_0_-market",
+    "text": "Tất cả thị trường\nBrowser test market\nSynthetic container market",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả thị trường"
+      },
+      {
+        "value": "d576f783-68ba-4f3b-8750-910a01a5ec91",
+        "text": "Browser test market"
+      },
+      {
+        "value": "1db7efda-f14e-4c39-92a8-deb3ee30202e",
+        "text": "Synthetic container market"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "_r_0_-commodity",
+    "text": "Tất cả hàng hóa\nPaddy\nRice",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả hàng hóa"
+      },
+      {
+        "value": "85b1f25a-fdb8-44e7-819f-5bcd1ca62dfa",
+        "text": "Paddy"
+      },
+      {
+        "value": "44271102-38f2-4e56-a5dc-78b6689aa136",
+        "text": "Rice"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "date",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "_r_0_",
+    "text": "Ngày bắt đầu giao hàng\nMã đơn hàng\nNgày tạo đơn",
+    "value": "shippingFrom",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "shippingFrom",
+        "text": "Ngày bắt đầu giao hàng"
+      },
+      {
+        "value": "code",
+        "text": "Mã đơn hàng"
+      },
+      {
+        "value": "createdAt",
+        "text": "Ngày tạo đơn"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tăng dần\nGiảm dần",
+    "value": "asc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "asc",
+        "text": "Tăng dần"
+      },
+      {
+        "value": "desc",
+        "text": "Giảm dần"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Xem đơn\n· EXP-20261206-000001",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  }
+]

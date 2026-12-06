@@ -1,0 +1,115 @@
+GrainLedger
+Điều phối Chất lượng & Rủi ro
+NGHIỆP VỤ & VẬN HÀNH
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Đơn hàng & Điều phối
+Duyệt phương án
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Trộn phụ phẩm theo giống
+Chứng cứ dư lượng
+Chính sách dư lượng doanh nghiệp
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Lệnh giữ HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[CM]
+Quản lý khách hàng
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Danh sách container
+/
+Hồ sơ tuân thủ container
+Tải lại dữ liệu và điều kiện
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+Truy xuất nguồn của thực xếp
+CTN-20261206-000001
+Đã niêm phong
+
+Mã đơn hàng: 6326dccb-9f7c-456a-90ff-d90d94abff8d
+
+Tiến độ nạp hàng
+100%
+Mục tiêu
+10.000000 kg
+Đã thực xếp
+10.000000 kg
+Còn lại
+0.000000 kg
+Trạng thái
+CLOSED
+Phối trộn
+Xếp hàng
+Niêm phong
+Hồ sơ
+Ban hành HOLD cho container
+Lý do HOLD *
+
+Đính kèm tệp chứng cứ (tùy chọn)
+
+Hoặc nhập mã chứng cứ đã lưu (UUID)
+
+Container đã niêm phong (CLOSED): vẫn có thể ghi nhận lệnh HOLD kèm chứng cứ.
+
+Ban hành HOLD
+Hồ sơ đã phát hành
+
+Đóng niêm lúc: 12/6/2026, 12:06:53 AM
+
+Số container: SYNTH-32271 · Số seal: SEAL-32271 · 10.000000 kg
+
+Kết quả tại thời điểm phát hành: Đạt
+
+Tải snapshot JSON
+Chứng từ theo phiên bản
+Tải bản in Packing List
+
+Chưa có chứng từ đính kèm.
+
+Bổ sung chứng cứ
+
+Chưa có bổ sung sau phát hành.
+
+Xem bước Niêm phong
+Phương án liên quan
+v1
+Đã gửi đề xuất
+Đã phê duyệt · Bảo lưu tồn
+·
+10 kg
+Xem quyết định và bảo lưu
+Lịch sử container
+Đóng niêm phong container và phát hành hồ sơ
+12/6/2026, 12:06:53 AM
+Cập nhật số container và số niêm phong (seal)
+12/6/2026, 12:06:52 AM
+Ghi nhận xếp hàng lên container
+12/6/2026, 12:05:49 AM
+Ghi nhận xếp hàng lên container
+12/6/2026, 12:04:42 AM
+Trước
+1
+Sau

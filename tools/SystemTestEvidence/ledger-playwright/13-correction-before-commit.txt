@@ -1,0 +1,56 @@
+GrainLedger
+Bàn điều hành Quản lý
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Đối soát cân
+Tồn kho theo vị trí
+Đối soát và xác nhận
+Công việc container
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+TUÂN THỦ & KIỂM NGHIỆM
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Cảnh báo HOLD
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Chính sách cân bằng
+Cơ sở & Thiết bị
+[MM]
+Quản lý nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Đối Soát & Xác Nhận Bằng Chứng Điều Chỉnh
+CHỜ DUYỆT ĐỐI SOÁT
+0
+
+Cần Quản lý xác minh
+
+ĐÃ ĐỐI SOÁT XONG
+1
+
+Sẵn sàng chốt bút toán bù
+
+ĐÃ CHỐT SỔ CÁI
+0
+
+Bút toán bù đã phát hành
+
+TỔNG YÊU CẦU TRONG KỲ
+1
+
+Hồ sơ kiểm toán ISO 22095
+
+Tất cả (1)
+Chờ duyệt (0)
+Đã đối soát (1)
+Đã chốt bù (0)
+MÃ YÊU CẦU	MÃ CÔNG ĐOẠN	PHÂN LOẠI & LÝ DO SAI SÓT	ĐỀ XUẤT BÙ KHỐI LƯỢNG	NGƯỜI LẬP	TRẠNG THÁI	HÀNH ĐỘNG
+Không tìm thấy yêu cầu sửa đổi nào phù hợp.

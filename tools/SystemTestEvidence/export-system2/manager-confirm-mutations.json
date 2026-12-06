@@ -1,0 +1,8 @@
+[
+  {
+    "url": "http://127.0.0.1:32272/api/blend-plans/7444f5e1-9324-4c70-8d52-31dcbbd4a4e4/approve",
+    "status": 200,
+    "request": "{\"operationId\":\"7b4ea0c0-b40c-4222-9030-6aa7f6f9367c\",\"proposalId\":\"f996f4a4-c191-4761-b2f0-ca0984d3220e\",\"expectedDecisionVersion\":0}",
+    "body": "{\"planId\":\"7444f5e1-9324-4c70-8d52-31dcbbd4a4e4\",\"proposalId\":\"f996f4a4-c191-4761-b2f0-ca0984d3220e\",\"status\":\"APPROVED\",\"decisionVersion\":1,\"actorId\":\"3af09ddb-4e45-45c0-bde4-1b831f079901\",\"recordedAt\":\"2026-12-05T17:17:42.826498+00:00\",\"reason\":null,\"activeApproval\":true,\"reservation\":{\"status\":\"HELD\",\"reservedKg\":\"10\",\"releasedKg\":\"0\",\"consumedKg\":\"0\",\"remainingKg\":\"10\",\"lines\":[{\"lotId\":\"8a495235-af4c-42d0-a31c-5cf16b802835\",\"locationId\":\"206f1194-b584-40e6-a890-8d119f263a55\",\"locationName\":\"Synthetic STORE 206f1194b58440e6a8908d119f263a55\",\"reservedKg\":\"10\",\"releasedKg\":\"0\",\"consumedKg\":\"0\",\"remainingKg\":\"10\"}]}}"
+  }
+]

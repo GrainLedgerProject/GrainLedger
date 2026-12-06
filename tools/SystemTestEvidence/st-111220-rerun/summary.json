@@ -1,0 +1,48 @@
+{
+  "ST11": {
+    "case": "ST-11",
+    "status": "PASS",
+    "reportId": "5c0446d3-f5cd-41cd-b25a-594983a7aa9d",
+    "reportNumber": "ST11-SYN-ac6de3d5",
+    "sampleCode": "SMP-20261206-0007",
+    "sealCode": "ST11-SIM-SEAL",
+    "sourceId": "0b2fae90-b197-4f2f-bbae-8c9c968b0f2f",
+    "result": "0.123456",
+    "unit": "mg/kg",
+    "confirmed": true,
+    "originalBytesAndHashMatch": true,
+    "foreignRead": 404,
+    "foreignFile": 404,
+    "foreignSampleAssociation": 409,
+    "unauthorizedWrite": 403,
+    "scope": "Created report and uploaded matching synthetic original through UI; selected and confirmed sealed sample through UI; exact association/time/value/unit/file readbacks; foreign reads/association and ExportStaff write rejected. Sample preparation used normal API."
+  },
+  "ST12": {
+    "case": "ST-12",
+    "status": "PASS",
+    "before": "UNRESOLVED",
+    "after": "COMPLETE",
+    "lowerMgKg": "0.09",
+    "upperMgKg": "0.22",
+    "independentArithmeticMatches": true,
+    "untestedDerivedLotId": "7626a484-5ae4-4bbd-878b-521e0b7c5e31",
+    "exportBefore": "INCOMPLETE",
+    "exportBeforeCanPropose": false,
+    "exportAfter": "PASS",
+    "exportAfterCanPropose": true,
+    "scope": "UI preview on committed 60/40 source drying/milling/blend/pool/aliquot lineage. Missing confirmed/selected source lab blocked strict export. UI confirmed late report, normal API selected evidence, exact bounds matched independent arithmetic, fresh export preview passed. Policies/market/order prepared through normal API, all synthetic."
+  },
+  "ST20": {
+    "case": "ST-20",
+    "status": "PASS",
+    "originalOutputKg": 8,
+    "correctedOutputKg": 9,
+    "lossKg": 1,
+    "originalEventsRetained": true,
+    "commitRetryStatus": 200,
+    "correctionId": "230ebc40-5626-4fce-a133-780549940790",
+    "uiEventDetailsVerified": 5,
+    "foreignHistoryStatus": 403,
+    "scope": "Actual role-specific UI created correction, replacement, uploaded evidence, reconciled and committed. Original source/output/history and replacement stock verified; exact retry produced no duplicate. Event-search UI opened original/request/review/reversal/replacement detail and checked actor, time, mass and recorded reasons against persisted API. Foreign-company history denied."
+  }
+}

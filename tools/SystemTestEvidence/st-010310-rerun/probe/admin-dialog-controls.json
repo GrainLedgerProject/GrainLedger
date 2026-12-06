@@ -1,0 +1,338 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "text",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Cấp quyền",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "access-role",
+    "text": "Chọn vai trò",
+    "value": "",
+    "type": "select-one",
+    "disabled": true,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn vai trò"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "access-org",
+    "text": "-- Chưa gán tổ chức --\nCustomer-57a38c7a1c8840c58a0b8720a42c41bc (Khách hàng)\nCustomer-9c1f5a85c7234154ad4fb54cc0a0d40a (Khách hàng)\nCustomer-a3a57ce09fac4b93baa69d2bbf304999 (Khách hàng)\nCustomer-ab27d01bc6244d40b4e3a7978b375a15 (Khách hàng)\nMill-2154fbe822944cbfb11f57d01649319f (Nhà máy)",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "-- Chưa gán tổ chức --"
+      },
+      {
+        "value": "a79e0b16-bba8-4d59-81cc-79d88471797c",
+        "text": "Customer-57a38c7a1c8840c58a0b8720a42c41bc (Khách hàng)"
+      },
+      {
+        "value": "37eb61f1-0b7d-4e85-b43b-838a8aced7d3",
+        "text": "Customer-9c1f5a85c7234154ad4fb54cc0a0d40a (Khách hàng)"
+      },
+      {
+        "value": "b5a57695-06c6-4b5e-88b4-13da8e2ba283",
+        "text": "Customer-a3a57ce09fac4b93baa69d2bbf304999 (Khách hàng)"
+      },
+      {
+        "value": "d2b5fe14-dfb1-40ee-b998-bdefb0cbfeb1",
+        "text": "Customer-ab27d01bc6244d40b4e3a7978b375a15 (Khách hàng)"
+      },
+      {
+        "value": "0cecfad4-17e8-42f6-842c-c89a10fd86aa",
+        "text": "Mill-2154fbe822944cbfb11f57d01649319f (Nhà máy)"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "userActiveCheck",
+    "text": "",
+    "value": "on",
+    "type": "checkbox",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Huỷ",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Lưu quyền hạn",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  }
+]

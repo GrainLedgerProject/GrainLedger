@@ -1,0 +1,119 @@
+[
+  {
+    "label": "organizations",
+    "method": "GET",
+    "url": "/api/admin/organizations",
+    "status": 200,
+    "body": [
+      {
+        "id": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "name": "GrainLedger Demo Customer",
+        "kind": "Customer"
+      },
+      {
+        "id": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "name": "GrainLedger Mill",
+        "kind": "Mill"
+      }
+    ]
+  },
+  {
+    "label": "users",
+    "method": "GET",
+    "url": "/api/admin/users",
+    "status": 200,
+    "body": [
+      {
+        "id": "12f91751-ce74-452c-a3a1-af1260726edd",
+        "email": "admin@grainledger.local",
+        "displayName": "Demo Administrator",
+        "phoneNumber": null,
+        "role": "Administrator",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "e25337ded07c4a789c9e8cb44a89fb2a"
+      },
+      {
+        "id": "b4581b9b-0be4-416c-abf2-abe72ab731e8",
+        "email": "customer.manager@grainledger.local",
+        "displayName": "Demo CustomerManager",
+        "phoneNumber": null,
+        "role": "CustomerManager",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "a05fe1a5df9447e3b1e664a723342301"
+      },
+      {
+        "id": "656c21eb-b3db-4f9c-baf1-66c51923d01e",
+        "email": "export@grainledger.local",
+        "displayName": "Demo ExportStaff",
+        "phoneNumber": null,
+        "role": "ExportStaff",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "7b210e50f7ce42c19cf9e851b6c685c8"
+      },
+      {
+        "id": "da36bf2e-1692-4a2a-907d-4cfffda35e1f",
+        "email": "mill.manager@grainledger.local",
+        "displayName": "Demo MillManager",
+        "phoneNumber": null,
+        "role": "MillManager",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "b31a2e797e174c2caf6fe0b2409ab0fa"
+      },
+      {
+        "id": "e5e5c00b-6f82-4757-af3e-a5a3c9d3087b",
+        "email": "mill.operator@grainledger.local",
+        "displayName": "Demo MillOperator",
+        "phoneNumber": null,
+        "role": "MillOperator",
+        "organizationId": "03e8b1cd-3ad2-4d16-af57-1dadb1ded70b",
+        "organizationName": "GrainLedger Mill",
+        "isActive": true,
+        "etag": "445465b9bd84450b860d04f3ddee5f60"
+      },
+      {
+        "id": "d702da8e-8692-48b1-8277-e9eb9184d992",
+        "email": "purchasing@grainledger.local",
+        "displayName": "Demo PurchasingStaff",
+        "phoneNumber": null,
+        "role": "PurchasingStaff",
+        "organizationId": "4f6a8fc8-ea35-431d-8ac7-bec459687a5b",
+        "organizationName": "GrainLedger Demo Customer",
+        "isActive": true,
+        "etag": "bea1deb73bc6494682de8eb92e1b9653"
+      }
+    ]
+  },
+  {
+    "label": "farmer list",
+    "method": "GET",
+    "url": "/api/farmers?page=1&pageSize=20",
+    "status": 200,
+    "body": {
+      "items": [
+        {
+          "id": "6c656467-6572-4000-8000-00000000000a",
+          "code": "FRM-0001",
+          "name": "Synthetic Demo Farmer",
+          "contact": null,
+          "createdAt": "2026-12-05T17:01:19.068491+00:00",
+          "createdBy": "d702da8e-8692-48b1-8277-e9eb9184d992",
+          "version": 1,
+          "canEdit": false,
+          "canDelete": false
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 1,
+      "hasMore": false
+    }
+  }
+]

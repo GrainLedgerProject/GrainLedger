@@ -1,0 +1,29 @@
+{
+  "status": 200,
+  "data": {
+    "items": [
+      {
+        "action": "PLAN_APPROVED",
+        "recordedAt": "2026-12-05T18:29:25.373708+00:00",
+        "snapshot": "{\"planId\":\"498ba04c-0e43-4194-bbb2-5d9f72dff4fb\"}",
+        "actorName": "Test User"
+      },
+      {
+        "action": "PLAN_PROPOSED",
+        "recordedAt": "2026-12-05T18:29:25.081724+00:00",
+        "snapshot": "{\"planId\":\"498ba04c-0e43-4194-bbb2-5d9f72dff4fb\"}",
+        "actorName": "Test User"
+      },
+      {
+        "action": "DRAFT_CREATED",
+        "recordedAt": "2026-12-05T18:29:24.045556+00:00",
+        "snapshot": "{\"planId\":\"498ba04c-0e43-4194-bbb2-5d9f72dff4fb\"}",
+        "actorName": "Test User"
+      }
+    ],
+    "page": 1,
+    "pageSize": 25,
+    "totalCount": 3,
+    "hasMore": false
+  }
+}

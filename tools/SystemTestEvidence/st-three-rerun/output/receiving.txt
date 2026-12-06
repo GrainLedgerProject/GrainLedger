@@ -1,0 +1,100 @@
+GrainLedger
+ISO 22095 CUSTODY
+Hôm nay tại dây chuyền
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Cân đến
+Ghi bước chế biến
+Công việc container
+Yêu cầu sửa
+Đối soát và xác nhận
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Cơ sở & Thiết bị
+[MO]
+Nhân viên vận hành
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+TIẾP NHẬN NGUYÊN LIỆU & ĐỐI SOÁT CÂN
+Tiếp nhận tại nhà máy
+
+Ghi nhận số cân thực tế theo từng dòng thu mua và đối soát sai lệch so với ngưỡng hao hụt vận chuyển.
+
+Ghi bước chế biến
+Tồn kho định danh
+Hàng đợi tiếp nhận
+
+Lọc theo cơ sở được phân công, chủ hàng hoặc trạng thái để chọn phiếu cần xử lý.
+
+9 phiếu
+Cơ sở được phân công
+Chọn cơ sở
+Synthetic test facility
+Tìm phiếu tiếp nhận
+Tìm kiếm
+Chủ hàng
+Tất cả
+Customer-5c0a04e7387040a8a4c81dad09b1c74b
+Trạng thái
+Tất cả
+Chờ tiếp nhận
+Chờ quản lý đối soát
+Yêu cầu cân lại
+Đang chặn nhập kho
+Đã nhận đúng khối lượng
+Đã nhận trong ngưỡng
+Đã duyệt nhập thiếu
+Sắp xếp theo
+Ngày thu mua
+Trạng thái
+Chủ hàng
+Thứ tự
+Giảm dần
+Tăng dần
+PHIẾU THU MUA	CHỦ HÀNG	DỰ KIẾN (KG)	THỰC TẾ (KG)	TRẠNG THÁI
+PRC-20261206-0009	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0008	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0007	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0006	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0005	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0004	Customer-5c0a04e7387040a8a4c81dad09b1c74b	40	40.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0003	Customer-5c0a04e7387040a8a4c81dad09b1c74b	60	60.000000	
+Đã nhận đúng khối lượng
+
+PRC-20261206-0002	Customer-5c0a04e7387040a8a4c81dad09b1c74b	20	—	
+Chờ tiếp nhận
+
+PRC-20261206-0001	Customer-5c0a04e7387040a8a4c81dad09b1c74b	10	10.000000	
+Đã nhận đúng khối lượng
+Trang trước
+1 · 9 phiếu
+Trang sau
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

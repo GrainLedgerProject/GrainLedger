@@ -1,0 +1,101 @@
+GrainLedger
+Export Operations Desk
+OPERATIONS
+Orders & Dispatch
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Limit Tables
+Lab Samples
+Lab Test Results
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Alerts
+Event Search
+Container source trace
+[EO]
+Export Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+All containers
+/
+Container loading
+Reload data and readiness
+Export orders
+Blend plans
+Export containers
+Container records
+CTN-20261205-000001
+Loading
+
+Order ID: 18273263-a5a2-4e7d-bb71-9698cd3cbe2c
+
+Loading progress
+40%
+Target
+10.000000 kg
+Actually loaded
+4.000000 kg
+Remaining
+6.000000 kg
+Status
+LOADING
+Blend planning
+Loading
+Closure
+Dossier
+Current readiness checks
+Checks passed at the recorded time · 12/5/2026, 11:14:03 PM
+Record actual loading
+Data changed. Load the new snapshot and re-enter quantities before recording.
+Use latest snapshot
+Actual measurements
+Loading time
+LOADING ALLOCATION LINES:
+
+BLD-20261205-000030
+·
+Remaining reservation: 6.000000 kg
+
+Position: 0dfea819-e012-4eed-9971-541a04c35ec6
+
+Load quantity
+Fill max (6.000000 kg)
+Actually loaded (kg) · BLD-20261205-000030
+This load total:
+0 kg
+Remaining after this load:
+6 kg
+I confirm these quantities have actually been loaded into the container.
+Record actual loading
+Saved on the server.
+Recorded loads
+12/5/2026, 11:13:58 PM
+BLD-20261205-000030
+4.000000 kg
+Blend planning
+Proceed to closure
+Related plans
+v1
+Proposal submitted
+Approved · Reserved
+·
+10 kg
+View decision and reservation
+Container history
+Recorded container loading
+12/5/2026, 11:14:03 PM
+Previous
+1
+Next

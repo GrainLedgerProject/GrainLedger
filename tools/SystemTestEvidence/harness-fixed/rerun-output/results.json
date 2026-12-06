@@ -1,0 +1,31 @@
+[
+  {
+    "name": "ST-08 corrected bagging conservation oracle",
+    "status": "FAIL",
+    "error": "AssertionError [ERR_ASSERTION]: {\"status\":403,\"data\":{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.4\",\"title\":\"Draft input outside persisted owner/facility scope\",\"status\":403,\"traceId\":\"00-96dbc5dd5245ddfcb580859618ba9640-e87ee4acf8215e09-00\"}}\n\n403 !== 200\n\n    at C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:17:64\n    at async test (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:13:74)\n    at async C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:15:1"
+  },
+  {
+    "name": "Export create-order button locator",
+    "status": "PASS",
+    "output": {
+      "formOpened": true
+    }
+  },
+  {
+    "name": "ST-16 two UI loads with fresh snapshot acknowledgement",
+    "status": "PASS",
+    "output": {
+      "responses": [
+        {
+          "kg": "4",
+          "status": 200
+        },
+        {
+          "kg": "6",
+          "status": 200
+        }
+      ],
+      "progress": "100%"
+    }
+  }
+]

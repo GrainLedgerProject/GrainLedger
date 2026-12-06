@@ -1,0 +1,13 @@
+[
+  {
+    "proposal_id": "b9f80053-aa77-4bab-a101-477230cb0297",
+    "version": 1,
+    "company_id": "fc7f4664-460a-4470-91ca-608b7a554ec9",
+    "container_id": "5fb0b478-44e1-40fa-986d-55c3dccf2b7c",
+    "plan_id": "498ba04c-0e43-4194-bbb2-5d9f72dff4fb",
+    "action": "APPROVED",
+    "actor_id": "89af8f1a-1e9b-4d26-8c96-9ca0104db576",
+    "recorded_at": "2026-12-05T18:29:25.373708+00:00",
+    "reason": null
+  }
+]

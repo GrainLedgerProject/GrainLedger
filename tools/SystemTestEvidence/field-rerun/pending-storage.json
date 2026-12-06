@@ -1,0 +1,3 @@
+{
+  "grainledger:farmer:4f6a8fc8-ea35-431d-8ac7-bec459687a5b:d702da8e-8692-48b1-8277-e9eb9184d992": "{\"deviceId\":\"grainledger-web\",\"clientOperationId\":\"d913bbe3-c2da-47c0-b1a6-d9fb5b67fa7f\",\"capturedAt\":\"2026-12-05T17:03:22.302Z\",\"payloadSchemaVersion\":2,\"payload\":{\"entityId\":\"f300d2fd-b913-4d2f-a797-c46c6818e189\",\"code\":null,\"name\":\"Synthetic Offline Field Three\",\"contact\":null}}"
+}

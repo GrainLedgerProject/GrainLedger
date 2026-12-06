@@ -1,0 +1,219 @@
+{
+  "farmer": {
+    "id": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "code": "FRM-0002",
+    "name": "ST04 Synthetic Farmer 1796496857599",
+    "contact": "+84000000406",
+    "createdAt": "2026-12-05T18:54:17.840047+00:00",
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": true,
+    "canDelete": true
+  },
+  "plot": {
+    "id": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "code": "PLT-0002-01",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        106.006393,
+        10.351397
+      ]
+    },
+    "areaHa": 1.25,
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": true,
+    "canDelete": true
+  },
+  "plotSeason": {
+    "id": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+    "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "plotCode": "PLT-0002-01",
+    "seasonName": "Test season",
+    "riceVariety": "ST25",
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": true,
+    "canDelete": true,
+    "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+    "canAssignRiceVariety": false,
+    "riceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+  },
+  "season": {
+    "id": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "companyId": "c0c26ad7-970c-4bfd-9804-e833fa171ec4",
+    "name": "Test season",
+    "startsOn": "2026-01-01",
+    "endsOn": "2026-12-31",
+    "createdBy": "9950b2b6-595b-49f5-8eb0-b7e66afea5d0",
+    "version": 1,
+    "canEdit": false,
+    "canDelete": false
+  },
+  "variety": {
+    "id": "c0825eb2-96c6-4104-b35a-a4cae2238f8e",
+    "plotId": "a553f4d5-2707-4fca-882c-b3a7cb8acf30",
+    "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "plotCode": "PLT-0001-01",
+    "seasonName": "Test season",
+    "riceVariety": "ST25",
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": false,
+    "canDelete": false,
+    "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+    "canAssignRiceVariety": false,
+    "riceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+  },
+  "sourceCompanyId": "c0c26ad7-970c-4bfd-9804-e833fa171ec4",
+  "declarations": [
+    {
+      "id": "b68498ed-469e-4ea5-8d82-aeaf79f9eef5",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-03",
+      "informationSource": "ST05 synthetic field record 1",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-1",
+      "capturedAt": "2026-12-05T18:56:52.944+00:00",
+      "recordedAt": "2026-12-05T18:56:53.169611+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "9556c8ba-78b3-466a-a8dc-95bc78a7c7af",
+          "productName": "ST05 Synthetic Product 1A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        },
+        {
+          "id": "b5969d75-12bf-43f2-ae82-091d13d39b64",
+          "productName": "ST05 Synthetic Product 1B",
+          "substanceId": "01a42f8d-cd0b-4bf9-afb0-66303f83f877"
+        }
+      ]
+    },
+    {
+      "id": "6cbfabb7-345c-4ae4-bc02-8cc98041d8d8",
+      "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+      "appliedOn": "2026-12-04",
+      "informationSource": "ST05 synthetic field record 2",
+      "evidenceRef": "ST05-SIMULATED-EVIDENCE-2",
+      "capturedAt": "2026-12-05T18:56:57.951+00:00",
+      "recordedAt": "2026-12-05T18:56:58.007204+00:00",
+      "recordedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+      "items": [
+        {
+          "id": "142af890-a054-43cd-b1a0-6337df115131",
+          "productName": "ST05 Synthetic Product 2A",
+          "substanceId": "86407532-956e-4505-a969-2df0f999e347"
+        }
+      ]
+    }
+  ],
+  "substances": [
+    {
+      "id": "86407532-956e-4505-a969-2df0f999e347",
+      "code": "ST05A7F18F458",
+      "name": "ST05 Synthetic Active A"
+    },
+    {
+      "id": "01a42f8d-cd0b-4bf9-afb0-66303f83f877",
+      "code": "ST05BC0CFC4F1",
+      "name": "ST05 Synthetic Active B"
+    }
+  ],
+  "receipt": {
+    "id": "fe1648ba-e3fc-40ca-a099-713c04d5639c",
+    "code": "PRC-20261206-0013",
+    "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "collectionSiteId": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa",
+    "receivingLocationId": "4dc03dde-f740-4319-83ad-79fe835f516b",
+    "commodityId": "f7b7433f-a5c4-43a4-aaac-73e021ad615d",
+    "status": "PENDING_ARRIVAL",
+    "receivedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "receivedAt": "2026-12-05T18:59:00+00:00",
+    "capturedAt": "2026-12-05T19:04:24.33+00:00",
+    "recordedAt": "2026-12-05T19:04:25.587991+00:00",
+    "eventId": "7da2b536-cc9d-4d84-93f2-390256eef6b6",
+    "totalNetMassKg": "55",
+    "items": [
+      {
+        "id": "acccd1c8-726a-4b10-93cb-a184876047ad",
+        "lineNo": 1,
+        "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+        "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+        "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+        "riceVariety": "ST25",
+        "measuredValue": "0.055",
+        "measuredUnit": "T",
+        "netMassKg": "55",
+        "moisturePercent": "21.5",
+        "sourceLotId": "b7e94251-428c-4c36-b5d8-dd029f7118f3",
+        "lotId": "5a4d131b-241a-4bb5-9046-e37fac955102",
+        "lotCode": "RAW-20261206-000025",
+        "stage": "RAW_PADDY",
+        "initialStock": {
+          "locationId": "4dc03dde-f740-4319-83ad-79fe835f516b",
+          "receivedKg": "0"
+        },
+        "plotCode": "PLT-0002-01",
+        "seasonName": "Test season",
+        "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+        "currentRiceVarietyName": "ST25",
+        "currentRiceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+      }
+    ],
+    "receivingVersion": 0,
+    "farmerName": "ST04 Synthetic Farmer 1796496857599",
+    "farmerCode": "FRM-0002"
+  },
+  "source": {
+    "id": "b7e94251-428c-4c36-b5d8-dd029f7118f3",
+    "lotId": "5a4d131b-241a-4bb5-9046-e37fac955102",
+    "lotCode": "RAW-20261206-000025",
+    "commodityId": "f7b7433f-a5c4-43a4-aaac-73e021ad615d",
+    "stage": "RAW_PADDY",
+    "procurementId": "fe1648ba-e3fc-40ca-a099-713c04d5639c",
+    "procurementCode": "PRC-20261206-0013",
+    "procurementItemId": "acccd1c8-726a-4b10-93cb-a184876047ad",
+    "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "plotId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "seasonId": "b1bb45da-137c-405e-95aa-567bd1f179b7",
+    "plotSeasonId": "2d917e96-5a96-46bd-9c28-c81915aa7ef6",
+    "riceVariety": "ST25",
+    "receivedAt": "2026-12-05T18:59:00+00:00",
+    "collectionSiteId": "1ea614ec-16e3-4b14-a27a-e61fc00ed0fa",
+    "initialReceivingLocationId": "4dc03dde-f740-4319-83ad-79fe835f516b",
+    "initialNetMassKg": "55",
+    "moisturePercent": "21.5",
+    "currentStock": [],
+    "lineage": [],
+    "sampleIds": [
+      "0a2bbff7-aa82-41a5-b406-282c4c468bf8"
+    ],
+    "confirmedLabReportIds": [],
+    "stockAsOf": "2026-12-05T19:04:32.3754863+00:00",
+    "receivingStatus": "PENDING_ARRIVAL",
+    "usableStockKg": "0",
+    "farmerName": "ST04 Synthetic Farmer 1796496857599",
+    "farmerCode": "FRM-0002",
+    "plotCode": "PLT-0002-01",
+    "seasonName": "Test season",
+    "riceVarietyId": "c8a48487-491c-4378-86cf-2e9ed8a5307b",
+    "currentRiceVarietyName": "ST25",
+    "currentRiceVarietyCode": "TEST-79DA51199B5640988C5D989EA2EB3009"
+  },
+  "sample": {
+    "id": "0a2bbff7-aa82-41a5-b406-282c4c468bf8",
+    "sourceLotId": "b7e94251-428c-4c36-b5d8-dd029f7118f3",
+    "code": "SMP-20261206-0007",
+    "sealCode": "ST06-SIM-6adf8103",
+    "collectedBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "collectedAt": "2026-12-05T19:04:00+00:00",
+    "capturedAt": "2026-12-05T19:04:31.206+00:00",
+    "recordedAt": "2026-12-05T19:04:31.270055+00:00",
+    "handoverCount": 0,
+    "materialDescription": "ST06 SIMULATED paddy sample",
+    "sourceLotCode": "RAW-20261206-000025"
+  }
+}

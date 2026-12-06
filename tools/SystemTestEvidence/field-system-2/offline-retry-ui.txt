@@ -1,0 +1,42 @@
+GrainLedger
+Procurement Desk
+OPERATIONS
+Offline Sync Queue
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Field Sample Seals
+Company receiving threshold
+TRACE & RISK
+Event Search
+[PO]
+Procurement Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+DP
+Demo PurchasingStaff
+GrainLedger Demo Customer
+Hàng đợi thu mua
+Đồng bộ
+
+Tự động đồng bộ thu mua
+
+Bật để tự gửi khi có kết nối; tắt để đồng bộ thủ công.
+
+Đã có kết nối — sẵn sàng đồng bộ
+
+Bạn có thể gửi các phiếu đang chờ bất cứ lúc nào.
+
+Đã đồng bộ an toàn 1 phiếu thu mua.
+Phiếu chờ đồng bộ
+0 phiếu
+
+Không còn phiếu chờ
+
+Mọi dữ liệu thu mua trên thiết bị đã được ghi sổ.

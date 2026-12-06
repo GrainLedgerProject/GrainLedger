@@ -1,0 +1,102 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+Quản Lý Người Dùng & Phân Quyền
+Tổng số tài khoản: 6
+NGƯỜI DÙNG	TỔ CHỨC / CÔNG TY	VAI TRÒ VẬN HÀNH	TRẠNG THÁI	THAO TÁC
+
+Demo Administrator
+admin@grainledger.local	
+GrainLedger Mill
+	
+[MA]
+Quản trị nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Demo CustomerManager
+customer.manager@grainledger.local	
+Synthetic Field Company B
+	
+[CM]
+Quản lý khách hàng
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Demo ExportStaff
+export@grainledger.local	
+GrainLedger Demo Customer
+	
+[EO]
+Nhân viên xuất khẩu
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Demo MillManager
+mill.manager@grainledger.local	
+GrainLedger Mill
+	
+[MM]
+Quản lý nhà máy
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Demo MillOperator
+mill.operator@grainledger.local	
+GrainLedger Mill
+	
+[MO]
+Nhân viên vận hành
+	
+Đang hoạt động
+	
+Cấp quyền
+
+
+Demo PurchasingStaff
+purchasing@grainledger.local	
+GrainLedger Demo Customer
+	
+[PO]
+Nhân viên thu mua
+	
+Đang hoạt động
+	
+Cấp quyền

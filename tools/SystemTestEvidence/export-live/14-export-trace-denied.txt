@@ -1,0 +1,46 @@
+GrainLedger
+Export Operations Desk
+OPERATIONS
+Orders & Dispatch
+Export Dossier Archive
+Company receiving threshold
+Container preparation
+Ledger stock
+COMPLIANCE & LAB
+MRL Limit Tables
+Lab Samples
+Lab Test Results
+Residue profiles
+Reassessment Events & Residue Risk
+TRACE & RISK
+Bidirectional Traceback
+HOLD Alerts
+Event Search
+Container source trace
+[EO]
+Export Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+TU
+Test User
+Customer-75db98c7b458425f8ddfc4b3292d6fd9
+Container source trace
+Trace lots
+HOLD management
+Select a container
+
+Enter a container UUID to inspect source lineage and actual loading evidence.
+
+Ready to trace
+Quick pick by export order
+1 / 1
+-- Select export order --
+Pick container by code
+-- Select order first --
+Container ID (UUID)
+Trace
+Backward source composition is not permitted

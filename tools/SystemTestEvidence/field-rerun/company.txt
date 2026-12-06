@@ -1,0 +1,45 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+Quản trị Doanh nghiệp & Khách hàng Xuất khẩu
+Thêm Doanh nghiệp mới
+Doanh nghiệp Xuất khẩu
+GrainLedger Demo Customer
+ID: 4f6a8fc8-ea35-431d-8ac7-bec459687a5b
+Cô lập Tenant
+ISO 22095
+Đơn vị Vận hành Nhà máy
+GrainLedger Mill
+ID: 03e8b1cd-3ad2-4d16-af57-1dadb1ded70b
+Cô lập Tenant
+ISO 22095
+Doanh nghiệp Xuất khẩu
+Synthetic Field Company B
+ID: 0a3033ec-3e39-4444-81cf-9354f70a6840
+Cô lập Tenant
+ISO 22095

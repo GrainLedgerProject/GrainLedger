@@ -1,0 +1,57 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+QUẢN LÝ NGUỒN CUNG ỨNG NÔNG HỘ
+Đăng ký Nông hộ & Hồ sơ Canh tác
+
+Quản lý định danh các nông hộ nhỏ liên kết chuỗi cung ứng lúa gạo tại Đồng bằng sông Cửu Long.
+
+Thêm Nông hộ mới
+Đã đăng ký nông hộ ST04 Synthetic Farmer 1796496857599 (mã FRM-0002)
+Tổng số nông hộ: 2
+Doanh nghiệp phụ trách: Customer-659c594d75f84904ab0dd8a7b06ddef3
+MÃ SỐ	HỌ VÀ TÊN NÔNG DÂN	SỐ ĐIỆN THOẠI / LIÊN HỆ	THỬA RUỘNG LIÊN KẾT	TRẠNG THÁI	THAO TÁC
+FRM-0001	Test source farmer	
++84000000000
+	
+Xem thửa ruộng
+	
+Đã xác thực
+	
+
+FRM-0002	ST04 Synthetic Farmer 1796496857599	
++84000000406
+	
+Xem thửa ruộng
+	
+Đã xác thực
+	
+
+Trang 1 · Tổng 2
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

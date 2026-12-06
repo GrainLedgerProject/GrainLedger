@@ -1,0 +1,76 @@
+GrainLedger
+Hôm nay tại dây chuyền
+NGHIỆP VỤ & VẬN HÀNH
+Tiếp nhận & Cân đến
+Ghi bước chế biến
+Công việc container
+Yêu cầu sửa
+Đối soát và xác nhận
+Điều chuyển tồn kho
+Xác nhận chênh lệch chế biến
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Biên an toàn
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+QUẢN TRỊ & CẤU HÌNH
+Cơ sở & Thiết bị
+[MO]
+Nhân viên vận hành
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+1
+1 thông báo chưa đọc
+VI
+TU
+Test User
+Tạo Yêu Cầu Sửa Bút Toán
+Ghi bước chế biến
+Đối soát và xác nhận
+Công đoạn đã chốt khả dụng
+7
+
+Công đoạn COMMITTED có thể đề xuất bù sổ cái
+
+Chờ Quản lý đối soát
+0
+
+Yêu cầu đang chờ xác minh bằng chứng thực tế
+
+Đã đối soát / Chốt bù
+0
+
+Hồ sơ đã hoàn tất đối soát hoặc chốt gói bù
+
+Tạo Yêu Cầu Sửa Bút Toán
+
+Gửi đề xuất sửa đổi công đoạn đã chốt sổ cái để đối soát
+
+ISO 22095
+Công đoạn đã chốt (COMMITTED) *
+Nhập mã thủ công
+-- Chọn công đoạn cần sửa --
+Đóng bao & Container (Bagging) · 9325adc2... (00:04 6/12/26)
+Phối trộn cơ học (Blending) · 794ad817... (00:00 6/12/26)
+Xay xát gạo (Milling) · ffa42b96... (00:00 6/12/26)
+Xay xát gạo (Milling) · d02a0d7f... (00:00 6/12/26)
+Sấy lúa tươi (Drying) · acc4efce... (00:00 6/12/26)
+Sấy lúa tươi (Drying) · 5bb6325d... (00:00 6/12/26)
+Sấy lúa tươi (Drying) · 8ee3b382... (00:00 6/12/26)
+Lý do sai sót & đề xuất điều chỉnh *
+0 ký tự
+
+Nêu rõ các số liệu chênh lệch, bằng chứng cân đo hoặc biên bản kỹ thuật kèm theo.
+
+Xóa nội dung
+Gửi yêu cầu sửa
+Yêu cầu sửa gần đây
+0
+
+Theo dõi trạng thái xử lý của các đề xuất điều chỉnh đã gửi.
+
+Chưa có yêu cầu sửa nào.

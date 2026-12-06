@@ -1,0 +1,138 @@
+GrainLedger
+Tổng quan
+NGHIỆP VỤ & VẬN HÀNH
+Vụ mùa
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Hồ sơ dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Tìm sự kiện
+Truy xuất nguồn container
+QUẢN TRỊ & CẤU HÌNH
+Khách hàng
+Tài khoản & Quyền
+Cơ sở & Thiết bị
+Chính sách cân bằng
+Ngưỡng tiếp nhận
+Danh mục vận hành
+[MA]
+Quản trị nhà máy
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+DA
+Demo Administrator
+CẤU HÌNH NHÀ MÁY, SILO & THIẾT BỊ VẬN HÀNH
+Cơ sở Vật chất & Vị trí Lưu trữ Silo
+
+Sơ đồ cấu hình cơ sở chế biến, danh sách Silo kho lưu trữ và dây chuyền thiết bị hạch toán dòng chảy cân bằng khối lượng (Mass Balance).
+
+Thêm Nhà máy
+Cơ sở Nhà máy
+1
+
+Đang được kích hoạt trên hệ thống
+
+Vị trí & Silo kho
+3
+
+2 Kho · 0 Silo · 0 Ngăn · 1 Cách ly
+
+Mặt bằng sẵn sàng
+100%
+
+3/3 vị trí đã vệ sinh sạch
+
+Máy móc & Thiết bị
+2
+
+2 thiết bị đã đăng ký
+
+Xem theo cơ sở:
+Tất cả (1)
+GrainLedger Demo Mill (synthetic)
+GrainLedger Demo Mill (synthetic)
+6c656467-6572...
+3 Vị trí lưu trữ
+•
+2 Thiết bị vận hành
+•
+1 Chính sách công đoạn
+Thêm Silo/Kho
+Thêm Thiết bị
+Sửa
+Xóa
+Vị trí Lưu trữ & Silo
+3
+Thiết bị Máy móc
+2
+Chính sách Dung sai
+1
+Loại:
+Tất cả
+Kho chứa
+Silo
+Ngăn chứa
+Cách ly
+Demo Dry Store
+6c656467...
+KHO CHỨA
+Trạng thái mặt bằng:
+Đã vệ sinh (Sẵn sàng)
+Hình thức lưu trữ:
+Định danh riêng (Identity Preserved)
+Vệ sinh Silo
+Demo Isolation
+6c656467...
+CÁCH LY
+Trạng thái mặt bằng:
+Đã vệ sinh (Sẵn sàng)
+Hình thức lưu trữ:
+Định danh riêng (Identity Preserved)
+Vệ sinh Silo
+Demo Receiving Store
+6c656467...
+KHO CHỨA
+Trạng thái mặt bằng:
+Đã vệ sinh (Sẵn sàng)
+Hình thức lưu trữ:
+Định danh riêng (Identity Preserved)
+Vệ sinh Silo
+Phân công nhân sự theo cơ sở
+
+Gắn nhân sự vận hành và quản lý nhà máy vào từng cơ sở để phân quyền thao tác sổ cái.
+
+2 phân công
+NHÂN SỰ	CƠ SỞ	THAO TÁC
+
+Demo MillManager
+MillManager
+mill.manager@grainledger.local
+	
+GrainLedger Demo Mill (synthetic)
+	
+Sửa
+Gỡ
+
+
+Demo MillOperator
+MillOperator
+mill.operator@grainledger.local
+	
+GrainLedger Demo Mill (synthetic)
+	
+Sửa
+Gỡ
+Thêm phân công
+Nhân sự đang hoạt động *
+—
+Demo MillManager · mill.manager@grainledger.local
+Demo MillOperator · mill.operator@grainledger.local
+Cơ sở *
+—
+GrainLedger Demo Mill (synthetic)
+Lưu phân công

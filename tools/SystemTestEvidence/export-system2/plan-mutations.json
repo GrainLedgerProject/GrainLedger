@@ -1,0 +1,8 @@
+[
+  {
+    "url": "http://127.0.0.1:32272/api/export-containers/25033857-cded-410c-aea1-5614cfca0871/blend-plans/drafts",
+    "status": 409,
+    "request": "{\"orderVersion\":1,\"containerVersion\":1,\"targetProductIdentity\":\"BLENDED_RICE\",\"operationId\":\"cbc69cb6-f518-4a5a-885a-1d581309a96b\"}",
+    "body": "{\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.10\",\"title\":\"Add a specification with the required rice variety before planning.\",\"status\":409,\"code\":\"VARIETY_REQUIREMENT_MISSING\",\"traceId\":\"00-f20b9412b5b5b9f23c02455d3474c021-b61e2f0e95b11cda-00\"}"
+  }
+]

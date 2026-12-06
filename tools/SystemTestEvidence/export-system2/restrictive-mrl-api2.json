@@ -1,0 +1,60 @@
+{
+  "unit": {
+    "status": 201,
+    "etag": "\"2564\"",
+    "body": {
+      "id": "3de7194c-dfde-420f-8a1b-1f19b2c83535",
+      "code": "MG/KG",
+      "name": "Milligram per kilogram",
+      "quantityKind": "RESIDUE_CONCENTRATION",
+      "createdBy": "fed4a27c-f699-43be-bd77-005432b88b6e",
+      "version": 2564,
+      "canEdit": true,
+      "canDelete": true,
+      "isDeleted": false
+    }
+  },
+  "created": {
+    "status": 201,
+    "etag": "\"2570\"",
+    "body": {
+      "id": "661135d8-5b98-41e0-81c9-aa0a7e58e35b",
+      "marketId": "e9cd2dd6-18df-459c-ad96-0ae40e5682a2",
+      "commodityId": "ba15b75c-a94b-490f-8803-bc6cef9cc259",
+      "versionNo": 3,
+      "status": "DRAFT",
+      "effectiveFrom": "2026-12-05T17:20:14.644+00:00",
+      "effectiveTo": null,
+      "publishedBy": null,
+      "publishedAt": null,
+      "sourceRef": "SYNTHETIC restrictive MRL only"
+    }
+  },
+  "limit": {
+    "status": 201,
+    "etag": "\"2573\"",
+    "body": {
+      "id": "7eb20903-f990-47b1-a3a1-00a3cee8435f",
+      "mrlVersionId": "661135d8-5b98-41e0-81c9-aa0a7e58e35b",
+      "substanceId": "a7747e5c-2615-466e-b189-2ffe933c7f3e",
+      "limitValue": 0.01,
+      "unit": "mg/kg"
+    }
+  },
+  "published": {
+    "status": 200,
+    "etag": "\"2576\"",
+    "body": {
+      "id": "661135d8-5b98-41e0-81c9-aa0a7e58e35b",
+      "marketId": "e9cd2dd6-18df-459c-ad96-0ae40e5682a2",
+      "commodityId": "ba15b75c-a94b-490f-8803-bc6cef9cc259",
+      "versionNo": 3,
+      "status": "PUBLISHED",
+      "effectiveFrom": "2026-12-05T17:20:14.644+00:00",
+      "effectiveTo": null,
+      "publishedBy": "fed4a27c-f699-43be-bd77-005432b88b6e",
+      "publishedAt": "2026-12-05T17:20:04.716937+00:00",
+      "sourceRef": "SYNTHETIC restrictive MRL only"
+    }
+  }
+}

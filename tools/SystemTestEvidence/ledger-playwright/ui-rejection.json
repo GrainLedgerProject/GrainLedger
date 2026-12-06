@@ -1,0 +1,82 @@
+{
+  "source": "f07b1bca-72f1-4124-a73b-5a95046bea3d",
+  "after": {
+    "id": "f07b1bca-72f1-4124-a73b-5a95046bea3d",
+    "code": "DRY-20261206-000028",
+    "stage": "DRIED_PADDY",
+    "history": {
+      "page": 1,
+      "items": [
+        {
+          "id": "bd12d5f8-4a30-4f7f-98eb-f360b8ee0520",
+          "kind": "DRYING",
+          "lotId": "15b02bfc-4c4a-4ddc-8c91-a40dde6673d5",
+          "actorId": "5cad206f-f646-4da3-8824-ada9ec897201",
+          "details": {
+            "varianceKg": "0.000000",
+            "declaredLossKg": "1.000000"
+          },
+          "ownerId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+          "ownerName": "Customer-593da162accf43aabe3eb6becbd20e52",
+          "postingId": "c692d8e2-e511-4a0c-9938-bb56a2e06302",
+          "locationId": "4dfc7540-3178-49ee-aed6-40928dd11261",
+          "occurredAt": "2026-12-05T17:06:09.723+00:00",
+          "quantityKg": "-10.000000",
+          "operationId": "ad52110b-6c4e-46a1-9ec1-2ec8c1d44c6b",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": null
+        },
+        {
+          "id": "bd12d5f8-4a30-4f7f-98eb-f360b8ee0520",
+          "kind": "DRYING",
+          "lotId": "f07b1bca-72f1-4124-a73b-5a95046bea3d",
+          "actorId": "5cad206f-f646-4da3-8824-ada9ec897201",
+          "details": {
+            "varianceKg": "0.000000",
+            "declaredLossKg": "1.000000"
+          },
+          "ownerId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+          "ownerName": "Customer-593da162accf43aabe3eb6becbd20e52",
+          "postingId": "f62a28f1-f028-4e23-ad23-1592e42b4e2c",
+          "locationId": "4dfc7540-3178-49ee-aed6-40928dd11261",
+          "occurredAt": "2026-12-05T17:06:09.723+00:00",
+          "quantityKg": "9.000000",
+          "operationId": "ad52110b-6c4e-46a1-9ec1-2ec8c1d44c6b",
+          "equipmentName": "Synthetic equipment",
+          "reversesPostingId": null
+        }
+      ],
+      "hasMore": false,
+      "pageSize": 25,
+      "totalCount": 2
+    },
+    "ownerId": "31ab9eda-8302-4045-925e-0d6eb9edac3f",
+    "mixedBulk": false,
+    "positions": [
+      {
+        "facilityId": "77c9309a-8d30-453e-be8a-17ff613dca65",
+        "locationId": "4dfc7540-3178-49ee-aed6-40928dd11261",
+        "quantityKg": "9.000000",
+        "availableKg": "9.000000"
+      }
+    ],
+    "commodityId": "3ee4299e-9e7d-40e7-a248-aa9789c13634",
+    "riceVariety": "ST25",
+    "poolRevision": null,
+    "restrictions": [],
+    "isCurrentPool": false,
+    "riceVarietyId": "e712bb8c-04ed-44fb-bb3a-28572547a02f",
+    "varietyStatus": "SINGLE",
+    "custodyDerived": false,
+    "poolLocationId": null,
+    "productIdentity": "DRIED_PADDY",
+    "sourceComposition": [
+      {
+        "quantityKg": "9.000000",
+        "sourceLotId": "15b02bfc-4c4a-4ddc-8c91-a40dde6673d5",
+        "sourceLotCode": "RAW-20261206-000001"
+      }
+    ]
+  },
+  "mutationResponses": []
+}

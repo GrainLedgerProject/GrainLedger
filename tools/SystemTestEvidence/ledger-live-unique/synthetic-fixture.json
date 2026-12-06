@@ -1,0 +1,46 @@
+{
+  "customerOrganizationId": "527bfd31-badf-4849-b5d5-8d078a5b9ebf",
+  "foreignCustomerOrganizationId": "5a47c7a7-4a44-458f-b0fa-611b34c799a6",
+  "facilityId": "07fc5674-b26d-49fa-a81d-10c03917687f",
+  "foreignFacilityId": "3329fad8-dded-45b7-bbc6-0f6996a4f02d",
+  "locationId": "0e85d94a-6e95-4840-a848-75edf0995b36",
+  "residueBounds": {
+    "synthetic": true,
+    "substanceId": "18f9e117-9425-4e40-88e6-ee80f8e6565f",
+    "uncoveredSubstanceId": "c6016825-1926-464f-9bd6-a52e78b00857",
+    "sourceLotIds": [
+      "4c5a7c2f-4817-4807-a653-d701667b9367",
+      "3730b380-e5a7-450b-955b-c9da105f143c"
+    ],
+    "sourceIds": [
+      "4cdc20bd-8a48-4978-9158-e29e37a65e6b",
+      "ab832422-a2fa-4602-b22a-ad0546d16c31"
+    ],
+    "driedLotIds": [
+      "d1fcd71d-d197-437f-9e7e-d9237d2de138",
+      "19f12a36-9f01-4712-922d-6e1d42620222"
+    ],
+    "headLotIds": [
+      "ce3cd6fd-0c74-4c57-aa37-3e97088d36dd",
+      "79a355bc-fc11-4cb9-a8d1-0ca555cca61f"
+    ],
+    "blendedLotId": "db641356-b3f2-4d6f-bcae-70fdf02e6848",
+    "poolLotId": "1ebb10b4-d242-4bc2-a83b-2481a391beef",
+    "aliquotLotId": "8f10ba48-f3b9-40b2-b3f9-b246c6da248a",
+    "remainderLotId": "7aa702ac-538f-4dae-b6cc-3d7d0411714f",
+    "mixedLocationId": "7d8a2b7c-9125-4d98-af2e-0aed8ba020d2",
+    "firstReportId": "df7782bf-d5ab-4c33-973f-bb0e06345865",
+    "lateReportId": "a74920ee-8489-4613-8765-d1049052b03e",
+    "initialEvaluationId": "ad68752b-b3b6-449d-a9ec-a31b77678d59",
+    "aliquotUrl": "http://127.0.0.4:18884/ledger/lots/8f10ba48-f3b9-40b2-b3f9-b246c6da248a",
+    "remainderUrl": "http://127.0.0.4:18884/ledger/lots/7aa702ac-538f-4dae-b6cc-3d7d0411714f",
+    "exhaustedSourceUrl": "http://127.0.0.4:18884/ledger/lots/4c5a7c2f-4817-4807-a653-d701667b9367",
+    "actionsUrl": "http://127.0.0.4:18883/__browser/residue-bounds",
+    "lateEvidenceAction": "POST http://127.0.0.4:18883/__browser/residue-bounds/late-evidence",
+    "expectedFreshLower": "0.09",
+    "expectedFreshUpper": "0.22",
+    "unit": "mg/kg"
+  },
+  "traceSourceLotId": "ff513af8-d4a3-493d-bb8a-ceba440938da",
+  "traceOutputLotId": "52010da2-f05f-4058-a51f-73cac106aafd"
+}

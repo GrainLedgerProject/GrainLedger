@@ -1,0 +1,65 @@
+[
+  {
+    "name": "ST-08 corrected bagging conservation oracle",
+    "status": "PASS",
+    "output": {
+      "oldLotKg": 0,
+      "bagKg": 5,
+      "newCustodyLots": [
+        {
+          "id": "714dd1db-f62f-408f-a389-c1babf37ea24",
+          "kg": 0
+        },
+        {
+          "id": "81e677ac-b931-457d-9d49-243faba92a96",
+          "kg": 20
+        }
+      ],
+      "sourceContributionsKg": {
+        "1c9a5abb-9f9a-42af-ade1-9a08524c3a35": 10,
+        "d8bb4b06-341d-43ef-8848-4755cb32b13b": 15
+      }
+    }
+  },
+  {
+    "name": "Export create-order button locator",
+    "status": "PASS",
+    "output": {
+      "formOpened": true
+    }
+  },
+  {
+    "name": "ST-15 unauthorized approval with valid request contract",
+    "status": "FAIL",
+    "error": "page.evaluate: SyntaxError: Failed to execute 'json' on 'Response': Unexpected end of JSON input\n    at eval (eval at evaluate (:311:30), <anonymous>:1:313)\n    at async <anonymous>:337:30\n    at req (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:11:40)\n    at C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:21:453\n    at async test (C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:13:173)\n    at async C:\\Users\\LAPTOP\\Documents\\antigravity\\joyful-bohr\\docs\\SystemTestEvidence_2026-12-05\\harness-fixed\\live-rerun.cjs:21:1"
+  },
+  {
+    "name": "MRL fixture prepares supported MG/KG unit",
+    "status": "PASS",
+    "output": {
+      "createStatus": 201,
+      "readStatus": 200,
+      "unit": "MG/KG"
+    }
+  },
+  {
+    "name": "ST-16 two UI loads with fresh snapshot acknowledgement",
+    "status": "PASS",
+    "output": {
+      "responses": [
+        {
+          "kg": "4",
+          "status": 200
+        },
+        {
+          "kg": "6",
+          "status": 200
+        }
+      ],
+      "loadedKg": 10,
+      "remainingKg": 0,
+      "loadCount": 2,
+      "progress": "100%"
+    }
+  }
+]

@@ -1,0 +1,48 @@
+GrainLedger
+Procurement Desk
+OPERATIONS
+Offline Sync Queue
+1
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Field Sample Seals
+Company receiving threshold
+TRACE & RISK
+Event Search
+[PO]
+Procurement Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Offline - Local (1 local records)
+0 unread notifications
+EN
+DP
+Demo PurchasingStaff
+GrainLedger Demo Customer
+Hàng đợi thu mua
+Đồng bộ (1)
+
+Tự động đồng bộ thu mua
+
+Bật để tự gửi khi có kết nối; tắt để đồng bộ thủ công.
+
+Đang ở chế độ hiện trường ngoại tuyến
+
+Các phiếu mới vẫn được lưu trữ trên thiết bị này.
+
+Đã ghi sổ 0 phiếu; 1 phiếu còn chờ kết nối hoặc cần thử lại.
+Phiếu chờ đồng bộ
+1 phiếu
+
+Phiếu thu mua lúa tươi
+
+CHỜ GỬI
+60 KG · Độ ẩm 22%
+
+Ghi nhận 23:16:42 5/12/2026
+
+Không thể kết nối đến máy chủ.

@@ -1,0 +1,60 @@
+GrainLedger
+ISO 22095 CUSTODY
+Bàn làm việc thu mua
+NGHIỆP VỤ & VẬN HÀNH
+Đồng bộ / Hàng đợi
+Nông hộ
+Thửa ruộng
+Vụ mùa
+Khai báo thuốc BVTV
+Thu mua lúa
+Lấy mẫu niêm phong
+Ngưỡng tiếp nhận của doanh nghiệp
+TRUY XUẤT & RỦI RO
+Tìm sự kiện
+[PO]
+Nhân viên thu mua
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-659c594d75f84904ab0dd8a7b06ddef3
+Tenant Isolated
+ĐĂNG KÝ THỬA RUỘNG & BẢN ĐỒ GIS
+Quản lý Thửa đất & Vùng trồng Lúa
+
+Định vị toạ độ thửa đất nông hộ trên bản đồ tương tác phục vụ truy xuất nguồn gốc ISO 22095.
+
+Thêm Thửa ruộng mới
+Đã đăng ký thành công thửa ruộng PLT-0002-01
+Tất cả Nông hộ
+Test source farmer (FRM-0001)
+ST04 Synthetic Farmer 1796496857599 (FRM-0002)
+Số thửa ruộng: 2
+Tổng diện tích: 2.25 ha
+MÃ THỬA	NÔNG HỘ CHỦ QUẢN	DIỆN TÍCH (HA)	TOẠ ĐỘ GPS / BẢN ĐỒ	TRẠNG THÁI HỒ SƠ	THAO TÁC
+PLT-0001-01	
+Test source farmer
+	1.00 ha	
+Xem trên bản đồ
+	
+Toạ độ hợp lệ
+	
+
+PLT-0002-01	
+ST04 Synthetic Farmer 1796496857599
+	1.25 ha	
+Xem trên bản đồ
+	
+Toạ độ hợp lệ
+	
+
+Trang 1 · Tổng 2
+
+GrainLedger © 2026 — Tiền Giang, Vietnam
+Tuân thủ mô hình Mass Balance ISO 22095:2020
+Phiên bản v1.0.0-dev

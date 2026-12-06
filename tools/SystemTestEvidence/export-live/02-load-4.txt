@@ -1,0 +1,27 @@
+GrainLedger Overview & Architecture
+EN
+
+Custody ledger platform enforcing mass conservation from smallholder intake to export containers under ISO 22095:2020
+
+System Security Rules
+
+Mill administrators assign application roles and access. New accounts verify their email before requesting access.
+
+Chain of Custody Assurance
+Mass conservation accounted down to the kilogram, immutable and audit-ready.
+Customer Isolation (Multi-Tenant)
+Each company independently owns and manages its lots, inventory, and traceability data.
+Release 2026 • ISO 22095:2020
+Sign In to GrainLedger
+
+Access the custody ledger and export compliance platform
+
+Email address
+
+Password
+Forgot password?
+
+Remember sign-in (30 days)
+Sign In
+Continue with Google
+Create account

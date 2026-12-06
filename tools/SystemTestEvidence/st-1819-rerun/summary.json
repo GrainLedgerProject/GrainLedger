@@ -1,0 +1,57 @@
+{
+  "ST18": {
+    "case": "ST-18",
+    "status": "PASS",
+    "adverseValueMgKg": 8,
+    "syntheticMrlMgKg": 1,
+    "adverseConfirmed": true,
+    "reviewedAdverseSelection": true,
+    "derivedUpperMgKg": "2.062500000000",
+    "affectedClosedShipments": 2,
+    "shipmentLoadedKg": [
+      10,
+      6
+    ],
+    "adverseSourceAttributedKg": [
+      5,
+      3
+    ],
+    "sourceSharesPercent": [
+      50,
+      50
+    ],
+    "plotSharesPercent": [
+      100,
+      100
+    ],
+    "unloadedHeldExcluded": true,
+    "closedDossiersUnchanged": true,
+    "foreignLabTraceStatus": 404,
+    "exportBackwardStatus": 403,
+    "scope": "Actual confirmed adverse source retest; reviewed selection drives derived exceedance; real UI trace from lab and source to both closed shipments, and backward from each shipment to source/plot mass shares. Dataset: two source lots on one plot, two closed shipments and one unloaded held container. Independent SQL confirmed the complete shipment set, source masses and Capture-linked plot contributions.",
+    "independentSqlShipmentAndPlotOracle": true
+  },
+  "ST19": {
+    "case": "ST-19",
+    "status": "PASS",
+    "containerId": "8eba7876-9f9d-4879-b86d-19fbbdd7d482",
+    "beforeReadiness": "PASS",
+    "afterFindings": [
+      "CONTAINER_HOLD",
+      "ACTIVE_APPROVAL_REQUIRED"
+    ],
+    "holdCount": 1,
+    "evidenceLinked": true,
+    "evidenceBytesMatch": true,
+    "unauthorizedExportStatus": 403,
+    "foreignManagerStatus": 403,
+    "exactHoldReplay": 200,
+    "changedHoldReplay": 409,
+    "blockedCurrentVersionLoad": 409,
+    "loadedKg": 0,
+    "remainingKg": 4,
+    "stockUnchanged": true,
+    "scope": "Controlled PASS/no-findings baseline before HOLD. Actual manager UI uploaded synthetic adverse evidence and placed HOLD. Authorized evidence readback, ExportStaff alert/read-only view, forbidden roles, idempotency and current-version server loading rejection verified. HOLD also invalidates approval by design; CONTAINER_HOLD and ACTIVE_APPROVAL_REQUIRED are recorded as consequences of the same sole business mutation, not claimed as a single-finding test. External report file is registered as confirmed lab in ST-18 next.",
+    "independentSqlHoldActorAndNoLoad": true
+  }
+}

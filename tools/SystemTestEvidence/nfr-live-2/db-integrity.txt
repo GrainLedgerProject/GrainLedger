@@ -1,0 +1,6 @@
+         client_operation_id          | status  |           applied_event_id           |            procurement_id            | line_count |  mass_kg  
+--------------------------------------+---------+--------------------------------------+--------------------------------------+------------+-----------
+ 143a060b-5ef4-4547-b49d-1bf7fe22dce4 | APPLIED | 21681a8b-cc1f-48ca-9457-8d0ff5c04a09 | 10465ad4-955b-40b0-b1f9-685253eb66a8 |          1 | 55.000000
+ 2f63e6a6-3735-4255-a92b-1a10bb270faf | APPLIED | 91c7cc11-d4b6-40b1-810b-e4df69a71bcf | ed08ba33-7eab-45d5-8a22-eb411e610ce1 |          1 | 55.000000
+(2 rows)
+

@@ -1,0 +1,137 @@
+[
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "NGHIỆP VỤ & VẬN HÀNH",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "TRUY XUẤT & RỦI RO",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "Thu gọn",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "VI",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "DP\nDemo PurchasingStaff",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "Thêm Nông hộ mới",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "type": "text",
+    "placeholder": "Tìm theo tên nông hộ hoặc mã số...",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "Synthetic Demo Farmer",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "type": "text",
+    "placeholder": "VD: Nguyễn Văn An",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "INPUT",
+    "type": "text",
+    "placeholder": "VD: 0912 345 678 · Huyện Cái Bè, Tiền Giang",
+    "text": "",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "button",
+    "text": "Huỷ",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "type": "submit",
+    "text": "Đăng ký",
+    "disabled": false
+  }
+]

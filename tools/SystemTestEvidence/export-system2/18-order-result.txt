@@ -1,0 +1,86 @@
+GrainLedger
+Điều phối Đơn hàng & Xuất khẩu
+NGHIỆP VỤ & VẬN HÀNH
+Đơn hàng & Điều phối
+Kho hồ sơ xuất khẩu
+Ngưỡng tiếp nhận của doanh nghiệp
+Chuẩn bị container
+Tồn kho sổ cái
+TUÂN THỦ & KIỂM NGHIỆM
+Phiên bản MRL
+Mẫu xét nghiệm
+Kết quả xét nghiệm
+Hồ sơ dư lượng
+Sự kiện đánh giá lại & Rủi ro dư lượng
+TRUY XUẤT & RỦI RO
+Truy vết hai chiều
+Cảnh báo HOLD
+Tìm sự kiện
+Truy xuất nguồn container
+[EO]
+Nhân viên xuất khẩu
+Thu gọn
+Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...
+⌘K
+Trực tuyến
+0 thông báo chưa đọc
+VI
+TU
+Test User
+Customer-c6ee426567ad42068329cdcde7b4a89e
+Đơn hàng & Điều phối
+Thêm đơn hàng
+Đơn hàng xuất khẩu
+Phương án phối trộn
+Container xuất khẩu
+Hồ sơ theo container
+
+Đơn hàng đang quản lý
+
+2
+
+Tổng khối lượng hợp đồng
+
+20 kg
+
+Danh sách đơn hàng
+
+Chọn một hợp đồng để xem quy cách và quản lý phân bổ container.
+
+Tìm mã đơn hàng
+Thị trường
+Tất cả thị trường
+Browser test market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Synthetic container market
+Hàng hóa
+Tất cả hàng hóa
+Paddy
+Rice
+Giao từ ngày
+Đến ngày
+Sắp xếp đơn hàng
+Ngày bắt đầu giao hàng
+Mã đơn hàng
+Ngày tạo đơn
+Tăng dần
+Giảm dần
+
+2 / 2 đơn hàng
+
+Danh sách hợp đồng xuất khẩu
+ĐƠN HÀNG	LỊCH GIAO HÀNG	KHỐI LƯỢNG HỢP ĐỒNG	CHI TIẾT
+EXP-20261206-000001	
+10/11/2026 – 20/11/2026
+	10 kg	Xem đơn
+· EXP-20261206-000001
+
+EXP-20261206-000002	
+10/12/2026 – 20/12/2026
+	10 kg	Xem đơn
+· EXP-20261206-000002
+
+Trang 1 · Tổng 2

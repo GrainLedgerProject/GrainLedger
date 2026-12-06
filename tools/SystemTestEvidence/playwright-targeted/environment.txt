@@ -1,0 +1,8 @@
+Playwright 1.65.2
+Chromium 158.0.8127.107 Arch Linux
+v26.14.0
+Docker version 29.10.1, build c48360f51c
+10.0.404
+backend 865dbca4d8e87ac66b0c5055771dfb051c393800
+frontend 18f26f99e630f75b0c0ec9c48e12c57ec7cda452
+Linux 7.3.7-2-cachyos x86_64 GNU/Linux

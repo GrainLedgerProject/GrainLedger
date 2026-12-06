@@ -1,0 +1,312 @@
+[
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Thu gọn",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kho lô, lịch sử sự kiện (Cmd/Ctrl+K)...\n⌘K",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "1",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "VI",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "TU\nTest User",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Chọn cơ sở\nSynthetic test facility",
+    "value": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Chọn cơ sở"
+      },
+      {
+        "value": "ee9e7812-f170-4eb4-a35d-2bbaaa468f52",
+        "text": "Synthetic test facility"
+      }
+    ]
+  },
+  {
+    "tag": "INPUT",
+    "id": "",
+    "text": "",
+    "value": "",
+    "type": "search",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Tìm kiếm",
+    "value": "",
+    "type": "submit",
+    "disabled": false
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nCustomer-5c0a04e7387040a8a4c81dad09b1c74b",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "3f37ade6-7c57-4035-8cd8-6df734d6cd44",
+        "text": "Customer-5c0a04e7387040a8a4c81dad09b1c74b"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Tất cả\nChờ tiếp nhận\nChờ quản lý đối soát\nYêu cầu cân lại\nĐang chặn nhập kho\nĐã nhận đúng khối lượng\nĐã nhận trong ngưỡng\nĐã duyệt nhập thiếu",
+    "value": "",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "",
+        "text": "Tất cả"
+      },
+      {
+        "value": "PENDING_ARRIVAL",
+        "text": "Chờ tiếp nhận"
+      },
+      {
+        "value": "AWAITING_MANAGER_REVIEW",
+        "text": "Chờ quản lý đối soát"
+      },
+      {
+        "value": "REMEASUREMENT_REQUESTED",
+        "text": "Yêu cầu cân lại"
+      },
+      {
+        "value": "BLOCKED_UNRESOLVED",
+        "text": "Đang chặn nhập kho"
+      },
+      {
+        "value": "RECEIVED_MATCHED",
+        "text": "Đã nhận đúng khối lượng"
+      },
+      {
+        "value": "RECEIVED_WITHIN_TOLERANCE",
+        "text": "Đã nhận trong ngưỡng"
+      },
+      {
+        "value": "RECEIVED_SHORTAGE_APPROVED",
+        "text": "Đã duyệt nhập thiếu"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Ngày thu mua\nTrạng thái\nChủ hàng",
+    "value": "receivedAt",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "receivedAt",
+        "text": "Ngày thu mua"
+      },
+      {
+        "value": "status",
+        "text": "Trạng thái"
+      },
+      {
+        "value": "owner",
+        "text": "Chủ hàng"
+      }
+    ]
+  },
+  {
+    "tag": "SELECT",
+    "id": "",
+    "text": "Giảm dần\nTăng dần",
+    "value": "desc",
+    "type": "select-one",
+    "disabled": false,
+    "options": [
+      {
+        "value": "desc",
+        "text": "Giảm dần"
+      },
+      {
+        "value": "asc",
+        "text": "Tăng dần"
+      }
+    ]
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0009",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0008",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0007",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0006",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0005",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0004",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0003",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0002",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "PRC-20261206-0001",
+    "value": "",
+    "type": "button",
+    "disabled": false
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trang trước",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  },
+  {
+    "tag": "BUTTON",
+    "id": "",
+    "text": "Trang sau",
+    "value": "",
+    "type": "button",
+    "disabled": true
+  }
+]

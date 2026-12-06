@@ -1,0 +1,60 @@
+GrainLedger
+Procurement Desk
+OPERATIONS
+Offline Sync Queue
+Farmers
+Rice Plots
+Crop seasons
+Pesticide Declarations
+Paddy Intake
+Field Sample Seals
+Company receiving threshold
+TRACE & RISK
+Event Search
+[PO]
+Procurement Officer
+Collapse
+Search stock lots, event history (Cmd/Ctrl+K)...
+⌘K
+Online
+0 unread notifications
+EN
+DP
+Demo PurchasingStaff
+GrainLedger Demo Customer
+Sample collection and custody
+Back to samples
+SMP-20261205-0001
+Source lot: RAW-20261205-000003
+Seal code
+SYN-FIELD2-SEAL
+Collected at
+Dec 5, 2026, 11:14 PM
+Material description
+Synthetic paddy sample
+Procurement receipt
+PRC-20261205-0003
+Farmer
+Synthetic Field Two
+Plot
+PLT-0002-01
+Season & rice variety
+GrainLedger Demo 2026 (synthetic) · ST25 (synthetic demo)
+Custody history
+Sample handover
+Dec 5, 2026, 11:14 PM
+
+Synthetic Collector → Synthetic Custodian · Intact
+
+Record handover
+Handover information
+Handover kind
+Sample handover
+Laboratory dispatch
+Laboratory acknowledgement
+Handed over at *
+From *
+To *
+Seal condition *
+Evidence reference
+Save handover

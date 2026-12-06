@@ -1,0 +1,51 @@
+{
+  "request": {
+    "deviceId": "grainledger-web",
+    "clientOperationId": "19fe2042-65b2-4685-9844-98394b8e690f",
+    "capturedAt": "2026-12-05T18:54:19.968Z",
+    "payloadSchemaVersion": 2,
+    "payload": {
+      "entityId": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+      "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+      "code": null,
+      "areaHa": 1.25,
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.006393,
+          10.351397
+        ]
+      }
+    }
+  },
+  "data": {
+    "id": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "code": "PLT-0002-01",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        106.006393,
+        10.351397
+      ]
+    },
+    "areaHa": 1.25
+  },
+  "readback": {
+    "id": "1c26ea55-56f7-4afe-8d98-8ada06ad387e",
+    "farmerId": "3875dd75-e41c-4f52-a633-99268c117c37",
+    "code": "PLT-0002-01",
+    "geometry": {
+      "type": "Point",
+      "coordinates": [
+        106.006393,
+        10.351397
+      ]
+    },
+    "areaHa": 1.25,
+    "createdBy": "3f997f1a-4f92-4b1c-9e30-dad50383a1f7",
+    "version": 1,
+    "canEdit": true,
+    "canDelete": true
+  }
+}

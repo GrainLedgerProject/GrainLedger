@@ -1,0 +1,373 @@
+{
+  "status": 200,
+  "data": {
+    "container": {
+      "id": "ec136803-8a20-44c1-b47d-20ce83da7a05",
+      "code": "CTN-20261206-000001",
+      "holds": [],
+      "loads": [
+        {
+          "id": "e5551a07-5d7b-4261-a6cb-263390b68284",
+          "lines": [
+            {
+              "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+              "lotCode": "BLD-20261206-000030",
+              "locationId": "a2e31a36-bafe-4de2-88a8-32c89abb01dd",
+              "quantityKg": "4.000000",
+              "restricted": false,
+              "locationName": "Synthetic STORE a2e31a36bafe4de288a832c89abb01dd"
+            }
+          ],
+          "loadedAt": "2026-12-05T18:15:14+00:00",
+          "proposalId": "aa96fd13-d1ea-477b-8bd8-cf0777f8a07a",
+          "recordedAt": "2026-12-05T18:15:17.270259+00:00"
+        },
+        {
+          "id": "426bfd11-9da4-4e75-9d67-fa7a76002ca9",
+          "lines": [
+            {
+              "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+              "lotCode": "BLD-20261206-000030",
+              "locationId": "a2e31a36-bafe-4de2-88a8-32c89abb01dd",
+              "quantityKg": "6.000000",
+              "restricted": false,
+              "locationName": "Synthetic STORE a2e31a36bafe4de288a832c89abb01dd"
+            }
+          ],
+          "loadedAt": "2026-12-05T18:15:14+00:00",
+          "proposalId": "aa96fd13-d1ea-477b-8bd8-cf0777f8a07a",
+          "recordedAt": "2026-12-05T18:15:18.294791+00:00"
+        }
+      ],
+      "status": "LOADING",
+      "orderId": "483b495b-da93-4bc5-a0a3-0f38c1ebf40b",
+      "version": 3,
+      "approval": {
+        "mode": "DIRECT_STOCK",
+        "planId": "1b5cc391-62f6-48d6-9d33-2ccc5a59305c",
+        "proposalId": "aa96fd13-d1ea-477b-8bd8-cf0777f8a07a",
+        "allocations": [
+          {
+            "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+            "lotCode": "BLD-20261206-000030",
+            "locationId": "a2e31a36-bafe-4de2-88a8-32c89abb01dd",
+            "reservedKg": "10.000000",
+            "restricted": false,
+            "remainingKg": "0.000000",
+            "loadingPositionReady": true
+          }
+        ],
+        "outputReviewId": null,
+        "decisionVersion": 1,
+        "productionState": null,
+        "specificationId": "d5545f88-667a-4ee8-be5b-3c4fc3122ec6",
+        "productionOperations": [],
+        "productionOperationId": null
+      },
+      "loadedKg": "10.000000",
+      "targetKg": "10.000000",
+      "companyId": "abd0358a-d752-45dd-9680-77fe6e713671",
+      "facilityId": "be47147a-445f-4e2f-89e7-7569db4e2089",
+      "proposalId": "aa96fd13-d1ea-477b-8bd8-cf0777f8a07a",
+      "sealNumber": null,
+      "remainingKg": "0.000000",
+      "containerNumber": null,
+      "dossierAvailable": false,
+      "workflowAvailable": true
+    },
+    "readiness": {
+      "phase": "CLOSE",
+      "checkedAt": "2026-12-05T18:15:18.995948+00:00",
+      "assessmentStatus": "INCOMPLETE",
+      "findings": [
+        "SEAL_METADATA_MISSING"
+      ],
+      "dependencyRevision": "234B6A103873314C3B08AF851707FAC76AA50E75064616FFE9EF5641DBB76FE0",
+      "evidence": {
+        "applicableMrl": {
+          "status": "FOUND",
+          "versionId": "30c50ff3-b1d7-4bde-aabf-90fbb3eba843",
+          "versionNo": 1,
+          "publishedAt": "2026-12-05T18:11:35.607945+00:00",
+          "effectiveFrom": "2026-12-05T18:12:35.608041+00:00",
+          "effectiveTo": null,
+          "limits": [
+            {
+              "substanceId": "fbebe51a-7636-42d2-a0cd-99b0ddd30a66",
+              "limitValue": 1,
+              "unit": "mg/kg"
+            }
+          ],
+          "publishedBy": "c0145bed-7e18-4d0d-b817-a7fd9d5548eb",
+          "sourceRef": "Synthetic legal reference",
+          "versionToken": 1215,
+          "marketId": "5258d114-3e3c-40d8-8f86-bfccb02d6389",
+          "commodityId": "ce6a73f0-5eb5-4f0a-95eb-2fcc08174cc9"
+        },
+        "assessmentPolicy": {
+          "id": "2c268853-67c4-413b-955e-6cc5476a81a7",
+          "companyId": "abd0358a-d752-45dd-9680-77fe6e713671",
+          "marketId": "5258d114-3e3c-40d8-8f86-bfccb02d6389",
+          "commodityId": "ce6a73f0-5eb5-4f0a-95eb-2fcc08174cc9",
+          "versionNo": 1,
+          "effectiveFrom": "2026-12-05T18:13:35.716985+00:00",
+          "effectiveTo": null,
+          "requiredSubstanceIds": [
+            "fbebe51a-7636-42d2-a0cd-99b0ddd30a66"
+          ],
+          "mrlMarginFraction": "0.1",
+          "residueBasis": "AS_RECEIVED",
+          "qualityRules": [
+            {
+              "attributeId": "577034be-005b-49ae-8bef-b108b5bd52e9",
+              "unit": "%",
+              "calculation": "MASS_WEIGHTED_MEAN"
+            }
+          ],
+          "evidenceReference": "Synthetic reviewed policy",
+          "reviewedBy": "Synthetic reviewer",
+          "reviewAuthority": "Synthetic authority",
+          "reviewedAt": "2026-12-05T18:12:35.717244+00:00",
+          "publishedBy": "c0145bed-7e18-4d0d-b817-a7fd9d5548eb",
+          "publishedAt": "2026-12-05T18:14:35.755543+00:00"
+        },
+        "outputYieldRule": null,
+        "residueBounds": [
+          {
+            "substanceId": "fbebe51a-7636-42d2-a0cd-99b0ddd30a66",
+            "status": "COMPLETE",
+            "lower": null,
+            "upper": "0.1",
+            "unit": "mg/kg",
+            "reasons": [],
+            "provenance": [
+              {
+                "kind": "DIRECT",
+                "sourceLotId": "828e32b1-0866-4e66-a74f-b0a07d1a8499",
+                "reportId": "9478df88-e7f6-44d4-8937-037c2c6374c4",
+                "resultId": "de7a279d-8e07-4a2a-9da6-220b56e2bf03",
+                "groupVersionId": null,
+                "selectionId": "d3287799-4d57-485d-9dc9-fd1d18a64ebf",
+                "ruleId": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "sourceId": "01c36c45-dc8d-4596-a8d9-1b11c32c7331",
+                "associationId": "3a22a328-b031-4d00-b0f9-2eedcf5f819f",
+                "resultSetId": "12c9cd7a-b511-423d-bfdd-90b8255adecb",
+                "uncertaintyMode": "NUMERIC_ABSOLUTE_UNCERTAINTY",
+                "relativeUncertaintyPercent": null,
+                "absoluteUncertainty": "0.05",
+                "originalUnit": "mg/kg",
+                "canonicalUnit": "mg/kg",
+                "concentrationScale": "1",
+                "originalNumericValue": "0.15",
+                "originalLod": "0.01",
+                "originalLoq": "0.02",
+                "originalAbsoluteUncertainty": "0.05",
+                "originalReportingThreshold": null
+              },
+              {
+                "kind": "DIRECT",
+                "sourceLotId": "86ea1f2a-0a11-486c-910b-5c207509f2d0",
+                "reportId": "4ebc6b70-de4f-48b9-9b42-59a9f6f7f548",
+                "resultId": "4bcc421c-0c78-460a-933f-be327089c908",
+                "groupVersionId": null,
+                "selectionId": "cd3568d4-efd2-4046-8648-bd8dcd436b3a",
+                "ruleId": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "sourceId": "f390b143-cfe2-4043-b4a1-2211d21e97bf",
+                "associationId": "d9e7c6ab-63b3-4599-8745-d99ec6133741",
+                "resultSetId": "cd04015f-eb0f-48d1-967d-b43498a9dc1c",
+                "uncertaintyMode": "NUMERIC_ABSOLUTE_UNCERTAINTY",
+                "relativeUncertaintyPercent": null,
+                "absoluteUncertainty": "0.05",
+                "originalUnit": "mg/kg",
+                "canonicalUnit": "mg/kg",
+                "concentrationScale": "1",
+                "originalNumericValue": "0.15",
+                "originalLod": "0.01",
+                "originalLoq": "0.02",
+                "originalAbsoluteUncertainty": "0.05",
+                "originalReportingThreshold": null
+              }
+            ],
+            "rules": [
+              {
+                "id": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "version": 1,
+                "kind": "FLOW",
+                "evidenceReference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+                "policyOrigin": "SYSTEM_DEFAULT",
+                "policySettingId": "58221010-16f0-4312-ba7a-297c96b8cc16",
+                "policySettingVersion": 1,
+                "ruleCode": "SYNTHETIC-e7d5e2dd92b5479ab6ceb62db7b62b5a",
+                "componentKey": "0ffa015c-740c-46d6-9ced-f865b2946416"
+              },
+              {
+                "id": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "version": 1,
+                "kind": "FLOW",
+                "evidenceReference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+                "policyOrigin": "SYSTEM_DEFAULT",
+                "policySettingId": "58221010-16f0-4312-ba7a-297c96b8cc16",
+                "policySettingVersion": 1,
+                "ruleCode": "SYNTHETIC-e7d5e2dd92b5479ab6ceb62db7b62b5a",
+                "componentKey": "1f1776ad-f9ef-4fc7-bb7e-319c96771d09"
+              },
+              {
+                "id": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "version": 1,
+                "kind": "FLOW",
+                "evidenceReference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+                "policyOrigin": "SYSTEM_DEFAULT",
+                "policySettingId": "58221010-16f0-4312-ba7a-297c96b8cc16",
+                "policySettingVersion": 1,
+                "ruleCode": "SYNTHETIC-e7d5e2dd92b5479ab6ceb62db7b62b5a",
+                "componentKey": "4af2f93c-8db4-4a82-abff-f3fbdf4c5e42"
+              },
+              {
+                "id": "83ea8a83-36ca-45f5-b052-ac19817d911d",
+                "version": 1,
+                "kind": "FLOW",
+                "evidenceReference": "SYNTHETIC TEST ONLY; isolated regression fixture, not operational scientific approval.",
+                "policyOrigin": "SYSTEM_DEFAULT",
+                "policySettingId": "58221010-16f0-4312-ba7a-297c96b8cc16",
+                "policySettingVersion": 1,
+                "ruleCode": "SYNTHETIC-e7d5e2dd92b5479ab6ceb62db7b62b5a",
+                "componentKey": "laboratory:SYNTHETIC_METHOD:NUMERIC"
+              },
+              {
+                "id": "cd3568d4-efd2-4046-8648-bd8dcd436b3a",
+                "version": 1,
+                "kind": "REPORT_SELECTION",
+                "evidenceReference": "Company-scoped reviewed evidence",
+                "policyOrigin": null,
+                "policySettingId": null,
+                "policySettingVersion": null,
+                "ruleCode": null,
+                "componentKey": null
+              },
+              {
+                "id": "d3287799-4d57-485d-9dc9-fd1d18a64ebf",
+                "version": 1,
+                "kind": "REPORT_SELECTION",
+                "evidenceReference": "Company-scoped reviewed evidence",
+                "policyOrigin": null,
+                "policySettingId": null,
+                "policySettingVersion": null,
+                "ruleCode": null,
+                "componentKey": null
+              }
+            ],
+            "dependencies": [
+              {
+                "lotId": "86ea1f2a-0a11-486c-910b-5c207509f2d0",
+                "parentLotId": null,
+                "eventId": null,
+                "operationId": null,
+                "kind": "SOURCE",
+                "quantityKg": null
+              },
+              {
+                "lotId": "6c02f575-9168-49ce-b7c9-dcc00fb9644a",
+                "parentLotId": "86ea1f2a-0a11-486c-910b-5c207509f2d0",
+                "eventId": "ddfd12f8-194e-4fd7-b431-070a3a1d831a",
+                "operationId": "d6e3d43d-5d67-45e6-91fb-a694f58cfe2b",
+                "kind": "DRYING",
+                "quantityKg": "20"
+              },
+              {
+                "lotId": "d9c6d988-3554-40dc-8cd5-8c0bcf0f0029",
+                "parentLotId": "6c02f575-9168-49ce-b7c9-dcc00fb9644a",
+                "eventId": "3e499adb-12bd-4dc3-a580-d16bc1535eb0",
+                "operationId": "767eb2d5-7778-4b90-998b-d54e3686ead1",
+                "kind": "MILLING",
+                "quantityKg": "20"
+              },
+              {
+                "lotId": "828e32b1-0866-4e66-a74f-b0a07d1a8499",
+                "parentLotId": null,
+                "eventId": null,
+                "operationId": null,
+                "kind": "SOURCE",
+                "quantityKg": null
+              },
+              {
+                "lotId": "c933face-4f88-45b5-aee7-101149c236d6",
+                "parentLotId": "828e32b1-0866-4e66-a74f-b0a07d1a8499",
+                "eventId": "5c4451a2-9591-4677-b927-c3b002778440",
+                "operationId": "40c05aea-54e3-4fd2-8ccf-b2293bedddb3",
+                "kind": "DRYING",
+                "quantityKg": "20"
+              },
+              {
+                "lotId": "93d200a6-7a32-4e71-ae18-de58ac3ed8ef",
+                "parentLotId": "c933face-4f88-45b5-aee7-101149c236d6",
+                "eventId": "0f7ee312-3bc3-4520-b299-a47ab9d7e378",
+                "operationId": "d0af9a31-2f9a-4d5a-91c2-2d760a149339",
+                "kind": "MILLING",
+                "quantityKg": "20"
+              },
+              {
+                "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+                "parentLotId": "93d200a6-7a32-4e71-ae18-de58ac3ed8ef",
+                "eventId": "72b8c3cd-c000-4f76-8018-e60679b4f2f2",
+                "operationId": "10fb9d3a-cc7c-4f9a-820a-e31662c1b01e",
+                "kind": "BLENDING",
+                "quantityKg": "10"
+              },
+              {
+                "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+                "parentLotId": "d9c6d988-3554-40dc-8cd5-8c0bcf0f0029",
+                "eventId": "72b8c3cd-c000-4f76-8018-e60679b4f2f2",
+                "operationId": "10fb9d3a-cc7c-4f9a-820a-e31662c1b01e",
+                "kind": "BLENDING",
+                "quantityKg": "10"
+              }
+            ],
+            "profileCode": "SYNTHETIC-e7d5e2dd92b5479ab6ceb62db7b62b5a",
+            "commodityId": "ce6a73f0-5eb5-4f0a-95eb-2fcc08174cc9",
+            "productStage": "BLENDED_RICE",
+            "productIdentity": "BLENDED_RICE"
+          }
+        ],
+        "qualityObservations": [
+          {
+            "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+            "attributeId": "577034be-005b-49ae-8bef-b108b5bd52e9",
+            "value": 13,
+            "unit": "%",
+            "evidenceId": "05758f37-12ff-435a-8dce-71e4c775c608",
+            "evidenceVersion": 1
+          }
+        ]
+      },
+      "wholeManifest": {
+        "outcome": "PASS",
+        "assessmentStatus": "PASS",
+        "targetKg": "10",
+        "dependencyRevision": "613A2719A3C393DE52F0A811E3F7A07F49D0E81D89C0DF36D790F770F21B6568",
+        "selection": {
+          "mode": "DIRECT_STOCK",
+          "compatibilityPolicyId": null,
+          "allocations": [
+            {
+              "lotId": "a6583535-ac10-4915-849d-9dfa809d9282",
+              "locationId": "a2e31a36-bafe-4de2-88a8-32c89abb01dd",
+              "quantityKg": "10",
+              "lotCode": "Reviewed stock",
+              "candidateRevision": "ACTUAL_MANIFEST"
+            }
+          ]
+        }
+      },
+      "reviewedScopes": [
+        {
+          "proposalId": "aa96fd13-d1ea-477b-8bd8-cf0777f8a07a",
+          "reviewId": null,
+          "productionOperations": [],
+          "dependency": "613A2719A3C393DE52F0A811E3F7A07F49D0E81D89C0DF36D790F770F21B6568"
+        }
+      ],
+      "staleProposalIds": [],
+      "calculationVersion": "CONTAINER_WHOLE_MANIFEST_V2"
+    }
+  }
+}

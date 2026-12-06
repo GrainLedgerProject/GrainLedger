@@ -1,0 +1,76 @@
+{
+  "status": 200,
+  "data": {
+    "items": [
+      {
+        "id": "0045bd02-2b87-4f56-8cbb-21867a647079",
+        "sourceLotId": "ca61186e-eea3-457a-aef1-26a3c6837b9e",
+        "code": "SMP-20261020-0004",
+        "sealCode": "SEAL-0045bd022b874f568cbb21867a647079",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000017"
+      },
+      {
+        "id": "e029c15c-b2fc-48cb-b2aa-e047c49f7958",
+        "sourceLotId": "fa818841-8439-4b09-b87a-80dbe384d7af",
+        "code": "SMP-20261020-0005",
+        "sealCode": "SEAL-e029c15cb2fc48cbb2aae047c49f7958",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000018"
+      },
+      {
+        "id": "e24a8289-482b-4e2c-92e2-ace801b5d9c0",
+        "sourceLotId": "b582c3f7-5b63-4d7c-b197-62adb832964a",
+        "code": "SMP-20261020-0003",
+        "sealCode": "SEAL-e24a8289482b4e2c92e2ace801b5d9c0",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000016"
+      },
+      {
+        "id": "e856231f-dc90-41e5-93bd-f32f34b13481",
+        "sourceLotId": "e9a63900-5744-489d-90b7-1ff78e391135",
+        "code": "SMP-20261020-0002",
+        "sealCode": "SEAL-e856231fdc9041e593bdf32f34b13481",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000006"
+      },
+      {
+        "id": "f1dcab6a-8751-4b0b-8b6f-7a459915a03e",
+        "sourceLotId": "e7f4ccdd-0045-4bdb-ab4a-9de41c20d934",
+        "code": "SMP-20261020-0001",
+        "sealCode": "SEAL-f1dcab6a87514b0b8b6f7a459915a03e",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000005"
+      },
+      {
+        "id": "fbf01c45-0a7e-44b0-9950-a7072f55886c",
+        "sourceLotId": "3ead6c3e-4f47-4cb4-ab74-dfe3c4214795",
+        "code": "SMP-20261020-0006",
+        "sealCode": "SEAL-fbf01c450a7e44b09950a7072f55886c",
+        "collectedBy": "b5312267-e1c3-4916-966c-1dc42619f923",
+        "collectedAt": "2026-10-20T02:00:00+00:00",
+        "handoverCount": 0,
+        "materialDescription": "Procurement paddy",
+        "sourceLotCode": "RAW-20261206-000019"
+      }
+    ],
+    "page": 1,
+    "pageSize": 100,
+    "hasMore": false
+  }
+}

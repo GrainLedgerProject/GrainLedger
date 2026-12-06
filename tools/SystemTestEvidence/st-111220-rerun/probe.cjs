@@ -1,0 +1,3 @@
+const {open}=require('./common.cjs');
+(async()=>{const c=await open();try{await c.login('customer');c.save('samples',await c.api('GET','/api/samples?pageSize=100'));c.save('lateReport',await c.api('GET','/api/lab-reports/'+c.f.residueBounds.lateReportId));await c.p.goto(c.f.ui+'/compliance/lab-results');await c.p.waitForTimeout(1200);await c.snap('lab-list');await c.p.getByRole('button',{name:/Nhập Báo Cáo/i}).click();await c.snap('lab-editor');await c.login('operator');c.save('traceOutput',await c.api('GET','/api/ledger/lots/'+c.f.traceOutputLotId));await c.p.goto(c.f.ui+'/mill/corrections/new');await c.p.locator('textarea').waitFor();await c.snap('correction-request');}finally{await c.b.close();}})().catch(e=>{console.error(e);process.exitCode=1});
+

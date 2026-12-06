@@ -1,0 +1,22 @@
+{
+  "case": "ST-08",
+  "status": "PASS",
+  "chain": [
+    "DRYING",
+    "SILO",
+    "MILLING",
+    "BLENDING",
+    "BAGGING"
+  ],
+  "sourceKg": 10,
+  "driedKg": 8,
+  "headRiceKg": 5,
+  "branKg": 3,
+  "bagKg": 5,
+  "declaredLossKg": 2,
+  "sourceRoot": "eb93a39f-04ac-47d5-b5ec-34bc686480ce",
+  "bagLotId": "adfd3900-bc12-4b91-a008-5123bca57154",
+  "conservation": "10 = 5 bag + 3 bran + 2 declared loss",
+  "allFourOperationsEnteredThroughUI": true,
+  "allStepsRetainSource": true
+}

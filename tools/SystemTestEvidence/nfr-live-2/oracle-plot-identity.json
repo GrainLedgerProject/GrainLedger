@@ -1,0 +1,74 @@
+[
+  {
+    "containerId": "41dc3d81-7eee-4ee9-ab2e-70f2d4b405ad",
+    "run": 0,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "045c9422-0bba-424a-9e3a-20e9aa90d5cd",
+    "run": 0,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "120f2871-9a56-419d-9d87-901aa48658f3",
+    "run": 0,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "35b53395-7470-44f8-82b5-0ec0620e4b65",
+    "run": 0,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "41dc3d81-7eee-4ee9-ab2e-70f2d4b405ad",
+    "run": 1,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "045c9422-0bba-424a-9e3a-20e9aa90d5cd",
+    "run": 1,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "120f2871-9a56-419d-9d87-901aa48658f3",
+    "run": 1,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "35b53395-7470-44f8-82b5-0ec0620e4b65",
+    "run": 1,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "41dc3d81-7eee-4ee9-ab2e-70f2d4b405ad",
+    "run": 2,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "045c9422-0bba-424a-9e3a-20e9aa90d5cd",
+    "run": 2,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "120f2871-9a56-419d-9d87-901aa48658f3",
+    "run": 2,
+    "plotIdsMatch": true,
+    "shares": true
+  },
+  {
+    "containerId": "35b53395-7470-44f8-82b5-0ec0620e4b65",
+    "run": 2,
+    "plotIdsMatch": true,
+    "shares": true
+  }
+]
