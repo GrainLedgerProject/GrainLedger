@@ -15,15 +15,20 @@ using Npgsql;
 namespace GrainLedger.Api.Features.Capture;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
-public sealed record SprayItemInput(string? ProductName, Guid? SubstanceId);
+public sealed record SprayItemInput(string? ProductName, Guid? SubstanceId,
+    string? AppliedAmount = null, string? AppliedUnit = null,
+    string? LabelConcentration = null, string? LabelConcentrationUnit = null);
 public sealed record SprayDeclarationInput(Guid EntityId, Guid PlotSeasonId, DateOnly AppliedOn,
-    string? InformationSource, string? EvidenceRef, IReadOnlyList<SprayItemInput?>? Items);
+    string? InformationSource, string? EvidenceRef, IReadOnlyList<SprayItemInput?>? Items,
+    string? TreatedAreaHa = null);
 public sealed record RecordSprayDeclarationRequest(string? DeviceId, Guid ClientOperationId,
     DateTimeOffset CapturedAt, int PayloadSchemaVersion, SprayDeclarationInput? Payload);
-public sealed record SprayItemResponse(Guid Id, string? ProductName, Guid? SubstanceId);
+public sealed record SprayItemResponse(Guid Id, string? ProductName, Guid? SubstanceId,
+    string? AppliedAmount = null, string? AppliedUnit = null,
+    string? LabelConcentration = null, string? LabelConcentrationUnit = null);
 public sealed record SprayDeclarationResponse(Guid Id, Guid PlotSeasonId, DateOnly AppliedOn,
     string InformationSource, string? EvidenceRef, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
-    Guid RecordedBy, IReadOnlyList<SprayItemResponse> Items);
+    Guid RecordedBy, IReadOnlyList<SprayItemResponse> Items, string? TreatedAreaHa = null);
 public sealed record SprayDeclarationSummary(Guid Id, Guid PlotSeasonId, DateOnly AppliedOn,
     DateTimeOffset RecordedAt, Guid RecordedBy, string? EvidenceRef, int ItemCount,
     string? PlotCode = null, string? SeasonName = null);
@@ -61,9 +66,19 @@ public static class SprayDeclarationEndpoints
         var appliedOn = payload.AppliedOn;
         var informationSource = payload.InformationSource!.Trim();
         var evidenceRef = Clean(payload.EvidenceRef);
-        var inputs = payload.Items!.Select(x => new SprayItemInput(Clean(x!.ProductName), x.SubstanceId)).ToArray();
-        var canonical = JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
-            capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef, items = inputs });
+        var treatedAreaHa = NormalizeDecimal(payload.TreatedAreaHa);
+        var inputs = payload.Items!.Select(x => new SprayItemInput(Clean(x!.ProductName), x.SubstanceId,
+            NormalizeDecimal(x.AppliedAmount), Clean(x.AppliedUnit)?.ToUpperInvariant(),
+            NormalizeDecimal(x.LabelConcentration), Clean(x.LabelConcentrationUnit)?.ToUpperInvariant())).ToArray();
+        var legacyShape = treatedAreaHa is null && inputs.All(x => x.AppliedAmount is null &&
+            x.AppliedUnit is null && x.LabelConcentration is null && x.LabelConcentrationUnit is null);
+        var canonical = legacyShape
+            ? JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
+                capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef,
+                items = inputs.Select(x => new { x.ProductName, x.SubstanceId }).ToArray() })
+            : JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
+                capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef,
+                treatedAreaHa, items = inputs });
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
         var lockKey = $"{companyId.Value:N}:{deviceId}:{request.ClientOperationId:N}";
 
@@ -100,18 +115,26 @@ public static class SprayDeclarationEndpoints
         var now = clock.GetUtcNow();
         var header = new SprayDeclaration { Id = payload.EntityId, CompanyId = companyId.Value,
             PlotSeasonId = payload.PlotSeasonId, AppliedOn = appliedOn, RecordedBy = actorId,
-            RecordedAt = now, EvidenceRef = evidenceRef };
+            RecordedAt = now, EvidenceRef = evidenceRef,
+            TreatedAreaHa = treatedAreaHa is null ? null : decimal.Parse(treatedAreaHa, CultureInfo.InvariantCulture) };
         var items = inputs.Select(x => new SprayItem { Id = Guid.NewGuid(), CompanyId = companyId.Value,
-            DeclarationId = header.Id, ProductName = x.ProductName, SubstanceId = x.SubstanceId })
+            DeclarationId = header.Id, ProductName = x.ProductName, SubstanceId = x.SubstanceId,
+            AppliedAmount = x.AppliedAmount is null ? null : decimal.Parse(x.AppliedAmount, CultureInfo.InvariantCulture),
+            AppliedUnit = x.AppliedUnit,
+            LabelConcentration = x.LabelConcentration is null ? null : decimal.Parse(x.LabelConcentration, CultureInfo.InvariantCulture),
+            LabelConcentrationUnit = x.LabelConcentrationUnit })
             .OrderBy(x => x.Id).ToArray();
-        var itemResponses = items.Select(x => new SprayItemResponse(x.Id, x.ProductName, x.SubstanceId)).ToArray();
+        var itemResponses = items.Select(x => new SprayItemResponse(x.Id, x.ProductName, x.SubstanceId,
+            FormatDecimal(x.AppliedAmount), x.AppliedUnit,
+            FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit)).ToArray();
         var result = new SprayDeclarationResponse(header.Id, header.PlotSeasonId, header.AppliedOn,
-            informationSource, header.EvidenceRef, capturedAt, now, actorId, itemResponses);
+            informationSource, header.EvidenceRef, capturedAt, now, actorId, itemResponses, treatedAreaHa);
         var businessEvent = new CaptureBusinessEvent { CompanyId = companyId, ActorId = actorId,
             EventType = EventType, OccurredAt = capturedAt, RecordedAt = now,
             CorrelationId = request.ClientOperationId,
             Payload = JsonSerializer.Serialize(new { schemaVersion = 2, sprayDeclarationId = header.Id,
-                header.PlotSeasonId, appliedOn, informationSource, evidenceRef, items = itemResponses }) };
+                header.PlotSeasonId, appliedOn, informationSource, evidenceRef, treatedAreaHa,
+                items = itemResponses }) };
         db.SprayDeclarations.Add(header);
         db.SprayItems.AddRange(items);
         db.BusinessEvents.Add(businessEvent);
@@ -183,13 +206,15 @@ public static class SprayDeclarationEndpoints
         if (!eventPayload.RootElement.TryGetProperty("informationSource", out var source) ||
             source.ValueKind != JsonValueKind.String)
             return Problem(500, "SPRAY_EVENT_INVALID", "The declaration history is incomplete.");
-        var items = await db.SprayItems.AsNoTracking().Where(x =>
+        var storedItems = await db.SprayItems.AsNoTracking().Where(x =>
             x.CompanyId == companyId.Value && x.DeclarationId == header.Id)
-            .OrderBy(x => x.Id).Select(x => new SprayItemResponse(x.Id, x.ProductName,
-                x.SubstanceId)).ToListAsync(ct);
+            .OrderBy(x => x.Id).ToListAsync(ct);
+        var items = storedItems.Select(x => new SprayItemResponse(x.Id, x.ProductName,
+                x.SubstanceId, FormatDecimal(x.AppliedAmount), x.AppliedUnit,
+                FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit)).ToArray();
         return Results.Ok(new SprayDeclarationResponse(header.Id, header.PlotSeasonId, header.AppliedOn,
             source.GetString()!, header.EvidenceRef, businessEvent.OccurredAt, header.RecordedAt,
-            header.RecordedBy, items));
+            header.RecordedBy, items, FormatDecimal(header.TreatedAreaHa)));
     }
 
     private static Dictionary<string, string[]> Validate(RecordSprayDeclarationRequest request)
@@ -199,7 +224,7 @@ public static class SprayDeclarationEndpoints
             errors["deviceId"] = ["Device ID is required and must not exceed 100 characters."];
         if (request.ClientOperationId == Guid.Empty) errors["clientOperationId"] = ["Operation ID is required."];
         if (request.CapturedAt == default) errors["capturedAt"] = ["Capture time is required."];
-        if (request.PayloadSchemaVersion != 2) errors["payloadSchemaVersion"] = ["Unsupported payload version. Use 2 for spray declarations without rate."];
+        if (request.PayloadSchemaVersion != 2) errors["payloadSchemaVersion"] = ["Unsupported payload version. Use 2 for spray declarations."];
         if (request.Payload is null) { errors["payload"] = ["Spray data is required."]; return errors; }
         var payload = request.Payload;
         if (payload.EntityId == Guid.Empty) errors["payload.entityId"] = ["Declaration ID is required."];
@@ -209,6 +234,8 @@ public static class SprayDeclarationEndpoints
             errors["payload.appliedOn"] = ["Application date must exist and must not be after the capture date (Vietnam time)."];
         if (string.IsNullOrWhiteSpace(payload.InformationSource))
             errors["payload.informationSource"] = ["Information source is required."];
+        if (payload.TreatedAreaHa is not null && !ValidPositiveDecimal(payload.TreatedAreaHa, 4, 99999999m))
+            errors["payload.treatedAreaHa"] = ["Treated area must be a positive number of hectares with at most 4 decimal places."];
         if (payload.Items is null || payload.Items.Count == 0)
         {
             errors["payload.items"] = ["At least one spray item is required."];
@@ -222,6 +249,19 @@ public static class SprayDeclarationEndpoints
                 errors[$"payload.items[{i}].productName"] = ["Provide a product name or an active substance."];
             if (item.SubstanceId == Guid.Empty)
                 errors[$"payload.items[{i}].substanceId"] = ["Active substance ID must not be empty."];
+            if (!ValidPair(item.AppliedAmount, item.AppliedUnit, 12, 999999999999m, ["L", "ML", "KG", "G"]))
+                errors[$"payload.items[{i}].appliedAmount"] = ["Provide a positive amount and unit (L, ML, KG or G) together."];
+            if (item.AppliedAmount is not null && payload.TreatedAreaHa is null)
+                errors["payload.treatedAreaHa"] = ["Treated area is required when an applied amount is provided."];
+            if (!ValidPair(item.LabelConcentration, item.LabelConcentrationUnit, 12, 999999999999m,
+                ["G/L", "G/KG", "MG/L", "MG/KG", "%"]))
+                errors[$"payload.items[{i}].labelConcentration"] = ["Provide a positive label concentration and unit (G/L, G/KG, MG/L, MG/KG or %) together."];
+            if (Clean(item.LabelConcentrationUnit) == "%" &&
+                decimal.TryParse(item.LabelConcentration, NumberStyles.AllowDecimalPoint,
+                    CultureInfo.InvariantCulture, out var percentage) && percentage > 100)
+                errors[$"payload.items[{i}].labelConcentration"] = ["Label concentration percentage cannot exceed 100."];
+            if (item.LabelConcentration is not null && item.SubstanceId is null)
+                errors[$"payload.items[{i}].substanceId"] = ["Identify the active substance for this label concentration."];
         }
         return errors;
     }
@@ -246,6 +286,15 @@ public static class SprayDeclarationEndpoints
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private static string? FormatDecimal(decimal? value) => value?.ToString("0.############################", CultureInfo.InvariantCulture);
+    private static string? NormalizeDecimal(string? value) => ValidPositiveDecimal(value, 12, 999999999999m)
+        ? decimal.Parse(value!, CultureInfo.InvariantCulture).ToString("0.############################", CultureInfo.InvariantCulture) : null;
+    private static bool ValidPositiveDecimal(string? value, int scale, decimal maximum) =>
+        value is not null && decimal.TryParse(value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number) &&
+        number > 0 && number <= maximum && decimal.Round(number, scale) == number;
+    private static bool ValidPair(string? value, string? unit, int scale, decimal maximum, string[] units) =>
+        value is null && string.IsNullOrWhiteSpace(unit) ||
+        ValidPositiveDecimal(value, scale, maximum) && units.Contains(Clean(unit)?.ToUpperInvariant());
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) =>
         await access.HasPermissionAsync("farms.read", ct) || await access.HasPermissionAsync("farms.write", ct);
     private static IResult Problem(int status, string code, string title) =>

@@ -53,6 +53,8 @@ public static class CaptureModule
         endpoints.MapPlotSeasonEndpoints();
         endpoints.MapSprayDeclarationEndpoints();
         endpoints.MapProcurementEndpoints();
+        endpoints.MapProcurementCostEndpoints();
+        endpoints.MapFarmerEndpoints();
         return endpoints;
     }
 

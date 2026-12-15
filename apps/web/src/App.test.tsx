@@ -164,6 +164,7 @@ describe('Account experience', () => {
     fetchMock.mockImplementation(async (url, init) => {
       if (url === '/api/auth/session') return json(staff);
       if (url === '/api/auth/csrf') return json({ token: 'csrf-value' });
+      if (url === '/api/plot-seasons/market-options') return json({ items: [] });
       if (url === `/api/plots/${plotId}`) return json({ id: plotId, farmerId, code: 'TR-001', areaHa: 1.25, geometry: { type: 'Point', coordinates: [106.35, 10.4] } });
       if (url === `/api/farmers/${farmerId}`) return json({ id: farmerId, code: 'ND-001', name: 'Nguyen Van A' });
       if (url === `/api/plot-seasons/${recordId}`) return json({ id: recordId, plotId, seasonId, riceVariety: 'ST25' });

@@ -39,7 +39,9 @@ describe('Capture journey', () => {
     await browser.click(await screen.findByRole('button', { name: /Record application/ }));
     await browser.type(screen.getByLabelText('Application date'), '2020-01-01');
     await browser.type(screen.getByLabelText('Information source'), 'Farmer notebook');
+    await browser.type(screen.getByLabelText('Treated area (ha)'), '0.8');
     await browser.type(screen.getByLabelText(/Product name/), 'Pesticide A');
+    await browser.type(screen.getByLabelText('Amount applied'), '0.5');
     await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
     expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled();
     expect(screen.queryByText(/The outcome is uncertain/)).not.toBeInTheDocument();
@@ -47,7 +49,7 @@ describe('Capture journey', () => {
     expect(await screen.findByRole('heading', { name: 'Pesticide declaration' })).toBeInTheDocument();
   });
 
-  it('records and reopens a pesticide declaration without spray rate', async () => {
+  it('records and reopens a pesticide declaration with application details', async () => {
     let saved: unknown = null;
     fetchMock.mockImplementation(async (url, init) => {
       if (url === '/api/auth/session') return json(staff);
@@ -70,14 +72,18 @@ describe('Capture journey', () => {
     await browser.click(await screen.findByRole('button', { name: /Record application/ }));
     await browser.type(screen.getByLabelText('Application date'), '2020-01-01');
     await browser.type(screen.getByLabelText('Information source'), 'Farmer notebook');
+    await browser.type(screen.getByLabelText('Treated area (ha)'), '0.8');
     await browser.type(screen.getByLabelText(/Product name/), 'Pesticide A');
+    await browser.type(screen.getByLabelText('Amount applied'), '0.5');
     await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
     expect(await screen.findByRole('heading', { name: 'Pesticide declaration' })).toBeInTheDocument();
     expect(screen.getByText('Farmer notebook')).toBeInTheDocument();
     const post = fetchMock.mock.calls.find(([url]) => url === '/api/spray-declarations')!;
     const request = JSON.parse(String(post[1]?.body));
     expect(request.payloadSchemaVersion).toBe(2);
-    expect(request.payload.items[0]).toMatchObject({ productName: 'Pesticide A', substanceId: null });
+    expect(request.payload.treatedAreaHa).toBe('0.8');
+    expect(request.payload.items[0]).toMatchObject({ productName: 'Pesticide A', substanceId: null,
+      appliedAmount: '0.5', appliedUnit: 'L' });
     expect(JSON.stringify(request)).not.toMatch(/rateUnit|"rate"/);
   });
 

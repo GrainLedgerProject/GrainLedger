@@ -1,14 +1,15 @@
+import { SprayMarketReference } from './CaptureMarketContext';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, errorMessage } from './api';
 import { newRequest, pendingRequest, submitCapture, wasRejected, type Envelope } from './captureWrite';
 
-type SprayItem = { id?: string; productName: string | null; substanceId: string | null };
-type Spray = { id: string; plotSeasonId: string; appliedOn: string; informationSource: string; evidenceRef: string | null; capturedAt: string; recordedAt: string; items: SprayItem[] };
+type SprayItem = { id?: string; productName: string | null; substanceId: string | null; appliedAmount?: string | null; appliedUnit?: string | null; labelConcentration?: string | null; labelConcentrationUnit?: string | null };
+type Spray = { id: string; plotSeasonId: string; appliedOn: string; informationSource: string; evidenceRef: string | null; treatedAreaHa?: string | null; capturedAt: string; recordedAt: string; items: SprayItem[] };
 type SpraySummary = { id: string; plotSeasonId: string; plotCode?: string | null; seasonName?: string | null; appliedOn: string; itemCount: number; recordedAt: string };
 type SprayList = { items: SpraySummary[]; page: number; hasMore: boolean };
 type Substance = { id: string; code: string; name: string };
 type SubstanceList = { items: Substance[]; hasMore: boolean };
-type SprayPayload = { entityId: string; plotSeasonId: string; appliedOn: string; informationSource: string; evidenceRef: string | null; items: { productName: string | null; substanceId: string | null }[] };
+type SprayPayload = { entityId: string; plotSeasonId: string; appliedOn: string; informationSource: string; evidenceRef: string | null; treatedAreaHa: string | null; items: { productName: string | null; substanceId: string | null; appliedAmount: string | null; appliedUnit: string | null; labelConcentration: string | null; labelConcentrationUnit: string | null }[] };
 
 export function SprayDeclarations({ onOpen, onOpenPlotSeason, initialPage = 1, onPageChange }: { onOpen: (id: string) => void; onOpenPlotSeason: (id: string) => void; initialPage?: number; onPageChange?: (page: number) => void }) {
   const [page, setPage] = useState(initialPage); const [retry, setRetry] = useState(0);
@@ -60,7 +61,8 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
   const [appliedOn, setAppliedOn] = useState(pending?.payload.appliedOn ?? '');
   const [source, setSource] = useState(pending?.payload.informationSource ?? '');
   const [evidence, setEvidence] = useState(pending?.payload.evidenceRef ?? '');
-  const [items, setItems] = useState<{ productName: string; substanceId: string }[]>(pending?.payload.items.map(item => ({ productName: item.productName ?? '', substanceId: item.substanceId ?? '' })) ?? [{ productName: '', substanceId: '' }]);
+  const [treatedAreaHa, setTreatedAreaHa] = useState(pending?.payload.treatedAreaHa ?? '');
+  const [items, setItems] = useState<{ productName: string; substanceId: string; appliedAmount: string; appliedUnit: string; labelConcentration: string; labelConcentrationUnit: string }[]>(pending?.payload.items.map(item => ({ productName: item.productName ?? '', substanceId: item.substanceId ?? '', appliedAmount: item.appliedAmount ?? '', appliedUnit: item.appliedUnit ?? 'L', labelConcentration: item.labelConcentration ?? '', labelConcentrationUnit: item.labelConcentrationUnit ?? 'G/L' })) ?? [{ productName: '', substanceId: '', appliedAmount: '', appliedUnit: 'L', labelConcentration: '', labelConcentrationUnit: 'G/L' }]);
   const [substances, setSubstances] = useState<Substance[]>([]);
   const [catalogError, setCatalogError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -79,17 +81,22 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
     })().then(value => { if (active) setSubstances(value); }).catch(cause => { if (active) setCatalogError(errorMessage(cause)); });
     return () => { active = false; controller.abort(); };
   }, []);
-  function editItem(index: number, patch: Partial<{ productName: string; substanceId: string }>) { setItems(rows => rows.map((row, i) => i === index ? { ...row, ...patch } : row)); }
+  function editItem(index: number, patch: Partial<(typeof items)[number]>) { setItems(rows => rows.map((row, i) => i === index ? { ...row, ...patch } : row)); }
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    if (!pending && (appliedOn > vietnamToday() || items.length === 0 || items.some(item => !item.productName.trim() && !item.substanceId))) {
-      setError('Enter a valid application date and a product name or active substance for every item.'); return;
+    if (!pending && (appliedOn > vietnamToday() || !/^(?:\d+)(?:\.\d{1,4})?$/.test(treatedAreaHa) || Number(treatedAreaHa) <= 0 || items.length === 0 || items.some(item =>
+      (!item.productName.trim() && !item.substanceId) || !/^(?:\d+)(?:\.\d{1,12})?$/.test(item.appliedAmount) || Number(item.appliedAmount) <= 0 ||
+      (item.labelConcentration !== '' && (!item.substanceId || !/^(?:\d+)(?:\.\d{1,12})?$/.test(item.labelConcentration) || Number(item.labelConcentration) <= 0 || (item.labelConcentrationUnit === '%' && Number(item.labelConcentration) > 100)))))) {
+      setError('Enter a valid date, treated area, product or active substance, and amount for every item. Label concentration requires an active substance; percentage cannot exceed 100.'); return;
     }
     setBusy(true); setError('');
     const request = pending ?? newRequest<SprayPayload>({ entityId: crypto.randomUUID(), plotSeasonId, appliedOn,
-      informationSource: source.trim(), evidenceRef: evidence.trim() || null,
-      items: items.map(item => ({ productName: item.productName.trim() || null, substanceId: item.substanceId || null })) }, 2);
+      informationSource: source.trim(), evidenceRef: evidence.trim() || null, treatedAreaHa,
+      items: items.map(item => ({ productName: item.productName.trim() || null, substanceId: item.substanceId || null,
+        appliedAmount: item.appliedAmount, appliedUnit: item.appliedUnit,
+        labelConcentration: item.labelConcentration || null,
+        labelConcentrationUnit: item.labelConcentration ? item.labelConcentrationUnit : null })) }, 2);
     if (!pending) setPending(request);
     try {
       const created = await submitCapture<SprayPayload, Spray>(key, '/api/spray-declarations', request);
@@ -100,13 +107,15 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
   return <div className="farmer-modal-backdrop"><section className="farmer-modal capture-modal-wide" role="dialog" aria-modal="true" aria-labelledby="spray-create-title" onKeyDown={event => { if (event.key === 'Escape' && !busy) onCancel(); }}>
     <div className="farmer-modal-heading"><div><span className="eyebrow">SOURCE EVIDENCE</span><h2 id="spray-create-title">Record pesticide application</h2></div><button className="farmer-modal-close" type="button" aria-label="Close declaration form" disabled={busy} onClick={onCancel}>×</button></div>
     <p className="muted">Record what the farmer reported. This declaration does not prove MRL compliance.</p>
+    <SprayMarketReference plotSeasonId={plotSeasonId} substanceIds={items.map(item => item.substanceId).filter(Boolean)} />
     <form onSubmit={save}>
       <div className="form-columns"><label>Application date<input type="date" value={appliedOn} max={vietnamToday()} onChange={e => setAppliedOn(e.target.value)} required disabled={busy || !!pending} /></label><label>Information source<input value={source} onChange={e => setSource(e.target.value)} required disabled={busy || !!pending} placeholder="Farmer's notebook" /></label></div>
+      <label>Treated area (ha)<input type="number" min="0.0001" step="0.0001" value={treatedAreaHa} onChange={e => setTreatedAreaHa(e.target.value)} required disabled={busy || !!pending} placeholder="0.8" /></label>
       <label>Evidence reference <span className="optional">(optional)</span><input value={evidence} onChange={e => setEvidence(e.target.value)} disabled={busy || !!pending} placeholder="Notebook page or document reference" /></label>
       <h3 className="capture-form-subheading">Declared products or substances</h3>
       {catalogError && <p className="muted small">Active-substance catalog unavailable. You can still enter a product name.</p>}
-      {items.map((item, index) => <div className="capture-item-row" key={index}><div className="form-columns"><label>Product name <span className="optional">(or substance)</span><input value={item.productName} onChange={e => editItem(index, { productName: e.target.value })} disabled={busy || !!pending} /></label><label>Active substance <span className="optional">(optional)</span><select value={item.substanceId} onChange={e => editItem(index, { substanceId: e.target.value })} disabled={busy || !!pending}><option value="">Not specified</option>{substances.map(s => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div>{items.length > 1 && !pending && <button className="text-button" type="button" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))}>Remove item</button>}</div>)}
-      {!pending && <button className="secondary" type="button" onClick={() => setItems(rows => [...rows, { productName: '', substanceId: '' }])}>+ Add item</button>}
+      {items.map((item, index) => <div className="capture-item-row" key={index}><div className="form-columns"><label>Product name <span className="optional">(or substance)</span><input value={item.productName} onChange={e => editItem(index, { productName: e.target.value })} disabled={busy || !!pending} /></label><label>Active substance <span className="optional">(optional)</span><select value={item.substanceId} onChange={e => editItem(index, { substanceId: e.target.value })} disabled={busy || !!pending}><option value="">Not specified</option>{substances.map(s => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="form-columns"><label>Amount applied<input type="number" min="0.000000000001" step="any" value={item.appliedAmount} onChange={e => editItem(index, { appliedAmount: e.target.value })} required disabled={busy || !!pending} placeholder="0.5" /></label><label>Amount unit<select value={item.appliedUnit} onChange={e => editItem(index, { appliedUnit: e.target.value })} disabled={busy || !!pending}><option value="L">L</option><option value="ML">mL</option><option value="KG">kg</option><option value="G">g</option></select></label></div><div className="form-columns"><label>Active substance concentration on label <span className="optional">(optional)</span><input type="number" min="0.000000000001" step="any" value={item.labelConcentration} onChange={e => editItem(index, { labelConcentration: e.target.value })} disabled={busy || !!pending} placeholder="250" /></label><label>Concentration unit<select value={item.labelConcentrationUnit} onChange={e => editItem(index, { labelConcentrationUnit: e.target.value })} disabled={busy || !!pending}><option value="G/L">g/L</option><option value="G/KG">g/kg</option><option value="MG/L">mg/L</option><option value="MG/KG">mg/kg</option><option value="%">%</option></select></label></div>{items.length > 1 && !pending && <button className="text-button" type="button" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))}>Remove item</button>}</div>)}
+      {!pending && <button className="secondary" type="button" onClick={() => setItems(rows => [...rows, { productName: '', substanceId: '', appliedAmount: '', appliedUnit: 'L', labelConcentration: '', labelConcentrationUnit: 'G/L' }])}>+ Add item</button>}
       {pending && !busy && <div className="notice pending">The outcome is uncertain. Retry sends the exact same request.</div>}
       {error && <div className="notice error" role="alert">{error}</div>}
       <div className="form-footer"><button className="secondary" type="button" onClick={onCancel} disabled={busy}>Cancel</button><button type="submit" disabled={busy}>{busy ? 'Saving…' : pending ? 'Retry save' : 'Save declaration'}</button></div>
@@ -126,6 +135,6 @@ export function SprayDetail({ id, onBack, backLabel = 'Back to plot season' }: {
   }, [id, retry]);
   return <><div className="page-heading"><span className="eyebrow">SOURCE EVIDENCE</span><h1>Pesticide declaration</h1><p className="muted">Farmer-reported information, not a laboratory result.</p></div><button className="text-button" onClick={() => onBack(record?.plotSeasonId ?? null)}>← {backLabel}</button>
     {!record && !error && <p role="status">Loading declaration…</p>}{error && <div className="notice error" role="alert">{error} <button className="text-button" onClick={() => setRetry(n => n + 1)}>Try again</button></div>}
-    {record && <section className="panel capture-detail"><h2>Applied on {record.appliedOn}</h2><dl><dt>Information source</dt><dd>{record.informationSource}</dd><dt>Evidence reference</dt><dd>{record.evidenceRef || 'Not provided'}</dd><dt>Captured</dt><dd>{new Date(record.capturedAt).toLocaleString()}</dd></dl><h3 className="capture-form-subheading">Declared items</h3><div className="table-scroll"><table><thead><tr><th>Product</th><th>Active substance ID</th></tr></thead><tbody>{record.items.map((item, index) => <tr key={item.id ?? index}><td>{item.productName || '—'}</td><td>{item.substanceId || '—'}</td></tr>)}</tbody></table></div></section>}
+    {record && <section className="panel capture-detail"><h2>Applied on {record.appliedOn}</h2><dl><dt>Information source</dt><dd>{record.informationSource}</dd><dt>Treated area</dt><dd>{record.treatedAreaHa ? `${record.treatedAreaHa} ha` : 'Not recorded'}</dd><dt>Evidence reference</dt><dd>{record.evidenceRef || 'Not provided'}</dd><dt>Captured</dt><dd>{new Date(record.capturedAt).toLocaleString()}</dd></dl><h3 className="capture-form-subheading">Declared items</h3><div className="table-scroll"><table><thead><tr><th>Product</th><th>Active substance ID</th><th>Amount applied</th><th>Label concentration</th></tr></thead><tbody>{record.items.map((item, index) => <tr key={item.id ?? index}><td>{item.productName || '—'}</td><td>{item.substanceId || '—'}</td><td>{item.appliedAmount ? `${item.appliedAmount} ${item.appliedUnit}` : 'Not recorded'}</td><td>{item.labelConcentration ? `${item.labelConcentration} ${item.labelConcentrationUnit}` : 'Not recorded'}</td></tr>)}</tbody></table></div></section>}
   </>;
 }

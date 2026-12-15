@@ -21,7 +21,7 @@ public sealed class DevelopmentSeedTests(ApiFactory factory) : IClassFixture<Api
         Assert.Equal(6, await DevelopmentSeed.RunAsync(db, hasher, "Development", password));
         var users = await db.Users.Include(x => x.Organization).ToListAsync();
         Assert.Equal(6, users.Count);
-        Assert.Equal(Roles.All.Keys.Order(), users.Select(x => x.Role!).Order());
+        Assert.Equal(Roles.All.Values.Where(x => x.OrganizationKind is not null).Select(x => x.Name).Order(), users.Select(x => x.Role!).Order());
         Assert.All(users, u => Assert.Equal(Roles.All[u.Role!].OrganizationKind, u.Organization!.Kind));
         Assert.Single(await db.Organizations.Where(x => x.Kind == OrganizationKind.Customer).ToListAsync());
         using var client = factory.CreateClient();

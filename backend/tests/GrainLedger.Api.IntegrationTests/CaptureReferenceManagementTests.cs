@@ -156,7 +156,7 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
 
 
         using (var updated = await ownerClient.PutAsJsonAsync($"/api/plot-seasons/{ids.PlotSeasonA}",
-                   new UpdatePlotSeasonRequest(ids.SupportPlotA, ids.SupportSeason, varietyId, 1)))
+                   new UpdatePlotSeasonRequest(ids.SupportPlotA, ids.SupportSeason, varietyId, 1, default, default)))
         {
             Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
             Assert.Equal(2, (await updated.Content.ReadFromJsonAsync<PlotSeasonReferenceResponse>())!.Version);
@@ -243,7 +243,7 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
         Assert.True(legacyDetail!.CanAssignRiceVariety);
         Assert.False(legacyDetail.CanEdit);
         using (var assigned = await ownerClient.PutAsJsonAsync($"/api/plot-seasons/{plotSeasonId}",
-                   new UpdatePlotSeasonRequest(plotId, seasonId, legacyVarietyId, 1)))
+                   new UpdatePlotSeasonRequest(plotId, seasonId, legacyVarietyId, 1, default, default)))
             Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
         using (var scope = factory.Services.CreateScope())
         {
@@ -253,7 +253,7 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
             Assert.Equal(legacyVarietyId, stored.RiceVarietyId);
         }
         using (var response = await ownerClient.PutAsJsonAsync($"/api/plot-seasons/{plotSeasonId}",
-                   new UpdatePlotSeasonRequest(plotId, Guid.NewGuid(), Guid.NewGuid(), 2)))
+                   new UpdatePlotSeasonRequest(plotId, Guid.NewGuid(), Guid.NewGuid(), 2, default, default)))
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         using (var response = await DeleteAsync(ownerClient, $"/api/plot-seasons/{plotSeasonId}", 2))
             Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);

@@ -35,3 +35,15 @@ it('separates recorded variety from current catalog label and retains legacy nam
   expect(screen.getAllByText('Recorded rice variety')).toHaveLength(3);
   expect(screen.getAllByText('Current catalog variety')).toHaveLength(1);
 });
+
+it('shows the market context captured at intake without treating it as an MRL result', async () => {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ ...procurement, items: [
+    { ...procurement.items[0], plotSeasonContext: { targetMarketId: 'vn', targetMarketCode: 'VN', targetMarketName: 'Vietnam', commitmentNote: 'Farmer declared field inputs' } },
+    { ...procurement.items[0], id: 'item-2', lineNo: 2, plotSeasonContext: null },
+  ] }), { headers: { 'Content-Type': 'application/json' } }));
+  render(<ProcurementDetail id="procurement-1" onBack={() => {}} onOpenSourceLot={() => {}} />);
+  expect(await screen.findByText(/Vietnam \(VN\)/)).toBeInTheDocument();
+  expect(screen.getByText('Farmer declared field inputs')).toBeInTheDocument();
+  expect(screen.getByText(/not an MRL or laboratory assessment/i)).toBeInTheDocument();
+  expect(screen.getByText(/No market context was recorded/i)).toBeInTheDocument();
+});

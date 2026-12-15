@@ -1,3 +1,6 @@
+import { FarmerWorkspace } from './FarmerWorkspace';
+import { FarmerStaff } from './FarmerStaff';
+import { FarmerInvitationAccept } from './FarmerCommands';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, clearLocalSession, errorMessage, roleLabel, type User } from './api';
 import { AdminWorkspace, type AdminSection } from './AdminWorkspace';
@@ -18,8 +21,9 @@ import { ExportOrders, initialExportListState, type ExportListState } from './Ex
 import { CompanyResiduePolicies } from './CompanyResiduePolicies';
 import { ByproductVarietyPolicy } from './ByproductVarietyPolicy';
 import { ExportAssessment } from './ExportAssessment';
-type Tab = 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'export-assessment' | 'byproduct-mixing';
+type Tab = 'farmer-access' | 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'export-assessment' | 'byproduct-mixing';
 function tabForPath(path: string): Tab {
+  if (path.startsWith('/farmer-access')) return 'farmer-access';
   if (path.startsWith('/byproduct-mixing')) return 'byproduct-mixing';
   if (path.startsWith('/export-assessment')) return 'export-assessment';
   if (path.startsWith('/export/')) return 'export';
@@ -154,6 +158,8 @@ export function App() {
     </section>
   </main>;
 
+  if (user.role === 'Farmer') return <FarmerWorkspace key={user.id} user={user} onLogout={() => void logout()} onReload={() => void loadSession()} />;
+
   const canReadFarmers = user.permissions.includes('farms.read') || user.permissions.includes('farms.write');
   const canWritePurchases = user.permissions.includes('purchases.write');
   const canReadPurchases = canWritePurchases || user.permissions.includes('lots.read.tenant');
@@ -181,6 +187,7 @@ export function App() {
         <button aria-current={tab === 'profile' ? 'page' : undefined} onClick={() => openTab('profile')}><span aria-hidden="true">◉</span> My profile</button>
         {canOpenLedger && <button aria-current={tab === 'ledger' ? 'page' : undefined} onClick={() => openTab('ledger')}><span aria-hidden="true">▤</span> Ledger</button>}
         {user.role === 'Administrator' && <button aria-current={tab === 'administration' ? 'page' : undefined} onClick={() => openTab('administration')}><span aria-hidden="true">▦</span> Administration</button>}
+        {user.permissions.includes('farmer-access.manage') && <button aria-current={tab === 'farmer-access' ? 'page' : undefined} onClick={() => { window.history.pushState({}, '', '/farmer-access'); setPath('/farmer-access'); setTab('farmer-access'); }}>Farmer access / review</button>}
         {canReadFarmers && <button aria-current={tab === 'farmers' ? 'page' : undefined} onClick={() => openTab('farmers')}><span aria-hidden="true">▤</span> Farmers</button>}
         {canReadFarmers && <button aria-current={tab === 'sprays' ? 'page' : undefined} onClick={() => openTab('sprays')}><span aria-hidden="true">◈</span> Spray declarations</button>}
         {canReadPurchases && <button aria-current={tab === 'procurements' ? 'page' : undefined} onClick={() => openTab('procurements')}><span aria-hidden="true">▣</span> Paddy intake</button>}
@@ -197,7 +204,8 @@ export function App() {
       <header className="topbar"><span>{user.organizationName || 'Personal account'} <span className="separator">/</span> {tab === 'profile' ? 'My profile' : tab === 'administration' ? 'Administration' : tab === 'ledger' ? 'Ledger' : tab === 'farmers' ? 'Farmers' : tab === 'sprays' ? 'Spray declarations' : tab === 'procurements' ? 'Paddy intake' : tab === 'mrl' ? 'Applicable MRL' : tab === 'lab' ? 'Laboratory reports' : tab === 'export' ? 'Export orders' : tab === 'residue-policies' ? 'Residue profiles' : tab === 'export-assessment' ? 'Export assessment' : tab === 'byproduct-mixing' ? 'Byproduct mixing' : 'Samples'}</span><button className="text-button" disabled={signingOut} onClick={() => void logout()}>Sign out <span aria-hidden="true">↗</span></button></header>
       <main className="content">
         {error && <div className="notice error" role="alert">{error}</div>}
-        {tab === 'export-assessment' && user.role === 'CustomerManager' && user.permissions.includes('blend.assessment-policy.manage') && user.permissions.includes('blend.quality-evidence.manage') ? <ExportAssessment companyId={user.organizationId || ''} />
+        {tab === 'farmer-access' ? (user.permissions.includes('farmer-access.manage') ? <FarmerStaff key={`${user.id}:${user.organizationId}`} user={user} /> : <p role="alert">Your account cannot manage Farmer access.</p>)
+          : tab === 'export-assessment' && user.role === 'CustomerManager' && user.permissions.includes('blend.assessment-policy.manage') && user.permissions.includes('blend.quality-evidence.manage') ? <ExportAssessment companyId={user.organizationId || ''} />
           : tab === 'export' && user.permissions.includes('export-orders.read') ? (exportReady
             ? <ExportOrders key={`${user.id}:${user.role}:${user.organizationId}:${user.permissions.join(',')}`} userId={user.id} canExecuteContainers={user.role === 'ExportStaff' && user.permissions.includes('containers.write') && user.permissions.includes('residue.evaluate')} canHoldContainers={user.role === 'CustomerManager' && user.permissions.includes('holds.manage')} canWrite={user.permissions.includes('export-orders.write')} canApprove={user.role === 'CustomerManager' && user.permissions.includes('blend.approve')} canPropose={user.permissions.includes('blend.propose') && user.permissions.includes('residue.evaluate')} canReadLedger={user.permissions.includes('lots.read.tenant')} path={path} onNavigate={openExportPath} listState={exportListState} onListStateChange={setExportListState} />
             : <div className="notice">Export orders are not available until the database update is deployed.</div>)
@@ -216,7 +224,7 @@ export function App() {
             ? <ProcurementForm userId={user.id} companyId={user.organizationId || ''} onBack={() => openTab('procurements')} onCreated={id => openCapturePath(`/capture/procurements/${id}`, 'procurements')} />
             : <div className="notice error" role="alert">Your account cannot record procurement.</div>)
           : tab === 'procurements' && procurementPathId ? (canReadPurchases
-            ? <ProcurementDetail id={procurementPathId} onBack={() => openTab('procurements')} onOpenSourceLot={id => openCapturePath(`/capture/source-lots/${id}`, 'procurements')} onOpenFarmer={canReadFarmers ? id => selectFarmer(id) : undefined} onOpenPlot={canReadFarmers ? selectPlot : undefined} onOpenPlotSeason={canReadFarmers ? selectPlotSeason : undefined} />
+            ? <ProcurementDetail user={user} id={procurementPathId} onBack={() => openTab('procurements')} onOpenSourceLot={id => openCapturePath(`/capture/source-lots/${id}`, 'procurements')} onOpenFarmer={canReadFarmers ? id => selectFarmer(id) : undefined} onOpenPlot={canReadFarmers ? selectPlot : undefined} onOpenPlotSeason={canReadFarmers ? selectPlotSeason : undefined} />
             : <div className="notice error" role="alert">Your account cannot view procurement.</div>)
           : tab === 'procurements' ? (canReadPurchases
             ? <Procurements canCreate={canWritePurchases} onCreate={() => openCapturePath('/capture/procurements/new', 'procurements')} onOpen={id => openCapturePath(`/capture/procurements/${id}`, 'procurements')} initialState={intakeListState} onStateChange={setIntakeListState} />
@@ -273,6 +281,7 @@ function Profile({ user, onUpdate, onReload, onLogoutAll, signingOut }: { user: 
   return <>
     <div className="page-heading"><span className="eyebrow">ACCOUNT SETTINGS</span><h1>My profile</h1><p className="muted">Manage your personal details and review your workspace access.</p></div>
     {!user.role && <div className="notice pending"><strong>Your account is ready. Workspace access is next.</strong><p>Ask your administrator to assign your organization and role. You can update your profile while you wait.</p><button className="text-button" onClick={onReload}>Refresh access</button></div>}
+    {!user.role && <FarmerInvitationAccept userId={user.id} onAccepted={onReload} />}
     <div className="profile-grid">
       <section className="panel"><div className="panel-heading"><h2>Personal details</h2><p className="muted">How your team sees you in GrainLedger.</p></div>
         <form onSubmit={save}>

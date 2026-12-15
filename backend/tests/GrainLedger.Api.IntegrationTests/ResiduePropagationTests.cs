@@ -156,12 +156,12 @@ public sealed class ResiduePropagationTests
         Assert.Equal(true, await Owner(factory, "SELECT to_regprocedure('grainledger.ledger_location_stock(uuid,uuid,jsonb)') IS NULL"));
         // The current capture endpoint needs this later column to create historical test data.
         // Remove it before upgrading so the real variety migration still runs against its original schema.
-        await Owner(factory, "ALTER TABLE grainledger.capture_plot_seasons ADD COLUMN rice_variety_id uuid");
+        await Owner(factory, "ALTER TABLE grainledger.capture_plot_seasons ADD COLUMN rice_variety_id uuid, ADD COLUMN target_market_id uuid, ADD COLUMN commitment_note text");
         using var s = await CreateAsync(factory); var f = await ResidueScenario.CreateAsync(s);
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, report) = await f.ReportAsync(sample); await f.PublishRuleAsync(); await f.SelectAsync(sample, report);
         var manual = await f.EvaluateAsync(sample.LotId);
-        await Owner(factory, "ALTER TABLE grainledger.capture_plot_seasons DROP COLUMN rice_variety_id");
+        await Owner(factory, "ALTER TABLE grainledger.capture_plot_seasons DROP COLUMN rice_variety_id, DROP COLUMN target_market_id, DROP COLUMN commitment_note");
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(factory.OwnerConnectionString,
             p => p.MigrationsHistoryTable("__EFMigrationsHistory", "grainledger")).Options;
         await using (var db = new AppDbContext(options)) await db.Database.MigrateAsync();

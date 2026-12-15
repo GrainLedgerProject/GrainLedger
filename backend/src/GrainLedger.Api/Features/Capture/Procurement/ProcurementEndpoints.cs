@@ -15,6 +15,7 @@ using Npgsql;
 
 namespace GrainLedger.Api.Features.Capture;
 
+public sealed record PlotSeasonContextSnapshot(Guid? TargetMarketId, string? TargetMarketCode, string? TargetMarketName, string? CommitmentNote);
 public sealed record ProcurementLineInput(Guid ItemId, int LineNo, Guid PlotSeasonId,
     string? MeasuredValue, string? MeasuredUnit, string? MoisturePercent,
     Guid LotId, Guid SourceLotId);
@@ -29,7 +30,7 @@ public sealed record ProcurementLineResponse(Guid Id, int LineNo, Guid PlotSeaso
     string NetMassKg, string MoisturePercent, Guid SourceLotId, Guid LotId,
     string LotCode, string Stage, ProcurementInitialStock InitialStock,
     string? PlotCode = null, string? SeasonName = null, Guid? RiceVarietyId = null,
-    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null);
+    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null);
 public sealed record ProcurementResponse(Guid Id, string Code, Guid FarmerId, Guid CollectionSiteId,
     Guid ReceivingLocationId, Guid CommodityId, string Status, Guid ReceivedBy,
     DateTimeOffset ReceivedAt, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
@@ -55,7 +56,7 @@ public sealed record SourceLotResponse(Guid Id, Guid LotId, string LotCode, Guid
     IReadOnlyList<Guid> SampleIds, IReadOnlyList<Guid> ConfirmedLabReportIds,
     DateTimeOffset StockAsOf, string ReceivingStatus, string UsableStockKg, string? FarmerName = null,
     string? FarmerCode = null, string? PlotCode = null, string? SeasonName = null, Guid? RiceVarietyId = null,
-    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null);
+    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null);
 internal sealed record ReceivingProjection(Guid ProcurementId, string Status, int Version);
 
 public static class ProcurementEndpoints
@@ -181,7 +182,9 @@ public static class ProcurementEndpoints
             join p in db.Plots.AsNoTracking() on new { ps.CompanyId, Id = ps.PlotId } equals new { p.CompanyId, p.Id }
             join s in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId } equals new { s.CompanyId, s.Id }
             where ps.CompanyId == companyId && seasonIds.Contains(ps.Id) && p.FarmerId == farmer.Id
-            select new { ps.Id, ps.PlotId, ps.SeasonId, ps.RiceVarietyId,
+            select new { ps.Id, ps.PlotId, ps.SeasonId, ps.RiceVarietyId, ps.TargetMarketId, ps.CommitmentNote,
+                TargetMarketCode = db.Markets.Where(m => m.Id == ps.TargetMarketId).Select(m => m.Code).FirstOrDefault(),
+                TargetMarketName = db.Markets.Where(m => m.Id == ps.TargetMarketId).Select(m => m.Name).FirstOrDefault(),
                 RiceVariety = db.RiceVarieties.Where(v => v.Id == ps.RiceVarietyId).Select(v => v.Name).FirstOrDefault() }).ToListAsync(ct);
         if (sources.Count != seasonIds.Length)
             return Problem(409, "SOURCE_RECORD_NOT_READY", "Every plot-season must belong to this farmer and company.");
@@ -245,7 +248,8 @@ public static class ProcurementEndpoints
                     source.PlotId, source.SeasonId, source.RiceVariety!, Number(x.Measured), x.Unit,
                     Number(x.Kg), Number(x.Moisture), x.Input.SourceLotId, x.Input.LotId,
                     codes[x.Input.LotId], "RAW_PADDY",
-                    new ProcurementInitialStock(payload.ReceivingLocationId, "0"), RiceVarietyId: source.RiceVarietyId);
+                    new ProcurementInitialStock(payload.ReceivingLocationId, "0"), RiceVarietyId: source.RiceVarietyId,
+                    PlotSeasonContext: new(source.TargetMarketId, source.TargetMarketCode, source.TargetMarketName, source.CommitmentNote));
             }).ToArray();
             result = new ProcurementResponse(payload.EntityId, code, farmer.Id, payload.CollectionSiteId,
                 payload.ReceivingLocationId, payload.CommodityId, "PENDING_ARRIVAL", actorId, receivedAt,
@@ -467,7 +471,7 @@ public static class ProcurementEndpoints
                 state?.Status ?? snapshot.Status,
                 Number(stock.Sum(x => decimal.Parse(x.AvailableKg, CultureInfo.InvariantCulture))),
                 metadata.Farmer?.Name, metadata.Farmer?.Code, metadata.PlotCode, metadata.SeasonName, line.RiceVarietyId,
-                variety?.Name, variety?.Code));
+                variety?.Name, variety?.Code, line.PlotSeasonContext));
         }
         catch (ProcurementLedgerUnavailableException) { return LedgerUnavailable(); }
     }

@@ -51,6 +51,8 @@ internal static class CaptureModel
     internal static void Configure(ModelBuilder modelBuilder)
     {
         LabReportMappings.Configure(modelBuilder);
+        ProcurementCostsModel.Configure(modelBuilder);
+        FarmerPersistence.Configure(modelBuilder);
         modelBuilder.Entity<CaptureCodeCounter>(b =>
         {
             b.ToTable("capture_code_counters");
@@ -121,6 +123,12 @@ internal static class CaptureModel
             b.Property(x => x.CompanyId).HasColumnName("company_id");
             b.Property(x => x.PlotId).HasColumnName("plot_id");
             b.Property(x => x.SeasonId).HasColumnName("season_id");
+            b.Property(x => x.TargetMarketId).HasColumnName("target_market_id");
+            b.Property(x => x.CommitmentNote).HasColumnName("commitment_note");
+            b.HasOne<GrainLedger.Api.Features.Catalogs.Market>().WithMany().HasForeignKey(x => x.TargetMarketId)
+                .OnDelete(DeleteBehavior.Restrict).HasConstraintName("capture_fk_plot_seasons_target_market");
+            b.HasIndex(x => x.TargetMarketId).HasDatabaseName("capture_ix_plot_seasons_target_market_id");
+            b.ToTable("capture_plot_seasons", table => table.HasCheckConstraint("capture_ck_plot_seasons_commitment_note", "char_length(commitment_note) <= 2000"));
             b.Property(x => x.RiceVarietyId).HasColumnName("rice_variety_id");
             b.HasOne<GrainLedger.Api.Features.Catalogs.RiceVariety>().WithMany().HasForeignKey(x => x.RiceVarietyId)
                 .OnDelete(DeleteBehavior.Restrict).HasConstraintName("capture_fk_plot_seasons_rice_variety");
@@ -145,6 +153,7 @@ internal static class CaptureModel
             b.Property(x => x.RecordedBy).HasColumnName("recorded_by");
             b.Property(x => x.RecordedAt).HasColumnName("recorded_at");
             b.Property(x => x.EvidenceRef).HasColumnName("evidence_ref");
+            b.Property(x => x.TreatedAreaHa).HasColumnName("treated_area_ha").HasPrecision(12, 4);
             b.HasIndex(x => new { x.CompanyId, x.Id }).IsUnique().HasDatabaseName("capture_ux_spray_declarations_company_id");
             b.HasIndex(x => x.PlotSeasonId);
             b.HasIndex(x => x.RecordedBy);
@@ -161,6 +170,10 @@ internal static class CaptureModel
             b.Property(x => x.DeclarationId).HasColumnName("declaration_id");
             b.Property(x => x.ProductName).HasColumnName("product_name");
             b.Property(x => x.SubstanceId).HasColumnName("substance_id");
+            b.Property(x => x.AppliedAmount).HasColumnName("applied_amount").HasPrecision(24, 12);
+            b.Property(x => x.AppliedUnit).HasColumnName("applied_unit").HasMaxLength(20);
+            b.Property(x => x.LabelConcentration).HasColumnName("label_concentration").HasPrecision(24, 12);
+            b.Property(x => x.LabelConcentrationUnit).HasColumnName("label_concentration_unit").HasMaxLength(20);
             b.Property(x => x.Rate).HasColumnName("rate").HasPrecision(24, 12);
             b.Property(x => x.RateUnit).HasColumnName("rate_unit").HasMaxLength(40);
             b.HasIndex(x => new { x.CompanyId, x.Id }).IsUnique().HasDatabaseName("capture_ux_spray_items_company_id");

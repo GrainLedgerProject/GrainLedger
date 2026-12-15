@@ -18,12 +18,25 @@ public sealed class CorrectionOutputLocationTests(ApiFactory factory) : IClassFi
         await previous.InitializeAsync();
         try
         {
+            // Current Capture writes these later columns; remove the test shim before the forward migration.
+            await using (var connection = new NpgsqlConnection(previous.OwnerConnectionString))
+            {
+                await connection.OpenAsync();
+                await using var add = new NpgsqlCommand("ALTER TABLE grainledger.capture_plot_seasons ADD COLUMN target_market_id uuid, ADD COLUMN commitment_note text", connection);
+                await add.ExecuteNonQueryAsync();
+            }
             using var s = await CreateAsync(previous);
             var (source, original, correction, replacement) = await PrepareAsync(s);
             var route = $"/api/ledger/corrections/{correction}/reconcile";
             using var blocked = await RawAsync(s.Manager, HttpMethod.Post, route, Review(s, original, replacement));
             Assert.Equal(HttpStatusCode.Conflict, blocked.StatusCode);
             Assert.Contains("Replacement must retain reconciled current physical locations", await blocked.Content.ReadAsStringAsync());
+            await using (var connection = new NpgsqlConnection(previous.OwnerConnectionString))
+            {
+                await connection.OpenAsync();
+                await using var drop = new NpgsqlCommand("ALTER TABLE grainledger.capture_plot_seasons DROP COLUMN target_market_id, DROP COLUMN commitment_note", connection);
+                await drop.ExecuteNonQueryAsync();
+            }
             await MigrateCliAsync(previous);
             Assert.Equal(0m, Quantity(await s.LotAsync(source)));
             Assert.Equal(1400m, Quantity(await s.LotAsync(Output(original, 1))));

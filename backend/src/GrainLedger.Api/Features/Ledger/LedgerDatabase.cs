@@ -59,6 +59,25 @@ public static class LedgerDatabase
 
             GRANT USAGE ON SCHEMA grainledger TO {role};
 
+            DO $capture_grants$
+            DECLARE item text;
+            BEGIN
+                FOREACH item IN ARRAY ARRAY['capture_procurement_cost_records', 'capture_farmer_access_links',
+                    'capture_farmer_access_invitations', 'capture_farmer_plot_season_assignments', 'capture_farmer_spray_submissions']
+                LOOP
+                    IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
+                        EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
+                    END IF;
+                END LOOP;
+                FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
+                    'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests']
+                LOOP
+                    IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
+                        EXECUTE format('GRANT SELECT, INSERT ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
+                    END IF;
+                END LOOP;
+            END $capture_grants$;
+
             GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
                 grainledger."capture_business_events",
                 grainledger."capture_code_counters",
@@ -357,6 +376,15 @@ public static class LedgerDatabase
               ('ledger_receiving_threshold_overrides',false,false,false,false),
               ('ledger_residue_evaluations',false,false,false,false)
             ), optional_table(name,can_select,can_insert,can_update,can_delete) AS (VALUES
+              ('capture_procurement_cost_records',true,true,true,false),
+              ('capture_procurement_cost_revisions',true,true,false,false),
+              ('capture_farmer_access_links',true,true,true,false),
+              ('capture_farmer_access_invitations',true,true,true,false),
+              ('capture_farmer_plot_season_assignments',true,true,true,false),
+              ('capture_farmer_spray_submissions',true,true,true,false),
+              ('capture_farmer_spray_submission_revisions',true,true,false,false),
+              ('capture_farmer_spray_review_events',true,true,false,false),
+              ('capture_farmer_spray_correction_requests',true,true,false,false),
               ('ledger_bulk_location_last_lots',false,false,false,false),
               ('ledger_byproduct_variety_policy_revisions',false,false,false,false),
               ('ledger_residue_frontier',false,false,false,false),
