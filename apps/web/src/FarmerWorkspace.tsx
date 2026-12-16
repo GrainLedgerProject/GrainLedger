@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, errorMessage, type User } from './api';
 import { FarmerInvitationAccept, useFarmerCommand } from './FarmerCommands';
+import { FarmerOverview } from './FarmerOverview';
 
 type Assignment = { id: string; companyId: string; companyName: string; plotSeasonId: string; code: string; name: string; riceVariety: string; targetMarketId: string | null; targetMarketName: string | null; commitmentNote: string | null; startsOn: string; endsOn: string };
 export type FarmerSubmission = { id: string; companyId: string; assignmentId: string; status: string; version: number; revisionNo: number; payload: string; officialDeclarationId: string | null };
@@ -9,7 +10,7 @@ type Payload = { assignmentId: string; appliedOn: string; evidenceRef: string | 
 function today() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()); }
 function parsed(row: FarmerSubmission): Payload | null { try { return JSON.parse(row.payload) as Payload; } catch { return null; } }
 
-export function FarmerWorkspace({ user, onLogout, onReload }: { user: User; onLogout: () => void; onReload: () => void }) {
+export function FarmerWorkspace({ user, onLogout, onReload, invitationToken }: { user: User; onLogout: () => void; onReload: () => void; invitationToken?: string }) {
   const [assignments, setAssignments] = useState<Assignment[]>([]); const [substances, setSubstances] = useState<{ id: string; name: string; code: string }[]>([]);
   const [rows, setRows] = useState<FarmerSubmission[]>([]); const [retry, setRetry] = useState(0); const [page, setPage] = useState(1); const [hasMore, setHasMore] = useState(false); const [error, setError] = useState('');
   const [assignmentId, setAssignmentId] = useState(''); const [date, setDate] = useState(today); const [evidence, setEvidence] = useState(''); const [items, setItems] = useState<Item[]>([{ productName: '', substanceId: '' }]);
@@ -27,7 +28,8 @@ export function FarmerWorkspace({ user, onLogout, onReload }: { user: User; onLo
   async function open(row: FarmerSubmission) { try { setDetail(await api(`/api/farmer/me/spray-submissions/${row.id}`)); setCorrectionReason(''); } catch (e) { setError(errorMessage(e)); } }
   const locked = cmd.busy || !!cmd.pending; const selected = assignments.find(a => a.id === assignmentId);
   return <div className="workspace-body"><header className="topbar"><strong>GrainLedger · Farmer workspace</strong><span>{user.displayName}</span><button onClick={onLogout}>Sign out</button></header><main className="content"><h1>My crop declarations</h1><p>Your declarations provide cultivation information. Receiving them does not certify laboratory results or MRL compliance.</p>{error && <p role="alert" className="notice error">{error} <button onClick={() => setRetry(n => n + 1)}>Reload workspace</button></p>}{notice && <p role="status" className="notice">{notice}</p>}{cmd.feedback}
-    <FarmerInvitationAccept userId={user.id} onAccepted={onReload} />
+    <FarmerInvitationAccept userId={user.id} onAccepted={onReload} initialToken={invitationToken} />
+    <FarmerOverview />
     <section className="panel"><h2>Assigned plot-seasons</h2>{assignments.length ? <ul>{assignments.map(a => <li key={a.id}>{a.companyName} · {a.code} · {a.name} · {a.riceVariety} · {a.startsOn} – {a.endsOn}{a.targetMarketName && <span> · Target market: {a.targetMarketName}</span>}{a.commitmentNote && <span> · Commitment: {a.commitmentNote}</span>}</li>)}</ul> : <p>No active assignments available. Ask your purchasing officer to assign a plot-season.</p>}</section>
     <section className="panel"><h2>{editing ? 'Update draft / requested supplement' : 'New pesticide declaration draft'}</h2><form onSubmit={e => { e.preventDefault(); void save(); }}>
       <label>Assigned plot-season<select required value={assignmentId} onChange={e => setAssignmentId(e.target.value)} disabled={locked || !!editing}><option value="">Select your plot-season</option>{assignments.map(a => <option key={a.id} value={a.id}>{a.companyName} · {a.code} · {a.name}</option>)}</select></label>

@@ -18,6 +18,58 @@ beforeEach(() => {
 });
 
 describe('Account experience', () => {
+  it('prefills invited farmer identity for signup and keeps the existing-account login option', async () => {
+    const token = 'A'.repeat(64);
+    window.history.replaceState({}, '', `/#farmer-invite=${encodeURIComponent(JSON.stringify({ token, email: 'farmer@example.test', name: 'Farmer A' }))}`);
+    fetchMock.mockImplementation(async url => url === '/api/auth/session' ? json({}, 401) : json({}, 404));
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Tạo tài khoản' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Họ và tên')).toHaveValue('Farmer A');
+    expect(screen.getByLabelText('Họ và tên')).toHaveAttribute('readonly');
+    expect(screen.getByLabelText('Email')).toHaveValue('farmer@example.test');
+    expect(screen.getByLabelText('Email')).toHaveAttribute('readonly');
+    expect(window.location.hash).toBe('');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Quay lại' }));
+    expect(await screen.findByRole('heading', { name: 'Chào mừng đến GrainLedger' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Email')).toHaveValue('farmer@example.test');
+  });
+
+  it('prefills the invitation token for an existing signed-in account', async () => {
+    const token = 'B'.repeat(64);
+    window.history.replaceState({}, '', `/#farmer-invite=${encodeURIComponent(JSON.stringify({ token, email: user.email, name: user.displayName }))}`);
+    fetchMock.mockImplementation(async url => url === '/api/auth/session' ? json(user) : json({}, 404));
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Accept farmer invitation' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Invitation token')).toHaveValue(token);
+  });
+
+  it('manages access for the selected farmer without choosing the farmer again', async () => {
+    const staff = { ...user, role: 'PurchasingStaff', organizationId: 'company-1', organizationName: 'Customer A', permissions: ['farms.write', 'farmer-access.manage', 'farmer-submissions.review'] };
+    const farmer = { id: '11111111-1111-4111-8111-111111111111', code: 'FRM-0013', name: 'Nguyen Van A', contact: null, createdAt: '2026-10-10T00:00:00Z' };
+    fetchMock.mockImplementation(async url => {
+      if (url === '/api/auth/session') return json(staff);
+      if (url === `/api/farmers/${farmer.id}`) return json(farmer);
+      if (String(url).startsWith('/api/farmers?')) return json({ items: [farmer], page: 1, pageSize: 20, hasMore: false });
+      if (String(url).startsWith('/api/plots?')) return json({ items: [], page: 1, pageSize: 10, hasMore: false });
+      if (String(url).startsWith('/api/farmer-spray-reviews?')) return json({ items: [], hasMore: false });
+      if (String(url).startsWith('/api/farmer-access/links?') || String(url).startsWith('/api/farmer-access/invitations?')) return json({ items: [] });
+      return json({}, 404);
+    });
+    render(<App />);
+    const browser = userEvent.setup();
+    await browser.click(await screen.findByRole('button', { name: 'Farmers' }));
+    await browser.click(await screen.findByRole('button', { name: farmer.name }));
+    await browser.click(await screen.findByRole('button', { name: 'Manage access' }));
+    expect(window.location.pathname).toBe(`/capture/farmers/${farmer.id}`);
+    expect(await screen.findByRole('heading', { name: `Access and declarations for ${farmer.name}` })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Registered farmer')).not.toBeInTheDocument();
+    await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes(`farmerId=${farmer.id}`))).toBe(true));
+    expect(screen.queryByRole('button', { name: 'Farmer access / review' })).not.toBeInTheDocument();
+    await browser.click(screen.getByRole('button', { name: '← Back to farmers' }));
+    expect(window.location.pathname).toBe('/capture/farmers');
+    expect(await screen.findByRole('heading', { name: 'Registered farmers' })).toBeInTheDocument();
+  });
+
   it('opens company farmers, searches, and reads a farmer without exposing the menu to unassigned users', async () => {
     const staff = { ...user, role: 'PurchasingStaff', organizationId: 'company-1', organizationName: 'Customer A', permissions: ['farms.write'] };
     const farmer = { id: '11111111-1111-4111-8111-111111111111', code: 'ND-111111111111', name: 'Nguyen Van A', contact: '0900000000', createdAt: '2026-10-10T00:00:00Z' };
@@ -84,7 +136,7 @@ describe('Account experience', () => {
     expect(screen.getByRole('dialog', { name: 'Add farmer' })).toBeInTheDocument();
     expect(window.location.pathname).toBe('/capture/farmers');
     await browser.type(screen.getByLabelText(/Full name/), 'Nguyễn Văn C');
-    await browser.type(screen.getByLabelText(/Contact/), '0900000000');
+    await browser.type(screen.getByLabelText(/Phone number/), '0900000000');
     await browser.click(screen.getByRole('button', { name: 'Save farmer' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Connection interrupted');
     await browser.click(screen.getByRole('button', { name: 'Retry save' }));

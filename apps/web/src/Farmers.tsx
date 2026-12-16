@@ -1,14 +1,16 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { api, ApiError, errorMessage } from './api';
+import { api, ApiError, errorMessage, type User } from './api';
 import { FarmerCreate } from './FarmerCreate';
 import { FarmerEdit } from './FarmerEdit';
 import { PlotCreate } from './PlotCreate';
+import { FarmerStaff } from './FarmerStaff';
 
 type Farmer = {
   id: string;
   code: string;
   name: string;
   contact: string | null;
+  email: string | null;
   createdAt: string;
   canEdit?: boolean;
   canDelete?: boolean;
@@ -25,12 +27,13 @@ type FarmerListResponse = {
 type PlotSummary = { id: string; farmerId: string; code: string; areaHa: number | null };
 type PlotListResponse = { items: PlotSummary[]; page: number; pageSize: number; hasMore: boolean };
 
-export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot, canCreate, userId, companyId }: {
+export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot, canCreate, accessUser, userId, companyId }: {
   selectedId: string | null;
   showCreateInitially?: boolean;
   onSelect: (id: string | null) => void;
   onOpenPlot: (id: string) => void;
   canCreate: boolean;
+  accessUser?: User;
   userId: string;
   companyId: string;
 }) {
@@ -53,8 +56,10 @@ export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot,
   const [archiveTarget, setArchiveTarget] = useState<Farmer | null>(null);
   const [archiveError, setArchiveError] = useState('');
   const [archiving, setArchiving] = useState(false);
+  const [showAccess, setShowAccess] = useState(false);
 
   useEffect(() => { if (showCreateInitially && canCreate) setShowCreate(true); }, [showCreateInitially, canCreate]);
+  useEffect(() => { setShowAccess(false); }, [selectedId]);
 
   useEffect(() => {
     let active = true;
@@ -122,9 +127,10 @@ export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot,
     {loading && <p role="status">Loading farmer…</p>}
     {error && <div className="notice error" role="alert">{error} <button className="text-button" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
     {farmer && <section className="panel farmer-detail">
-      <div className="farmer-detail-hero"><span className="farmer-monogram" aria-hidden="true">{farmer.name.slice(0, 1).toUpperCase()}</span><div><span className="eyebrow">REGISTERED FARMER</span><h2>{farmer.name}</h2><span className="farmer-code">{farmer.code}</span></div><div className="admin-form-actions">{farmer.canEdit && <button className="secondary farmer-edit-button" onClick={() => setShowFarmerEdit(true)}>Edit farmer</button>}{farmer.canDelete && <button className="secondary" onClick={() => { setArchiveTarget(farmer); setArchiveError(''); }}>Archive farmer</button>}</div></div>
-      <div className="farmer-facts"><div><span>Contact</span><strong>{farmer.contact || 'Not provided'}</strong></div><div><span>Registered</span><strong>{new Date(farmer.createdAt).toLocaleString()}</strong></div></div>
+      <div className="farmer-detail-hero"><span className="farmer-monogram" aria-hidden="true">{farmer.name.slice(0, 1).toUpperCase()}</span><div><span className="eyebrow">REGISTERED FARMER</span><h2>{farmer.name}</h2><span className="farmer-code">{farmer.code}</span></div><div className="admin-form-actions">{accessUser && <button className="secondary" aria-expanded={showAccess} onClick={() => setShowAccess(value => !value)}>{showAccess ? 'Hide access' : 'Manage access'}</button>}{farmer.canEdit && <button className="secondary farmer-edit-button" onClick={() => setShowFarmerEdit(true)}>Edit farmer</button>}{farmer.canDelete && <button className="secondary" onClick={() => { setArchiveTarget(farmer); setArchiveError(''); }}>Archive farmer</button>}</div></div>
+      <div className="farmer-facts"><div><span>Phone number</span><strong>{farmer.contact || 'Not provided'}</strong></div><div><span>Email</span><strong>{farmer.email || 'Not provided'}</strong></div><div><span>Registered</span><strong>{new Date(farmer.createdAt).toLocaleString()}</strong></div></div>
     </section>}
+    {farmer && accessUser && showAccess && <FarmerStaff key={farmer.id} user={accessUser} farmerId={farmer.id} farmerName={farmer.name} farmerEmail={farmer.email} />}
     {farmer && <section className="panel farmer-plots">
       <div className="farmer-plots-heading"><div><span className="eyebrow">FIELD CONNECTIONS</span><h2>Plots</h2><p className="muted">Field records linked to this farmer.</p></div>{canCreate && <button onClick={() => setShowPlotCreate(true)}>+ Add plot</button>}</div>
       {plotsLoading && <p role="status">Loading plots…</p>}

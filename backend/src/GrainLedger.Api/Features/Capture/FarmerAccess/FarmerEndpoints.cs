@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Routing;
 namespace GrainLedger.Api.Features.Capture;
 
 public sealed record FarmerCommand<T>(string DeviceId, Guid ClientOperationId, DateTimeOffset CapturedAt, T Payload, int ExpectedVersion = 0);
-public sealed record FarmerInviteInput(Guid FarmerId, string Email);
+public sealed record FarmerInviteInput(Guid FarmerId, string? Email = null);
 public sealed record FarmerAcceptInviteInput(string Token);
 public sealed record FarmerAssignmentInput(Guid PlotSeasonId, DateOnly StartsOn, DateOnly EndsOn);
 public sealed record FarmerReasonInput(string Reason);
@@ -37,6 +37,7 @@ public static class FarmerEndpoints
         group.MapPost("/farmer-access/links/{id:guid}/revoke", RevokeLinkAsync).RequireAuthorization("farmer-access.manage");
         group.MapPost("/farmer-access/assignments/{id:guid}/revoke", RevokeAssignmentAsync).RequireAuthorization("farmer-access.manage");
         group.MapGet("/farmer/me/assignments", AssignmentsAsync).RequireAuthorization("farmer.self.read");
+        group.MapGet("/farmer/me/overview", FarmerOverviewEndpoints.GetAsync).RequireAuthorization("farmer.self.read");
         group.MapGet("/farmer/me/substances", SubstancesAsync).RequireAuthorization("farmer.self.read");
         group.MapGet("/farmer/me/plot-seasons/{id:guid}", PlotSeasonAsync).RequireAuthorization("farmer.self.read");
         group.MapGet("/farmer/me/spray-submissions", MySubmissionsAsync).RequireAuthorization("farmer.self.read");
@@ -112,13 +113,13 @@ public static class FarmerEndpoints
         catch (DbUpdateConcurrencyException) { return Problem(412, "FARMER_RECORD_STALE", "Reload the record before changing it."); }
     }
 
-    private static async Task<IResult> LinksAsync(ClaimsPrincipal p, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> LinksAsync(Guid? farmerId, ClaimsPrincipal p, AppDbContext db, CancellationToken ct)
     {
         var actor = await ActorAsync(p, db, ct); if (!Staff(actor)) return Results.Forbid();
         var rows = await (from l in db.Set<FarmerAccessLink>().AsNoTracking()
             join f in db.Farmers on l.FarmerId equals f.Id
             join u in db.Users on l.UserId equals u.Id
-            where l.CompanyId == actor!.CompanyId && f.CompanyId == l.CompanyId
+            where l.CompanyId == actor!.CompanyId && f.CompanyId == l.CompanyId && (!farmerId.HasValue || l.FarmerId == farmerId.Value)
             orderby l.GrantedAt descending
             select new { l.Id, l.CompanyId, l.FarmerId, FarmerName = f.Name, FarmerCode = f.Code,
                 l.UserId, u.Email, l.Status, l.Version }).Take(100).ToArrayAsync(ct);
@@ -129,21 +130,26 @@ public static class FarmerEndpoints
         var a = await ActorAsync(p, db, ct); if (!Staff(a)) return Results.Forbid();
         return await WriteAsync(a!.CompanyId!.Value, "FARMER_INVITED", req, a, db, clock, async now =>
         {
-            Require(req.Payload.FarmerId != Guid.Empty && Clean(req.Payload.Email) is { Length: <= 320 } email && System.Net.Mail.MailAddress.TryCreate(email, out _), 400, "INVITATION_INVALID", "A farmer and valid email are required.");
-            Require(await db.Farmers.AnyAsync(x => x.Id == req.Payload.FarmerId && x.CompanyId == a.CompanyId, ct), 404, "FARMER_NOT_FOUND", "Farmer not found.");
+            Require(req.Payload.FarmerId != Guid.Empty, 400, "INVITATION_INVALID", "A farmer is required.");
+            var farmer = await db.Farmers.AsNoTracking().SingleOrDefaultAsync(x => x.Id == req.Payload.FarmerId && x.CompanyId == a.CompanyId, ct);
+            Require(farmer is not null, 404, "FARMER_NOT_FOUND", "Farmer not found.");
+            var email = Clean(farmer!.Email ?? req.Payload.Email);
+            Require(email is { Length: <= 320 } && System.Net.Mail.MailAddress.TryCreate(email, out _) &&
+                (farmer.Email is null || req.Payload.Email is null || string.Equals(email, req.Payload.Email.Trim(), StringComparison.OrdinalIgnoreCase)),
+                400, "INVITATION_INVALID", "Save the farmer's email before inviting; it must match the recorded address.");
             var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
             var invite = new FarmerAccessInvitation { Id = Guid.NewGuid(), CompanyId = a.CompanyId.Value,
-                FarmerId = req.Payload.FarmerId, Email = req.Payload.Email.Trim().ToLowerInvariant(), TokenHash = Hash(token),
+                FarmerId = req.Payload.FarmerId, Email = email!.ToLowerInvariant(), TokenHash = Hash(token),
                 InvitedBy = a.Id, CreatedAt = now, ExpiresAt = now.AddDays(7) };
             db.Add(invite);
             // Deliberately no automatic email. The inviter shares this one-time invitation securely.
             return new { invite.Id, invite.CompanyId, invite.FarmerId, invite.Email, invite.ExpiresAt, token };
         }, ct);
     }
-    private static async Task<IResult> InvitationsAsync(ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
+    private static async Task<IResult> InvitationsAsync(Guid? farmerId,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
     {
         var a=await ActorAsync(p,db,ct);if(!Staff(a))return Results.Forbid();
-        var rows=await db.Set<FarmerAccessInvitation>().AsNoTracking().Where(x=>x.CompanyId==a!.CompanyId).OrderByDescending(x=>x.CreatedAt)
+        var rows=await db.Set<FarmerAccessInvitation>().AsNoTracking().Where(x=>x.CompanyId==a!.CompanyId && (!farmerId.HasValue || x.FarmerId==farmerId.Value)).OrderByDescending(x=>x.CreatedAt)
             .Select(x=>new{x.Id,x.CompanyId,x.FarmerId,x.Email,x.Status,x.ExpiresAt,x.CreatedAt,x.AcceptedBy,x.LinkId}).Take(100).ToArrayAsync(ct);
         return Results.Ok(new{items=rows});
     }
@@ -174,6 +180,7 @@ public static class FarmerEndpoints
             await db.SaveChangesAsync(ct);
             user.Role = Roles.Farmer; user.Version = Guid.NewGuid(); user.UpdatedAt = now;
             invite.Status = "ACCEPTED"; invite.AcceptedBy = a.Id; invite.LinkId = link.Id;
+            await FarmerAssignmentSync.AddForLinkAsync(db, link, invite.InvitedBy, now, ct);
             return new { id = link.Id, link.CompanyId, link.FarmerId, link.Status, link.Version, role = Roles.Farmer };
         }, ct);
     }
@@ -348,10 +355,13 @@ public static class FarmerEndpoints
     }
     private static void Version(int actual,int expected)=>Require(expected>0 && actual==expected,412,"FARMER_RECORD_STALE","Reload the record before changing it.");
     private static void Reason(string? reason)=>Require(Clean(reason) is {Length:>0 and <=2000},400,"REASON_REQUIRED","Provide a reason of at most 2000 characters.");
-    private static async Task<IResult> ReviewsAsync(int? page,int? pageSize,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
+    private static async Task<IResult> ReviewsAsync(int? page,int? pageSize,Guid? farmerId,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
     {
         var a=await ActorAsync(p,db,ct);if(!Staff(a))return Results.Forbid();var pg=page??1;var size=pageSize??25;if(pg<1||pg>100000||size<1||size>100)return Problem(400,"PAGINATION_INVALID","Invalid pagination.");
-        var rows=await db.Set<FarmerSpraySubmission>().AsNoTracking().Where(x=>x.CompanyId==a!.CompanyId).OrderByDescending(x=>x.UpdatedAt).ThenBy(x=>x.Id).Skip((pg-1)*size).Take(size+1).ToArrayAsync(ct);
+        var rows=await db.Set<FarmerSpraySubmission>().AsNoTracking().Where(x=>x.CompanyId==a!.CompanyId &&
+            (!farmerId.HasValue || db.Set<FarmerPlotSeasonAssignment>().Any(assignment => assignment.Id==x.AssignmentId &&
+                db.Set<FarmerAccessLink>().Any(link => link.Id==assignment.AccessLinkId && link.FarmerId==farmerId.Value && link.CompanyId==a.CompanyId))))
+            .OrderByDescending(x=>x.UpdatedAt).ThenBy(x=>x.Id).Skip((pg-1)*size).Take(size+1).ToArrayAsync(ct);
         return Results.Ok(new {items=rows.Take(size),page=pg,pageSize=size,hasMore=rows.Length>size});
     }
     private static IQueryable<SprayDeclaration> CandidateDeclarations(AppDbContext db,Guid companyId,Guid plotSeasonId,FarmerSubmissionInput input)

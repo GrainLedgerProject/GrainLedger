@@ -10,6 +10,7 @@ public sealed class Farmer
     public long? CodeNumber { get; set; }
     public required string Name { get; set; }
     public string? Contact { get; set; }
+    public string? Email { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public Guid? CreatedBy { get; set; }
     public int Version { get; set; } = 1;
@@ -74,6 +75,7 @@ internal static class CaptureModel
                 .HasDatabaseName("capture_ux_farmers_company_code_number");
             b.Property(x => x.Name).HasColumnName("name").IsRequired();
             b.Property(x => x.Contact).HasColumnName("contact");
+            b.Property(x => x.Email).HasColumnName("email").HasMaxLength(320);
             b.Property(x => x.CreatedAt).HasColumnName("created_at");
             b.Property(x => x.CreatedBy).HasColumnName("created_by");
             b.Property(x => x.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken();

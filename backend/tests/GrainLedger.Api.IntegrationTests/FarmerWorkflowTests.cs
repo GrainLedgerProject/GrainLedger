@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using GrainLedger.Api.Data;
 using GrainLedger.Api.Features.Capture;
+using GrainLedger.Api.Features.Catalogs;
 using GrainLedger.Api.Features.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,7 +42,9 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         var invite=await Post(staff,"/api/farmer-access/invitations",Command(new{farmerId,email=farmerUser.Email}));
         var accepted=await Post(farmer,"/api/farmer-access/invitations/accept",Command(new{token=invite.GetProperty("token").GetString()}));
         var link=accepted.GetProperty("id").GetGuid();
-        var assigned=await Post(staff,$"/api/farmer-access/links/{link}/assignments",Command(new{plotSeasonId=ps,startsOn="2020-01-01",endsOn="2035-12-31"}));
+        var assignments=await staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/links/{link}/assignments");
+        var assigned=Assert.Single(assignments.GetProperty("items").EnumerateArray());
+        Assert.Equal(ps,assigned.GetProperty("plotSeasonId").GetGuid());
         return new(company.Id,farmerId,ps,assigned.GetProperty("id").GetGuid(),link,farmerUser,farmer,staff);
     }
     private static async Task<JsonElement> Post(HttpClient client,string path,object request)
@@ -50,6 +53,111 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.True(response.IsSuccessStatusCode,$"{path}: {(int)response.StatusCode}: {body}");return JsonDocument.Parse(body).RootElement.Clone();
     }
     private static object Input(Guid assignment,string product="Farmer's notebook")=>new{assignmentId=assignment,appliedOn="2026-01-01",evidenceRef="NOTE-01",items=new[]{new{productName=product,substanceId=(Guid?)null}}};
+
+    [Fact]
+    public async Task Owned_plot_seasons_are_assigned_on_acceptance_and_when_created_later()
+    {
+        var s = await Setup();
+        var initial = await s.Farmer.GetFromJsonAsync<JsonElement>("/api/farmer/me/assignments");
+        Assert.Equal(s.PlotSeasonId, Assert.Single(initial.GetProperty("items").EnumerateArray()).GetProperty("plotSeasonId").GetGuid());
+
+        var plotId = Guid.NewGuid(); var seasonId = Guid.NewGuid(); var varietyId = Guid.NewGuid(); var plotSeasonId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Plots.Add(new Plot { Id = plotId, CompanyId = s.CompanyId, FarmerId = s.FarmerId,
+                Code = "P" + Guid.NewGuid().ToString("N"), AreaHa = 1,
+                BoundaryGeojson = "{\"type\":\"Point\",\"coordinates\":[106,10]}" });
+            db.CropSeasons.Add(new CropSeason { Id = seasonId, CompanyId = s.CompanyId, Name = "Next season",
+                StartsOn = new DateOnly(2026,1,1), EndsOn = new DateOnly(2035,12,31) });
+            db.RiceVarieties.Add(new RiceVariety { Id = varietyId, Code = "V" + Guid.NewGuid().ToString("N"), Name = "Test rice" });
+            await db.SaveChangesAsync();
+        }
+        var created = await s.Staff.PostAsJsonAsync("/api/plot-seasons", new {
+            deviceId = "farmer-tests", clientOperationId = Guid.NewGuid(), capturedAt = DateTimeOffset.UtcNow,
+            payloadSchemaVersion = 1, payload = new { entityId = plotSeasonId, plotId, seasonId, riceVarietyId = varietyId }
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var assignments = await s.Farmer.GetFromJsonAsync<JsonElement>("/api/farmer/me/assignments");
+        Assert.Contains(assignments.GetProperty("items").EnumerateArray(), x => x.GetProperty("plotSeasonId").GetGuid() == plotSeasonId);
+    }
+
+    [Fact]
+    public async Task Invitation_uses_the_email_saved_on_the_farmer_record()
+    {
+        var s = await Setup();
+        var record = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmers/{s.FarmerId}");
+        Assert.True(record.GetProperty("canEdit").GetBoolean());
+        var updated = await s.Staff.PutAsJsonAsync($"/api/farmers/{s.FarmerId}", new {
+            code = record.GetProperty("code").GetString(), name = record.GetProperty("name").GetString(),
+            contact = (string?)null, email = s.FarmerUser.Email, expectedVersion = record.GetProperty("version").GetInt32() });
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await s.Staff.PutAsJsonAsync($"/api/farmers/{s.FarmerId}", new {
+            code = record.GetProperty("code").GetString(), name = "Changed field source",
+            contact = (string?)null, email = s.FarmerUser.Email, expectedVersion = 2 })).StatusCode);
+        var invited = await Post(s.Staff, "/api/farmer-access/invitations", Command(new { farmerId = s.FarmerId }));
+        Assert.Equal(s.FarmerUser.Email, invited.GetProperty("email").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, (await s.Staff.PostAsJsonAsync("/api/farmer-access/invitations",
+            Command(new { farmerId = s.FarmerId, email = "other@example.test" }))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Staff_access_lists_and_reviews_can_be_scoped_to_one_farmer()
+    {
+        var s = await Setup();
+        var otherFarmer = Guid.NewGuid();
+        await Post(s.Farmer, "/api/farmer/me/spray-submissions", Command(Input(s.AssignmentId)));
+        var ownLinks = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/links?farmerId={s.FarmerId}");
+        var ownInvites = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/invitations?farmerId={s.FarmerId}");
+        var ownReviews = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-spray-reviews?farmerId={s.FarmerId}");
+        Assert.Single(ownLinks.GetProperty("items").EnumerateArray());
+        Assert.Single(ownInvites.GetProperty("items").EnumerateArray());
+        Assert.Single(ownReviews.GetProperty("items").EnumerateArray());
+        var otherLinks = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/links?farmerId={otherFarmer}");
+        var otherInvites = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/invitations?farmerId={otherFarmer}");
+        var otherReviews = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-spray-reviews?farmerId={otherFarmer}");
+        Assert.Empty(otherLinks.GetProperty("items").EnumerateArray());
+        Assert.Empty(otherInvites.GetProperty("items").EnumerateArray());
+        Assert.Empty(otherReviews.GetProperty("items").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Overview_shows_only_linked_farmer_receipts_and_hides_them_after_revocation()
+    {
+        using var scenario = await LedgerScenario.CreateAsync(factory, policies: false);
+        var pending = scenario.Accounts["pending"];
+        var invite = await Post(scenario.Purchaser, "/api/farmer-access/invitations",
+            Command(new { farmerId = scenario.FarmerId, email = pending.User.Email }));
+        var accepted = await Post(pending.Client, "/api/farmer-access/invitations/accept",
+            Command(new { token = invite.GetProperty("token").GetString() }));
+        var own = await LedgerScenario.SendAsync(scenario.Purchaser, HttpMethod.Post, "/api/procurements",
+            scenario.ReceiptBody(Guid.NewGuid(), ["100"]));
+        var ownItem = own.GetProperty("items")[0].GetProperty("id").GetGuid();
+        var purchase = new CreateProcurementCostRequest("farmer-tests", Guid.NewGuid(), DateTimeOffset.UtcNow, 1,
+            new ProcurementCostInput(Guid.NewGuid(), "PURCHASE", ownItem, "VND", "7000", null,
+                DateOnly.FromDateTime(DateTime.UtcNow)));
+        Assert.Equal(HttpStatusCode.Created, (await scenario.Purchaser.PostAsJsonAsync(
+            $"/api/procurements/{own.GetProperty("id").GetGuid()}/costs", purchase)).StatusCode);
+        var otherSource = await scenario.RegisterSourceAsync(scenario.Purchaser, scenario.OwnerId);
+        var other = await LedgerScenario.SendAsync(scenario.Purchaser, HttpMethod.Post, "/api/procurements",
+            scenario.ReceiptBody(Guid.NewGuid(), ["50"], farmerId: otherSource.Farmer, plotSeasonId: otherSource.PlotSeason));
+        var otherPurchase = purchase with { ClientOperationId = Guid.NewGuid(), Payload = purchase.Payload! with
+        { EntityId = Guid.NewGuid(), ProcurementItemId = other.GetProperty("items")[0].GetProperty("id").GetGuid(), UnitPricePerKg = "9000" } };
+        Assert.Equal(HttpStatusCode.Created, (await scenario.Purchaser.PostAsJsonAsync(
+            $"/api/procurements/{other.GetProperty("id").GetGuid()}/costs", otherPurchase)).StatusCode);
+        var overview = await pending.Client.GetFromJsonAsync<JsonElement>("/api/farmer/me/overview");
+        Assert.Single(overview.GetProperty("plots").EnumerateArray());
+        Assert.Equal(own.GetProperty("code").GetString(), Assert.Single(overview.GetProperty("procurements").EnumerateArray()).GetProperty("code").GetString());
+        Assert.Equal("PENDING_ARRIVAL", overview.GetProperty("procurements")[0].GetProperty("status").GetString());
+        Assert.Equal(1, overview.GetProperty("purchaseSummary").GetProperty("totalLines").GetInt32());
+        Assert.Equal(1, overview.GetProperty("purchaseSummary").GetProperty("pricedLines").GetInt32());
+        Assert.Equal("700000", overview.GetProperty("purchaseSummary").GetProperty("recordedValue").GetString());
+        await Post(scenario.Purchaser, $"/api/farmer-access/links/{accepted.GetProperty("id").GetGuid()}/revoke", Command(new { reason = "Access ended" }, 1));
+        var after = await pending.Client.GetFromJsonAsync<JsonElement>("/api/farmer/me/overview");
+        Assert.Empty(after.GetProperty("plots").EnumerateArray());
+        Assert.Empty(after.GetProperty("procurements").EnumerateArray());
+        Assert.Equal("0", after.GetProperty("purchaseSummary").GetProperty("recordedValue").GetString());
+    }
 
     [Fact]
     public async Task Farmer_is_organization_independent_and_cannot_call_staff_or_cost_apis()
@@ -181,8 +289,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var a=await Setup();var b=await Setup();
         var invitation=await Post(b.Staff,"/api/farmer-access/invitations",Command(new{farmerId=b.FarmerId,email=a.FarmerUser.Email}));
-        var link=await Post(a.Farmer,"/api/farmer-access/invitations/accept",Command(new{token=invitation.GetProperty("token").GetString()}));
-        await Post(b.Staff,$"/api/farmer-access/links/{link.GetProperty("id").GetGuid()}/assignments",Command(new{plotSeasonId=b.PlotSeasonId,startsOn="2020-01-01",endsOn="2035-12-31"}));
+        await Post(a.Farmer,"/api/farmer-access/invitations/accept",Command(new{token=invitation.GetProperty("token").GetString()}));
         var rows=await a.Farmer.GetFromJsonAsync<JsonElement>("/api/farmer/me/assignments");Assert.Equal(2,rows.GetProperty("items").GetArrayLength());
         var companies=rows.GetProperty("items").EnumerateArray().Select(x=>x.GetProperty("companyId").GetGuid()).ToArray();Assert.Contains(a.CompanyId,companies);Assert.Contains(b.CompanyId,companies);
         Assert.Equal(HttpStatusCode.Forbidden,(await a.Farmer.GetAsync("/api/plot-seasons")).StatusCode);

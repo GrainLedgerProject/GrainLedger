@@ -18,12 +18,13 @@ function authError(error: unknown, action: View | 'resend') {
 const strongPassword = (value: string) => value.length >= 12 && value.length <= 128
   && /[a-z]/.test(value) && /[A-Z]/.test(value) && /\d/.test(value) && /[^A-Za-z0-9]/.test(value);
 
-export function LocalAuth({ oauthError, connectionError, onAuthenticated, onRetry }: {
+export function LocalAuth({ oauthError, connectionError, onAuthenticated, onRetry, farmerInvitation }: {
   oauthError: string; connectionError: string; onAuthenticated: (user: User) => void; onRetry: () => void;
+  farmerInvitation?: { email: string; name: string } | null;
 }) {
-  const [view, setView] = useState<View>('login');
-  const [email, setEmail] = useState('');
-  const [displayName, setDisplayName] = useState('');
+  const [view, setView] = useState<View>(farmerInvitation ? 'register' : 'login');
+  const [email, setEmail] = useState(farmerInvitation?.email ?? '');
+  const [displayName, setDisplayName] = useState(farmerInvitation?.name ?? '');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [otp, setOtp] = useState('');
@@ -107,12 +108,13 @@ export function LocalAuth({ oauthError, connectionError, onAuthenticated, onRetr
   return <div className="login-card">
     <span className="eyebrow">YOUR WORKSPACE</span>
     <h2>{view === 'login' ? 'Chào mừng đến GrainLedger' : view === 'register' ? 'Tạo tài khoản' : view === 'verify' ? 'Xác minh email' : view === 'forgot' ? 'Quên mật khẩu' : 'Đặt lại mật khẩu'}</h2>
+    {farmerInvitation && (view === 'register' || view === 'login') && <p className="notice">Lời mời Farmer cho {farmerInvitation.name} ({farmerInvitation.email}). Nếu đã có tài khoản với email này, chọn Đăng nhập; nếu chưa, tự đặt mật khẩu để đăng ký.</p>}
     {view === 'login' && <p className="muted">Đăng nhập bằng email công việc hoặc Google.</p>}
     {(error || oauthError || connectionError) && <div className="notice error" role="alert">{error || oauthError || connectionError}</div>}
     {notice && <div className="notice" role="status">{notice}</div>}
     {view === 'login' && <>
       <form className="auth-form" onSubmit={login}>
-        <label>Email<input type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required disabled={busy} /></label>
+        <label>Email<input type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required readOnly={!!farmerInvitation} disabled={busy} /></label>
         <label>Mật khẩu<input type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} required maxLength={128} disabled={busy} /></label>
         <div className="auth-actions"><button type="button" className="text-button" onClick={() => changeView('forgot')} disabled={busy}>Quên mật khẩu?</button><button disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button></div>
       </form>
@@ -123,8 +125,8 @@ export function LocalAuth({ oauthError, connectionError, onAuthenticated, onRetr
       {connectionError && <button className="text-button" onClick={onRetry}>Thử kết nối lại</button>}
     </>}
     {view === 'register' && <form className="auth-form" onSubmit={register}>
-      <label>Họ và tên<input autoComplete="name" value={displayName} onChange={event => setDisplayName(event.target.value)} required maxLength={120} disabled={busy} /></label>
-      <label>Email<input type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required maxLength={320} disabled={busy} /></label>
+      <label>Họ và tên<input autoComplete="name" value={displayName} onChange={event => setDisplayName(event.target.value)} required maxLength={120} readOnly={!!farmerInvitation} disabled={busy} /></label>
+      <label>Email<input type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required maxLength={320} readOnly={!!farmerInvitation} disabled={busy} /></label>
       <label>Mật khẩu<input type="password" autoComplete="new-password" value={password} onChange={event => setPassword(event.target.value)} required minLength={12} maxLength={128} disabled={busy} aria-describedby="password-help" /></label>
       <p id="password-help" className="field-help">12–128 ký tự, có chữ hoa, chữ thường, số và ký tự đặc biệt.</p>
       <label>Nhập lại mật khẩu<input type="password" autoComplete="new-password" value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required minLength={12} maxLength={128} disabled={busy} /></label>

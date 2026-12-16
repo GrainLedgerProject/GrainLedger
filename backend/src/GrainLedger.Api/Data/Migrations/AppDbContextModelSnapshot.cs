@@ -260,6 +260,11 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("contact");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("email");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");

@@ -38,7 +38,8 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
         var usedFarmer = await ownerClient.GetFromJsonAsync<FarmerReferenceItem>($"/api/farmers/{ids.SupportFarmer}");
         var usedPlot = await ownerClient.GetFromJsonAsync<PlotReferenceResponse>($"/api/plots/{ids.SupportPlotA}");
         var usedSeason = await adminClient.GetFromJsonAsync<CropSeasonReferenceItem>($"/api/crop-seasons/{ids.SupportSeason}");
-        Assert.False(usedFarmer!.CanEdit || usedFarmer.CanDelete);
+        Assert.True(usedFarmer!.CanEdit); // Contact and email remain correctable after a plot references the Farmer.
+        Assert.False(usedFarmer.CanDelete);
         Assert.False(usedPlot!.CanEdit || usedPlot.CanDelete);
         Assert.False(usedSeason!.CanEdit || usedSeason.CanDelete);
 
@@ -51,10 +52,11 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
         Assert.True(farmers.Items[0].CanEdit);
         Assert.True(farmers.Items[0].CanDelete);
         var otherFarmers = await otherClient.GetFromJsonAsync<FarmerListResponse>("/api/farmers?search=Owned");
-        Assert.All(otherFarmers!.Items, x => Assert.False(x.CanEdit || x.CanDelete));
+        Assert.All(otherFarmers!.Items, x => { Assert.True(x.CanEdit); Assert.False(x.CanDelete); });
         var legacy = await ownerClient.GetFromJsonAsync<FarmerListResponse>("/api/farmers?search=Legacy");
         Assert.Null(legacy!.Items.Single().CreatedBy);
-        Assert.False(legacy.Items.Single().CanEdit || legacy.Items.Single().CanDelete);
+        Assert.True(legacy.Items.Single().CanEdit);
+        Assert.False(legacy.Items.Single().CanDelete);
 
         var plots = await ownerClient.GetFromJsonAsync<PlotListResponse>(
             "/api/plots?search=PLOT&page=1&pageSize=1&sortBy=code&sortDirection=desc");
@@ -94,11 +96,11 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
         Assert.Equal(HttpStatusCode.NotFound, (await foreignClient.GetAsync($"/api/farmers/{ids.FarmerA}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await foreignClient.GetAsync($"/api/plots/{ids.PlotA}")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await foreignClient.GetAsync($"/api/plot-seasons/{ids.PlotSeasonA}")).StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await ownerClient.PutAsJsonAsync($"/api/farmers/{ids.LegacyFarmer}",
+        Assert.Equal(HttpStatusCode.Conflict, (await ownerClient.PutAsJsonAsync($"/api/farmers/{ids.LegacyFarmer}",
             new UpdateFarmerRequest("LEGACY-2", "Legacy", null, 1))).StatusCode);
         using (var legacyDelete = await DeleteAsync(ownerClient, $"/api/farmers/{ids.LegacyFarmer}", 1))
             Assert.Equal(HttpStatusCode.Forbidden, legacyDelete.StatusCode);
-        Assert.Equal(HttpStatusCode.Forbidden, (await otherClient.PutAsJsonAsync($"/api/farmers/{ids.FarmerA}",
+        Assert.Equal(HttpStatusCode.Conflict, (await otherClient.PutAsJsonAsync($"/api/farmers/{ids.FarmerA}",
             new UpdateFarmerRequest("OWNED-A2", "Owned A", null, 1))).StatusCode);
 
         using (var stale = await ownerClient.PutAsJsonAsync($"/api/farmers/{ids.FarmerA}",
@@ -298,11 +300,12 @@ public sealed class CaptureReferenceManagementTests(ApiFactory factory) : IClass
         Assert.Equal(4, firstPage!.TotalCount);
         Assert.True(firstPage.HasMore);
         Assert.Equal(new[] { plotFarmer, procurementFarmer }, firstPage.Items.Select(x => x.Id));
-        Assert.All(firstPage.Items, x => Assert.False(x.CanEdit || x.CanDelete));
+        Assert.All(firstPage.Items, x => { Assert.True(x.CanEdit); Assert.False(x.CanDelete); });
         var secondPage = await ownerClient.GetFromJsonAsync<FarmerListResponse>("/api/farmers?search=Reference&sortBy=name&page=2&pageSize=2");
         Assert.Equal(new[] { retiredPlotFarmer, readerFarmer }, secondPage!.Items.Select(x => x.Id));
         Assert.True(secondPage.Items[0].CanEdit && secondPage.Items[0].CanDelete);
-        Assert.False(secondPage.Items[1].CanEdit || secondPage.Items[1].CanDelete);
+        Assert.True(secondPage.Items[1].CanEdit);
+        Assert.False(secondPage.Items[1].CanDelete);
         Assert.False(secondPage.HasMore);
         var readOnly = await readerClient.GetFromJsonAsync<FarmerListResponse>("/api/farmers?search=Reference");
         Assert.Equal(4, readOnly!.TotalCount);

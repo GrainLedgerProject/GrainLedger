@@ -1,5 +1,4 @@
 import { FarmerWorkspace } from './FarmerWorkspace';
-import { FarmerStaff } from './FarmerStaff';
 import { FarmerInvitationAccept } from './FarmerCommands';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, ApiError, clearLocalSession, errorMessage, roleLabel, type User } from './api';
@@ -21,9 +20,17 @@ import { ExportOrders, initialExportListState, type ExportListState } from './Ex
 import { CompanyResiduePolicies } from './CompanyResiduePolicies';
 import { ByproductVarietyPolicy } from './ByproductVarietyPolicy';
 import { ExportAssessment } from './ExportAssessment';
-type Tab = 'farmer-access' | 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'export-assessment' | 'byproduct-mixing';
+type Tab = 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'export-assessment' | 'byproduct-mixing';
+type FarmerInvitation = { token: string; email: string; name: string };
+function readFarmerInvitation(): FarmerInvitation | null {
+  if (!window.location.hash.startsWith('#farmer-invite=')) return null;
+  try {
+    const value = JSON.parse(decodeURIComponent(window.location.hash.slice('#farmer-invite='.length))) as FarmerInvitation;
+    return /^[0-9A-F]{64}$/i.test(value.token) && value.email && value.name ? value : null;
+  } catch { return null; }
+}
 function tabForPath(path: string): Tab {
-  if (path.startsWith('/farmer-access')) return 'farmer-access';
+  if (path.startsWith('/farmer-access')) return 'farmers';
   if (path.startsWith('/byproduct-mixing')) return 'byproduct-mixing';
   if (path.startsWith('/export-assessment')) return 'export-assessment';
   if (path.startsWith('/export/')) return 'export';
@@ -42,6 +49,7 @@ function tabForPath(path: string): Tab {
 
 export function App() {
   const [user, setUser] = useState<User | null>(null);
+  const [farmerInvitation, setFarmerInvitation] = useState(readFarmerInvitation);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState<Tab>(tabForPath(window.location.pathname));
@@ -61,6 +69,13 @@ export function App() {
   }
 
   useEffect(() => {
+    if (window.location.hash.startsWith('#farmer-invite=')) window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    const invitationOpened = () => {
+      if (!window.location.hash.startsWith('#farmer-invite=')) return;
+      setFarmerInvitation(readFarmerInvitation());
+      window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+    };
+    window.addEventListener('hashchange', invitationOpened);
     void loadSession();
     const expired = () => { setUser(null); setExportListState(initialExportListState); setTab('profile'); setPath('/'); window.history.replaceState({}, '', '/'); };
     window.addEventListener('session-ended', expired);
@@ -69,7 +84,7 @@ export function App() {
       setTab(tabForPath(window.location.pathname));
     };
     window.addEventListener('popstate', popped);
-    return () => { window.removeEventListener('session-ended', expired); window.removeEventListener('popstate', popped); };
+    return () => { window.removeEventListener('session-ended', expired); window.removeEventListener('popstate', popped); window.removeEventListener('hashchange', invitationOpened); };
   }, []);
 
   useEffect(() => {
@@ -154,19 +169,20 @@ export function App() {
       <p className="story-footer">GrainLedger <span>Traceability starts with trust.</span></p>
     </section>
     <section className="login-form">
-      <LocalAuth oauthError={oauthError} connectionError={error} onAuthenticated={setUser} onRetry={() => void loadSession()} />
+      <LocalAuth oauthError={oauthError} connectionError={error} onAuthenticated={setUser} onRetry={() => void loadSession()} farmerInvitation={farmerInvitation} />
     </section>
   </main>;
 
-  if (user.role === 'Farmer') return <FarmerWorkspace key={user.id} user={user} onLogout={() => void logout()} onReload={() => void loadSession()} />;
+  if (user.role === 'Farmer') return <FarmerWorkspace key={user.id} user={user} onLogout={() => void logout()} onReload={() => { setFarmerInvitation(null); void loadSession(); }} invitationToken={farmerInvitation?.token} />;
 
   const canReadFarmers = user.permissions.includes('farms.read') || user.permissions.includes('farms.write');
+  const canManageFarmerAccess = user.permissions.includes('farmer-access.manage');
   const canWritePurchases = user.permissions.includes('purchases.write');
   const canReadPurchases = canWritePurchases || user.permissions.includes('lots.read.tenant');
   const canReadLedgerStock = ['lots.read.all', 'lots.read.facility', 'lots.read.tenant', 'purchases.write'].some(permission => user.permissions.includes(permission));
   const canReadSamples = canWritePurchases || user.permissions.includes('farms.read') || user.permissions.includes('lab.read') || user.permissions.includes('lab.write');
   const farmerPathId = path.match(/^\/capture\/farmers\/([^/]+)\/?$/)?.[1] ?? null;
-  const selectedFarmerId = farmerPathId === 'new' ? null : farmerPathId;
+  const selectedFarmerId = farmerPathId === 'new' || farmerPathId === 'access' ? null : farmerPathId;
   const selectedPlotId = path.match(/^\/capture\/plots\/([^/]+)\/?$/)?.[1] ?? null;
   const selectedPlotSeasonId = path.match(/^\/capture\/plot-seasons\/([^/]+)\/?$/)?.[1] ?? null;
   const selectedSprayId = path.match(/^\/capture\/spray-declarations\/([^/]+)\/?$/)?.[1] ?? null;
@@ -187,7 +203,6 @@ export function App() {
         <button aria-current={tab === 'profile' ? 'page' : undefined} onClick={() => openTab('profile')}><span aria-hidden="true">◉</span> My profile</button>
         {canOpenLedger && <button aria-current={tab === 'ledger' ? 'page' : undefined} onClick={() => openTab('ledger')}><span aria-hidden="true">▤</span> Ledger</button>}
         {user.role === 'Administrator' && <button aria-current={tab === 'administration' ? 'page' : undefined} onClick={() => openTab('administration')}><span aria-hidden="true">▦</span> Administration</button>}
-        {user.permissions.includes('farmer-access.manage') && <button aria-current={tab === 'farmer-access' ? 'page' : undefined} onClick={() => { window.history.pushState({}, '', '/farmer-access'); setPath('/farmer-access'); setTab('farmer-access'); }}>Farmer access / review</button>}
         {canReadFarmers && <button aria-current={tab === 'farmers' ? 'page' : undefined} onClick={() => openTab('farmers')}><span aria-hidden="true">▤</span> Farmers</button>}
         {canReadFarmers && <button aria-current={tab === 'sprays' ? 'page' : undefined} onClick={() => openTab('sprays')}><span aria-hidden="true">◈</span> Spray declarations</button>}
         {canReadPurchases && <button aria-current={tab === 'procurements' ? 'page' : undefined} onClick={() => openTab('procurements')}><span aria-hidden="true">▣</span> Paddy intake</button>}
@@ -204,8 +219,7 @@ export function App() {
       <header className="topbar"><span>{user.organizationName || 'Personal account'} <span className="separator">/</span> {tab === 'profile' ? 'My profile' : tab === 'administration' ? 'Administration' : tab === 'ledger' ? 'Ledger' : tab === 'farmers' ? 'Farmers' : tab === 'sprays' ? 'Spray declarations' : tab === 'procurements' ? 'Paddy intake' : tab === 'mrl' ? 'Applicable MRL' : tab === 'lab' ? 'Laboratory reports' : tab === 'export' ? 'Export orders' : tab === 'residue-policies' ? 'Residue profiles' : tab === 'export-assessment' ? 'Export assessment' : tab === 'byproduct-mixing' ? 'Byproduct mixing' : 'Samples'}</span><button className="text-button" disabled={signingOut} onClick={() => void logout()}>Sign out <span aria-hidden="true">↗</span></button></header>
       <main className="content">
         {error && <div className="notice error" role="alert">{error}</div>}
-        {tab === 'farmer-access' ? (user.permissions.includes('farmer-access.manage') ? <FarmerStaff key={`${user.id}:${user.organizationId}`} user={user} /> : <p role="alert">Your account cannot manage Farmer access.</p>)
-          : tab === 'export-assessment' && user.role === 'CustomerManager' && user.permissions.includes('blend.assessment-policy.manage') && user.permissions.includes('blend.quality-evidence.manage') ? <ExportAssessment companyId={user.organizationId || ''} />
+        {tab === 'export-assessment' && user.role === 'CustomerManager' && user.permissions.includes('blend.assessment-policy.manage') && user.permissions.includes('blend.quality-evidence.manage') ? <ExportAssessment companyId={user.organizationId || ''} />
           : tab === 'export' && user.permissions.includes('export-orders.read') ? (exportReady
             ? <ExportOrders key={`${user.id}:${user.role}:${user.organizationId}:${user.permissions.join(',')}`} userId={user.id} canExecuteContainers={user.role === 'ExportStaff' && user.permissions.includes('containers.write') && user.permissions.includes('residue.evaluate')} canHoldContainers={user.role === 'CustomerManager' && user.permissions.includes('holds.manage')} canWrite={user.permissions.includes('export-orders.write')} canApprove={user.role === 'CustomerManager' && user.permissions.includes('blend.approve')} canPropose={user.permissions.includes('blend.propose') && user.permissions.includes('residue.evaluate')} canReadLedger={user.permissions.includes('lots.read.tenant')} path={path} onNavigate={openExportPath} listState={exportListState} onListStateChange={setExportListState} />
             : <div className="notice">Export orders are not available until the database update is deployed.</div>)
@@ -251,9 +265,9 @@ export function App() {
             ? <PlotDetail id={selectedPlotId} onBack={selectFarmer} onOpenPlotSeason={selectPlotSeason} canCreate={user.permissions.includes('farms.write')} userId={user.id} companyId={user.organizationId || ''} />
             : <div className="notice error" role="alert">Your account does not have access to plot records.</div>)
           : tab === 'farmers' ? (canReadFarmers
-            ? <Farmers key={`${user.id}:${user.organizationId}`} selectedId={selectedFarmerId} showCreateInitially={farmerPathId === 'new'} onSelect={selectFarmer} onOpenPlot={selectPlot} canCreate={user.permissions.includes('farms.write')} userId={user.id} companyId={user.organizationId || ''} />
+            ? <Farmers key={`${user.id}:${user.organizationId}`} selectedId={selectedFarmerId} showCreateInitially={farmerPathId === 'new'} onSelect={selectFarmer} onOpenPlot={selectPlot} canCreate={user.permissions.includes('farms.write')} accessUser={canManageFarmerAccess ? user : undefined} userId={user.id} companyId={user.organizationId || ''} />
             : <div className="notice error" role="alert">Your account does not have access to farmer records.</div>)
-            : <Profile user={user} onUpdate={setUser} onReload={() => void loadSession()} onLogoutAll={() => void logout(true)} signingOut={signingOut} />}
+            : <Profile user={user} onUpdate={setUser} onReload={() => void loadSession()} onInvitationAccepted={() => { setFarmerInvitation(null); void loadSession(); }} invitationToken={farmerInvitation?.token} onLogoutAll={() => void logout(true)} signingOut={signingOut} />}
       </main>
     </div>
   </div>;
@@ -261,7 +275,7 @@ export function App() {
 
 function Brand() { return <div className="brand"><span className="brand-icon" aria-hidden="true">❧</span> GrainLedger<span className="brand-dot">.</span></div>; }
 
-function Profile({ user, onUpdate, onReload, onLogoutAll, signingOut }: { user: User; onUpdate: (user: User) => void; onReload: () => void; onLogoutAll: () => void; signingOut: boolean }) {
+function Profile({ user, onUpdate, onReload, onInvitationAccepted, invitationToken, onLogoutAll, signingOut }: { user: User; onUpdate: (user: User) => void; onReload: () => void; onInvitationAccepted: () => void; invitationToken?: string; onLogoutAll: () => void; signingOut: boolean }) {
   const [name, setName] = useState(user.displayName);
   const [phone, setPhone] = useState(user.phoneNumber || '');
   const [busy, setBusy] = useState(false);
@@ -281,7 +295,7 @@ function Profile({ user, onUpdate, onReload, onLogoutAll, signingOut }: { user: 
   return <>
     <div className="page-heading"><span className="eyebrow">ACCOUNT SETTINGS</span><h1>My profile</h1><p className="muted">Manage your personal details and review your workspace access.</p></div>
     {!user.role && <div className="notice pending"><strong>Your account is ready. Workspace access is next.</strong><p>Ask your administrator to assign your organization and role. You can update your profile while you wait.</p><button className="text-button" onClick={onReload}>Refresh access</button></div>}
-    {!user.role && <FarmerInvitationAccept userId={user.id} onAccepted={onReload} />}
+    {!user.role && <FarmerInvitationAccept userId={user.id} onAccepted={onInvitationAccepted} initialToken={invitationToken} />}
     <div className="profile-grid">
       <section className="panel"><div className="panel-heading"><h2>Personal details</h2><p className="muted">How your team sees you in GrainLedger.</p></div>
         <form onSubmit={save}>

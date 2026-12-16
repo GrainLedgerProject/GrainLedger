@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, ApiError, errorMessage } from './api';
 import { newRequest, type Envelope } from './captureWrite';
 
@@ -27,8 +27,9 @@ export function useFarmerCommand(scope: string, onComplete: () => void) {
   return { execute, pending, busy, error, feedback: <>{error && <p className="notice error" role="alert">{error}</p>}{pending && !busy && <p className="notice pending">A save outcome is uncertain. <button type="button" onClick={() => void execute(pending.path, pending.request.payload, pending.request.expectedVersion, pending.method)}>Retry pending operation</button> sends the same command.</p>}</> };
 }
 
-export function FarmerInvitationAccept({ userId, onAccepted }: { userId: string; onAccepted: () => void }) {
-  const [token, setToken] = useState(''); const [accepted, setAccepted] = useState(false);
+export function FarmerInvitationAccept({ userId, onAccepted, initialToken = '' }: { userId: string; onAccepted: () => void; initialToken?: string }) {
+  const [token, setToken] = useState(initialToken); const [accepted, setAccepted] = useState(false);
+  useEffect(() => { if (initialToken) setToken(initialToken); }, [initialToken]);
   const cmd = useFarmerCommand(`${userId}:accept`, () => { setToken(''); setAccepted(true); });
   return <section className="panel"><h2>Accept farmer invitation</h2><p>Use the one-time invitation supplied by the purchasing officer. Sign in with the email address that was invited.</p>{cmd.feedback}{accepted ? <p role="status">Invitation accepted. <button onClick={onAccepted}>Refresh workspace access</button> If your session expired, sign in again.</p> : <form onSubmit={e => { e.preventDefault(); void cmd.execute('/api/farmer-access/invitations/accept', { token: token.trim() }); }}><label>Invitation token<input type="password" autoComplete="off" value={token} onChange={e => setToken(e.target.value)} required disabled={cmd.busy || !!cmd.pending} /></label><button disabled={cmd.busy || !token.trim()}>Accept invitation</button></form>}</section>;
 }

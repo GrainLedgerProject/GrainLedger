@@ -120,6 +120,13 @@ public static class PlotSeasonEndpoints
         try
         {
             await db.SaveChangesAsync(ct);
+            var source = await (from plot in db.Plots.AsNoTracking()
+                join season in db.CropSeasons.AsNoTracking() on new { plot.CompanyId, Id = payload.SeasonId }
+                    equals new { season.CompanyId, season.Id }
+                where plot.Id == payload.PlotId && plot.CompanyId == companyId.Value
+                select new { plot.FarmerId, Season = season }).SingleAsync(ct);
+            await FarmerAssignmentSync.AddForPlotSeasonAsync(db, item, source.FarmerId, source.Season,
+                GetUserId(principal), now, ct);
             db.OfflineOperations.Add(new CaptureOperation
             {
                 CompanyId = companyId.Value, SubmittedBy = GetUserId(principal), DeviceId = deviceId,
