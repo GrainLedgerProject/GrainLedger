@@ -265,7 +265,7 @@ export function App() {
             ? <PlotDetail id={selectedPlotId} onBack={selectFarmer} onOpenPlotSeason={selectPlotSeason} canCreate={user.permissions.includes('farms.write')} userId={user.id} companyId={user.organizationId || ''} />
             : <div className="notice error" role="alert">Your account does not have access to plot records.</div>)
           : tab === 'farmers' ? (canReadFarmers
-            ? <Farmers key={`${user.id}:${user.organizationId}`} selectedId={selectedFarmerId} showCreateInitially={farmerPathId === 'new'} onSelect={selectFarmer} onOpenPlot={selectPlot} canCreate={user.permissions.includes('farms.write')} accessUser={canManageFarmerAccess ? user : undefined} userId={user.id} companyId={user.organizationId || ''} />
+            ? <Farmers key={`${user.id}:${user.organizationId}`} selectedId={selectedFarmerId} showCreateInitially={farmerPathId === 'new'} onSelect={selectFarmer} onOpenPlot={selectPlot} canCreate={user.permissions.includes('farms.write')} canManagePreharvestPolicy={user.role === 'CustomerManager'} accessUser={canManageFarmerAccess ? user : undefined} userId={user.id} companyId={user.organizationId || ''} />
             : <div className="notice error" role="alert">Your account does not have access to farmer records.</div>)
             : <Profile user={user} onUpdate={setUser} onReload={() => void loadSession()} onInvitationAccepted={() => { setFarmerInvitation(null); void loadSession(); }} invitationToken={farmerInvitation?.token} onLogoutAll={() => void logout(true)} signingOut={signingOut} />}
       </main>

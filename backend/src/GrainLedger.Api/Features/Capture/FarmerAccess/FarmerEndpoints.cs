@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -15,7 +16,8 @@ public sealed record FarmerInviteInput(Guid FarmerId, string? Email = null);
 public sealed record FarmerAcceptInviteInput(string Token);
 public sealed record FarmerAssignmentInput(Guid PlotSeasonId, DateOnly StartsOn, DateOnly EndsOn);
 public sealed record FarmerReasonInput(string Reason);
-public sealed record FarmerSubmissionInput(Guid AssignmentId, DateOnly AppliedOn, string? EvidenceRef, IReadOnlyList<SprayItemInput> Items);
+public sealed record FarmerSubmissionInput(Guid AssignmentId, DateOnly AppliedOn, string? EvidenceRef, IReadOnlyList<SprayItemInput> Items,
+    string? TreatedAreaHa = null);
 public sealed record FarmerEmptyInput;
 public sealed record FarmerReviewInput(string Action, string? Reason, Guid? ExistingDeclarationId = null);
 public sealed record FarmerCorrectionInput(Guid SubmissionId, string Reason);
@@ -299,10 +301,25 @@ public static class FarmerEndpoints
         Require(payload.AppliedOn!=default && payload.AppliedOn<=Today(clock) && payload.AppliedOn>=assignment.StartsOn && payload.AppliedOn<=assignment.EndsOn,400,"APPLICATION_DATE_INVALID","Application date must be within the assignment and not in the future.");
         Require(Clean(payload.EvidenceRef)?.Length is not >500,400,"EVIDENCE_REF_INVALID","Evidence reference is too long.");
         Require(payload.Items is {Count:>0 and <=50},400,"SPRAY_ITEMS_REQUIRED","Provide 1 to 50 spray items.");
-        foreach(var item in payload.Items){Require(item is not null && (Clean(item.ProductName) is not null || item.SubstanceId is not null) && item.SubstanceId!=Guid.Empty && Clean(item.ProductName)?.Length is not >300,400,"SPRAY_ITEM_INVALID","Provide a product or known substance for each item.");}
+        Require(payload.TreatedAreaHa is null || Positive(payload.TreatedAreaHa,4,99999999m),400,"TREATED_AREA_INVALID","Treated area must be a positive number of hectares with at most 4 decimal places.");
+        foreach(var item in payload.Items!)
+        {
+            Require(item is not null && (Clean(item.ProductName) is not null || item.SubstanceId is not null) && item.SubstanceId!=Guid.Empty && Clean(item.ProductName)?.Length is not >300,400,"SPRAY_ITEM_INVALID","Provide a product or known substance for each item.");
+            if (item is null) continue; // Require above throws; keep nullable flow analysis explicit.
+            Require(Pair(item.AppliedAmount,item.AppliedUnit,["L","ML","KG","G"]),400,"SPRAY_AMOUNT_INVALID","Provide a positive product amount and its unit together.");
+            Require(item.AppliedAmount is null || payload.TreatedAreaHa is not null,400,"TREATED_AREA_REQUIRED","Treated area is required when product amount is supplied.");
+            Require(Pair(item.LabelConcentration,item.LabelConcentrationUnit,["G/L","G/KG","MG/L","MG/KG","%"]),400,"LABEL_CONCENTRATION_INVALID","Provide a positive label concentration and its unit together.");
+            Require(item.LabelConcentration is null || item.SubstanceId is not null,400,"SUBSTANCE_REQUIRED","Identify the active substance when recording its label concentration.");
+            Require(item.LabelConcentrationUnit != "%" || !decimal.TryParse(item.LabelConcentration,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var percent) || percent<=100,400,"LABEL_CONCENTRATION_INVALID","A percentage cannot exceed 100.");
+        }
         var ids=payload.Items.Where(x=>x.SubstanceId.HasValue).Select(x=>x.SubstanceId!.Value).Distinct().ToArray();
         Require(await db.ActiveSubstances.CountAsync(x=>ids.Contains(x.Id),ct)==ids.Length,400,"SUBSTANCE_NOT_FOUND","A substance is not available in the catalog.");
     }
+    private static bool Positive(string? value,int scale,decimal maximum)=>
+        value is not null && decimal.TryParse(value,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var number) &&
+        number>0 && number<=maximum && decimal.Round(number,scale)==number;
+    private static bool Pair(string? value,string? unit,string[] units)=>
+        value is null && string.IsNullOrWhiteSpace(unit) || Positive(value,12,999999999999m) && units.Contains(Clean(unit)?.ToUpperInvariant());
     private static async Task<IResult> CreateSubmissionAsync(FarmerCommand<FarmerSubmissionInput> req,ClaimsPrincipal p,AppDbContext db,TimeProvider clock,CancellationToken ct)
     {
         var a=await ActorAsync(p,db,ct);if(!Farmer(a))return Results.Forbid();
@@ -410,12 +427,15 @@ public static class FarmerEndpoints
             }
             else if(action=="ACCEPT_NEW")
             {
-                var header=new SprayDeclaration{Id=Guid.NewGuid(),CompanyId=s.CompanyId,PlotSeasonId=assignment.PlotSeasonId,AppliedOn=input.AppliedOn,RecordedBy=a.Id,RecordedAt=now,EvidenceRef=Clean(input.EvidenceRef)};
-                var items=input.Items.Select(x=>new SprayItem{Id=Guid.NewGuid(),CompanyId=s.CompanyId,DeclarationId=header.Id,ProductName=Clean(x.ProductName),SubstanceId=x.SubstanceId}).OrderBy(x=>x.Id).ToArray();
+                var header=new SprayDeclaration{Id=Guid.NewGuid(),CompanyId=s.CompanyId,PlotSeasonId=assignment.PlotSeasonId,AppliedOn=input.AppliedOn,RecordedBy=a.Id,RecordedAt=now,EvidenceRef=Clean(input.EvidenceRef),
+                    TreatedAreaHa=input.TreatedAreaHa is null?null:decimal.Parse(input.TreatedAreaHa,CultureInfo.InvariantCulture)};
+                var items=input.Items.Select(x=>new SprayItem{Id=Guid.NewGuid(),CompanyId=s.CompanyId,DeclarationId=header.Id,ProductName=Clean(x.ProductName),SubstanceId=x.SubstanceId,
+                    AppliedAmount=x.AppliedAmount is null?null:decimal.Parse(x.AppliedAmount,CultureInfo.InvariantCulture),AppliedUnit=Clean(x.AppliedUnit)?.ToUpperInvariant(),
+                    LabelConcentration=x.LabelConcentration is null?null:decimal.Parse(x.LabelConcentration,CultureInfo.InvariantCulture),LabelConcentrationUnit=Clean(x.LabelConcentrationUnit)?.ToUpperInvariant()}).OrderBy(x=>x.Id).ToArray();
                 db.Add(header);db.AddRange(items);
                 db.BusinessEvents.Add(new CaptureBusinessEvent{Id=Guid.NewGuid(),CompanyId=s.CompanyId,ActorId=a.Id,EventType="SPRAY_DECLARATION_RECORDED",OccurredAt=now,RecordedAt=now,CorrelationId=req.ClientOperationId,
                     Payload=JsonSerializer.Serialize(new{schemaVersion=2,sprayDeclarationId=header.Id,header.PlotSeasonId,appliedOn=input.AppliedOn,informationSource="Farmer self-declaration (received, not laboratory verification)",evidenceRef=header.EvidenceRef,
-                        items=items.Select(x=>new SprayItemResponse(x.Id,x.ProductName,x.SubstanceId)),farmerUserId=s.FarmerUserId,reviewedBy=a.Id,submissionId=s.Id,revisionNo=s.RevisionNo},Json)});
+                        treatedAreaHa=input.TreatedAreaHa,items=items.Select(x=>new SprayItemResponse(x.Id,x.ProductName,x.SubstanceId,x.AppliedAmount?.ToString(CultureInfo.InvariantCulture),x.AppliedUnit,x.LabelConcentration?.ToString(CultureInfo.InvariantCulture),x.LabelConcentrationUnit)),farmerUserId=s.FarmerUserId,reviewedBy=a.Id,submissionId=s.Id,revisionNo=s.RevisionNo},Json)});
                 // Persist the official declaration before updating the submission FK; still inside WriteAsync transaction.
                 await db.SaveChangesAsync(ct);
                 declarationId=header.Id;

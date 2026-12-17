@@ -4,6 +4,7 @@ import { FarmerCreate } from './FarmerCreate';
 import { FarmerEdit } from './FarmerEdit';
 import { PlotCreate } from './PlotCreate';
 import { FarmerStaff } from './FarmerStaff';
+import { PreharvestPolicyControl } from './PreharvestReviewPanel';
 
 type Farmer = {
   id: string;
@@ -27,12 +28,13 @@ type FarmerListResponse = {
 type PlotSummary = { id: string; farmerId: string; code: string; areaHa: number | null };
 type PlotListResponse = { items: PlotSummary[]; page: number; pageSize: number; hasMore: boolean };
 
-export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot, canCreate, accessUser, userId, companyId }: {
+export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot, canCreate, canManagePreharvestPolicy, accessUser, userId, companyId }: {
   selectedId: string | null;
   showCreateInitially?: boolean;
   onSelect: (id: string | null) => void;
   onOpenPlot: (id: string) => void;
   canCreate: boolean;
+  canManagePreharvestPolicy?: boolean;
   accessUser?: User;
   userId: string;
   companyId: string;
@@ -145,6 +147,7 @@ export function Farmers({ selectedId, showCreateInitially, onSelect, onOpenPlot,
 
   return <>
     <div className="page-heading farmer-page-heading"><div><span className="eyebrow">FIELD RECORDS</span><h1>Farmers</h1><p className="muted">Find and manage the farmers in your company's source records.</p></div>{canCreate && <button onClick={() => setShowCreate(true)}>+ Add farmer</button>}</div>
+    {canManagePreharvestPolicy && <PreharvestPolicyControl />}
     <section className="panel">
       <div className="section-toolbar">
         <div><h2>Registered farmers</h2>{list && <p className="muted small">{list.items.length} shown on this page</p>}</div>

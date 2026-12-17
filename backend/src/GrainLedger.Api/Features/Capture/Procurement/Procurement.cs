@@ -20,6 +20,8 @@ public sealed class ProcurementItem
     public Guid ProcurementId { get; set; }
     public int LineNo { get; set; }
     public Guid PlotSeasonId { get; set; }
+    public Guid? PreharvestReviewId { get; set; }
+    public DateOnly? HarvestedOn { get; set; }
     public decimal NetMassKg { get; set; }
     public decimal MeasuredValue { get; set; }
     public required string MeasuredUnit { get; set; }

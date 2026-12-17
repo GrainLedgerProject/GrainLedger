@@ -30,6 +30,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<PlotSeason> PlotSeasons => Set<PlotSeason>();
     public DbSet<SprayDeclaration> SprayDeclarations => Set<SprayDeclaration>();
     public DbSet<SprayItem> SprayItems => Set<SprayItem>();
+    public DbSet<PreharvestReview> PreharvestReviews => Set<PreharvestReview>();
+    public DbSet<PreharvestPolicy> PreharvestPolicies => Set<PreharvestPolicy>();
     public DbSet<Procurement> Procurements => Set<Procurement>();
     public DbSet<ProcurementItem> ProcurementItems => Set<ProcurementItem>();
     public DbSet<SourceLot> SourceLots => Set<SourceLot>();

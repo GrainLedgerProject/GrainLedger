@@ -52,6 +52,7 @@ public static class CaptureModule
         endpoints.MapCropSeasonEndpoints();
         endpoints.MapPlotSeasonEndpoints();
         endpoints.MapSprayDeclarationEndpoints();
+        endpoints.MapPreharvestEndpoints();
         endpoints.MapProcurementEndpoints();
         endpoints.MapProcurementCostEndpoints();
         endpoints.MapFarmerEndpoints();

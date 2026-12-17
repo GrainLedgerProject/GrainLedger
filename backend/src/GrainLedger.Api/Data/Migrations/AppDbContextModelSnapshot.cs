@@ -260,11 +260,6 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("contact");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(320)
-                        .HasColumnType("character varying(320)")
-                        .HasColumnName("email");
-
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -272,6 +267,11 @@ namespace GrainLedger.Api.Data.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("email");
 
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
@@ -1184,6 +1184,105 @@ namespace GrainLedger.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PreharvestPolicy", b =>
+                {
+                    b.Property<Guid>("CompanyId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<bool>("RequireReviewForProcurement")
+                        .HasColumnType("boolean")
+                        .HasColumnName("require_review_for_procurement");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("CompanyId");
+
+                    b.ToTable("capture_preharvest_policies", "grainledger");
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PreharvestReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("EvidenceRef")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<DateOnly>("HarvestOn")
+                        .HasColumnType("date")
+                        .HasColumnName("harvest_on");
+
+                    b.Property<Guid>("MarketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("market_id");
+
+                    b.Property<Guid>("PlotSeasonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plot_season_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<string>("Snapshot")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("snapshot");
+
+                    b.Property<string>("SprayFingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("spray_fingerprint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "Id")
+                        .IsUnique();
+
+                    b.HasIndex("CompanyId", "PlotSeasonId", "ReviewedAt");
+
+                    b.ToTable("capture_preharvest_reviews", "grainledger");
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.Procurement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1390,6 +1489,10 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("company_id");
 
+                    b.Property<DateOnly?>("HarvestedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("harvested_on");
+
                     b.Property<int>("LineNo")
                         .HasColumnType("integer")
                         .HasColumnName("line_no");
@@ -1418,6 +1521,10 @@ namespace GrainLedger.Api.Data.Migrations
                     b.Property<Guid>("PlotSeasonId")
                         .HasColumnType("uuid")
                         .HasColumnName("plot_season_id");
+
+                    b.Property<Guid?>("PreharvestReviewId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("preharvest_review_id");
 
                     b.Property<Guid>("ProcurementId")
                         .HasColumnType("uuid")
@@ -1644,11 +1751,6 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("evidence_ref");
 
-                    b.Property<decimal?>("TreatedAreaHa")
-                        .HasPrecision(12, 4)
-                        .HasColumnType("numeric(12,4)")
-                        .HasColumnName("treated_area_ha");
-
                     b.Property<Guid>("PlotSeasonId")
                         .HasColumnType("uuid")
                         .HasColumnName("plot_season_id");
@@ -1660,6 +1762,11 @@ namespace GrainLedger.Api.Data.Migrations
                     b.Property<Guid>("RecordedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("recorded_by");
+
+                    b.Property<decimal?>("TreatedAreaHa")
+                        .HasPrecision(12, 4)
+                        .HasColumnType("numeric(12,4)")
+                        .HasColumnName("treated_area_ha");
 
                     b.HasKey("Id");
 
@@ -1676,6 +1783,12 @@ namespace GrainLedger.Api.Data.Migrations
 
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.SprayItem", b =>
                 {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
                     b.Property<decimal?>("AppliedAmount")
                         .HasPrecision(24, 12)
                         .HasColumnType("numeric(24,12)")
@@ -1685,12 +1798,6 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("applied_unit");
-
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id")
-                        .HasDefaultValueSql("gen_random_uuid()");
 
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid")

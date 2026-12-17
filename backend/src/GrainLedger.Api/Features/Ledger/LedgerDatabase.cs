@@ -63,14 +63,16 @@ public static class LedgerDatabase
             DECLARE item text;
             BEGIN
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_records', 'capture_farmer_access_links',
-                    'capture_farmer_access_invitations', 'capture_farmer_plot_season_assignments', 'capture_farmer_spray_submissions']
+                    'capture_farmer_access_invitations', 'capture_farmer_plot_season_assignments', 'capture_farmer_spray_submissions',
+                    'capture_preharvest_policies']
                 LOOP
                     IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
                         EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
                     END IF;
                 END LOOP;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
-                    'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests']
+                    'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests',
+                    'capture_preharvest_reviews']
                 LOOP
                     IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
                         EXECUTE format('GRANT SELECT, INSERT ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
@@ -385,6 +387,8 @@ public static class LedgerDatabase
               ('capture_farmer_spray_submission_revisions',true,true,false,false),
               ('capture_farmer_spray_review_events',true,true,false,false),
               ('capture_farmer_spray_correction_requests',true,true,false,false),
+              ('capture_preharvest_policies',true,true,true,false),
+              ('capture_preharvest_reviews',true,true,false,false),
               ('ledger_bulk_location_last_lots',false,false,false,false),
               ('ledger_byproduct_variety_policy_revisions',false,false,false,false),
               ('ledger_residue_frontier',false,false,false,false),

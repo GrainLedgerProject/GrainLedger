@@ -54,6 +54,7 @@ internal static class CaptureModel
         LabReportMappings.Configure(modelBuilder);
         ProcurementCostsModel.Configure(modelBuilder);
         FarmerPersistence.Configure(modelBuilder);
+        PreharvestModel.Configure(modelBuilder);
         modelBuilder.Entity<CaptureCodeCounter>(b =>
         {
             b.ToTable("capture_code_counters");
@@ -215,6 +216,8 @@ internal static class CaptureModel
             b.Property(x => x.ProcurementId).HasColumnName("procurement_id");
             b.Property(x => x.LineNo).HasColumnName("line_no");
             b.Property(x => x.PlotSeasonId).HasColumnName("plot_season_id");
+            b.Property(x => x.PreharvestReviewId).HasColumnName("preharvest_review_id");
+            b.Property(x => x.HarvestedOn).HasColumnName("harvested_on").HasColumnType("date");
             b.Property(x => x.NetMassKg).HasColumnName("net_mass_kg").HasPrecision(20, 6);
             b.Property(x => x.MeasuredValue).HasColumnName("measured_value").HasPrecision(24, 12);
             b.Property(x => x.MeasuredUnit).HasColumnName("measured_unit").HasMaxLength(20).IsRequired();

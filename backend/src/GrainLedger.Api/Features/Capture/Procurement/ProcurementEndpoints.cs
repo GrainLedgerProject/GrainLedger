@@ -18,7 +18,7 @@ namespace GrainLedger.Api.Features.Capture;
 public sealed record PlotSeasonContextSnapshot(Guid? TargetMarketId, string? TargetMarketCode, string? TargetMarketName, string? CommitmentNote);
 public sealed record ProcurementLineInput(Guid ItemId, int LineNo, Guid PlotSeasonId,
     string? MeasuredValue, string? MeasuredUnit, string? MoisturePercent,
-    Guid LotId, Guid SourceLotId);
+    Guid LotId, Guid SourceLotId, Guid? PreharvestReviewId = null, DateOnly? HarvestedOn = null);
 public sealed record ProcurementInput(Guid EntityId, Guid FarmerId, Guid CollectionSiteId,
     Guid ReceivingLocationId, Guid CommodityId, DateTimeOffset ReceivedAt,
     IReadOnlyList<ProcurementLineInput?>? Items);
@@ -30,7 +30,8 @@ public sealed record ProcurementLineResponse(Guid Id, int LineNo, Guid PlotSeaso
     string NetMassKg, string MoisturePercent, Guid SourceLotId, Guid LotId,
     string LotCode, string Stage, ProcurementInitialStock InitialStock,
     string? PlotCode = null, string? SeasonName = null, Guid? RiceVarietyId = null,
-    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null);
+    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null,
+    Guid? PreharvestReviewId = null, DateOnly? HarvestedOn = null);
 public sealed record ProcurementResponse(Guid Id, string Code, Guid FarmerId, Guid CollectionSiteId,
     Guid ReceivingLocationId, Guid CommodityId, string Status, Guid ReceivedBy,
     DateTimeOffset ReceivedAt, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
@@ -56,7 +57,8 @@ public sealed record SourceLotResponse(Guid Id, Guid LotId, string LotCode, Guid
     IReadOnlyList<Guid> SampleIds, IReadOnlyList<Guid> ConfirmedLabReportIds,
     DateTimeOffset StockAsOf, string ReceivingStatus, string UsableStockKg, string? FarmerName = null,
     string? FarmerCode = null, string? PlotCode = null, string? SeasonName = null, Guid? RiceVarietyId = null,
-    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null);
+    string? CurrentRiceVarietyName = null, string? CurrentRiceVarietyCode = null, PlotSeasonContextSnapshot? PlotSeasonContext = null,
+    Guid? PreharvestReviewId = null, DateOnly? HarvestedOn = null);
 internal sealed record ReceivingProjection(Guid ProcurementId, string Status, int Version);
 
 public static class ProcurementEndpoints
@@ -147,12 +149,19 @@ public static class ProcurementEndpoints
         var deviceId = request.DeviceId!.Trim();
         var capturedAt = DatabaseTime(request.CapturedAt);
         var receivedAt = DatabaseTime(payload.ReceivedAt);
-        var canonical = JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
+        var legacyCanonical = JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
             capturedAt, payload.EntityId, payload.FarmerId, payload.CollectionSiteId,
             payload.ReceivingLocationId, payload.CommodityId, receivedAt,
             items = lines.Select(x => new { x.Input.ItemId, x.Input.LineNo, x.Input.PlotSeasonId,
                 measuredValue = Number(x.Measured), x.Unit, moisturePercent = Number(x.Moisture),
                 x.Input.LotId, x.Input.SourceLotId }) });
+        var canonical = lines.All(x => x.Input.PreharvestReviewId is null && x.Input.HarvestedOn is null)
+            ? legacyCanonical : JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
+                capturedAt, payload.EntityId, payload.FarmerId, payload.CollectionSiteId,
+                payload.ReceivingLocationId, payload.CommodityId, receivedAt,
+                items = lines.Select(x => new { x.Input.ItemId, x.Input.LineNo, x.Input.PlotSeasonId,
+                    measuredValue = Number(x.Measured), x.Unit, moisturePercent = Number(x.Moisture),
+                    x.Input.LotId, x.Input.SourceLotId, x.Input.PreharvestReviewId, x.Input.HarvestedOn }) });
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
         var lockKey = $"{companyId.Value:N}:{deviceId}:{request.ClientOperationId:N}";
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -190,6 +199,38 @@ public static class ProcurementEndpoints
             return Problem(409, "SOURCE_RECORD_NOT_READY", "Every plot-season must belong to this farmer and company.");
         if (sources.Any(x => x.RiceVarietyId is null || x.RiceVariety is null))
             return Problem(409, "RICE_VARIETY_UNRESOLVED", "Assign a catalog rice variety to every plot-season before procurement.");
+        var policy = await db.PreharvestPolicies.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == companyId.Value, ct);
+        if (policy?.RequireReviewForProcurement == true || lines.Any(x => x.Input.PreharvestReviewId.HasValue))
+        {
+            var reviewIds = lines.Where(x => x.Input.PreharvestReviewId.HasValue)
+                .Select(x => x.Input.PreharvestReviewId!.Value).Distinct().ToArray();
+            var reviews = await db.PreharvestReviews.AsNoTracking().Where(x =>
+                x.CompanyId == companyId.Value && reviewIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+            var fingerprints = new Dictionary<Guid, string>();
+            foreach (var line in lines)
+            {
+                if (line.Input.PreharvestReviewId is null && policy?.RequireReviewForProcurement != true)
+                    continue;
+                if (line.Input.PreharvestReviewId is not { } reviewId ||
+                    line.Input.HarvestedOn is not { } harvestedOn ||
+                    !reviews.TryGetValue(reviewId, out var review) ||
+                    review.PlotSeasonId != line.Input.PlotSeasonId || review.HarvestOn != harvestedOn ||
+                    review.Status != "ELIGIBLE_FOR_SAMPLING" ||
+                    review.ReviewedAt > capturedAt ||
+                    harvestedOn > DateOnly.FromDateTime(receivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime))
+                    return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
+                        "Each line needs a favorable review for its plot-season and harvest date before conditional registration.");
+                if (!fingerprints.TryGetValue(line.Input.PlotSeasonId, out var fingerprint))
+                {
+                    fingerprint = (await PreharvestEndpoints.FactsAsync(db, companyId.Value,
+                        line.Input.PlotSeasonId, ct)).Fingerprint;
+                    fingerprints.Add(line.Input.PlotSeasonId, fingerprint);
+                }
+                if (fingerprint != review.SprayFingerprint)
+                    return Problem(409, "PREHARVEST_REVIEW_STALE",
+                        "Spray or Farmer declaration history changed. Review this plot-season again.");
+            }
+        }
         // Catalog reads share Capture's locked transaction; a second pooled connection can deadlock lock waiters.
         var paddy = await db.Database.SqlQuery<bool>($"SELECT EXISTS(SELECT 1 FROM grainledger.catalog_commodities WHERE id={payload.CommodityId} AND code='PADDY' AND is_archived=false) AS \"Value\"").SingleAsync(ct);
         if (!paddy) return Validation("payload.commodityId", "Select the configured PADDY commodity.");
@@ -226,6 +267,7 @@ public static class ProcurementEndpoints
         {
             newItems.Add(new ProcurementItem { Id = x.Input.ItemId, CompanyId = companyId.Value,
                 ProcurementId = payload.EntityId, LineNo = x.Input.LineNo, PlotSeasonId = x.Input.PlotSeasonId,
+                PreharvestReviewId = x.Input.PreharvestReviewId, HarvestedOn = x.Input.HarvestedOn,
                 NetMassKg = x.Kg, MeasuredValue = x.Measured, MeasuredUnit = x.Unit,
                 MoisturePercent = x.Moisture });
             newSources.Add(new SourceLot { Id = x.Input.SourceLotId, CompanyId = companyId.Value,
@@ -249,7 +291,8 @@ public static class ProcurementEndpoints
                     Number(x.Kg), Number(x.Moisture), x.Input.SourceLotId, x.Input.LotId,
                     codes[x.Input.LotId], "RAW_PADDY",
                     new ProcurementInitialStock(payload.ReceivingLocationId, "0"), RiceVarietyId: source.RiceVarietyId,
-                    PlotSeasonContext: new(source.TargetMarketId, source.TargetMarketCode, source.TargetMarketName, source.CommitmentNote));
+                    PlotSeasonContext: new(source.TargetMarketId, source.TargetMarketCode, source.TargetMarketName, source.CommitmentNote),
+                    PreharvestReviewId: x.Input.PreharvestReviewId, HarvestedOn: x.Input.HarvestedOn);
             }).ToArray();
             result = new ProcurementResponse(payload.EntityId, code, farmer.Id, payload.CollectionSiteId,
                 payload.ReceivingLocationId, payload.CommodityId, "PENDING_ARRIVAL", actorId, receivedAt,
@@ -471,7 +514,7 @@ public static class ProcurementEndpoints
                 state?.Status ?? snapshot.Status,
                 Number(stock.Sum(x => decimal.Parse(x.AvailableKg, CultureInfo.InvariantCulture))),
                 metadata.Farmer?.Name, metadata.Farmer?.Code, metadata.PlotCode, metadata.SeasonName, line.RiceVarietyId,
-                variety?.Name, variety?.Code, line.PlotSeasonContext));
+                variety?.Name, variety?.Code, line.PlotSeasonContext, line.PreharvestReviewId, line.HarvestedOn));
         }
         catch (ProcurementLedgerUnavailableException) { return LedgerUnavailable(); }
     }
@@ -503,6 +546,10 @@ public static class ProcurementEndpoints
             if (x.LotId == Guid.Empty || !lotIds.Add(x.LotId)) errors[$"{path}.lotId"] = ["Unique lot ID is required."];
             if (x.SourceLotId == Guid.Empty || !sourceIds.Add(x.SourceLotId)) errors[$"{path}.sourceLotId"] = ["Unique source lot ID is required."];
             if (x.PlotSeasonId == Guid.Empty) errors[$"{path}.plotSeasonId"] = ["Plot-season ID is required."];
+            if (x.PreharvestReviewId == Guid.Empty) errors[$"{path}.preharvestReviewId"] = ["Review ID must not be empty."];
+            if (x.HarvestedOn == default(DateOnly)) errors[$"{path}.harvestedOn"] = ["Harvest date must be valid."];
+            if (x.PreharvestReviewId.HasValue != x.HarvestedOn.HasValue)
+                errors[$"{path}.preharvestReviewId"] = ["Review ID and harvest date must be supplied together."];
             if (x.LineNo <= 0 || !lineNos.Add(x.LineNo)) errors[$"{path}.lineNo"] = ["Positive unique line number is required."];
             var unit = x.MeasuredUnit?.Trim().ToUpperInvariant() ?? "";
             if (unit is not ("KG" or "G" or "T")) errors[$"{path}.measuredUnit"] = ["Use KG, G or T."];
