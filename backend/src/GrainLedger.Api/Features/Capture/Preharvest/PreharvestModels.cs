@@ -28,10 +28,49 @@ public sealed class PreharvestPolicy
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
+// A reviewed use rule is a screening input, never a measured residue or MRL decision.
+public sealed class PreharvestUseRule
+{
+    public Guid Id { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid MarketId { get; set; }
+    public Guid SubstanceId { get; set; }
+    public required string ProductName { get; set; }
+    public required string ProductUnit { get; set; }
+    public decimal MaxAmountPerHa { get; set; }
+    public int MinimumDaysBeforeHarvest { get; set; }
+    public required string Decision { get; set; }
+    public required string SourceReference { get; set; }
+    public DateOnly EffectiveFrom { get; set; }
+    public DateOnly EffectiveTo { get; set; }
+    public Guid ReviewedBy { get; set; }
+    public DateTimeOffset ReviewedAt { get; set; }
+}
+
 internal static class PreharvestModel
 {
     internal static void Configure(ModelBuilder model)
     {
+        model.Entity<PreharvestUseRule>(b =>
+        {
+            b.ToTable("capture_preharvest_use_rules");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("id");
+            b.Property(x => x.CompanyId).HasColumnName("company_id");
+            b.Property(x => x.MarketId).HasColumnName("market_id");
+            b.Property(x => x.SubstanceId).HasColumnName("substance_id");
+            b.Property(x => x.ProductName).HasColumnName("product_name").HasMaxLength(300);
+            b.Property(x => x.ProductUnit).HasColumnName("product_unit").HasMaxLength(4);
+            b.Property(x => x.MaxAmountPerHa).HasColumnName("max_amount_per_ha").HasColumnType("numeric(20,6)");
+            b.Property(x => x.MinimumDaysBeforeHarvest).HasColumnName("minimum_days_before_harvest");
+            b.Property(x => x.Decision).HasColumnName("decision").HasMaxLength(20);
+            b.Property(x => x.SourceReference).HasColumnName("source_reference").HasMaxLength(1000);
+            b.Property(x => x.EffectiveFrom).HasColumnName("effective_from").HasColumnType("date");
+            b.Property(x => x.EffectiveTo).HasColumnName("effective_to").HasColumnType("date");
+            b.Property(x => x.ReviewedBy).HasColumnName("reviewed_by");
+            b.Property(x => x.ReviewedAt).HasColumnName("reviewed_at");
+            b.HasIndex(x => new { x.CompanyId, x.MarketId, x.SubstanceId, x.ProductName });
+        });
         model.Entity<PreharvestReview>(b =>
         {
             b.ToTable("capture_preharvest_reviews");

@@ -1283,6 +1283,80 @@ namespace GrainLedger.Api.Data.Migrations
                     b.ToTable("capture_preharvest_reviews", "grainledger");
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PreharvestUseRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<string>("Decision")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("decision");
+
+                    b.Property<DateOnly>("EffectiveFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_from");
+
+                    b.Property<DateOnly>("EffectiveTo")
+                        .HasColumnType("date")
+                        .HasColumnName("effective_to");
+
+                    b.Property<Guid>("MarketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("market_id");
+
+                    b.Property<decimal>("MaxAmountPerHa")
+                        .HasColumnType("numeric(20,6)")
+                        .HasColumnName("max_amount_per_ha");
+
+                    b.Property<int>("MinimumDaysBeforeHarvest")
+                        .HasColumnType("integer")
+                        .HasColumnName("minimum_days_before_harvest");
+
+                    b.Property<string>("ProductName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("product_name");
+
+                    b.Property<string>("ProductUnit")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("product_unit");
+
+                    b.Property<DateTimeOffset>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<Guid>("ReviewedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewed_by");
+
+                    b.Property<string>("SourceReference")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("source_reference");
+
+                    b.Property<Guid>("SubstanceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("substance_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompanyId", "MarketId", "SubstanceId", "ProductName");
+
+                    b.ToTable("capture_preharvest_use_rules", "grainledger");
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.Procurement", b =>
                 {
                     b.Property<Guid>("Id")

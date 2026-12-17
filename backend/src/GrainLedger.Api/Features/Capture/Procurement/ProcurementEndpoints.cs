@@ -192,6 +192,7 @@ public static class ProcurementEndpoints
             join s in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId } equals new { s.CompanyId, s.Id }
             where ps.CompanyId == companyId && seasonIds.Contains(ps.Id) && p.FarmerId == farmer.Id
             select new { ps.Id, ps.PlotId, ps.SeasonId, ps.RiceVarietyId, ps.TargetMarketId, ps.CommitmentNote,
+                s.StartsOn, s.EndsOn,
                 TargetMarketCode = db.Markets.Where(m => m.Id == ps.TargetMarketId).Select(m => m.Code).FirstOrDefault(),
                 TargetMarketName = db.Markets.Where(m => m.Id == ps.TargetMarketId).Select(m => m.Name).FirstOrDefault(),
                 RiceVariety = db.RiceVarieties.Where(v => v.Id == ps.RiceVarietyId).Select(v => v.Name).FirstOrDefault() }).ToListAsync(ct);
@@ -206,7 +207,7 @@ public static class ProcurementEndpoints
                 .Select(x => x.Input.PreharvestReviewId!.Value).Distinct().ToArray();
             var reviews = await db.PreharvestReviews.AsNoTracking().Where(x =>
                 x.CompanyId == companyId.Value && reviewIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
-            var fingerprints = new Dictionary<Guid, string>();
+            var sprayFacts = new Dictionary<Guid, PreharvestEndpoints.PreharvestFacts>();
             foreach (var line in lines)
             {
                 if (line.Input.PreharvestReviewId is null && policy?.RequireReviewForProcurement != true)
@@ -214,21 +215,37 @@ public static class ProcurementEndpoints
                 if (line.Input.PreharvestReviewId is not { } reviewId ||
                     line.Input.HarvestedOn is not { } harvestedOn ||
                     !reviews.TryGetValue(reviewId, out var review) ||
-                    review.PlotSeasonId != line.Input.PlotSeasonId || review.HarvestOn != harvestedOn ||
+                    review.PlotSeasonId != line.Input.PlotSeasonId ||
                     review.Status != "ELIGIBLE_FOR_SAMPLING" ||
                     review.ReviewedAt > capturedAt ||
+                    !sources.Any(x => x.Id == line.Input.PlotSeasonId &&
+                        harvestedOn >= x.StartsOn && harvestedOn <= x.EndsOn) ||
                     harvestedOn > DateOnly.FromDateTime(receivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime))
                     return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
-                        "Each line needs a favorable review for its plot-season and harvest date before conditional registration.");
-                if (!fingerprints.TryGetValue(line.Input.PlotSeasonId, out var fingerprint))
+                        "Each line needs a favorable review for its plot-season and a recorded actual harvest date before conditional registration.");
+                if (!sprayFacts.TryGetValue(line.Input.PlotSeasonId, out var facts))
                 {
-                    fingerprint = (await PreharvestEndpoints.FactsAsync(db, companyId.Value,
-                        line.Input.PlotSeasonId, ct)).Fingerprint;
-                    fingerprints.Add(line.Input.PlotSeasonId, fingerprint);
+                    facts = await PreharvestEndpoints.FactsAsync(db, companyId.Value,
+                        line.Input.PlotSeasonId, ct);
+                    sprayFacts.Add(line.Input.PlotSeasonId, facts);
                 }
-                if (fingerprint != review.SprayFingerprint)
+                using var reviewSnapshot = JsonDocument.Parse(review.Snapshot);
+                if (!reviewSnapshot.RootElement.TryGetProperty("EvaluationVersion", out var evaluationVersion) ||
+                    evaluationVersion.GetInt32() != 2 ||
+                    !reviewSnapshot.RootElement.TryGetProperty("RuleFingerprint", out var savedRuleFingerprint))
+                    return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
+                        "This historical review lacks verified screening rules. Record a new review.");
+                if (facts.Fingerprint != review.SprayFingerprint)
                     return Problem(409, "PREHARVEST_REVIEW_STALE",
                         "Spray or Farmer declaration history changed. Review this plot-season again.");
+                var current = await PreharvestEndpoints.EvaluateAsync(db, companyId.Value, review.MarketId,
+                    line.Input.PlotSeasonId, harvestedOn, facts, ct);
+                if (current.RuleFingerprint != savedRuleFingerprint.GetString())
+                    return Problem(409, "PREHARVEST_REVIEW_STALE",
+                        "Reviewed product or market rules changed. Review this plot-season again.");
+                if (current.Status != "ELIGIBLE_FOR_SAMPLING")
+                    return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
+                        "Actual harvest date or spray history does not pass the current reviewed use rules.");
             }
         }
         // Catalog reads share Capture's locked transaction; a second pooled connection can deadlock lock waiters.

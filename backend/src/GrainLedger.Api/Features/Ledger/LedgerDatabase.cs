@@ -72,7 +72,7 @@ public static class LedgerDatabase
                 END LOOP;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
                     'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests',
-                    'capture_preharvest_reviews']
+                    'capture_preharvest_reviews', 'capture_preharvest_use_rules']
                 LOOP
                     IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
                         EXECUTE format('GRANT SELECT, INSERT ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
@@ -389,6 +389,7 @@ public static class LedgerDatabase
               ('capture_farmer_spray_correction_requests',true,true,false,false),
               ('capture_preharvest_policies',true,true,true,false),
               ('capture_preharvest_reviews',true,true,false,false),
+              ('capture_preharvest_use_rules',true,true,false,false),
               ('ledger_bulk_location_last_lots',false,false,false,false),
               ('ledger_byproduct_variety_policy_revisions',false,false,false,false),
               ('ledger_residue_frontier',false,false,false,false),

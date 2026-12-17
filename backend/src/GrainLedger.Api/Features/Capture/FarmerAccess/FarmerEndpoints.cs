@@ -17,7 +17,7 @@ public sealed record FarmerAcceptInviteInput(string Token);
 public sealed record FarmerAssignmentInput(Guid PlotSeasonId, DateOnly StartsOn, DateOnly EndsOn);
 public sealed record FarmerReasonInput(string Reason);
 public sealed record FarmerSubmissionInput(Guid AssignmentId, DateOnly AppliedOn, string? EvidenceRef, IReadOnlyList<SprayItemInput> Items,
-    string? TreatedAreaHa = null);
+    string? TreatedAreaHa = null, bool NoSpraysConfirmed = false);
 public sealed record FarmerEmptyInput;
 public sealed record FarmerReviewInput(string Action, string? Reason, Guid? ExistingDeclarationId = null);
 public sealed record FarmerCorrectionInput(Guid SubmissionId, string Reason);
@@ -298,8 +298,13 @@ public static class FarmerEndpoints
     private static async Task<FarmerPlotSeasonAssignment?> AssignmentAsync(Guid id,Guid user,AppDbContext db,TimeProvider clock,CancellationToken ct)=>await ActiveAssignments(db,user,Today(clock)).SingleOrDefaultAsync(x=>x.Id==id,ct);
     private static async Task ValidateInput(FarmerSubmissionInput payload,FarmerPlotSeasonAssignment assignment,AppDbContext db,TimeProvider clock,CancellationToken ct)
     {
-        Require(payload.AppliedOn!=default && payload.AppliedOn<=Today(clock) && payload.AppliedOn>=assignment.StartsOn && payload.AppliedOn<=assignment.EndsOn,400,"APPLICATION_DATE_INVALID","Application date must be within the assignment and not in the future.");
+        Require(payload.AppliedOn!=default && payload.AppliedOn<=Today(clock) && payload.AppliedOn>=assignment.StartsOn && payload.AppliedOn<=assignment.EndsOn,400,"APPLICATION_DATE_INVALID","Declaration date must be within the assignment and not in the future.");
         Require(Clean(payload.EvidenceRef)?.Length is not >500,400,"EVIDENCE_REF_INVALID","Evidence reference is too long.");
+        if(payload.NoSpraysConfirmed)
+        {
+            Require(payload.Items is {Count:0} && payload.TreatedAreaHa is null,400,"NO_SPRAY_CONFLICT","A no-spray declaration cannot include applied products or treated area.");
+            return;
+        }
         Require(payload.Items is {Count:>0 and <=50},400,"SPRAY_ITEMS_REQUIRED","Provide 1 to 50 spray items.");
         Require(payload.TreatedAreaHa is null || Positive(payload.TreatedAreaHa,4,99999999m),400,"TREATED_AREA_INVALID","Treated area must be a positive number of hectares with at most 4 decimal places.");
         foreach(var item in payload.Items!)
@@ -383,6 +388,7 @@ public static class FarmerEndpoints
     }
     private static IQueryable<SprayDeclaration> CandidateDeclarations(AppDbContext db,Guid companyId,Guid plotSeasonId,FarmerSubmissionInput input)
     {
+        if(input.NoSpraysConfirmed) return db.SprayDeclarations.Where(x=>false);
         var substances=input.Items.Where(x=>x.SubstanceId.HasValue).Select(x=>x.SubstanceId!.Value).Distinct().ToArray();
         var products=input.Items.Where(x=>!x.SubstanceId.HasValue).Select(x=>Clean(x.ProductName)?.ToLowerInvariant()).OfType<string>().Distinct().ToArray();
         var matchingIds=db.SprayItems.Where(x=>x.CompanyId==companyId &&
@@ -420,12 +426,21 @@ public static class FarmerEndpoints
             var hasCandidates=await CandidateDeclarations(db,s.CompanyId,assignment.PlotSeasonId,input).AnyAsync(ct);
             if(action!="ACCEPT_NEW"||hasCandidates)Reason(req.Payload.Reason);
             Guid? declarationId=null;
+            if(input.NoSpraysConfirmed)
+            {
+                Require(action is "ACCEPT_NEW" or "NEEDS_INFORMATION" or "REJECTED",400,"REVIEW_ACTION_INVALID","A no-spray declaration cannot link to a spray record.");
+                if(action=="ACCEPT_NEW")
+                {
+                    Require(!await db.SprayDeclarations.AnyAsync(x=>x.CompanyId==s.CompanyId&&x.PlotSeasonId==assignment.PlotSeasonId,ct),409,"SPRAY_HISTORY_CONFLICT","Spray records already exist for this plot-season.");
+                    Reason(req.Payload.Reason);
+                }
+            }
             if(action=="LINK_EXISTING")
             {
                 var existing=await CandidateDeclarations(db,s.CompanyId,assignment.PlotSeasonId,input).SingleOrDefaultAsync(x=>x.Id==req.Payload.ExistingDeclarationId,ct);
                 Require(existing is not null,400,"DECLARATION_NOT_AVAILABLE","Select an existing declaration with the same plot-season, date and active substance or product.");declarationId=existing!.Id;
             }
-            else if(action=="ACCEPT_NEW")
+            else if(action=="ACCEPT_NEW" && !input.NoSpraysConfirmed)
             {
                 var header=new SprayDeclaration{Id=Guid.NewGuid(),CompanyId=s.CompanyId,PlotSeasonId=assignment.PlotSeasonId,AppliedOn=input.AppliedOn,RecordedBy=a.Id,RecordedAt=now,EvidenceRef=Clean(input.EvidenceRef),
                     TreatedAreaHa=input.TreatedAreaHa is null?null:decimal.Parse(input.TreatedAreaHa,CultureInfo.InvariantCulture)};
@@ -440,7 +455,7 @@ public static class FarmerEndpoints
                 await db.SaveChangesAsync(ct);
                 declarationId=header.Id;
             }
-            s.Status=declarationId.HasValue?"ACCEPTED":action;s.OfficialDeclarationId=declarationId;s.Version++;s.UpdatedAt=now;
+            s.Status=declarationId.HasValue || input.NoSpraysConfirmed && action=="ACCEPT_NEW"?"ACCEPTED":action;s.OfficialDeclarationId=declarationId;s.Version++;s.UpdatedAt=now;
             db.Add(new FarmerSprayReviewEvent{Id=Guid.NewGuid(),SubmissionId=id,CompanyId=s.CompanyId,RevisionNo=s.RevisionNo,Action=action,Reason=Clean(req.Payload.Reason),ActorId=a.Id,RecordedAt=now,DeclarationId=declarationId});
             return s;
         },ct);

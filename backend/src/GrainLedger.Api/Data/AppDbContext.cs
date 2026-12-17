@@ -32,6 +32,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<SprayItem> SprayItems => Set<SprayItem>();
     public DbSet<PreharvestReview> PreharvestReviews => Set<PreharvestReview>();
     public DbSet<PreharvestPolicy> PreharvestPolicies => Set<PreharvestPolicy>();
+    public DbSet<PreharvestUseRule> PreharvestUseRules => Set<PreharvestUseRule>();
     public DbSet<Procurement> Procurements => Set<Procurement>();
     public DbSet<ProcurementItem> ProcurementItems => Set<ProcurementItem>();
     public DbSet<SourceLot> SourceLots => Set<SourceLot>();
