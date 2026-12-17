@@ -11,7 +11,7 @@ export type User = {
   etag?: string;
 };
 export type Organization = { id: string; name: string; kind: 'Mill' | 'Customer' };
-export type Role = { name: string; organizationKind: Organization['kind']; permissions: string[] };
+export type Role = { name: string; organizationKind: Organization['kind'] | null; permissions: string[] };
 export type RegistrationPending = { registrationId: string; email: string; expiresIn: number };
 
 export class ApiError extends Error {

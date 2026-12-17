@@ -39,7 +39,9 @@ describe('Capture journey', () => {
     await browser.click(await screen.findByRole('button', { name: /Record application/ }));
     await browser.type(screen.getByLabelText('Application date'), '2020-01-01');
     await browser.type(screen.getByLabelText('Information source'), 'Farmer notebook');
+    await browser.type(screen.getByLabelText('Treated area (ha)'), '0.8');
     await browser.type(screen.getByLabelText(/Product name/), 'Pesticide A');
+    await browser.type(screen.getByLabelText('Amount applied'), '0.5');
     await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
     expect(await screen.findByRole('button', { name: 'Saving…' })).toBeDisabled();
     expect(screen.queryByText(/The outcome is uncertain/)).not.toBeInTheDocument();
@@ -47,15 +49,16 @@ describe('Capture journey', () => {
     expect(await screen.findByRole('heading', { name: 'Pesticide declaration' })).toBeInTheDocument();
   });
 
-  it('records and reopens a pesticide declaration without spray rate', async () => {
+  it('records and reopens a pesticide declaration with application details', async () => {
     let saved: unknown = null;
+    const substanceId = '11111111-1111-4111-8111-111111111111';
     fetchMock.mockImplementation(async (url, init) => {
       if (url === '/api/auth/session') return json(staff);
       if (url === '/api/auth/csrf') return json({ token: 'csrf' });
       if (url === `/api/plot-seasons/${plotSeasonId}`) return json({ id: plotSeasonId, plotId, seasonId: 'season-1', riceVariety: 'ST25' });
       if (url === `/api/plots/${plotId}`) return json({ id: plotId, farmerId, code: 'TR-001' });
       if (String(url).startsWith('/api/crop-seasons?')) return json({ items: [], page: 1, pageSize: 100, hasMore: false });
-      if (String(url).startsWith('/api/active-substances?')) return json({ items: [], page: 1, pageSize: 100, hasMore: false });
+      if (String(url).startsWith('/api/active-substances?')) return json({ items: [{ id: substanceId, code: 'TEST', name: 'Example active' }], page: 1, pageSize: 100, hasMore: false });
       if (url === '/api/spray-declarations') {
         const request = JSON.parse(String(init?.body));
         saved = { id: request.payload.entityId, ...request.payload, capturedAt: request.capturedAt, recordedAt: request.capturedAt, items: request.payload.items.map((item: object) => ({ ...item, id: 'item-1' })) };
@@ -70,14 +73,25 @@ describe('Capture journey', () => {
     await browser.click(await screen.findByRole('button', { name: /Record application/ }));
     await browser.type(screen.getByLabelText('Application date'), '2020-01-01');
     await browser.type(screen.getByLabelText('Information source'), 'Farmer notebook');
+    await browser.type(screen.getByLabelText('Treated area (ha)'), '0.8');
     await browser.type(screen.getByLabelText(/Product name/), 'Pesticide A');
+    await browser.type(screen.getByLabelText('Amount applied'), '0.5');
+    await browser.selectOptions(screen.getByLabelText('Amount unit'), 'KG');
+    expect(screen.getByLabelText('Concentration unit')).toHaveValue('G/KG');
+    await browser.selectOptions(screen.getByLabelText(/Active substance \(optional\)/), substanceId);
+    await browser.type(screen.getByLabelText(/Active substance concentration on label/), '200');
+    await browser.selectOptions(screen.getByLabelText('Amount unit'), 'L');
+    expect(screen.getByLabelText('Concentration unit')).toHaveValue('G/KG');
+    expect(screen.getByRole('note')).toHaveTextContent(/product density is needed/);
     await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
     expect(await screen.findByRole('heading', { name: 'Pesticide declaration' })).toBeInTheDocument();
     expect(screen.getByText('Farmer notebook')).toBeInTheDocument();
     const post = fetchMock.mock.calls.find(([url]) => url === '/api/spray-declarations')!;
     const request = JSON.parse(String(post[1]?.body));
     expect(request.payloadSchemaVersion).toBe(2);
-    expect(request.payload.items[0]).toMatchObject({ productName: 'Pesticide A', substanceId: null });
+    expect(request.payload.treatedAreaHa).toBe('0.8');
+    expect(request.payload.items[0]).toMatchObject({ productName: 'Pesticide A', substanceId,
+      appliedAmount: '0.5', appliedUnit: 'L', labelConcentration: '200', labelConcentrationUnit: 'G/KG' });
     expect(JSON.stringify(request)).not.toMatch(/rateUnit|"rate"/);
   });
 
@@ -103,6 +117,9 @@ describe('Capture journey', () => {
     fetchMock.mockImplementation(async url => {
       const path = String(url);
       if (path === '/api/auth/session') return json(staff);
+      if (path === '/api/preharvest/policy') return json({ requireReviewForProcurement: false, version: 0 });
+      if (path.startsWith('/api/preharvest/reviews?')) return json({ items: [] });
+      if (path === '/api/plot-seasons/market-options') return json({ items: [] });
       if (path.startsWith('/api/procurements?')) return json({ items: [], page: 1, pageSize: 20, hasMore: false });
       if (path.startsWith('/api/procurement-reference-data?')) return json({ receivingOptions: [{ collectionSiteId: siteId, collectionSiteCode: 'SITE-1', collectionSiteName: 'Site One', receivingLocationId: locationId, receivingLocationCode: 'LOC-1' }], commodity: { id: 'commodity-id', code: 'PADDY', name: 'Paddy' }, massUnits: [{ code: 'KG', name: 'Kilogram', kgFactor: '1' }], page: 1, pageSize: 100, hasMore: false, maxLinesPerReceipt: 100 });
       if (path.startsWith('/api/farmers?')) return json({ items: [{ id: farmerId, code: 'ND-1', name: 'Farmer A' }], page: 1, pageSize: 100, hasMore: false });
@@ -150,6 +167,9 @@ describe('Capture journey', () => {
     fetchMock.mockImplementation(async (url, init) => {
       const path = String(url);
       if (path === '/api/auth/session') return json(staff);
+      if (path === '/api/preharvest/policy') return json({ requireReviewForProcurement: false, version: 0 });
+      if (path.startsWith('/api/preharvest/reviews?')) return json({ items: [] });
+      if (path === '/api/plot-seasons/market-options') return json({ items: [] });
       if (path === '/api/auth/csrf') return json({ token: 'csrf' });
       if (path.startsWith('/api/procurements?')) return json({ items: [], page: 1, pageSize: 20, hasMore: false });
       if (path.startsWith('/api/procurement-reference-data?')) return json({ receivingOptions: [{ collectionSiteId: siteId, collectionSiteCode: 'SITE-1', collectionSiteName: 'Site One', receivingLocationId: locationId, receivingLocationCode: 'LOC-1' }], commodity: { id: commodityId, code: 'PADDY', name: 'Paddy' }, massUnits: [{ code: 'KG', name: 'Kilogram', kgFactor: '1' }], page: 1, pageSize: 100, hasMore: false, maxLinesPerReceipt: 100 });

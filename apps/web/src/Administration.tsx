@@ -75,11 +75,11 @@ function AccessEditor({ user, currentUser, organizations, roles, onCancel, onSav
   }
   return <section className="panel access-editor" aria-label={`Access settings for ${user.displayName}`}><h2>Manage access · {user.displayName}</h2><p className="muted">{user.email}</p>
     {isSelf && <p className="notice">Your own administrator access cannot be changed here. Ask another administrator if it needs to change.</p>}
-    <form onSubmit={submit}><div className="form-columns"><label>Organization<select value={organizationId} disabled={busy || isSelf} onChange={e => { setOrganizationId(e.target.value); setRole(''); }}><option value="">Not assigned</option>{organizations.map(o => <option key={o.id} value={o.id}>{o.name} ({o.kind})</option>)}</select></label><label>Role<select value={role} disabled={busy || isSelf || !organizationId} onChange={e => setRole(e.target.value)}><option value="">Not assigned</option>{roles.filter(r => r.organizationKind === kind).map(r => <option key={r.name} value={r.name}>{roleLabel(r.name)}</option>)}</select></label></div>
+    <form onSubmit={submit}><div className="form-columns"><label>Organization<select value={organizationId} disabled={busy || isSelf} onChange={e => { setOrganizationId(e.target.value); setRole(''); }}><option value="">Not assigned</option>{organizations.map(o => <option key={o.id} value={o.id}>{o.name} ({o.kind})</option>)}</select></label><label>Role<select value={role} disabled={busy || isSelf} onChange={e => setRole(e.target.value)}><option value="">Not assigned</option>{roles.filter(r => r.organizationKind === (kind ?? null)).map(r => <option key={r.name} value={r.name}>{roleLabel(r.name)}</option>)}</select></label></div>
       <label className="checkbox-label"><input type="checkbox" checked={isActive} disabled={busy || isSelf} onChange={e => setIsActive(e.target.checked)} /> Account enabled</label>
       <p className="small muted">Saving access changes signs this person out on all devices. Disabling their account also prevents new sign-ins.</p>
       {error && <div className="notice error" role="alert">{error}</div>}
-      <div className="form-footer"><button type="button" className="secondary" onClick={onCancel} disabled={busy}>Cancel</button><button disabled={busy || isSelf || Boolean(organizationId) !== Boolean(role)}>{busy ? 'Saving…' : 'Save access'}</button></div>
+      <div className="form-footer"><button type="button" className="secondary" onClick={onCancel} disabled={busy}>Cancel</button><button disabled={busy || isSelf || (role === 'Farmer' ? Boolean(organizationId) : Boolean(organizationId) !== Boolean(role))}>{busy ? 'Saving…' : 'Save access'}</button></div>
     </form>
   </section>;
 }

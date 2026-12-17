@@ -181,6 +181,20 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
         return await reader.ReadAsync(ct) ? new(reader.GetString(0), reader.GetInt32(1)) : null;
     }
 
+    public async Task<IReadOnlyDictionary<Guid, string>> GetReceivingStatusesAsync(IReadOnlyCollection<Guid> procurementIds, CancellationToken ct)
+    {
+        var ids = procurementIds.Distinct().ToArray();
+        if (ids.Length == 0) return new Dictionary<Guid, string>();
+        await using var connection = await OpenAsync(ct);
+        await using var command = new NpgsqlCommand(
+            "SELECT procurement_id,status FROM grainledger.ledger_receiving WHERE procurement_id = ANY($1)", connection);
+        command.Parameters.AddWithValue(ids);
+        var statuses = new Dictionary<Guid, string>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct)) statuses.Add(reader.GetGuid(0), reader.GetString(1));
+        return statuses;
+    }
+
     public Task<IReadOnlyList<ProcurementStockPosition>> GetCurrentStockAsync(Guid companyId,
         Guid sourceLotId, CancellationToken ct) => GetCurrentStockBulkAsync(companyId, [sourceLotId], ct);
 

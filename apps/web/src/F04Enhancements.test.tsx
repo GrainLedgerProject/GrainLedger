@@ -29,12 +29,17 @@ describe('F04 enhancements', () => {
         expect(JSON.parse(String(init?.body))).toMatchObject({ name: 'Nguyễn Văn A' });
         return json({ items: [{ id: farmerId, code: 'ND-1', name: 'Nguyễn Văn A', contact: null, reasons: ['SAME_NAME'] }], hasMore: false });
       }
-      if (url === '/api/farmers') return json({ id: 'new-farmer', code: 'ND-2', name: 'Nguyễn Văn A' }, 201);
+      if (url === '/api/farmers') {
+        expect(JSON.parse(String(init?.body)).payload).toMatchObject({ name: 'Nguyễn Văn A', contact: '0901234567', email: 'farmer@example.test' });
+        return json({ id: 'new-farmer', code: 'ND-2', name: 'Nguyễn Văn A' }, 201);
+      }
       return json({}, 404);
     });
     render(<FarmerCreate userId="user" companyId="company" onCancel={vi.fn()} onCreated={created} />);
     const browser = userEvent.setup();
     await browser.type(screen.getByLabelText(/Full name/), 'Nguyễn Văn A');
+    await browser.type(screen.getByLabelText(/Phone number/), '0901234567');
+    await browser.type(screen.getByLabelText(/^Email/), 'farmer@example.test');
     expect(await screen.findByText(/Possible existing farmer/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Nguyễn Văn A \(ND-1\)/ })).toHaveAttribute('href', `/capture/farmers/${farmerId}`);
     await browser.click(screen.getByRole('button', { name: 'Save farmer' }));

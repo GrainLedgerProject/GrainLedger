@@ -21,9 +21,8 @@ public sealed class AuthAcceptanceTests(ApiFactory factory) : IClassFixture<ApiF
         var email = $"qa-{Guid.NewGuid():N}@example.com";
         var user = new User { Provider = "local", ProviderSubject = Guid.NewGuid().ToString("N"), Email = email,
             NormalizedEmail = email.ToUpperInvariant(), DisplayName = "QA User", Role = role };
-        if (role is not null)
+        if (role is not null && Roles.All[role].OrganizationKind is { } kind)
         {
-            var kind = Roles.All[role].OrganizationKind;
             user.Organization = await db.Organizations.FirstOrDefaultAsync(x => x.Kind == kind)
                 ?? new Organization { Name = kind + " QA", Kind = kind };
         }

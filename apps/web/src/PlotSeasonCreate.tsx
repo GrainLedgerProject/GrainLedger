@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, errorMessage } from './api';
 import { loadCropSeasons, type CropSeason } from './cropSeasons';
 import { RiceVarietyInput } from './RiceVarietyInput';
+import { MarketFields } from './CaptureMarketContext';
 
 type RegisterPlotSeasonRequest = {
   deviceId: string;
   clientOperationId: string;
   capturedAt: string;
   payloadSchemaVersion: 1;
-  payload: { entityId: string; plotId: string; seasonId: string; riceVarietyId?: string; riceVariety?: string };
+  payload: { entityId: string; plotId: string; seasonId: string; riceVarietyId?: string; riceVariety?: string; targetMarketId?: string | null; commitmentNote?: string | null };
 };
 
 function readPending(key: string, plotId: string): RegisterPlotSeasonRequest | null {
@@ -45,6 +46,8 @@ export function PlotSeasonCreate({ plotId, plotCode, userId, companyId, onCancel
   const [pending, setPending] = useState<RegisterPlotSeasonRequest | null>(() => readPending(key, plotId));
   const [seasonId, setSeasonId] = useState(() => readPending(key, plotId)?.payload.seasonId ?? '');
   const [riceVariety, setRiceVariety] = useState(() => readPending(key, plotId)?.payload.riceVarietyId ?? '');
+  const [targetMarketId, setTargetMarketId] = useState(() => readPending(key, plotId)?.payload.targetMarketId ?? '');
+  const [commitmentNote, setCommitmentNote] = useState(() => readPending(key, plotId)?.payload.commitmentNote ?? '');
   const [seasonSearch, setSeasonSearch] = useState('');
   const [seasons, setSeasons] = useState<CropSeason[]>([]);
   const [seasonsLoading, setSeasonsLoading] = useState(true);
@@ -80,7 +83,7 @@ export function PlotSeasonCreate({ plotId, plotCode, userId, companyId, onCancel
       clientOperationId: crypto.randomUUID(),
       capturedAt: new Date().toISOString(),
       payloadSchemaVersion: 1,
-      payload: { entityId: crypto.randomUUID(), plotId, seasonId, riceVarietyId: riceVariety },
+      payload: { entityId: crypto.randomUUID(), plotId, seasonId, riceVarietyId: riceVariety, targetMarketId: targetMarketId || null, commitmentNote: commitmentNote.trim() || null },
     };
     if (!pending) {
       setPending(request);
@@ -119,6 +122,7 @@ export function PlotSeasonCreate({ plotId, plotCode, userId, companyId, onCancel
           {visibleSeasons.map(item => <option key={item.id} value={item.id}>{item.name} ({item.startsOn} – {item.endsOn})</option>)}
         </select></label>
         <RiceVarietyInput value={riceVariety} onChange={setRiceVariety} disabled={busy || !!pending} />
+        <MarketFields marketId={targetMarketId} note={commitmentNote} onMarket={setTargetMarketId} onNote={setCommitmentNote} disabled={busy || !!pending} />
         {pending && !busy && <div className="notice pending">The previous save did not return a result. Retry save sends the same registration to prevent a duplicate.</div>}
         {error && <div className="notice error" role="alert">{error}</div>}
         <div className="form-footer"><button type="button" className="secondary" onClick={onCancel} disabled={busy}>Cancel</button><button type="submit" disabled={busy || (!pending && (seasonsLoading || seasons.length === 0 || !seasonId || !riceVariety.trim()))}>{busy ? 'Saving…' : pending ? 'Retry save' : 'Register season'}</button></div>

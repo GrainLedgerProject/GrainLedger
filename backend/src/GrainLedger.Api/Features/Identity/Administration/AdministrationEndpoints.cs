@@ -75,7 +75,8 @@ public static partial class IdentityEndpoints
         if (request.Role is { } role)
         {
             var roleDefinition = Roles.All[role];
-            if (organization is null) return ValidationProblem("This role requires an organization.");
+            if (role == Roles.Farmer && organization is not null) return ValidationProblem("Farmer access uses explicit assignments, not an organization role.");
+            if (role != Roles.Farmer && organization is null) return ValidationProblem("This role requires an organization.");
             if (organization is not null && organization.Kind != roleDefinition.OrganizationKind) return ValidationProblem("Role and organization kinds do not match.");
         }
         else if (request.OrganizationId is not null) return ValidationProblem("A pending user cannot be assigned to an organization.");

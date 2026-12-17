@@ -13,15 +13,15 @@ using Npgsql;
 
 namespace GrainLedger.Api.Features.Capture;
 
-public sealed record FarmerInput(Guid EntityId, string? Code, string? Name, string? Contact);
+public sealed record FarmerInput(Guid EntityId, string? Code, string? Name, string? Contact, string? Email = null);
 public sealed record RegisterFarmerRequest(string? DeviceId, Guid ClientOperationId, DateTimeOffset CapturedAt,
     int PayloadSchemaVersion, FarmerInput? Payload);
-public sealed record FarmerResponse(Guid Id, string Code, string Name, string? Contact, DateTimeOffset CreatedAt);
+public sealed record FarmerResponse(Guid Id, string Code, string Name, string? Contact, DateTimeOffset CreatedAt, string? Email);
 public sealed record FarmerReferenceItem(Guid Id, string Code, string Name, string? Contact, DateTimeOffset CreatedAt,
-    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete);
+    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete, string? Email);
 public sealed record FarmerListResponse(IReadOnlyList<FarmerReferenceItem> Items,
     int Page, int PageSize, int TotalCount, bool HasMore);
-public sealed record UpdateFarmerRequest(string? Code, string? Name, string? Contact, int ExpectedVersion);
+public sealed record UpdateFarmerRequest(string? Code, string? Name, string? Contact, int ExpectedVersion, string? Email = null);
 public sealed record DeleteReferenceRequest(int Version);
 
 public static class CaptureModule
@@ -52,7 +52,10 @@ public static class CaptureModule
         endpoints.MapCropSeasonEndpoints();
         endpoints.MapPlotSeasonEndpoints();
         endpoints.MapSprayDeclarationEndpoints();
+        endpoints.MapPreharvestEndpoints();
         endpoints.MapProcurementEndpoints();
+        endpoints.MapProcurementCostEndpoints();
+        endpoints.MapFarmerEndpoints();
         return endpoints;
     }
 
@@ -70,11 +73,12 @@ public static class CaptureModule
         var deviceId = request.DeviceId!.Trim();
         var name = payload.Name!.Trim();
         var contact = string.IsNullOrWhiteSpace(payload.Contact) ? null : payload.Contact.Trim();
+        var email = string.IsNullOrWhiteSpace(payload.Email) ? null : payload.Email.Trim().ToLowerInvariant();
         var capturedAt = request.CapturedAt.ToUniversalTime();
         var canonical = JsonSerializer.Serialize(new
         {
             operationType = "FARMER_REGISTERED", request.PayloadSchemaVersion, capturedAt,
-            payload.EntityId, code = (string?)null, name, contact
+            payload.EntityId, code = (string?)null, name, contact, email
         });
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
         var lockKey = $"{companyId:N}:{deviceId}:{request.ClientOperationId:N}";
@@ -106,7 +110,7 @@ public static class CaptureModule
         var farmer = new Farmer
         {
             Id = payload.EntityId, CompanyId = companyId, Code = code, CodeNumber = number,
-            Name = name, Contact = contact, CreatedAt = now, CreatedBy = actor.Value.UserId
+            Name = name, Contact = contact, Email = email, CreatedAt = now, CreatedBy = actor.Value.UserId
         };
         var result = ToResponse(farmer);
         var businessEvent = new CaptureBusinessEvent
@@ -180,7 +184,8 @@ public static class CaptureModule
                     db.Procurements.Any(p => p.CompanyId == actor.Value.CompanyId && p.FarmerId == x.Id)
             }).ToListAsync(ct);
         var canManage = await access.HasPermissionAsync("farms.write", ct);
-        var items = rows.Select(x => ToReferenceItem(x.Farmer, actor.Value.UserId, canManage && !x.InUse)).ToArray();
+        var canManageAccess = await access.HasPermissionAsync("farmer-access.manage", ct);
+        var items = rows.Select(x => ToReferenceItem(x.Farmer, actor.Value.UserId, canManage, x.InUse, canManageAccess)).ToArray();
         return Results.Ok(new FarmerListResponse(items, currentPage, size, totalCount,
             (long)currentPage * size < totalCount));
     }
@@ -193,8 +198,9 @@ public static class CaptureModule
         var farmer = await db.Farmers.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == actor.Value.CompanyId && x.Id == id, ct);
         if (farmer is null) return Problem(404, "FARMER_NOT_FOUND", "Farmer not found.");
         var canManage = await access.HasPermissionAsync("farms.write", ct);
-        return Results.Ok(ToReferenceItem(farmer, actor.Value.UserId,
-            canManage && !await FarmerInUseAsync(db, actor.Value.CompanyId, id, ct)));
+        var canManageAccess = await access.HasPermissionAsync("farmer-access.manage", ct);
+        return Results.Ok(ToReferenceItem(farmer, actor.Value.UserId, canManage,
+            await FarmerInUseAsync(db, actor.Value.CompanyId, id, ct), canManageAccess));
     }
 
 
@@ -204,7 +210,7 @@ public static class CaptureModule
     {
         if (request.ExpectedVersion < 1 ||
             (request.Code is not null && (string.IsNullOrWhiteSpace(request.Code) || request.Code.Trim().Length > 40)) ||
-            string.IsNullOrWhiteSpace(request.Name))
+            string.IsNullOrWhiteSpace(request.Name) || !ValidEmail(request.Email))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["request"] = ["Invalid farmer values or version."] });
         var actor = await GetActorAsync(principal, db, ct);
         if (actor is null || !await access.CanAccessOrganizationAsync(actor.Value.CompanyId, ct)) return Results.Forbid();
@@ -216,15 +222,18 @@ public static class CaptureModule
         var farmer = await db.Farmers.SingleOrDefaultAsync(
             x => x.CompanyId == actor.Value.CompanyId && x.Id == id, ct);
         if (farmer is null) return Problem(404, "FARMER_NOT_FOUND", "Farmer not found.");
-        if (farmer.CreatedBy != actor.Value.UserId) return Results.Forbid();
+        var ownsFarmer = farmer.CreatedBy == actor.Value.UserId;
+        if (!ownsFarmer && !await access.HasPermissionAsync("farmer-access.manage", ct)) return Results.Forbid();
         if (farmer.Version != request.ExpectedVersion) return Problem(412, "REFERENCE_STALE", "The farmer changed. Reload before editing.");
-        if (await FarmerInUseAsync(db, actor.Value.CompanyId, id, ct))
-            return Problem(409, "REFERENCE_IN_USE", "A referenced farmer cannot be edited.");
+        if ((!ownsFarmer || await FarmerInUseAsync(db, actor.Value.CompanyId, id, ct)) && request.Name.Trim() != farmer.Name)
+            return Problem(409, "REFERENCE_IN_USE", "The name of a referenced farmer cannot be changed.");
         if (request.Code is not null && request.Code.Trim() != farmer.Code)
             return Problem(409, "CODE_IMMUTABLE", "The farmer code cannot be changed.");
-        var before = new { farmer.Code, farmer.Name, farmer.Contact, farmer.Version };
+        var before = new { farmer.Code, farmer.Name, farmer.Contact, farmer.Email, farmer.Version };
         farmer.Name = request.Name.Trim();
         farmer.Contact = string.IsNullOrWhiteSpace(request.Contact) ? null : request.Contact.Trim();
+        if (request.Email is not null)
+            farmer.Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim().ToLowerInvariant();
         farmer.Version++;
         var now = clock.GetUtcNow();
         db.BusinessEvents.Add(new CaptureBusinessEvent
@@ -232,7 +241,7 @@ public static class CaptureModule
             CompanyId = farmer.CompanyId, ActorId = actor.Value.UserId, EventType = "FARMER_UPDATED",
             OccurredAt = now, RecordedAt = now, CorrelationId = Guid.NewGuid(),
             Payload = JsonSerializer.Serialize(new { schemaVersion = 1, farmerId = farmer.Id, before,
-                after = new { farmer.Code, farmer.Name, farmer.Contact, farmer.Version } })
+                after = new { farmer.Code, farmer.Name, farmer.Contact, farmer.Email, farmer.Version } })
         });
         try
         {
@@ -247,7 +256,8 @@ public static class CaptureModule
         {
             return Problem(409, "FARMER_CODE_EXISTS", "The farmer code already exists.");
         }
-        return Results.Ok(ToReferenceItem(farmer, actor.Value.UserId, true));
+        return Results.Ok(ToReferenceItem(farmer, actor.Value.UserId, true,
+            await FarmerInUseAsync(db, actor.Value.CompanyId, id, ct), await access.HasPermissionAsync("farmer-access.manage", ct)));
     }
 
     private static async Task<IResult> DeleteAsync(Guid id, [Microsoft.AspNetCore.Mvc.FromBody] DeleteReferenceRequest request,
@@ -298,11 +308,11 @@ public static class CaptureModule
             await db.Procurements.AnyAsync(x => x.CompanyId == companyId && x.FarmerId == id, ct);
     }
 
-    private static FarmerReferenceItem ToReferenceItem(Farmer farmer, Guid actorId, bool canManage)
+    private static FarmerReferenceItem ToReferenceItem(Farmer farmer, Guid actorId, bool canManage, bool inUse, bool canManageAccess)
     {
         var owner = farmer.CreatedBy == actorId;
         return new FarmerReferenceItem(farmer.Id, farmer.Code, farmer.Name, farmer.Contact,
-            farmer.CreatedAt, farmer.CreatedBy, farmer.Version, owner && canManage, owner && canManage);
+            farmer.CreatedAt, farmer.CreatedBy, farmer.Version, canManage && (owner || canManageAccess), owner && canManage && !inUse, farmer.Email);
     }
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) =>
         await access.HasPermissionAsync("farms.read", ct) || await access.HasPermissionAsync("farms.write", ct);
@@ -328,11 +338,15 @@ public static class CaptureModule
         if (request.Payload is null) { errors["payload"] = ["Farmer data is required."]; return errors; }
         if (request.Payload.EntityId == Guid.Empty) errors["payload.entityId"] = ["Farmer ID is required."];
         if (string.IsNullOrWhiteSpace(request.Payload.Name)) errors["payload.name"] = ["Name is required."];
+        if (!ValidEmail(request.Payload.Email)) errors["payload.email"] = ["Email must be valid and at most 320 characters."];
         return errors;
     }
 
+    private static bool ValidEmail(string? email) => string.IsNullOrWhiteSpace(email) ||
+        email.Trim().Length <= 320 && System.Net.Mail.MailAddress.TryCreate(email.Trim(), out var address) && address.Address == email.Trim();
+
     private static FarmerResponse ToResponse(Farmer farmer) =>
-        new(farmer.Id, farmer.Code, farmer.Name, farmer.Contact, farmer.CreatedAt);
+        new(farmer.Id, farmer.Code, farmer.Name, farmer.Contact, farmer.CreatedAt, farmer.Email);
 
     private static IResult Problem(int status, string code, string title) =>
         Results.Problem(statusCode: status, title: title, extensions: new Dictionary<string, object?> { ["code"] = code });

@@ -252,9 +252,9 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         var review = new ProductionReviewRequest(Guid.NewGuid(), task.GetProperty("version").GetInt32(), "Synthetic current output review");
         var approved = await SendAsync(f.Stock.Customer, HttpMethod.Post, Route(f) + "/approve", review);
         Assert.Equal(HttpStatusCode.Conflict, (await f.Stock.Customer.PostAsJsonAsync(Route(f) + "/reject", review)).StatusCode);
-        var load = await f.Post("loads", new ActualLoadRequest(Guid.NewGuid(), approved.GetProperty("containerVersion").GetInt32(), f.ProposalId, 1, DateTimeOffset.UtcNow, [new(output, f.Stock.SecondLocationId, "4.000001")]));
+        var load = await f.Post("loads", new ActualLoadRequest(Guid.NewGuid(), approved.GetProperty("containerVersion").GetInt32(), f.ProposalId, 1, await DatabaseNowAsync(), [new(output, f.Stock.SecondLocationId, "4.000001")]));
         await Quality(f, output, "13.1", 2);
-        var refused = await f.Export.PostAsJsonAsync(f.Route + "/loads", new ActualLoadRequest(Guid.NewGuid(), load.GetProperty("version").GetInt32(), f.ProposalId, 1, DateTimeOffset.UtcNow, [new(output, f.Stock.SecondLocationId, "1")]));
+        var refused = await f.Export.PostAsJsonAsync(f.Route + "/loads", new ActualLoadRequest(Guid.NewGuid(), load.GetProperty("version").GetInt32(), f.ProposalId, 1, await DatabaseNowAsync(), [new(output, f.Stock.SecondLocationId, "1")]));
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         Assert.Contains("APPROVAL_EVIDENCE_CHANGED", await refused.Content.ReadAsStringAsync());
         Assert.Equal(15.999999m, Quantity(await f.Stock.LotAsync(output)));
@@ -340,5 +340,13 @@ public sealed class ContainerProductionTests(ApiFactory factory) : IClassFixture
         }
         var produced = await SendAsync(f.Stock.Operator, HttpMethod.Post, Route(f) + "/commit", new ProductionCommitRequest(Guid.NewGuid(), draft.GetProperty("version").GetInt32()));
         Assert.Equal("PRODUCED", produced.GetProperty("state").GetString());
+    }
+
+    private async Task<DateTimeOffset> DatabaseNowAsync()
+    {
+        await using var connection = new NpgsqlConnection(factory.OwnerConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("SELECT clock_timestamp()", connection);
+        return new DateTimeOffset((DateTime)(await command.ExecuteScalarAsync())!);
     }
 }

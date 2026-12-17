@@ -14,9 +14,9 @@ public sealed class PermissionContractTests(ApiFactory factory) : IClassFixture<
     [InlineData(Roles.Administrator, "identity.manage,platform.configure,trace.read.all,residue.policy.manage")]
     [InlineData(Roles.MillManager, "platform.read,lots.read.all,conversions.read,conversions.confirm,corrections.reconcile,receiving.reconcile,holds.process,reconciliation.read,history.read,residue.evaluate,blend.yield-policy.manage")]
     [InlineData(Roles.MillOperator, "platform.read,lots.read.facility,lots.receive,conversions.write,containers.operate,history.read,residue.evaluate,blend.quality-evidence.manage")]
-    [InlineData(Roles.CustomerManager, "farms.read,lots.read.tenant,lab.write,blend.approve,holds.manage,trace.read.tenant,history.read,export-orders.read,residue.company-policy.manage,residue.evidence.manage,residue.evaluate,blend.assessment-policy.manage,byproduct.variety-policy.manage")]
+    [InlineData(Roles.CustomerManager, "farms.read,lots.read.tenant,lab.write,blend.approve,holds.manage,trace.read.tenant,history.read,export-orders.read,residue.company-policy.manage,residue.evidence.manage,residue.evaluate,blend.assessment-policy.manage,byproduct.variety-policy.manage,procurement-costs.read,procurement-costs.write")]
     [InlineData(Roles.ExportStaff, "mrl.read,lots.read.tenant,lab.read,blend.propose,containers.write,trace.read.tenant,history.read,export-orders.read,export-orders.write,residue.evaluate")]
-    [InlineData(Roles.PurchasingStaff, "farms.write,purchases.write,history.read")]
+    [InlineData(Roles.PurchasingStaff, "farms.write,purchases.write,history.read,procurement-costs.read,procurement-costs.write,farmer-access.manage,farmer-submissions.review")]
     public async Task Session_and_policy_enforcement_preserve_existing_role_contract(string role, string expected)
     {
         var (user, session) = await factory.SeedUserAsync(role);

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using GrainLedger.Api.Features.Identity;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,17 +12,22 @@ using Npgsql;
 
 namespace GrainLedger.Api.Features.Capture;
 
-public sealed record PlotSeasonInput(Guid EntityId, Guid PlotId, Guid SeasonId, string? RiceVariety = null, Guid? RiceVarietyId = null);
+public sealed record PlotSeasonInput(Guid EntityId, Guid PlotId, Guid SeasonId, string? RiceVariety = null, Guid? RiceVarietyId = null, Guid? TargetMarketId = null, string? CommitmentNote = null);
 public sealed record RegisterPlotSeasonRequest(string? DeviceId, Guid ClientOperationId, DateTimeOffset CapturedAt,
     int PayloadSchemaVersion, PlotSeasonInput? Payload);
-public sealed record PlotSeasonResponse(Guid Id, Guid PlotId, Guid SeasonId, string RiceVariety, Guid? RiceVarietyId = null);
+public sealed record PlotSeasonResponse(Guid Id, Guid PlotId, Guid SeasonId, string RiceVariety, Guid? RiceVarietyId = null,
+    Guid? TargetMarketId = null, string? CommitmentNote = null, string? TargetMarketCode = null, string? TargetMarketName = null);
 public sealed record PlotSeasonReferenceItem(Guid Id, Guid PlotId, Guid SeasonId, string PlotCode, string SeasonName, string RiceVariety,
-    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete, Guid? RiceVarietyId, bool CanAssignRiceVariety, string? RiceVarietyCode);
+    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete, Guid? RiceVarietyId, bool CanAssignRiceVariety, string? RiceVarietyCode, Guid? TargetMarketId = null, string? CommitmentNote = null,
+    string? TargetMarketCode = null, string? TargetMarketName = null);
 public sealed record PlotSeasonReferenceResponse(Guid Id, Guid PlotId, Guid SeasonId, string PlotCode, string SeasonName, string RiceVariety,
-    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete, Guid? RiceVarietyId, bool CanAssignRiceVariety, string? RiceVarietyCode);
+    Guid? CreatedBy, int Version, bool CanEdit, bool CanDelete, Guid? RiceVarietyId, bool CanAssignRiceVariety, string? RiceVarietyCode, Guid? TargetMarketId = null, string? CommitmentNote = null,
+    string? TargetMarketCode = null, string? TargetMarketName = null);
 public sealed record PlotSeasonListResponse(IReadOnlyList<PlotSeasonReferenceItem> Items,
     int Page, int PageSize, int TotalCount, bool HasMore);
-public sealed record UpdatePlotSeasonRequest(Guid PlotId, Guid SeasonId, Guid? RiceVarietyId, int ExpectedVersion);
+public sealed record UpdatePlotSeasonRequest(Guid PlotId, Guid SeasonId, Guid? RiceVarietyId, int ExpectedVersion,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] JsonElement TargetMarketId,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] JsonElement CommitmentNote);
 public sealed record DeletePlotSeasonRequest(int Version);
 
 public static class PlotSeasonEndpoints
@@ -35,6 +41,7 @@ public static class PlotSeasonEndpoints
         group.MapGet("/{id:guid}", GetAsync);
         group.MapPut("/{id:guid}", UpdateAsync).RequireAuthorization("farms.write");
         group.MapDelete("/{id:guid}", DeleteAsync).RequireAuthorization("farms.write");
+        endpoints.MapPlotSeasonContextEndpoints();
         return endpoints;
     }
 
@@ -47,6 +54,7 @@ public static class PlotSeasonEndpoints
         if (errors.Count > 0) return Results.ValidationProblem(errors);
         var payload = request.Payload!;
         var legacy = payload.RiceVarietyId is null;
+        var commitmentNote = CleanNote(payload.CommitmentNote);
         var deviceId = request.DeviceId!.Trim();
         var capturedAt = request.CapturedAt.ToUniversalTime();
         var canonical = legacy
@@ -54,6 +62,11 @@ public static class PlotSeasonEndpoints
                 request.PayloadSchemaVersion, capturedAt, payload.EntityId, payload.PlotId, payload.SeasonId, riceVariety = payload.RiceVariety!.Trim() })
             : JsonSerializer.Serialize(new { operationType = "PLOT_SEASON_REGISTERED",
                 request.PayloadSchemaVersion, capturedAt, payload.EntityId, payload.PlotId, payload.SeasonId, riceVarietyId = payload.RiceVarietyId });
+        // Keep the exact pre-extension canonical shape for requests without context.
+        if (payload.TargetMarketId is not null || commitmentNote is not null)
+            canonical = JsonSerializer.Serialize(new { operationType = "PLOT_SEASON_REGISTERED",
+                request.PayloadSchemaVersion, capturedAt, payload.EntityId, payload.PlotId, payload.SeasonId,
+                riceVarietyId = payload.RiceVarietyId, targetMarketId = payload.TargetMarketId, commitmentNote });
         var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
         var lockKey = $"{companyId.Value:N}:{deviceId}:{request.ClientOperationId:N}";
 
@@ -73,6 +86,8 @@ public static class PlotSeasonEndpoints
                 return Results.Ok(JsonSerializer.Deserialize<PlotSeasonResponse>(prior.ResultPayload));
             return Problem(409, "OPERATION_NOT_APPLIED", "This operation has no accepted result.");
         }
+        if (payload.TargetMarketId is { } marketId && !await db.Markets.AsNoTracking().AnyAsync(x => x.Id == marketId, ct))
+            return Problem(409, "TARGET_MARKET_NOT_AVAILABLE", "The target market is not available.");
         if (legacy) return Problem(409, "LEGACY_VARIETY_RESELECT_REQUIRED", "Select a rice variety from the catalog.");
         var variety = await db.RiceVarieties.AsNoTracking().Where(x => x.Id == payload.RiceVarietyId)
             .Select(x => x.Name).SingleOrDefaultAsync(ct);
@@ -89,21 +104,29 @@ public static class PlotSeasonEndpoints
         var item = new PlotSeason
         {
             Id = payload.EntityId, CompanyId = companyId.Value, PlotId = payload.PlotId,
-            SeasonId = payload.SeasonId, RiceVarietyId = payload.RiceVarietyId, RiceVariety = variety, CreatedBy = GetUserId(principal)
+            SeasonId = payload.SeasonId, RiceVarietyId = payload.RiceVarietyId, RiceVariety = variety, TargetMarketId = payload.TargetMarketId, CommitmentNote = commitmentNote, CreatedBy = GetUserId(principal)
         };
-        var result = ToResponse(item);
+        var market = await MarketLabelsAsync(db, item.TargetMarketId, ct);
+        var result = ToResponse(item, market.Code, market.Name);
         var businessEvent = new CaptureBusinessEvent
         {
             CompanyId = companyId, ActorId = GetUserId(principal), EventType = "PLOT_SEASON_REGISTERED",
             OccurredAt = capturedAt, RecordedAt = now, CorrelationId = request.ClientOperationId,
             Payload = JsonSerializer.Serialize(new { schemaVersion = 1, plotSeasonId = item.Id,
-                item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety })
+                item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety, item.TargetMarketId, item.CommitmentNote })
         };
         db.PlotSeasons.Add(item);
         db.BusinessEvents.Add(businessEvent);
         try
         {
             await db.SaveChangesAsync(ct);
+            var source = await (from plot in db.Plots.AsNoTracking()
+                join season in db.CropSeasons.AsNoTracking() on new { plot.CompanyId, Id = payload.SeasonId }
+                    equals new { season.CompanyId, season.Id }
+                where plot.Id == payload.PlotId && plot.CompanyId == companyId.Value
+                select new { plot.FarmerId, Season = season }).SingleAsync(ct);
+            await FarmerAssignmentSync.AddForPlotSeasonAsync(db, item, source.FarmerId, source.Season,
+                GetUserId(principal), now, ct);
             db.OfflineOperations.Add(new CaptureOperation
             {
                 CompanyId = companyId.Value, SubmittedBy = GetUserId(principal), DeviceId = deviceId,
@@ -162,7 +185,9 @@ public static class PlotSeasonEndpoints
             join seasonRecord in db.CropSeasons.AsNoTracking() on new { item.CompanyId, Id = item.SeasonId } equals new { seasonRecord.CompanyId, seasonRecord.Id }
             select new { Item = item, PlotCode = plotRecord.Code, SeasonName = seasonRecord.Name,
                 Variety = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Name).FirstOrDefault() ?? item.RiceVariety,
-                VarietyCode = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Code).FirstOrDefault() })
+                VarietyCode = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Code).FirstOrDefault(),
+                MarketCode = db.Markets.Where(m => m.Id == item.TargetMarketId).Select(m => m.Code).FirstOrDefault(),
+                MarketName = db.Markets.Where(m => m.Id == item.TargetMarketId).Select(m => m.Name).FirstOrDefault() })
             .Skip((currentPage - 1) * size).Take(size).ToListAsync(ct);
         var canManage = await access.HasPermissionAsync("farms.write", ct);
         var actorId = GetUserId(principal);
@@ -171,9 +196,13 @@ public static class PlotSeasonEndpoints
             .Select(x => x.PlotSeasonId).Distinct().ToArrayAsync(ct);
         var sprayRefs = await db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == companyId.Value && ids.Contains(x.PlotSeasonId))
             .Select(x => x.PlotSeasonId).Distinct().ToArrayAsync(ct);
-        var inUse = procurementRefs.Concat(sprayRefs).ToHashSet();
+        var assignmentRefs = await db.Set<FarmerPlotSeasonAssignment>().AsNoTracking()
+            .Where(x => x.CompanyId == companyId.Value && ids.Contains(x.PlotSeasonId) &&
+                (x.Status == "ACTIVE" || db.Set<FarmerSpraySubmission>().Any(s => s.CompanyId == companyId.Value && s.AssignmentId == x.Id)))
+            .Select(x => x.PlotSeasonId).Distinct().ToArrayAsync(ct);
+        var inUse = procurementRefs.Concat(sprayRefs).Concat(assignmentRefs).ToHashSet();
         var items = rows.Select(x => ToReferenceItem(x.Item, x.PlotCode, x.SeasonName, x.Variety, x.VarietyCode, actorId,
-            canManage, !inUse.Contains(x.Item.Id))).ToArray();
+            canManage, !inUse.Contains(x.Item.Id), x.MarketCode, x.MarketName)).ToArray();
         return Results.Ok(new PlotSeasonListResponse(items, currentPage, size, totalCount,
             (long)currentPage * size < totalCount));
     }
@@ -188,11 +217,13 @@ public static class PlotSeasonEndpoints
             join season in db.CropSeasons.AsNoTracking() on new { item.CompanyId, Id = item.SeasonId } equals new { season.CompanyId, season.Id }
             select new { Item = item, PlotCode = plot.Code, SeasonName = season.Name,
                 Variety = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Name).FirstOrDefault() ?? item.RiceVariety,
-                VarietyCode = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Code).FirstOrDefault() }).SingleOrDefaultAsync(ct);
+                VarietyCode = db.RiceVarieties.Where(v => v.Id == item.RiceVarietyId).Select(v => v.Code).FirstOrDefault(),
+                MarketCode = db.Markets.Where(m => m.Id == item.TargetMarketId).Select(m => m.Code).FirstOrDefault(),
+                MarketName = db.Markets.Where(m => m.Id == item.TargetMarketId).Select(m => m.Name).FirstOrDefault() }).SingleOrDefaultAsync(ct);
         if (row is null) return Problem(404, "PLOT_SEASON_NOT_FOUND", "Plot-season not found.");
         var canManage = await access.HasPermissionAsync("farms.write", ct);
         return Results.Ok(ToReferenceResponse(row.Item, row.PlotCode, row.SeasonName, row.Variety, row.VarietyCode, GetUserId(principal),
-            canManage, !await PlotSeasonInUseAsync(db, companyId.Value, id, ct)));
+            canManage, !await PlotSeasonInUseAsync(db, companyId.Value, id, ct), row.MarketCode, row.MarketName));
     }
     private static async Task<IResult> UpdateAsync(Guid id, UpdatePlotSeasonRequest request,
         ClaimsPrincipal principal, ICurrentAccess access,
@@ -201,6 +232,8 @@ public static class PlotSeasonEndpoints
         if (request.ExpectedVersion < 1 || request.PlotId == Guid.Empty || request.SeasonId == Guid.Empty ||
             request.RiceVarietyId is null || request.RiceVarietyId == Guid.Empty)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["request"] = ["Invalid plot-season values or version."] });
+        var contextErrors = ValidateContextUpdate(request, out var requestedMarketId, out var requestedNote);
+        if (contextErrors.Count > 0) return Results.ValidationProblem(contextErrors);
         var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var actorId = GetUserId(principal);
@@ -214,8 +247,13 @@ public static class PlotSeasonEndpoints
         if (item.CreatedBy != actorId) return Results.Forbid();
         if (item.Version != request.ExpectedVersion) return Problem(412, "REFERENCE_STALE", "The plot-season changed. Reload before editing.");
         var inUse = await PlotSeasonInUseAsync(db, companyId.Value, id, ct);
-        if (inUse && !(item.RiceVarietyId is null && item.PlotId == request.PlotId && item.SeasonId == request.SeasonId))
+        var targetMarketId = request.TargetMarketId.ValueKind == JsonValueKind.Undefined ? item.TargetMarketId : requestedMarketId;
+        var commitmentNote = request.CommitmentNote.ValueKind == JsonValueKind.Undefined ? item.CommitmentNote : requestedNote;
+        var contextChanged = item.TargetMarketId != targetMarketId || item.CommitmentNote != commitmentNote;
+        if (inUse && (contextChanged || !(item.RiceVarietyId is null && item.PlotId == request.PlotId && item.SeasonId == request.SeasonId)))
             return Problem(409, "REFERENCE_IN_USE", "A referenced plot-season cannot be edited.");
+        if (targetMarketId is { } marketId && !await db.Markets.AsNoTracking().AnyAsync(x => x.Id == marketId, ct))
+            return Problem(409, "TARGET_MARKET_NOT_AVAILABLE", "The target market is not available.");
         var variety = await db.RiceVarieties.AsNoTracking().Where(x => x.Id == request.RiceVarietyId)
             .Select(x => new { x.Name, x.Code }).SingleOrDefaultAsync(ct);
         if (variety is null) return Problem(409, "RICE_VARIETY_NOT_AVAILABLE", "The selected rice variety is not available.");
@@ -225,7 +263,9 @@ public static class PlotSeasonEndpoints
         if (await db.PlotSeasons.AnyAsync(x => x.CompanyId == companyId.Value && x.Id != id &&
                 x.PlotId == request.PlotId && x.SeasonId == request.SeasonId, ct))
             return Problem(409, "PLOT_SEASON_EXISTS", "This plot is already registered for that crop season.");
-        var before = new { item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety, item.Version };
+        var before = new { item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety, item.TargetMarketId, item.CommitmentNote, item.Version };
+        item.TargetMarketId = targetMarketId;
+        item.CommitmentNote = commitmentNote;
         item.PlotId = request.PlotId;
         item.SeasonId = request.SeasonId;
         item.RiceVarietyId = request.RiceVarietyId;
@@ -237,7 +277,7 @@ public static class PlotSeasonEndpoints
             CompanyId = item.CompanyId, ActorId = actorId, EventType = "PLOT_SEASON_UPDATED",
             OccurredAt = now, RecordedAt = now, CorrelationId = Guid.NewGuid(),
             Payload = JsonSerializer.Serialize(new { schemaVersion = 1, plotSeasonId = id, before,
-                after = new { item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety, item.Version } })
+                after = new { item.PlotId, item.SeasonId, item.RiceVarietyId, item.RiceVariety, item.TargetMarketId, item.CommitmentNote, item.Version } })
         });
         try
         {
@@ -246,8 +286,9 @@ public static class PlotSeasonEndpoints
                 join season in db.CropSeasons.AsNoTracking() on new { plot.CompanyId, Id = item.SeasonId } equals new { season.CompanyId, season.Id }
                 where plot.CompanyId == item.CompanyId && plot.Id == item.PlotId
                 select new { PlotCode = plot.Code, SeasonName = season.Name }).SingleAsync(ct);
+            var market = await MarketLabelsAsync(db, item.TargetMarketId, ct);
             await transaction.CommitAsync(ct);
-            return Results.Ok(ToReferenceResponse(item, labels.PlotCode, labels.SeasonName, variety.Name, variety.Code, actorId, true, !inUse));
+            return Results.Ok(ToReferenceResponse(item, labels.PlotCode, labels.SeasonName, variety.Name, variety.Code, actorId, true, !inUse, market.Code, market.Name));
         }
         catch (DbUpdateConcurrencyException)
         {
@@ -303,24 +344,28 @@ public static class PlotSeasonEndpoints
 
     private static async Task<bool> PlotSeasonInUseAsync(AppDbContext db, Guid companyId, Guid id, CancellationToken ct) =>
         await db.ProcurementItems.AnyAsync(x => x.CompanyId == companyId && x.PlotSeasonId == id, ct) ||
-        await db.SprayDeclarations.AnyAsync(x => x.CompanyId == companyId && x.PlotSeasonId == id, ct);
+        await db.SprayDeclarations.AnyAsync(x => x.CompanyId == companyId && x.PlotSeasonId == id, ct) ||
+        await db.Set<FarmerPlotSeasonAssignment>().AnyAsync(x => x.CompanyId == companyId && x.PlotSeasonId == id &&
+            (x.Status == "ACTIVE" || db.Set<FarmerSpraySubmission>().Any(s => s.CompanyId == companyId && s.AssignmentId == x.Id)), ct);
 
     private static PlotSeasonReferenceItem ToReferenceItem(PlotSeason item, string plotCode, string seasonName,
-        string variety, string? varietyCode, Guid actorId, bool canManage, bool unused)
+        string variety, string? varietyCode, Guid actorId, bool canManage, bool unused, string? marketCode = null, string? marketName = null)
     {
         var canEdit = item.CreatedBy == actorId && canManage && unused;
         return new PlotSeasonReferenceItem(item.Id, item.PlotId, item.SeasonId, plotCode, seasonName, variety,
             item.CreatedBy, item.Version, canEdit, canEdit, item.RiceVarietyId,
-            item.RiceVarietyId is null && item.CreatedBy == actorId && canManage, varietyCode);
+            item.RiceVarietyId is null && item.CreatedBy == actorId && canManage, varietyCode,
+            item.TargetMarketId, item.CommitmentNote, marketCode, marketName);
     }
 
     private static PlotSeasonReferenceResponse ToReferenceResponse(PlotSeason item, string plotCode, string seasonName,
-        string variety, string? varietyCode, Guid actorId, bool canManage, bool unused)
+        string variety, string? varietyCode, Guid actorId, bool canManage, bool unused, string? marketCode = null, string? marketName = null)
     {
         var canEdit = item.CreatedBy == actorId && canManage && unused;
         return new PlotSeasonReferenceResponse(item.Id, item.PlotId, item.SeasonId, plotCode, seasonName, variety,
             item.CreatedBy, item.Version, canEdit, canEdit, item.RiceVarietyId,
-            item.RiceVarietyId is null && item.CreatedBy == actorId && canManage, varietyCode);
+            item.RiceVarietyId is null && item.CreatedBy == actorId && canManage, varietyCode,
+            item.TargetMarketId, item.CommitmentNote, marketCode, marketName);
     }
 
 
@@ -339,10 +384,36 @@ public static class PlotSeasonEndpoints
         var hasText = !string.IsNullOrWhiteSpace(request.Payload.RiceVariety);
         if (request.Payload.RiceVarietyId == Guid.Empty || (request.Payload.RiceVarietyId is null) == !hasText)
             errors["payload.riceVarietyId"] = ["Provide exactly one rice variety ID or legacy name."];
+        if (request.Payload.TargetMarketId == Guid.Empty) errors["payload.targetMarketId"] = ["Select a valid target market."];
+        if (request.Payload.CommitmentNote?.Length > 2000) errors["payload.commitmentNote"] = ["Commitment note must not exceed 2000 characters."];
         return errors;
     }
 
-    private static PlotSeasonResponse ToResponse(PlotSeason x) => new(x.Id, x.PlotId, x.SeasonId, x.RiceVariety, x.RiceVarietyId);
+    private static string? CleanNote(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private static Dictionary<string, string[]> ValidateContextUpdate(UpdatePlotSeasonRequest request, out Guid? marketId, out string? note)
+    {
+        var errors = new Dictionary<string, string[]>(); marketId = null; note = null;
+        if (request.TargetMarketId.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null))
+        {
+            if (request.TargetMarketId.ValueKind != JsonValueKind.String || !request.TargetMarketId.TryGetGuid(out var value) || value == Guid.Empty)
+                errors["targetMarketId"] = ["Select a valid target market or null."];
+            else marketId = value;
+        }
+        if (request.CommitmentNote.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null))
+        {
+            if (request.CommitmentNote.ValueKind != JsonValueKind.String || request.CommitmentNote.GetString()!.Length > 2000)
+                errors["commitmentNote"] = ["Commitment note must be text of at most 2000 characters or null."];
+            else note = CleanNote(request.CommitmentNote.GetString());
+        }
+        return errors;
+    }
+    private static async Task<(string? Code, string? Name)> MarketLabelsAsync(AppDbContext db, Guid? id, CancellationToken ct)
+    {
+        if (id is null) return (null, null);
+        var market = await db.Markets.AsNoTracking().Where(x => x.Id == id).Select(x => new { x.Code, x.Name }).SingleOrDefaultAsync(ct);
+        return (market?.Code, market?.Name);
+    }
+    private static PlotSeasonResponse ToResponse(PlotSeason x, string? marketCode, string? marketName) => new(x.Id, x.PlotId, x.SeasonId, x.RiceVariety, x.RiceVarietyId, x.TargetMarketId, x.CommitmentNote, marketCode, marketName);
     private static Guid GetUserId(ClaimsPrincipal principal) => Guid.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) =>
         await access.HasPermissionAsync("farms.read", ct) || await access.HasPermissionAsync("farms.write", ct);

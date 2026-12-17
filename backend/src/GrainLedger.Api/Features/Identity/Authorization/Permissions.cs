@@ -41,6 +41,13 @@ public static class Permissions
     public const string BlendYieldPolicyManage = "blend.yield-policy.manage";
     public const string BlendQualityEvidenceManage = "blend.quality-evidence.manage";
 
+    public const string ProcurementCostsRead = "procurement-costs.read";
+    public const string ProcurementCostsWrite = "procurement-costs.write";
+    public const string FarmerSelfRead = "farmer.self.read";
+    public const string FarmerSubmissionsWrite = "farmer.submissions.write";
+    public const string FarmerAccessManage = "farmer-access.manage";
+    public const string FarmerSubmissionsReview = "farmer-submissions.review";
+
     public static IReadOnlyList<string> All { get; } = Array.AsReadOnly<string>(
     [
         IdentityManage, PlatformConfigure, TraceReadAll, PlatformRead, LotsReadAll,
@@ -50,7 +57,7 @@ public static class Permissions
         BlendApprove, HoldsManage, TraceReadTenant, MrlRead, LabRead, BlendPropose,
         ContainersWrite, FarmsWrite, PurchasesWrite, ExportOrdersRead, ExportOrdersWrite,
         ResiduePolicyManage, ResidueCompanyPolicyManage, ResidueEvidenceManage, ResidueEvaluate,
-        BlendAssessmentPolicyManage, BlendYieldPolicyManage, BlendQualityEvidenceManage, ByproductVarietyPolicyManage
+        BlendAssessmentPolicyManage, BlendYieldPolicyManage, BlendQualityEvidenceManage, ByproductVarietyPolicyManage, ProcurementCostsRead, ProcurementCostsWrite, FarmerSelfRead, FarmerSubmissionsWrite, FarmerAccessManage, FarmerSubmissionsReview
     ]);
 
     public static string[] ForRole(string role) => role switch
@@ -58,9 +65,10 @@ public static class Permissions
         Roles.Administrator => [IdentityManage, PlatformConfigure, TraceReadAll, ResiduePolicyManage],
         Roles.MillManager => [PlatformRead, LotsReadAll, ConversionsRead, ConversionsConfirm, CorrectionsReconcile, ReceivingReconcile, HoldsProcess, ReconciliationRead, HistoryRead, ResidueEvaluate, BlendYieldPolicyManage],
         Roles.MillOperator => [PlatformRead, LotsReadFacility, LotsReceive, ConversionsWrite, ContainersOperate, HistoryRead, ResidueEvaluate, BlendQualityEvidenceManage],
-        Roles.CustomerManager => [FarmsRead, LotsReadTenant, LabWrite, BlendApprove, HoldsManage, TraceReadTenant, HistoryRead, ExportOrdersRead, ResidueCompanyPolicyManage, ResidueEvidenceManage, ResidueEvaluate, BlendAssessmentPolicyManage, ByproductVarietyPolicyManage],
+        Roles.CustomerManager => [FarmsRead, LotsReadTenant, LabWrite, BlendApprove, HoldsManage, TraceReadTenant, HistoryRead, ExportOrdersRead, ResidueCompanyPolicyManage, ResidueEvidenceManage, ResidueEvaluate, BlendAssessmentPolicyManage, ByproductVarietyPolicyManage, ProcurementCostsRead, ProcurementCostsWrite],
         Roles.ExportStaff => [MrlRead, LotsReadTenant, LabRead, BlendPropose, ContainersWrite, TraceReadTenant, HistoryRead, ExportOrdersRead, ExportOrdersWrite, ResidueEvaluate],
-        Roles.PurchasingStaff => [FarmsWrite, PurchasesWrite, HistoryRead],
+        Roles.PurchasingStaff => [FarmsWrite, PurchasesWrite, HistoryRead, ProcurementCostsRead, ProcurementCostsWrite, FarmerAccessManage, FarmerSubmissionsReview],
+        Roles.Farmer => [FarmerSelfRead, FarmerSubmissionsWrite],
         _ => []
     };
 }

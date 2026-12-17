@@ -326,7 +326,8 @@ public sealed class ReceivingThresholdTests(ApiFactory factory) : IClassFixture<
             Assert.Equal(newValues[i], entry.GetProperty("newPercentage").ValueKind == JsonValueKind.Null ? (decimal?)null : Decimal(entry.GetProperty("newPercentage")));
             Assert.Equal(s.Accounts["admin"].User.Id, entry.GetProperty("actorId").GetGuid());
             Assert.Equal(s.Accounts["admin"].User.DisplayName, entry.GetProperty("actorName").GetString());
-            Assert.InRange(entry.GetProperty("recordedAt").GetDateTimeOffset(), start, DateTimeOffset.UtcNow);
+            // PostgreSQL and the test process can differ slightly in wall-clock time.
+            Assert.InRange(entry.GetProperty("recordedAt").GetDateTimeOffset(), start.AddSeconds(-2), DateTimeOffset.UtcNow.AddSeconds(2));
             Assert.Equal(reasons[i], entry.GetProperty("reason").GetString());
             Assert.Equal(JsonValueKind.Null, entry.GetProperty("migrationId").ValueKind);
         }

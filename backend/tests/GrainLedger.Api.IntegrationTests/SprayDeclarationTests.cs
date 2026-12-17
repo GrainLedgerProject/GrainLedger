@@ -138,6 +138,57 @@ public sealed class SprayDeclarationTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task Records_application_amount_area_and_label_concentration_without_changing_legacy_replay()
+    {
+        var source = await SeedSourceAsync();
+        using var client = await CustomerClientAsync(source.CompanyId);
+        var entityId = Guid.NewGuid(); var operationId = Guid.NewGuid();
+        object Body(string amount) => new { deviceId = "spray-details-test", clientOperationId = operationId,
+            capturedAt = new DateTimeOffset(2026, 10, 13, 8, 0, 0, TimeSpan.Zero), payloadSchemaVersion = 2,
+            payload = new { entityId, plotSeasonId = source.PlotSeasonId,
+                appliedOn = new DateOnly(2026, 10, 12), informationSource = "Farmer notebook",
+                evidenceRef = "page 8", treatedAreaHa = "0.8",
+                items = new[] { new { productName = "Test product", substanceId = source.SubstanceId,
+                    appliedAmount = amount, appliedUnit = "L", labelConcentration = "250",
+                    labelConcentrationUnit = "G/L" } } } };
+        var created = await client.PostAsJsonAsync("/api/spray-declarations", Body("0.5"));
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var response = (await created.Content.ReadFromJsonAsync<SprayDeclarationResponse>())!;
+        Assert.Equal("0.8", response.TreatedAreaHa);
+        Assert.Equal("0.5", Assert.Single(response.Items).AppliedAmount);
+        Assert.Equal("250", response.Items[0].LabelConcentration);
+        Assert.Equal(HttpStatusCode.OK, (await client.PostAsJsonAsync("/api/spray-declarations", Body("0.50"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsJsonAsync("/api/spray-declarations", Body("0.6"))).StatusCode);
+        var detail = (await client.GetFromJsonAsync<SprayDeclarationResponse>($"/api/spray-declarations/{entityId}"))!;
+        Assert.Equal(response.TreatedAreaHa, detail.TreatedAreaHa);
+        Assert.Equal(response.Items[0].AppliedAmount, detail.Items[0].AppliedAmount);
+        Assert.Equal(response.Items[0].LabelConcentration, detail.Items[0].LabelConcentration);
+        using var scope = factory.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(0.8m, (await db.SprayDeclarations.SingleAsync(x => x.Id == entityId)).TreatedAreaHa);
+        var stored = await db.SprayItems.SingleAsync(x => x.DeclarationId == entityId);
+        Assert.Equal(0.5m, stored.AppliedAmount); Assert.Equal("L", stored.AppliedUnit);
+        Assert.Equal(250m, stored.LabelConcentration); Assert.Equal("G/L", stored.LabelConcentrationUnit);
+    }
+
+    [Fact]
+    public async Task Rejects_incomplete_or_nonpositive_application_metrics()
+    {
+        var source = await SeedSourceAsync(); using var client = await CustomerClientAsync(source.CompanyId);
+        object RequestWith(string? area, string? amount, string? unit) => new {
+            deviceId = "spray-details-test", clientOperationId = Guid.NewGuid(),
+            capturedAt = new DateTimeOffset(2026, 10, 13, 8, 0, 0, TimeSpan.Zero), payloadSchemaVersion = 2,
+            payload = new { entityId = Guid.NewGuid(), plotSeasonId = source.PlotSeasonId,
+                appliedOn = new DateOnly(2026, 10, 12), informationSource = "Farmer notebook",
+                treatedAreaHa = area, items = new[] { new { productName = "Test product",
+                    substanceId = source.SubstanceId, appliedAmount = amount, appliedUnit = unit } } } };
+        foreach (var body in new[] { RequestWith(null, "0.5", "L"), RequestWith("0.8", "-1", "L"),
+                     RequestWith("0.8", "0.5", null), RequestWith("0", "0.5", "L") })
+            Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsJsonAsync("/api/spray-declarations", body)).StatusCode);
+        using var scope = factory.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.False(await db.SprayDeclarations.AnyAsync(x => x.CompanyId == source.CompanyId));
+    }
+
+    [Fact]
     public async Task Read_is_tenant_scoped_and_manager_cannot_create()
     {
         var source = await SeedSourceAsync();

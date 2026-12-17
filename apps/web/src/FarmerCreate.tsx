@@ -8,7 +8,7 @@ type RegisterFarmerRequest = {
   clientOperationId: string;
   capturedAt: string;
   payloadSchemaVersion: 2;
-  payload: { entityId: string; name: string; contact: string | null };
+  payload: { entityId: string; name: string; contact: string | null; email: string | null };
 };
 
 type CreatedFarmer = { id: string; code: string; name: string };
@@ -51,6 +51,7 @@ export function FarmerCreate({ userId, companyId, onCancel, onCreated }: {
   const [pending, setPending] = useState<RegisterFarmerRequest | null>(() => readPending(key));
   const [name, setName] = useState(() => readPending(key)?.payload.name ?? '');
   const [contact, setContact] = useState(() => readPending(key)?.payload.contact ?? '');
+  const [email, setEmail] = useState(() => readPending(key)?.payload.email ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const sending = useRef(false);
@@ -70,7 +71,7 @@ export function FarmerCreate({ userId, companyId, onCancel, onCreated }: {
       clientOperationId: crypto.randomUUID(),
       capturedAt: new Date().toISOString(),
       payloadSchemaVersion: 2,
-      payload: { entityId: crypto.randomUUID(), name: name.trim(), contact: contact.trim() || null },
+      payload: { entityId: crypto.randomUUID(), name: name.trim(), contact: contact.trim() || null, email: email.trim().toLowerCase() || null },
     };
     if (!pending) { setPending(request); rememberPending(key, request); }
     try {
@@ -96,7 +97,8 @@ export function FarmerCreate({ userId, companyId, onCancel, onCreated }: {
       <p className="muted">Enter the farmer's details. The system creates the farmer code after saving.</p>
       <form onSubmit={save}>
         <label htmlFor="new-farmer-name">Full name <span className="required-mark">*</span><input ref={nameInput} id="new-farmer-name" value={name} onChange={event => setName(event.target.value)} required maxLength={200} disabled={busy || !!pending} autoComplete="name" placeholder="e.g. Nguyễn Văn A" /></label>
-        <label htmlFor="new-farmer-contact">Contact <span className="optional">(optional)</span><input id="new-farmer-contact" value={contact} onChange={event => setContact(event.target.value)} disabled={busy || !!pending} placeholder="Phone number or other contact detail" /></label>
+        <label htmlFor="new-farmer-contact">Phone number <span className="optional">(optional)</span><input id="new-farmer-contact" type="tel" value={contact} onChange={event => setContact(event.target.value)} disabled={busy || !!pending} placeholder="e.g. 0901234567" /></label>
+        <label htmlFor="new-farmer-email">Email <span className="optional">(optional)</span><input id="new-farmer-email" type="email" maxLength={320} value={email} onChange={event => setEmail(event.target.value)} disabled={busy || !!pending} placeholder="farmer@example.com" /></label>
         <FarmerDuplicateNotice state={duplicates} />
         {pending && !busy && <div className="notice pending">The previous save did not return a result. Retry save sends the same farmer request to prevent a duplicate.</div>}
         {error && <div className="notice error" role="alert">{error}</div>}
