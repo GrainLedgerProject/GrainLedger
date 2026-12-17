@@ -1,11 +1,17 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
+using GrainLedger.Api.Data;
 using GrainLedger.Api.Features.Exports;
 using GrainLedger.Api.Features.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using NpgsqlTypes;
 using Xunit;
 using static GrainLedger.Api.IntegrationTests.LedgerScenario;
 
@@ -167,6 +173,7 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(2, trace.GetProperty("sourceContributions").GetArrayLength());
         Assert.All(trace.GetProperty("sourceContributions").EnumerateArray(), x => Assert.Equal("10.000000", x.GetProperty("quantityKg").GetString()));
         Assert.Equal(0m, Quantity(await f.Stock.LotAsync(first.Output)) + Quantity(await f.Stock.LotAsync(second.Output)));
+
     }
 
     private static async Task<Guid> Handoff(ContainerExecutionScenario f, Guid lot, Guid location, string quantity, string kind = "TRANSFER", long? poolRevision = null)
@@ -202,6 +209,18 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(10m, trace.GetProperty("sourceContributions").EnumerateArray().Sum(x => decimal.Parse(x.GetProperty("quantityKg").GetString()!, CultureInfo.InvariantCulture)));
         Assert.Equal(2, trace.GetProperty("sourceContributions").GetArrayLength());
         Assert.Equal(1m, await Scalar("SELECT count(*) FROM grainledger.ledger_container_claim_transitions WHERE handoff_id=$1 AND purpose='INPUT_AUTHORIZATION'", operation));
+
+        if (kind == "BAGGING")
+        {
+            var packing = new ContainerPackingListRequest(Guid.NewGuid(), await Version(f));
+            await SendAsync(f.Export, HttpMethod.Post, Route(f) + "/documents/packing-list", packing);
+            var html = await f.Export.GetStringAsync(Route(f) + $"/documents/{packing.OperationId}/file");
+            var firstLotCode = WebUtility.HtmlEncode((await f.Stock.LotAsync(f.LotId)).GetProperty("code").GetString()!);
+            var secondLotCode = WebUtility.HtmlEncode((await f.Stock.LotAsync(lot)).GetProperty("code").GetString()!);
+            Assert.Matches($"""<tr><td class="mass">4\.000001</td><td class="unit">kg</td><td>[^<]+</td><td>{Regex.Escape(firstLotCode)}</td></tr>""", html);
+            Assert.Matches($"""<tr><td class="mass">5\.999999</td><td class="unit">kg</td><td>[^<]+</td><td>{Regex.Escape(secondLotCode)}</td></tr>""", html);
+            Assert.Contains("""<td class="mass">10</td><td class="unit">kg</td><th scope="row" colspan="2">Total net weight</th>""", html);
+        }
     }
 
     [Fact]
@@ -254,25 +273,67 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         await Load(f, new ActualLoadLine(f.LotId, f.LoadingLocationId, "5.999999"));
         await Close(f);
         var dossier = await GetAsync(f.Stock.Customer, f.Route + "/dossier");
+        var order = await GetAsync(f.Export, $"/api/export-orders/{dossier.GetProperty("orderId").GetGuid()}");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var exporter = await db.Organizations.SingleAsync(x => x.Id == f.Stock.OwnerId);
+        exporter.Name = "Synthetic Rice <Export> & Co.";
+        await db.SaveChangesAsync();
+        var commodity = await db.Commodities.SingleAsync(x => x.Id == order.GetProperty("commodityId").GetGuid());
+        var containerCode = (await f.Detail()).GetProperty("container").GetProperty("code").GetString()!;
+        var lotCode = (await f.Stock.LotAsync(f.LotId)).GetProperty("code").GetString()!;
         request = request with { Version = await Version(f) };
-        var first = await SendAsync(f.Export, HttpMethod.Post, route, request);
-        Assert.Equal(first.GetRawText(), (await SendAsync(f.Export, HttpMethod.Post, route, request)).GetRawText());
+        var concurrent = await Task.WhenAll(
+            SendAsync(f.Export, HttpMethod.Post, route, request),
+            SendAsync(f.Export, HttpMethod.Post, route, request));
+        var first = concurrent[0];
+        Assert.Equal(first.GetRawText(), concurrent[1].GetRawText());
+        Assert.Single(first.GetProperty("documents").EnumerateArray());
         var second = await SendAsync(f.Export, HttpMethod.Post, route, new ContainerPackingListRequest(Guid.NewGuid(), first.GetProperty("version").GetInt32()));
         Assert.Equal(new[] { 1, 2 }, second.GetProperty("documents").EnumerateArray().Select(x => x.GetProperty("version").GetInt32()));
         Assert.All(second.GetProperty("documents").EnumerateArray(), x => Assert.Equal("PACKING_LIST", x.GetProperty("documentType").GetString()));
         Assert.All(second.GetProperty("documents").EnumerateArray(), x => Assert.Equal("GENERATED", x.GetProperty("origin").GetString()));
-        var upload = await SendAsync(f.Export, HttpMethod.Post, Route(f) + "/documents",
-            new ContainerDocumentRequest(Guid.NewGuid(), second.GetProperty("version").GetInt32(), "PACKING_LIST",
-                "manual.txt", "text/plain", Convert.ToBase64String("Synthetic uploaded Packing List"u8), "Synthetic upload"));
+        var uploadRequest = new ContainerDocumentRequest(Guid.NewGuid(), second.GetProperty("version").GetInt32(), "PACKING_LIST",
+            "manual.txt", "text/plain", Convert.ToBase64String("Synthetic uploaded Packing List"u8), "Synthetic upload");
+        var upload = await SendAsync(f.Export, HttpMethod.Post, Route(f) + "/documents", uploadRequest);
         Assert.Equal("UPLOADED", upload.GetProperty("documents")[2].GetProperty("origin").GetString());
+        Assert.Equal(HttpStatusCode.Conflict, (await f.Export.PostAsJsonAsync(route,
+            new ContainerPackingListRequest(uploadRequest.OperationId, uploadRequest.Version))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await f.Export.PostAsJsonAsync(route,
+            request with { Version = request.Version + 1 })).StatusCode);
         var path = Route(f) + $"/documents/{request.OperationId}/file";
         using var file = await f.Export.GetAsync(path);
         Assert.Equal("attachment", file.Content.Headers.ContentDisposition?.DispositionType);
-        var content = await file.Content.ReadAsStringAsync();
-        Assert.Contains("Packing List", content);
-        Assert.Contains(dossier.GetProperty("sealNumber").GetString()!, content);
-        Assert.Contains("10.000000", content);
+        var bytes = await file.Content.ReadAsByteArrayAsync();
+        var content = Encoding.UTF8.GetString(bytes);
+        var generated = first.GetProperty("documents")[0];
+        Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(bytes)), generated.GetProperty("sha256").GetString());
+        Assert.Equal($"Packing-List-{containerCode}.html", generated.GetProperty("filename").GetString());
+        Assert.Equal("text/html", file.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("<h1>Packing List</h1>", content);
+        Assert.Contains("size: Letter;", content);
+        Assert.Contains("<dd>Synthetic Rice &lt;Export&gt; &amp; Co.</dd>", content);
+        Assert.DoesNotContain("<Export>", content);
+        Assert.Contains("<dd>Synthetic container market</dd>", content);
+        Assert.Contains($"<dd>{WebUtility.HtmlEncode(order.GetProperty("code").GetString())}</dd>", content);
+        Assert.Contains("<dd>10 Nov 2026 – 20 Nov 2026</dd>", content);
+        Assert.Contains($"<dd>{WebUtility.HtmlEncode(containerCode)}</dd>", content);
+        Assert.Contains($"<dd>{WebUtility.HtmlEncode(dossier.GetProperty("containerNumber").GetString())}</dd>", content);
+        Assert.Contains($"<dd>{WebUtility.HtmlEncode(dossier.GetProperty("sealNumber").GetString())}</dd>", content);
+        var closedAt = dossier.GetProperty("closedAt").GetDateTimeOffset().ToUniversalTime();
+        Assert.Contains($"<dd>{closedAt.ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)}</dd>", content);
+        Assert.Contains($"<dd>{WebUtility.HtmlEncode(commodity.Code)}</dd>", content);
+        var row = $"""<tr><td class="mass">10</td><td class="unit">kg</td><td>{WebUtility.HtmlEncode(commodity.Name)}</td><td>{WebUtility.HtmlEncode(lotCode)}</td></tr>""";
+        Assert.Equal(2, content.Split(row).Length);
+        Assert.Contains("""<td class="mass">10</td><td class="unit">kg</td><th scope="row" colspan="2">Total net weight</th>""", content);
+        Assert.DoesNotContain("Gross weight", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("Signature", content, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(f.SourceId.ToString(), content);
+
+        exporter.Name = "Renamed exporter";
+        await db.SaveChangesAsync();
+        Assert.Equal(first.GetRawText(), (await SendAsync(f.Export, HttpMethod.Post, route, request)).GetRawText());
+        Assert.Equal(bytes, await f.Export.GetByteArrayAsync(path));
         Assert.Equal(HttpStatusCode.Forbidden, (await f.Stock.ForeignCustomer.GetAsync(path)).StatusCode);
         Assert.Equal(dossier.GetRawText(), (await GetAsync(f.Stock.Customer, f.Route + "/dossier")).GetRawText());
         var day = dossier.GetProperty("closedAt").GetDateTimeOffset().ToUniversalTime().ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -287,6 +348,38 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
             $"/api/ledger/business-history?category=CONTAINER&eventType=CLOSE&to=2000-01-01&search={f.ContainerId}")).GetProperty("items").EnumerateArray());
         Assert.Equal(HttpStatusCode.BadRequest, (await f.Export.GetAsync(
             "/api/ledger/business-history?from=2026-11-23&to=2026-11-22")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Packing_list_retry_replays_a_document_with_the_previous_layout()
+    {
+        using var f = await ContainerExecutionScenario.CreateAsync(factory);
+        await Load(f, new ActualLoadLine(f.LotId, f.LoadingLocationId, "10"));
+        await Close(f);
+        var request = new ContainerPackingListRequest(Guid.NewGuid(), await Version(f));
+        var bytes = Encoding.UTF8.GetBytes("<!doctype html><html><h1>Packing List</h1><p>Previous layout with a long line to exercise PostgreSQL base64 wrapping.</p></html>");
+        var legacyPayload = new
+        {
+            operationId = request.OperationId, version = request.Version, documentType = "PACKING_LIST",
+            filename = "Packing-List-legacy.html", contentType = "text/html; charset=utf-8",
+            content = Convert.ToBase64String(bytes), reason = "Generated from the committed closure dossier",
+            sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes))
+        };
+        await using var connection = new NpgsqlConnection(factory.RuntimeConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand("SELECT grainledger.ledger_container_workflow($1,$2,'document',$3,$4)::text", connection);
+        command.Parameters.AddWithValue(f.ActorId);
+        command.Parameters.AddWithValue(f.ContainerId);
+        command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, JsonSerializer.Serialize(legacyPayload));
+        command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, """{"documentOrigin":"GENERATED"}""");
+        using var previous = JsonDocument.Parse((string)(await command.ExecuteScalarAsync())!);
+
+        var replay = await SendAsync(f.Export, HttpMethod.Post, Route(f) + "/documents/packing-list", request);
+        Assert.True(JsonElement.DeepEquals(previous.RootElement, replay));
+        var document = Assert.Single(replay.GetProperty("documents").EnumerateArray());
+        Assert.Equal(1, document.GetProperty("version").GetInt32());
+        Assert.Equal(legacyPayload.sha256, document.GetProperty("sha256").GetString());
+        Assert.Equal(bytes, await f.Export.GetByteArrayAsync(Route(f) + $"/documents/{request.OperationId}/file"));
     }
 
     [Fact]
