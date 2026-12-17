@@ -133,20 +133,25 @@ public sealed class ResidueChangePublicationTests(ApiFactory factory) : IClassFi
         var published = await SubjectChanges(id);
         Assert.Equal(3, published.Length);
         Assert.All(published, x => Assert.Equal(JsonValueKind.Null, x.GetProperty("company_id").ValueKind));
-        Assert.All(published, x => Assert.Equal("PROFILE_PUBLISHED", Kind(x)));
+        Assert.All(published, x => Assert.Equal("PACK_PUBLISHED", Kind(x)));
         Assert.Equal(new[] { "EFFECTIVE_FROM", "EFFECTIVE_TO", "PUBLICATION" }, published.Select(x => x.GetProperty("phase").GetString()).Order());
-        var setting = f.SettingBody(rule["code"]!.GetValue<string>());
-        setting["effectiveFrom"] = rule["effectiveFrom"]!.DeepClone();
-        setting["effectiveTo"] = rule["effectiveTo"]!.DeepClone();
-        await f.PublishSettingAsync(setting);
-        var adopted = await SubjectChanges(setting["id"]!.GetValue<Guid>());
+        var adoptionId = await f.AdoptPackAsync(rule["code"]!.GetValue<string>(), id,
+            effectiveFrom: rule["effectiveFrom"]!.GetValue<DateTimeOffset>(),
+            effectiveTo: rule["effectiveTo"]!.GetValue<DateTimeOffset?>());
+        var adopted = await SubjectChanges(adoptionId);
         Assert.Equal(3, adopted.Length);
         Assert.All(adopted, x => Assert.Equal(s.OwnerId, x.GetProperty("company_id").GetGuid()));
-        await SendAsync(s.Admin, HttpMethod.Post, $"/api/residue-rules/{id}/retire", new { reason = ResidueScenario.Review });
-        var retired = Assert.Single(await SubjectChanges(id), x => Kind(x) == "PROFILE_RETIRED");
-        Assert.Equal(JsonValueKind.Null, retired.GetProperty("company_id").ValueKind);
-        Assert.Equal(s.Accounts["admin"].User.Id, retired.GetProperty("actor_id").GetGuid());
-        Assert.Equal(4, (await SubjectChanges(id)).Length);
+        var revisedPack = (JsonObject)rule.DeepClone();
+        var revisedPackId = Guid.NewGuid();
+        revisedPack["id"] = revisedPackId;
+        revisedPack["versionNo"] = 2;
+        revisedPack["supersedesId"] = id;
+        await f.PublishRuleAsync(revisedPack, adopt: false);
+        var publishedV2 = await SubjectChanges(revisedPackId);
+        Assert.Equal(3, publishedV2.Length);
+        Assert.All(publishedV2, x => Assert.Equal(JsonValueKind.Null, x.GetProperty("company_id").ValueKind));
+        Assert.All(publishedV2, x => Assert.Equal("PACK_PUBLISHED", Kind(x)));
+        Assert.Equal(3, (await SubjectChanges(id)).Length);
     }
 
     [Fact]
@@ -154,20 +159,48 @@ public sealed class ResidueChangePublicationTests(ApiFactory factory) : IClassFi
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
-        var firstRule = f.RuleBody(); var secondRule = f.RuleBody();
-        await f.PublishRuleAsync(firstRule, adopt: false); await f.PublishRuleAsync(secondRule, adopt: false);
-        var first = f.SettingBody(firstRule["code"]!.GetValue<string>());
-        var second = f.SettingBody(secondRule["code"]!.GetValue<string>(), "COMPANY_OVERRIDE");
-        var body = new JsonObject { ["items"] = new JsonArray(first, second) };
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings/batch", body, HttpStatusCode.BadRequest);
-        Assert.Empty(await SubjectChanges(first["id"]!.GetValue<Guid>()));
-        Assert.Empty(await SubjectChanges(second["id"]!.GetValue<Guid>()));
-        second["mode"] = "SYSTEM_DEFAULT";
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings/batch", body);
-        var changes = (await CompanyChanges(s.OwnerId)).Where(x => Kind(x) == "POLICY_ADOPTION").Select(Id).ToArray();
-        Assert.Equal(2, changes.Length);
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings/batch", body);
-        Assert.Equal(changes, (await CompanyChanges(s.OwnerId)).Where(x => Kind(x) == "POLICY_ADOPTION").Select(Id));
+        var firstPack = f.RuleBody(); var secondPack = f.RuleBody();
+        var firstPackId = await f.PublishRuleAsync(firstPack, adopt: false);
+        var secondPackId = await f.PublishRuleAsync(secondPack, adopt: false);
+        var missingOverrideId = Guid.NewGuid();
+        var invalidAdoptionId = Guid.NewGuid();
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", new
+        {
+            id = invalidAdoptionId,
+            companyId = s.OwnerId,
+            packCode = firstPack["code"]!.GetValue<string>(),
+            packVersionId = firstPackId,
+            versionNo = 1,
+            overrideFactorVersionIds = new[] { missingOverrideId },
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        }, HttpStatusCode.BadRequest);
+        Assert.Empty(await SubjectChanges(invalidAdoptionId));
+        var validId = Guid.NewGuid();
+        var validPayload = new
+        {
+            id = validId,
+            companyId = s.OwnerId,
+            packCode = secondPack["code"]!.GetValue<string>(),
+            packVersionId = secondPackId,
+            versionNo = 1,
+            overrideFactorVersionIds = Array.Empty<Guid>(),
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", validPayload);
+        var changes = (await CompanyChanges(s.OwnerId)).Where(x => Kind(x) == "PACK_ADOPTED").Select(Id).ToArray();
+        Assert.Single(changes);
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", validPayload);
+        Assert.Equal(changes, (await CompanyChanges(s.OwnerId)).Where(x => Kind(x) == "PACK_ADOPTED").Select(Id));
     }
 
     [Fact]
@@ -239,18 +272,49 @@ public sealed class ResidueChangePublicationTests(ApiFactory factory) : IClassFi
     }
 
     [Fact]
-    public async Task Company_profile_and_retirement_cannot_publish_a_global_or_foreign_cause()
+    public async Task Company_pack_adoption_cannot_publish_a_global_or_foreign_cause()
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
-        var rule = f.RuleBody();
-        rule["companyId"] = s.OwnerId;
-        var id = rule["id"]!.GetValue<Guid>();
-        await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, "/api/residue-rules", rule, HttpStatusCode.Forbidden);
-        Assert.Empty(await SubjectChanges(id));
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", rule);
-        await SendAsync(s.Customer, HttpMethod.Post, $"/api/residue-rules/{id}/retire", new { reason = ResidueScenario.Review });
-        var changes = await SubjectChanges(id);
+        var pack = f.RuleBody();
+        var packId = await f.PublishRuleAsync(pack, adopt: false);
+        var adoptionId = Guid.NewGuid();
+        var adoptionBody = new
+        {
+            id = adoptionId,
+            companyId = s.OwnerId,
+            packCode = pack["code"]!.GetValue<string>(),
+            packVersionId = packId,
+            versionNo = 1,
+            overrideFactorVersionIds = Array.Empty<Guid>(),
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, "/api/residue-pack-adoptions", adoptionBody, HttpStatusCode.Forbidden);
+        Assert.Empty(await SubjectChanges(adoptionId));
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", adoptionBody);
+        var adoptionV2Id = Guid.NewGuid();
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", new
+        {
+            id = adoptionV2Id,
+            companyId = s.OwnerId,
+            packCode = pack["code"]!.GetValue<string>(),
+            packVersionId = packId,
+            versionNo = 2,
+            supersedesId = adoptionId,
+            overrideFactorVersionIds = Array.Empty<Guid>(),
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        });
+        var changes = (await SubjectChanges(adoptionId)).Concat(await SubjectChanges(adoptionV2Id)).ToArray();
         Assert.Equal(2, changes.Length);
         Assert.All(changes, x =>
         {

@@ -26,8 +26,8 @@ public static class CatalogModule
         endpoints.MapRiceVarietyEndpoints();
         endpoints.MapMeasurementUnitEndpoints();
         endpoints.MapMrlVersionEndpoints();
-        endpoints.MapResidueRuleEndpoints();
-        endpoints.MapResiduePolicySettingEndpoints();
+        endpoints.MapAnalyticalMethodEndpoints();
+        endpoints.MapResiduePolicyPackEndpoints();
         endpoints.MapBlendAssessmentPolicyEndpoints();
         return endpoints;
     }

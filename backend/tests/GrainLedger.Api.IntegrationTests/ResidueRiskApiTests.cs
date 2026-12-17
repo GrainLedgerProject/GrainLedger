@@ -127,7 +127,7 @@ public sealed class ResidueRiskApiTests(ApiFactory factory) : IClassFixture<ApiF
         await Sql("""
             INSERT INTO grainledger.ledger_residue_changes(id,cause_kind,subject_id,subject_version,actor_id,origin,
               state,discovery_complete,last_error)
-            VALUES(@id,'PROFILE_PUBLISHED',gen_random_uuid(),'1',@actor,'{"code":"GLOBAL-SYNTHETIC"}',
+            VALUES(@id,'PACK_PUBLISHED',gen_random_uuid(),'1',@actor,'{"code":"GLOBAL-SYNTHETIC"}',
               'FAILED_RETRYABLE',true,@secret)
             """, ("id", global), ("actor", s.Accounts["admin"].User.Id), ("secret", Secret));
         await Sql("""

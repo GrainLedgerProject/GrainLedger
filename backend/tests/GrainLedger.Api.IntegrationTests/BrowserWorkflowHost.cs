@@ -277,14 +277,14 @@ public sealed class BrowserWorkflowHost
                 {
                     if (!latePublished)
                     {
-                        var rules = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-rules");
-                        var settings = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-policy-settings");
-                        var adopted = settings.GetProperty("items").EnumerateArray()
-                            .Select(x => x.GetProperty("ruleCode").GetString()).ToHashSet(StringComparer.Ordinal);
-                        residue.ProfileCode = rules.GetProperty("items").EnumerateArray()
-                            .Where(x => x.GetProperty("substanceId").GetGuid() == residue.SubstanceId &&
-                                adopted.Contains(x.GetProperty("code").GetString()))
-                            .Select(x => x.GetProperty("code").GetString()).Distinct().Single();
+                        var packs = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-packs");
+                        var adoptions = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-pack-adoptions");
+                        var adopted = adoptions.GetProperty("items").EnumerateArray()
+                            .Select(x => x.GetProperty("packCode").GetString()).ToHashSet(StringComparer.Ordinal);
+                        residue.ProfileCode = packs.GetProperty("items").EnumerateArray()
+                            .Where(pk => adopted.Contains(pk.GetProperty("code").GetString()) &&
+                                pk.GetProperty("factors").EnumerateArray().Any(f => f.GetProperty("substanceId").GetGuid() == residue.SubstanceId))
+                            .Select(pk => pk.GetProperty("code").GetString()).Distinct().Single();
                         await LedgerScenario.SendAsync(scenario.Customer, HttpMethod.Post,
                             $"/api/lab-reports/{lateReport.ReportId}/confirm", LabReportTests.ConfirmRequest(lateReport.Report, second));
                         await residue.SelectAsync(second, lateReport.Report, "0.25");
@@ -376,7 +376,7 @@ public sealed class BrowserWorkflowHost
                 {
                     synthetic = true, substanceId = companyPolicy.SubstanceId,
                     lotId = policySample.LotId, sourceId = policySample.SourceLotId,
-                    reportId = policyReport.ReportId, ruleId = relativeRuleId,
+                    reportId = policyReport.ReportId, packId = relativeRuleId, ruleId = relativeRuleId,
                     ruleCode = relativeRule["code"]!.GetValue<string>(),
                     initialEvaluationId = beforeAdoption.GetProperty("id").GetGuid(),
                     lotUrl = $"{uiUrl}/ledger/lots/{policySample.LotId}",

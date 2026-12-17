@@ -912,7 +912,7 @@ public sealed class MixedBulkTests(ApiFactory factory) : IClassFixture<ApiFactor
                     statedSampleCode = sampleCode, statedSealCode = seal, sectionReference = "page 1",
                     results = new[] { new { testLabel = "Moisture", substanceId = (Guid?)null,
                         originalResultText = "22.5", resultKind = "NUMERIC", numericValue = (string?)"22.5",
-                        unit = "%", lod = (string?)null, loq = (string?)null, method = "Synthetic",
+                        unit = "%", lod = (string?)null, loq = (string?)null, method = "LC-MS/MS",
                         uncertainty = (string?)null, reference = "page 1" } } }
             }
         }));

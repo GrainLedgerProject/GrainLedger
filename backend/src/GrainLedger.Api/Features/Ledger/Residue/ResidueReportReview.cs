@@ -5,7 +5,6 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using GrainLedger.Api.Features.Capture;
 using GrainLedger.Api.Features.Catalogs;
-using Microsoft.Extensions.Configuration;
 using Npgsql;
 
 namespace GrainLedger.Api.Features.Ledger;
@@ -19,9 +18,15 @@ public sealed record ResidueReportReviewRow(Guid Id, Guid ResultId, Guid SourceI
 public sealed record ResidueReportReviewRequest(Guid CompanyId, DateTimeOffset? EffectiveFrom,
     ResidueReportReviewRow[] Rows, bool AsReceivedConfirmed);
 public sealed record ResidueReportResultChoice(Guid ResultId, string Label, Guid? SelectionId = null);
+public sealed record ResidueReportReviewPackSummary(Guid Id, string Code, int VersionNo,
+    string ResidueDefinition, string EvidenceRef, string ApplicabilityStatement,
+    string ReviewedBy, string ReviewAuthority, DateTimeOffset ReviewedAt);
+public sealed record ResidueReportReviewAdoptionSummary(Guid Id, int VersionNo, bool HasOverride,
+    string EvidenceRef, string ReviewedBy, string ReviewAuthority, DateTimeOffset ReviewedAt);
 public sealed record ResidueReportReviewItem(ResidueReportReviewRow Input, string Label, string? RawUncertainty,
-    ResidueProfileVersion? Profile, ResiduePolicySettingVersion? Setting, ResidueSourceBound? Assessment,
-    IReadOnlyList<string> Reasons, IReadOnlyList<ResidueReportResultChoice> ConflictingResults,
+    ResidueReportReviewPackSummary? Pack, ResidueReportReviewAdoptionSummary? Adoption,
+    ResidueSourceBound? Assessment, IReadOnlyList<string> Reasons,
+    IReadOnlyList<ResidueReportResultChoice> ConflictingResults,
     IReadOnlyList<ResidueReportResultChoice> ExistingSelections, bool Published = false);
 public sealed record ResidueReportReviewResponse(Guid ReportId, DateTimeOffset EffectiveFrom,
     IReadOnlyList<ResidueReportReviewItem> Rows);
@@ -76,10 +81,6 @@ public sealed partial class ResidueEvaluationService
     {
         var requestedByKey = request.Rows.ToDictionary(x => (x.ResultId, x.SourceId));
         var now = new DateTimeOffset((DateTime)(await ExecuteAsync(connection, tx, "SELECT clock_timestamp()", ct))!);
-        // Automatic binding is part of the Capture confirmation transaction.
-        // The API clock and PostgreSQL clock may differ by milliseconds; use
-        // the database instant that owns the binding instead of rejecting the
-        // newly confirmed report as a future-effective manual review.
         var effectiveFrom = automatic ? now : request.EffectiveFrom ?? now;
         if (effectiveFrom > now) throw new LedgerException(400, "Report binding cannot become effective in the future");
         if (await ExecuteAsync(connection, tx, "SELECT id FROM grainledger.capture_lab_reports WHERE id=$1 AND company_id=$2", ct,
@@ -153,13 +154,10 @@ public sealed partial class ResidueEvaluationService
             pair => ResidueEvidenceResolver.ActiveSelections(pair.Value, now));
         var candidateIdsByScope = candidatesByScope.ToDictionary(pair => pair.Key, pair => pair.Value.Select(x => x.ResultId).ToHashSet());
         var selectionsById = evidence.Selections.ToDictionary(x => x.Id);
-        var rulesById = policy.Rules.ToDictionary(x => x.Id);
-        var settingsById = policy.Settings.ToDictionary(x => x.Id);
-        var settingsByCode = policy.Settings.GroupBy(x => x.RuleCode).ToDictionary(g => g.Key, g => g.ToArray());
-        var policyBySubstance = policy.Rules.GroupBy(x => x.SubstanceId).ToDictionary(g => g.Key,
-            g => new ResiduePolicySnapshot(g.ToArray(), g.Select(x => x.Code).Distinct()
-                .SelectMany(code => settingsByCode.GetValueOrDefault(code) ?? []).ToArray()));
-        var emptyPolicy = new ResiduePolicySnapshot([], []);
+        var packsById = policy.Packs.ToDictionary(x => x.Id);
+        var adoptionsById = policy.Adoptions.ToDictionary(x => x.Id);
+        var factorsById = policy.Factors.ToDictionary(x => x.Id);
+
         var groupHistories = evidence.Groups.GroupBy(x => (x.SubstanceId, x.Code)).ToDictionary(g => g.Key, g => g.ToArray());
         var groupsByScope = evidence.Groups.SelectMany(g => g.SourceIds.Select(sourceId => (SourceId: sourceId, g.SubstanceId, g.Code)))
             .GroupBy(x => (x.SourceId, x.SubstanceId)).ToDictionary(g => g.Key,
@@ -182,14 +180,21 @@ public sealed partial class ResidueEvaluationService
                 if (prior.BindingRequest != canonical || prior.BindingFingerprint != input.PreviewFingerprint || prior.PublishedBy != actor)
                     throw new LedgerException(409, "Selection UUID already used for another report binding");
                 replayCount++;
-                output.Add(new(input, row.Label, row.Uncertainty, prior.ProfileRuleId is { } ruleId ? rulesById.GetValueOrDefault(ruleId) : null,
-                    prior.ProfileSettingId is { } settingId ? settingsById.GetValueOrDefault(settingId) : null, null, [], [], [], true));
+                var priorPack = prior.PackVersionId is { } pkId ? packsById.GetValueOrDefault(pkId) : null;
+                var priorAdoption = prior.PackAdoptionId is { } adId ? adoptionsById.GetValueOrDefault(adId) : null;
+                var priorFactor = prior.FactorVersionId is { } fId ? factorsById.GetValueOrDefault(fId) : null;
+                output.Add(new(input, row.Label, row.Uncertainty,
+                    priorPack is not null ? ToPackSummary(priorPack, priorFactor?.ResidueDefinition ?? prior.ResidueDefinition) : null,
+                    priorAdoption is not null ? ToAdoptionSummary(priorAdoption, priorFactor?.CompanyId is not null) : null,
+                    null, [], [], [], true));
                 continue;
             }
             var reasons = new List<string>();
             if (!request.AsReceivedConfirmed)
                 reasons.Add("As-received concentration confirmation required for residue bounds");
-            ResidueProfileVersion? rule = null; ResiduePolicySettingVersion? setting = null; ResidueSourceBound? assessment = null;
+            CompiledResiduePolicy? compiled = null;
+            CompiledMethodPolicy? methodPolicy = null;
+            ResidueSourceBound? assessment = null;
             var conflicts = new List<ResidueReportResultChoice>();
             var existing = new List<ResidueReportResultChoice>();
             if (row.SubstanceId is null || row.SourceId == Guid.Empty)
@@ -213,37 +218,42 @@ public sealed partial class ResidueEvaluationService
                     var scopedEvidence = evidenceByScope[scope];
                     var history = scopedEvidence.Selections;
                     var scopedGroups = scopedEvidence.Groups;
-                    var scopedPolicy = policyBySubstance.GetValueOrDefault(row.SubstanceId.Value) ?? emptyPolicy;
-                    var resolution = ResidueEvidenceResolver.SelectPolicy(scopedPolicy, request.CompanyId, source.ReceivedAt,
+                    var resolution = ResidueEvidenceResolver.SelectPolicy(policy, request.CompanyId, source.ReceivedAt,
                         node.CommodityId, row.SubstanceId.Value);
-                    var compatible = resolution.Rules.Where(x =>
-                        source.ProductStage == "RAW_PADDY" && x.Rule.Unit == ResidueConcentration.CanonicalUnit(selected.Unit)
-                        && x.Rule.Laboratory.Any(lab => lab.AnalyticalMethod == selected.Method
-                            && (selected.ResultKind == "NUMERIC" ? lab.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
-                                : selected.ResultKind == "BELOW_LIMIT" ? lab.BelowLimit
-                                : selected.ResultKind == "NOT_DETECTED" && lab.NdThresholdKind is not null))).ToArray();
+                    var compatible = resolution.Policies
+                        .Where(p => source.ProductStage == "RAW_PADDY" && p.PrimaryFactor.Unit == ResidueConcentration.CanonicalUnit(selected.Unit))
+                        .Select(p => (Policy: p, Method: p.MethodPolicies.FirstOrDefault(mp => mp.IsActive && mp.Policy.MethodCode == selected.Method &&
+                            (selected.ResultKind == "NUMERIC" ? mp.Policy.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
+                                : selected.ResultKind == "BELOW_LIMIT" ? mp.Policy.BelowLimit
+                                : selected.ResultKind == "NOT_DETECTED" && mp.Policy.NdThresholdKind is not null))))
+                        .Where(x => x.Method is not null)
+                        .ToArray();
                     if (resolution.Reason is not null)
                         reasons.Add(resolution.Reason);
                     else if (compatible.Length == 0)
                     {
-                        var eligibleMethods = resolution.Rules
-                            .Where(x => source.ProductStage == "RAW_PADDY"
-                                && x.Rule.Unit == ResidueConcentration.CanonicalUnit(selected.Unit))
-                            .SelectMany(x => x.Rule.Laboratory)
-                            .Where(lab => selected.ResultKind == "NUMERIC" ? lab.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
-                                : selected.ResultKind == "BELOW_LIMIT" ? lab.BelowLimit
-                                : selected.ResultKind == "NOT_DETECTED" && lab.NdThresholdKind is not null)
-                            .Select(lab => lab.AnalyticalMethod).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+                        var eligibleMethods = resolution.Policies
+                            .Where(p => source.ProductStage == "RAW_PADDY"
+                                && p.PrimaryFactor.Unit == ResidueConcentration.CanonicalUnit(selected.Unit))
+                            .SelectMany(p => p.MethodPolicies)
+                            .Where(mp => mp.IsActive && (selected.ResultKind == "NUMERIC" ? mp.Policy.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
+                                : selected.ResultKind == "BELOW_LIMIT" ? mp.Policy.BelowLimit
+                                : selected.ResultKind == "NOT_DETECTED" && mp.Policy.NdThresholdKind is not null))
+                            .Select(mp => mp.Policy.MethodCode).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
                         if (eligibleMethods.Length > 0 && !eligibleMethods.Contains(selected.Method, StringComparer.Ordinal))
-                            reasons.Add($"Method mismatch. Reported method: {selected.Method ?? "(not reported)"}. Eligible adopted profile methods: {string.Join(", ", eligibleMethods)}");
+                            reasons.Add($"Method mismatch. Reported method: {selected.Method ?? "(not reported)"}. Eligible adopted pack methods: {string.Join(", ", eligibleMethods)}");
                         else
-                            reasons.Add(resolution.Rules.Count == 0
-                                ? "No valid adopted profile for this source and substance"
-                                : "No compatible adopted profile for this result's unit, stage or result kind");
+                            reasons.Add(resolution.Policies.Count == 0
+                                ? "No valid adopted policy pack for this source and substance"
+                                : "No compatible adopted policy pack for this result's unit, stage or result kind");
                     }
                     else if (compatible.Length > 1)
-                        reasons.Add("Multiple compatible adopted profiles; expert applicability review required");
-                    else (rule, setting) = compatible[0];
+                        reasons.Add("Multiple compatible adopted packs; expert applicability review required");
+                    else
+                    {
+                        compiled = compatible[0].Policy;
+                        methodPolicy = compatible[0].Method;
+                    }
                     conflicts.AddRange(candidates.Where(x => x.ResultId != row.ResultId).Select(x => new ResidueReportResultChoice(x.ResultId, labels[x.ResultId])));
                     var active = activeByScope.GetValueOrDefault(scope) ?? [];
                     existing.AddRange(active.Select(x => new ResidueReportResultChoice(x.SelectedResultId, labels.GetValueOrDefault(x.SelectedResultId, "Historical selected report result"), x.Id)));
@@ -254,10 +264,12 @@ public sealed partial class ResidueEvaluationService
                     {
                         input = input with { AbsoluteUncertainty = bound.AbsoluteUncertainty, ReportingThreshold = bound.ReportingThreshold,
                             SupersededResultIds = bound.SupersededResultIds, Note = bound.BindingNote };
-                        assessment = ResidueEvidenceResolver.Resolve([node], [row.SubstanceId.Value], scopedEvidence, scopedPolicy, now).Single();
+                        assessment = ResidueEvidenceResolver.Resolve([node], [row.SubstanceId.Value], scopedEvidence, policy, now).Single();
                         reasons.AddRange(assessment.Reasons);
-                        output.Add(new(input, row.Label, row.Uncertainty, rule, setting, assessment, reasons.Distinct().ToArray(),
-                            conflicts, existing, true));
+                        output.Add(new(input, row.Label, row.Uncertainty,
+                            compiled is not null ? ToPackSummary(compiled.Pack, compiled.PrimaryFactor.ResidueDefinition) : null,
+                            compiled is not null ? ToAdoptionSummary(compiled.Adoption, compiled.OverrideFactor is not null) : null,
+                            assessment, reasons.Distinct().ToArray(), conflicts, existing, true));
                         continue;
                     }
                     if (input.SupersededResultIds?.Any(id => !candidateIds.Contains(id)) == true)
@@ -272,25 +284,27 @@ public sealed partial class ResidueEvaluationService
                         reasons.Add("Reporting threshold applies only to NOT_DETECTED results");
                     if ((input.AbsoluteUncertainty is not null || input.ReportingThreshold is not null || input.SupersedesId is not null || input.SupersededResultIds is { Length: > 0 })
                         && string.IsNullOrWhiteSpace(input.Note)) reasons.Add("Document normalization, threshold or supersession review in binding note");
-                    if (rule is not null && setting is not null)
+                    if (compiled is not null && methodPolicy is not null)
                     {
                         var selection = new ResidueReportSelection(input.Id, request.CompanyId, row.SourceId, row.SubstanceId.Value,
-                            row.ResultId, (input.SupersededResultIds ?? []).Order().ToArray(), rule.ResidueDefinition,
+                            row.ResultId, (input.SupersededResultIds ?? []).Order().ToArray(), compiled.PrimaryFactor.ResidueDefinition,
                             input.AbsoluteUncertainty, input.ReportingThreshold, effectiveFrom, null, input.SupersedesId,
-                            $"{rule.EvidenceRef}; company adoption: {setting.EvidenceRef}",
-                            $"{rule.ApplicabilityStatement}; company adoption: {setting.ApplicabilityStatement}",
-                            rule.ReviewedBy, rule.ReviewAuthority, rule.ReviewedAt, actor, now,
-                            reportId, rule.Id, setting.Id, canonical, BindingNote: input.Note, SchemaVersion: 2,
-                            AsReceivedConfirmed: true, ProfileCode: rule.Code, LaboratoryMethod: selected.Method);
+                            $"{compiled.Pack.EvidenceRef}; company adoption: {compiled.Adoption.EvidenceRef}",
+                            $"{compiled.Pack.ApplicabilityStatement}; company adoption: {compiled.Adoption.ApplicabilityStatement}",
+                            compiled.Pack.ReviewedBy, compiled.Pack.ReviewAuthority, compiled.Pack.ReviewedAt, actor, now,
+                            reportId, compiled.Pack.Code, compiled.Pack.Id, compiled.Adoption.Id, methodPolicy.Policy.Id,
+                            compiled.PrimaryFactor.Id, canonical, BindingNote: input.Note, SchemaVersion: 3,
+                            AsReceivedConfirmed: true, ProfileCode: compiled.ProfileCode, LaboratoryMethod: selected.Method);
                         var proposed = scopedEvidence with { Selections = history.Append(selection).ToArray() };
-                        assessment = ResidueEvidenceResolver.Resolve([node], [row.SubstanceId.Value], proposed, scopedPolicy, now).Single();
+                        assessment = ResidueEvidenceResolver.Resolve([node], [row.SubstanceId.Value], proposed, policy, now).Single();
                         reasons.AddRange(assessment.Reasons);
                         if (!assessment.Provenance.Any(x => x.SelectionId == input.Id))
                             reasons.Add("Direct report binding is not authoritative under current fallback precedence");
                         var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new
                         {
-                            canonical, rule, setting, selected, candidates, history, groups = scopedGroups,
-                            assessment
+                            canonical, pack = compiled.Pack, adoption = compiled.Adoption,
+                            factor = compiled.PrimaryFactor, methodPolicy = methodPolicy.Policy,
+                            selected, candidates, history, groups = scopedGroups, assessment
                         }, Json))));
                         if (publish && !automatic && input.PreviewFingerprint != fingerprint)
                             throw new LedgerException(409, "Report review changed since preview; prepare and review again");
@@ -299,7 +313,10 @@ public sealed partial class ResidueEvaluationService
                     }
                 }
             }
-            output.Add(new(input, row.Label, row.Uncertainty, rule, setting, assessment, reasons.Distinct().ToArray(), conflicts, existing));
+            output.Add(new(input, row.Label, row.Uncertainty,
+                compiled is not null ? ToPackSummary(compiled.Pack, compiled.PrimaryFactor.ResidueDefinition) : null,
+                compiled is not null ? ToAdoptionSummary(compiled.Adoption, compiled.OverrideFactor is not null) : null,
+                assessment, reasons.Distinct().ToArray(), conflicts, existing));
         }
         if (publish)
         {
@@ -314,4 +331,12 @@ public sealed partial class ResidueEvaluationService
         }
         return new(reportId, effectiveFrom, output);
     }
+
+    private static ResidueReportReviewPackSummary ToPackSummary(ResiduePackVersion pack, string residueDefinition) =>
+        new(pack.Id, pack.Code, pack.VersionNo, residueDefinition, pack.EvidenceRef,
+            pack.ApplicabilityStatement, pack.ReviewedBy, pack.ReviewAuthority, pack.ReviewedAt);
+
+    private static ResidueReportReviewAdoptionSummary ToAdoptionSummary(ResiduePackAdoptionVersion adoption, bool hasOverride) =>
+        new(adoption.Id, adoption.VersionNo, hasOverride, adoption.EvidenceRef,
+            adoption.ReviewedBy, adoption.ReviewAuthority, adoption.ReviewedAt);
 }

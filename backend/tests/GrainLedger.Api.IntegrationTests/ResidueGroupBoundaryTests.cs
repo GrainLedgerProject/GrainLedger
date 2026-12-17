@@ -22,41 +22,39 @@ public sealed class ResidueGroupBoundaryTests(ApiFactory factory) : IClassFixtur
 
         var profile = f.RuleBody();
         profile["effectiveTo"] = JsonValue.Create(boundary);
-        var firstRule = await f.PublishRuleAsync(profile, adopt: false);
+        var firstPack = await f.PublishRuleAsync(profile, adopt: false);
+        var firstFactor = f.FactorId!.Value;
         var code = profile["code"]!.GetValue<string>();
-        var setting = f.SettingBody(code);
-        setting["effectiveFrom"] = JsonValue.Create(now.AddHours(-5));
-        setting["effectiveTo"] = JsonValue.Create(boundary);
-        var firstSetting = await f.PublishSettingAsync(setting);
+        var firstAdoption = await f.AdoptPackAsync(code, firstPack, now.AddHours(-5), boundary);
 
         var revised = (JsonObject)profile.DeepClone();
         revised["id"] = Guid.NewGuid();
         revised["versionNo"] = 2;
-        revised["supersedesId"] = firstRule;
+        revised["supersedesId"] = firstPack;
         revised["effectiveFrom"] = JsonValue.Create(boundary);
         revised["effectiveTo"] = null;
-        var secondRule = await f.PublishRuleAsync(revised, adopt: false);
-        var revisedSetting = f.SettingBody(code, version: 2, supersedesId: firstSetting);
-        revisedSetting["effectiveFrom"] = JsonValue.Create(boundary);
-        var secondSetting = await f.PublishSettingAsync(revisedSetting);
+        var secondPack = await f.PublishRuleAsync(revised, adopt: false);
+        var secondFactor = f.FactorId!.Value;
+        var secondAdoption = await f.AdoptPackAsync(code, secondPack, boundary);
 
         var firstSource = Source(first);
         var secondSource = Source(second);
         var group = f.GroupBody([firstSource, secondSource], []);
         var published = await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-source-groups", group);
-        Assert.Equal(code, published.GetProperty("profileCode").GetString());
-        var bindings = published.GetProperty("profileBindings").EnumerateArray().ToArray();
+        Assert.Equal(code, published.GetProperty("packCode").GetString());
+        Assert.Equal($"PACK:{code}:{f.SubstanceId}", published.GetProperty("profileCode").GetString());
+        var bindings = published.GetProperty("packBindings").EnumerateArray().ToArray();
         Assert.Equal(2, bindings.Length);
-        AssertBinding(bindings, firstSource, firstRule, firstSetting);
-        AssertBinding(bindings, secondSource, secondRule, secondSetting);
+        AssertBinding(bindings, firstSource, firstPack, firstAdoption, firstFactor);
+        AssertBinding(bindings, secondSource, secondPack, secondAdoption, secondFactor);
         var stored = await GetAsync(s.Customer, $"/api/residue-source-groups/{group["id"]!.GetValue<Guid>()}");
-        var storedBindings = stored.GetProperty("profileBindings").EnumerateArray().ToArray();
+        var storedBindings = stored.GetProperty("packBindings").EnumerateArray().ToArray();
         Assert.Equal(2, storedBindings.Length);
-        AssertBinding(storedBindings, firstSource, firstRule, firstSetting);
-        AssertBinding(storedBindings, secondSource, secondRule, secondSetting);
+        AssertBinding(storedBindings, firstSource, firstPack, firstAdoption, firstFactor);
+        AssertBinding(storedBindings, secondSource, secondPack, secondAdoption, secondFactor);
 
-        await AssertEvaluationAsync(f, first, firstSource, firstRule, firstSetting, code);
-        await AssertEvaluationAsync(f, second, secondSource, secondRule, secondSetting, code);
+        await AssertEvaluationAsync(f, first, firstSource, firstPack, firstAdoption, code);
+        await AssertEvaluationAsync(f, second, secondSource, secondPack, secondAdoption, code);
 
         var rejected = f.GroupBody([firstSource, Source(missing)], []);
         var before = await GetAsync(s.Customer, "/api/residue-source-groups");
@@ -79,21 +77,22 @@ public sealed class ResidueGroupBoundaryTests(ApiFactory factory) : IClassFixtur
 
     private static Guid Source(JsonElement receipt) => receipt.GetProperty("items")[0].GetProperty("sourceLotId").GetGuid();
 
-    private static void AssertBinding(JsonElement[] bindings, Guid source, Guid rule, Guid setting)
+    private static void AssertBinding(JsonElement[] bindings, Guid source, Guid pack, Guid adoption, Guid factor)
     {
-        var binding = Assert.Single(bindings.Where(x => x.GetProperty("sourceId").GetGuid() == source));
-        Assert.Equal(rule, binding.GetProperty("profileRuleId").GetGuid());
-        Assert.Equal(setting, binding.GetProperty("profileSettingId").GetGuid());
+        var binding = Assert.Single(bindings, x => x.GetProperty("sourceId").GetGuid() == source);
+        Assert.Equal(pack, binding.GetProperty("packVersionId").GetGuid());
+        Assert.Equal(adoption, binding.GetProperty("packAdoptionId").GetGuid());
+        Assert.Equal(factor, binding.GetProperty("factorVersionId").GetGuid());
     }
 
-    private static async Task AssertEvaluationAsync(ResidueScenario f, JsonElement receipt, Guid source, Guid rule, Guid setting, string code)
+    private static async Task AssertEvaluationAsync(ResidueScenario f, JsonElement receipt, Guid source, Guid pack, Guid adoption, string code)
     {
         var result = ResultOf(await f.EvaluateAsync(Lots(receipt).Single()), f.SubstanceId);
         Complete(result, 0.3m, 0.8m);
         Assert.Contains(result.GetProperty("provenance").EnumerateArray(), x =>
             x.GetProperty("sourceId").GetGuid() == source && x.GetProperty("kind").GetString() == "SOURCE_GROUP");
         Assert.Contains(result.GetProperty("rules").EnumerateArray(), x =>
-            x.GetProperty("id").GetGuid() == rule && x.GetProperty("policySettingId").GetGuid() == setting &&
-            x.GetProperty("ruleCode").GetString() == code);
+            x.GetProperty("id").GetGuid() == pack && x.GetProperty("kind").GetString() == "PACK" &&
+            x.GetProperty("policySettingId").GetGuid() == adoption && x.GetProperty("ruleCode").GetString() == code);
     }
 }

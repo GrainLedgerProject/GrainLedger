@@ -218,6 +218,35 @@ public static class LabReportEndpoints
             if (rawSubstances.Any(raw => !resolvedSubstances.ContainsKey(raw)))
                 return Problem(409, "SUBSTANCE_NOT_FOUND", "A supplied catalog substance does not exist.");
         }
+        var rawMethods = resultSets.SelectMany(x => x.Results!)
+            .Where(x => !string.IsNullOrWhiteSpace(x.Method))
+            .Select(x => x.Method!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        var canonicalMethods = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (rawMethods.Length > 0)
+        {
+            var upperMethods = rawMethods.Select(x => x.ToUpperInvariant()).Distinct().ToArray();
+            var activeMethods = await db.Database.SqlQuery<string>(
+                $"SELECT code AS \"Value\" FROM grainledger.catalog_analytical_methods WHERE is_active AND UPPER(code) = ANY({upperMethods})")
+                .ToListAsync(ct);
+            foreach (var code in activeMethods)
+                canonicalMethods[code] = code;
+            var methodErrors = new Dictionary<string, string[]>();
+            for (var i = 0; i < resultSets.Count; i++)
+            {
+                var set = resultSets[i];
+                for (var j = 0; j < set.Results!.Count; j++)
+                {
+                    var method = set.Results[j].Method?.Trim();
+                    if (!string.IsNullOrEmpty(method) && !canonicalMethods.ContainsKey(method))
+                        methodErrors[$"payload.resultSets[{i}].results[{j}].method"] =
+                            [$"Analytical method '{method}' is not an active catalog method."];
+                }
+            }
+            if (methodErrors.Count != 0)
+                return Results.ValidationProblem(methodErrors);
+        }
         var now = clock.GetUtcNow();
         db.LabReports.Add(new LabReport { Id = p.EntityId, CompanyId = company.Value, LaboratoryName = p.LaboratoryName!, ReportNumber = p.ReportNumber!,
             IssuedOn = p.IssuedOn, ReceivedAt = p.ReceivedAt.ToUniversalTime(), ReportKind = p.ReportKind!, RelatedReportId = p.RelatedReportId,
@@ -236,9 +265,10 @@ public static class LabReportEndpoints
                 Guid? resolvedSubstanceId = !string.IsNullOrWhiteSpace(row.SubstanceId)
                     ? resolvedSubstances[row.SubstanceId.Trim()]
                     : null;
+                var normalizedMethod = string.IsNullOrWhiteSpace(row.Method) ? null : canonicalMethods[row.Method.Trim()];
                 db.LabResults.Add(new LabResult { Id = Guid.NewGuid(), CompanyId = company.Value, ResultSetId = set.EntityId, Position = j,
                     TestLabel = row.TestLabel!, SubstanceId = resolvedSubstanceId, OriginalResultText = row.OriginalResultText!, ResultKind = row.ResultKind!,
-                    NumericValue = row.NumericValue, Unit = row.Unit, Lod = row.Lod, Loq = row.Loq, Method = row.Method, Uncertainty = row.Uncertainty, Reference = row.Reference });
+                    NumericValue = row.NumericValue, Unit = row.Unit, Lod = row.Lod, Loq = row.Loq, Method = normalizedMethod, Uncertainty = row.Uncertainty, Reference = row.Reference });
             }
         }
         try

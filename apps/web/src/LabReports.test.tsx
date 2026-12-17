@@ -410,3 +410,27 @@ it('preserves imported row details over section defaults and gates contradictory
   expect(screen.getByLabelText('Confirm structured interpretation section 1 row 1')).not.toBeChecked();
   expect(screen.getByLabelText('Confirm structured interpretation section 1 row 2')).toBeChecked();
 });
+
+it('loads active analytical methods into controlled section and row method dropdowns', async () => {
+  fetchMock.mockImplementation(async (input) => {
+    const path = String(input);
+    if (path === '/api/analytical-methods?activeOnly=true') {
+      return new Response(JSON.stringify({ items: [
+        { id: 'm1', code: 'LC-MS/MS', displayName: 'Liquid Chromatography MS/MS', isActive: true },
+        { id: 'm2', code: 'GC-MS/MS', displayName: 'Gas Chromatography MS/MS', isActive: true },
+      ] }), { headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({ items: [], page: 1, pageSize: 20, hasMore: false }), { headers: { 'Content-Type': 'application/json' } });
+  });
+  render(<LabReports canWrite />);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: '+ Receive report' }));
+  const defaultMethod = await screen.findByLabelText('Default method section 1');
+  expect(defaultMethod.tagName).toBe('SELECT');
+  await user.selectOptions(defaultMethod, 'LC-MS/MS');
+  expect(defaultMethod).toHaveValue('LC-MS/MS');
+  const rowMethod = screen.getByLabelText('method section 1 row 1');
+  expect(rowMethod.tagName).toBe('SELECT');
+  await user.selectOptions(rowMethod, 'GC-MS/MS');
+  expect(rowMethod).toHaveValue('GC-MS/MS');
+});

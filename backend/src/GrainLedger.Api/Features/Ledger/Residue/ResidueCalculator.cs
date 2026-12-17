@@ -117,7 +117,13 @@ public static class ResidueCalculator
             foreach (var parent in node.Parents) stack.Push((parent.LotId, false));
         }
         var anchorMaps = new Dictionary<string, Dictionary<Guid, (Guid? Anchor, ResidueRational? Mass)>>(StringComparer.Ordinal);
-        foreach (var stage in factors.Where(x => x.Semantics == "CUMULATIVE" && x.AnchorStage is not null).Select(x => x.AnchorStage!).Distinct())
+        IEnumerable<ResidueFactor> cumulativeSource = policy is not null
+            ? policy.Packs.SelectMany(pk => policy.Factors.Where(f => pk.FactorVersionIds.Contains(f.Id) || policy.Adoptions.Any(a => a.PackVersionId == pk.Id && a.OverrideFactorVersionIds.Contains(f.Id))))
+                .SelectMany(f => f.Steps.Concat(f.MassOverrides))
+                .Where(s => s.FactorSemantics == "CUMULATIVE_CONCENTRATION" && s.AnchorStage is not null)
+                .Select(s => new ResidueFactor(Guid.Empty, null, s.Process, s.InputStage, s.OutputStage, "mg/kg", s.FactorLower, s.FactorUpper, 0, "CUMULATIVE", s.Conditions, new(Guid.Empty, 1, "", ""), AnchorStage: s.AnchorStage))
+            : factors.Where(x => x.Semantics == "CUMULATIVE" && x.AnchorStage is not null);
+        foreach (var stage in cumulativeSource.Select(x => x.AnchorStage!).Distinct())
         {
             var anchors = new Dictionary<Guid, (Guid? Anchor, ResidueRational? Mass)>();
             foreach (var node in order)
@@ -197,23 +203,22 @@ public static class ResidueCalculator
                     return Unknown("Unresolved positive parent dependency", inputs);
                 var code = parentBounds[0]!.ProfileCode!;
                 if (parentBounds.Any(x => x!.ProfileCode != code)) return Unknown("Conflicting parent profile codes", inputs);
-                if (!factorMap.TryGetValue(substance, out var versions)) return Unknown("Missing applicable profile process step", inputs);
-                ResidueRuleReference? policyReference = null;
-                Guid? selectedProfile = null;
+                ResidueRuleReference[] extraPolicyReferences = [];
+                ResidueFactor[] available;
                 if (policy is not null)
                 {
                     var resolved = ResidueEvidenceResolver.SelectPolicy(policy, node.CompanyId, node.At, node.CommodityId, substance, code);
-                    if (resolved.Reason is not null || resolved.Rules.Count != 1)
-                        return Unknown(resolved.Reason ?? "Missing adopted profile at process event", inputs);
-                    var selectedProfilePolicy = resolved.Rules[0];
-                    selectedProfile = selectedProfilePolicy.Rule.Id;
-                    policyReference = ResidueEvidenceResolver.Reference(selectedProfilePolicy.Rule, selectedProfilePolicy.Setting);
+                    if (resolved.Reason is not null || resolved.Policies.Count != 1)
+                        return Unknown(resolved.Reason ?? "Missing adopted policy pack at process event", inputs);
+                    var selectedPolicy = resolved.Policies[0];
+                    extraPolicyReferences = [ResidueEvidenceResolver.PackReference(selectedPolicy), ResidueEvidenceResolver.AdoptionReference(selectedPolicy)];
+                    available = ResidueEvidenceResolver.CompileFactors(selectedPolicy).ToArray();
                 }
-                var available = versions.Where(x => x.ProfileCode == code && (x.EffectiveFrom is null || node.At >= x.EffectiveFrom)
-                    && (x.EffectiveTo is null || node.At < x.EffectiveTo)).ToArray();
-                if (selectedProfile is not null) available = available.Where(x => x.Rule.Id == selectedProfile).ToArray();
                 else
                 {
+                    if (!factorMap.TryGetValue(substance, out var versions)) return Unknown("Missing applicable profile process step", inputs);
+                    available = versions.Where(x => x.ProfileCode == code && (x.EffectiveFrom is null || node.At >= x.EffectiveFrom)
+                        && (x.EffectiveTo is null || node.At < x.EffectiveTo)).ToArray();
                     var removed = new HashSet<Guid>();
                     foreach (var version in available)
                     {
@@ -236,7 +241,6 @@ public static class ResidueCalculator
                     if (requireHomogeneousTargetStep && node.LotId == targetLotId &&
                         (factor.Semantics != "STEP" || !factor.HomogeneousMixing))
                         return Unknown("Linear planning requires an approved homogeneous step", inputs);
-                    if (policyReference is not null) factor = factor with { Rule = policyReference with { ComponentKey = factor.StepId.ToString() } };
                     Guid? anchor = physical.LotId;
                     if (factor.Semantics == "CUMULATIVE")
                     {
@@ -249,7 +253,7 @@ public static class ResidueCalculator
                     }
                     selected.Add((factor, anchor.Value));
                 }
-                var references = selected.Select(x => x.Factor.Rule).Distinct().ToArray();
+                var references = extraPolicyReferences.Concat(selected.Select(x => x.Factor.Rule)).Distinct().ToArray();
                 var output = selected[0].Factor;
                 if (selected.Any(x => x.Factor.Unit != output.Unit || x.Factor.ResidueDefinition != output.ResidueDefinition
                     || x.Factor.DecimalPlaces != output.DecimalPlaces))

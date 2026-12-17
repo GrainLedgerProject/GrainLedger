@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GrainLedger.Api.Features.Catalogs;
@@ -15,117 +14,6 @@ namespace GrainLedger.Api.IntegrationTests;
 public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
-    public async Task Concurrent_retirement_has_one_winner_and_immutable_audit_record()
-    {
-        using var s = await CreateAsync(factory);
-        var f = await ResidueScenario.CreateAsync(s);
-        var id = await f.PublishRuleAsync();
-        var responses = await Task.WhenAll(
-            s.Admin.PostAsJsonAsync($"/api/residue-rules/{id}/retire", new { reason = "First review" }),
-            s.Admin.PostAsJsonAsync($"/api/residue-rules/{id}/retire", new { reason = "Second review" }));
-        try
-        {
-            Assert.Single(responses, x => x.StatusCode == HttpStatusCode.OK);
-            Assert.Single(responses, x => x.StatusCode == HttpStatusCode.Conflict);
-            var winner = JsonDocument.Parse(await responses.Single(x => x.IsSuccessStatusCode).Content.ReadAsStringAsync()).RootElement;
-            var profile = await GetAsync(s.Admin, $"/api/residue-rules/{id}");
-            Assert.Equal(winner.GetProperty("reason").GetString(), profile.GetProperty("retirement").GetProperty("reason").GetString());
-        }
-        finally { foreach (var response in responses) response.Dispose(); }
-    }
-
-    [Fact]
-    public async Task Retirement_blocks_new_evaluations_and_bindings_without_rewriting_history()
-    {
-        using var s = await CreateAsync(factory);
-        var f = await ResidueScenario.CreateAsync(s);
-        var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
-        var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
-        var rule = Relative(f, "10");
-        var first = await f.PublishRuleAsync(rule);
-        var second = f.RuleBody("NUMERIC_RELATIVE_UNCERTAINTY", supersedesId: first, version: 2, code: f.ProfileCode);
-        var secondId = await f.PublishRuleAsync(second);
-        await f.SelectAsync(sample, report, uncertainty: null);
-        var evaluationId = Guid.NewGuid();
-        var original = await f.EvaluateAsync(sample.LotId, evaluationId);
-        Complete(ResultOf(original, f.SubstanceId), 0.135m, 0.165m);
-
-        await RejectedAsync(s.Customer, HttpMethod.Post, $"/api/residue-rules/{first}/retire",
-            new { reason = "Not authorized" }, HttpStatusCode.Forbidden);
-        await RejectedAsync(s.Admin, HttpMethod.Post, $"/api/residue-rules/{first}/retire",
-            new { reason = " " }, HttpStatusCode.BadRequest);
-        var retirement = await SendAsync(s.Admin, HttpMethod.Post, $"/api/residue-rules/{first}/retire",
-            new { reason = "  Review withdrawn  " });
-        Assert.Equal("Review withdrawn", retirement.GetProperty("reason").GetString());
-        Assert.Equal(first, retirement.GetProperty("profileId").GetGuid());
-        var listed = await GetAsync(s.Customer, $"/api/residue-rules/{first}");
-        Assert.Equal(retirement.GetProperty("retiredBy").GetGuid(), listed.GetProperty("retirement").GetProperty("retiredBy").GetGuid());
-        var later = await GetAsync(s.Customer, $"/api/residue-rules/{secondId}");
-        Assert.Equal(first, later.GetProperty("retirement").GetProperty("profileId").GetGuid());
-        await RejectedAsync(s.Admin, HttpMethod.Post, $"/api/residue-rules/{first}/retire",
-            new { reason = "Again" }, HttpStatusCode.Conflict);
-        Unresolved(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId));
-        Assert.Equal(original.GetRawText(), (await f.EvaluateAsync(sample.LotId, evaluationId)).GetRawText());
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-report-selections",
-            f.SelectionBody(sample, report, uncertainty: null), HttpStatusCode.BadRequest);
-        var next = f.RuleBody(supersedesId: secondId, version: 3, code: f.ProfileCode);
-        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", next, HttpStatusCode.Conflict);
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings",
-            f.SettingBody(f.ProfileCode!, version: 2), HttpStatusCode.Conflict);
-        await using (var runtime = new NpgsqlConnection(factory.RuntimeConnectionString))
-        {
-            await runtime.OpenAsync();
-            await using (var privileges = new NpgsqlCommand("""
-                SELECT has_table_privilege(current_user,'grainledger.catalog_residue_rule_retirements','SELECT')
-                   AND NOT has_table_privilege(current_user,'grainledger.catalog_residue_rule_retirements','INSERT')
-                   AND NOT has_table_privilege(current_user,'grainledger.catalog_residue_rule_retirements','UPDATE')
-                   AND NOT has_table_privilege(current_user,'grainledger.catalog_residue_rule_retirements','DELETE')
-                """, runtime))
-                Assert.Equal(true, await privileges.ExecuteScalarAsync());
-            await using var append = new NpgsqlCommand("SELECT grainledger.ledger_residue_append($1,$2,$3,$4,$5)", runtime);
-            var staleId = Guid.NewGuid();
-            append.Parameters.AddWithValue(s.Accounts["customer"].User.Id);
-            append.Parameters.AddWithValue(sample.LotId);
-            append.Parameters.AddWithValue(staleId);
-            append.Parameters.AddWithValue(NpgsqlDbType.Jsonb, JsonSerializer.Serialize(new { substanceIds = new[] { f.SubstanceId } }));
-            append.Parameters.AddWithValue(NpgsqlDbType.Jsonb, JsonSerializer.Serialize(new {
-                id = staleId, lotId = sample.LotId, companyId = s.OwnerId, snapshotAt = DateTimeOffset.UtcNow,
-                engineVersion = "residue-flow-as-received-3", retiredProfileIds = Array.Empty<Guid>()
-            }));
-            Assert.Equal(PostgresErrorCodes.SerializationFailure,
-                (await Assert.ThrowsAsync<PostgresException>(() => append.ExecuteScalarAsync())).SqlState);
-        }
-    }
-
-    [Fact]
-    public async Task Retirement_is_scoped_to_company_series_and_does_not_fall_back_to_system()
-    {
-        using var s = await CreateAsync(factory);
-        var f = await ResidueScenario.CreateAsync(s);
-        var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
-        var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
-        var system = Relative(f, "10");
-        var systemId = await f.PublishRuleAsync(system);
-        await f.SelectAsync(sample, report, uncertainty: null);
-        var settings = await GetAsync(s.Customer, "/api/residue-policy-settings");
-        var adoption = settings.GetProperty("items").EnumerateArray()
-            .Single(x => x.GetProperty("ruleCode").GetString() == f.ProfileCode).GetProperty("id").GetGuid();
-        var own = Relative(f, "20");
-        own["code"] = system["code"]!.DeepClone();
-        own["companyId"] = s.OwnerId;
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", own);
-        var ownId = own["id"]!.GetValue<Guid>();
-        await f.PublishSettingAsync(f.SettingBody(f.ProfileCode!, "COMPANY_OVERRIDE", 2, adoption));
-        Complete(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId), 0.12m, 0.18m);
-        await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, $"/api/residue-rules/{ownId}/retire",
-            new { reason = "Foreign" }, HttpStatusCode.NotFound);
-        await SendAsync(s.Customer, HttpMethod.Post, $"/api/residue-rules/{ownId}/retire", new { reason = "Withdrawn" });
-        Unresolved(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId));
-        var global = await GetAsync(s.Customer, $"/api/residue-rules/{systemId}");
-        Assert.False(global.TryGetProperty("retirement", out _));
-    }
-
-    [Fact]
     public async Task Reviewed_adoption_override_and_return_preserve_company_scope_history_and_replay()
     {
         using var s = await CreateAsync(factory);
@@ -133,18 +21,20 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
         var rule = Relative(f, "10");
-        var ruleId = await f.PublishRuleAsync(rule, adopt: false);
-        var noAdoption = await f.EvaluateAsync(sample.LotId);
+        AddStep(rule, "DRYING", "RAW_PADDY", "DRIED_PADDY", "1", "1");
+        var packId = await f.PublishRuleAsync(rule, adopt: false);
+        var dried = Output(await s.CommitAsync(await s.DraftAsync("DRYING", [(sample.LotId, "10")], [("DRIED_PADDY", "10")])));
+        var noAdoption = await f.EvaluateAsync(dried);
         Unresolved(ResultOf(noAdoption, f.SubstanceId));
 
-        var adoption = f.SettingBody(rule["code"]!.GetValue<string>());
-        var adoptionId = await f.PublishSettingAsync(adoption);
+        var packCode = rule["code"]!.GetValue<string>();
+        var adoptionId = await f.AdoptPackAsync(packCode, packId);
         await f.SelectAsync(sample, report, uncertainty: null);
         var inheritedId = Guid.NewGuid();
-        var inherited = await f.EvaluateAsync(sample.LotId, inheritedId);
+        var inherited = await f.EvaluateAsync(dried, inheritedId);
         var inheritedResult = ResultOf(inherited, f.SubstanceId);
         Complete(inheritedResult, 0.135m, 0.165m);
-        var reference = inheritedResult.GetProperty("rules").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == ruleId);
+        var reference = inheritedResult.GetProperty("rules").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == packId);
         Assert.Equal("SYSTEM_DEFAULT", reference.GetProperty("policyOrigin").GetString());
         Assert.Equal(adoptionId, reference.GetProperty("policySettingId").GetGuid());
         Assert.Equal(1, reference.GetProperty("policySettingVersion").GetInt32());
@@ -152,36 +42,59 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         Assert.Equal("10", uncertainty.GetProperty("relativeUncertaintyPercent").GetString());
         Assert.Equal(0.015m, Decimal(uncertainty.GetProperty("absoluteUncertainty")));
 
-        var companyRule = Relative(f, "20");
-        companyRule["code"] = rule["code"]!.DeepClone();
-        companyRule["companyId"] = s.OwnerId;
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", companyRule);
-        var overrideSetting = f.SettingBody(rule["code"]!.GetValue<string>(), "COMPANY_OVERRIDE", 2, adoptionId);
-        var overrideId = await f.PublishSettingAsync(overrideSetting);
-        var own = ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId);
-        Complete(own, 0.12m, 0.18m);
-        var ownReference = own.GetProperty("rules").EnumerateArray().Single(x => x.GetProperty("id").GetGuid() == companyRule["id"]!.GetValue<Guid>());
+        var overrideFactorId = Guid.NewGuid();
+        var overrideBody = new JsonObject
+        {
+            ["id"] = overrideFactorId,
+            ["companyId"] = s.OwnerId,
+            ["commodityId"] = s.CatalogCommodityId,
+            ["substanceId"] = f.SubstanceId,
+            ["versionNo"] = 1,
+            ["supersedesId"] = null,
+            ["residueDefinition"] = "SYNTHETIC_ANALYTE",
+            ["unit"] = "mg/kg",
+            ["decimalPlaces"] = 12,
+            ["steps"] = new JsonArray(),
+            ["massOverrides"] = new JsonArray(),
+            ["asReceivedConfirmed"] = true,
+            ["effectiveFrom"] = DateTimeOffset.UtcNow.AddYears(-1),
+            ["effectiveTo"] = null,
+            ["evidenceRef"] = Review,
+            ["applicabilityStatement"] = Review,
+            ["reviewedBy"] = "Synthetic reviewer",
+            ["reviewAuthority"] = "Isolated integration test",
+            ["reviewedAt"] = DateTimeOffset.UtcNow.AddMinutes(-1),
+            ["note"] = "Company drying factor override"
+        };
+        AddStep(overrideBody, "DRYING", "RAW_PADDY", "DRIED_PADDY", "2", "2");
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-substance-factors", overrideBody);
+        var overrideAdoptionId = await f.AdoptPackAsync(packCode, packId, overrideFactorIds: [overrideFactorId]);
+        var own = ResultOf(await f.EvaluateAsync(dried), f.SubstanceId);
+        Complete(own, 0.27m, 0.33m);
+        var ownReference = own.GetProperty("rules").EnumerateArray()
+            .First(x => x.GetProperty("id").GetGuid() == overrideFactorId);
         Assert.Equal("COMPANY_OVERRIDE", ownReference.GetProperty("policyOrigin").GetString());
-        Assert.Equal(overrideId, ownReference.GetProperty("policySettingId").GetGuid());
+        Assert.Equal(overrideAdoptionId, ownReference.GetProperty("policySettingId").GetGuid());
 
         using var other = await CreateAsync(factory);
         var foreign = new ResidueScenario(other);
         var otherSample = await SampleAsync(other, await other.ReceiptAsync("10"));
         var (_, otherReport) = await foreign.ReportAsync(otherSample, [f.Result(uncertainty: null)]);
-        await foreign.PublishSettingAsync(foreign.SettingBody(rule["code"]!.GetValue<string>()));
+        await foreign.AdoptPackAsync(packCode, packId);
+        var otherDried = Output(await other.CommitAsync(await other.DraftAsync("DRYING", [(otherSample.LotId, "10")], [("DRIED_PADDY", "10")])));
         var foreignSelection = foreign.SelectionBody(otherSample, otherReport, uncertainty: null, substanceId: f.SubstanceId);
-        foreignSelection["profileCode"] = rule["code"]!.DeepClone();
+        foreignSelection["packCode"] = packCode;
+        foreignSelection["profileCode"] = $"PACK:{packCode}:{f.SubstanceId}";
         await SendAsync(other.Customer, HttpMethod.Post, "/api/residue-report-selections", foreignSelection);
-        Complete(ResultOf(await foreign.EvaluateAsync(otherSample.LotId, substances: [f.SubstanceId]), f.SubstanceId), 0.135m, 0.165m);
-        var foreignRules = await GetAsync(other.Customer, "/api/residue-rules");
-        Assert.DoesNotContain(foreignRules.GetProperty("items").EnumerateArray(), x => x.GetProperty("id").GetGuid() == companyRule["id"]!.GetValue<Guid>());
+        Complete(ResultOf(await foreign.EvaluateAsync(otherDried, substances: [f.SubstanceId]), f.SubstanceId), 0.135m, 0.165m);
+        var foreignFactors = await GetAsync(other.Customer, "/api/residue-substance-factors");
+        Assert.DoesNotContain(foreignFactors.GetProperty("items").EnumerateArray(), x => x.GetProperty("id").GetGuid() == overrideFactorId);
 
-        var restore = f.SettingBody(rule["code"]!.GetValue<string>(), version: 3, supersedesId: overrideId);
-        await f.PublishSettingAsync(restore);
-        Complete(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId), 0.135m, 0.165m);
-        Assert.Equal(inherited.GetRawText(), (await f.EvaluateAsync(sample.LotId, inheritedId)).GetRawText());
+        await f.AdoptPackAsync(packCode, packId, overrideFactorIds: []);
+        Complete(ResultOf(await f.EvaluateAsync(dried), f.SubstanceId), 0.135m, 0.165m);
+        Assert.Equal(inherited.GetRawText(), (await f.EvaluateAsync(dried, inheritedId)).GetRawText());
         Assert.Equal(noAdoption.GetRawText(), (await GetAsync(s.Customer,
-            $"/api/ledger/lots/{sample.LotId}/residue-evaluations/{noAdoption.GetProperty("id").GetGuid()}")).GetRawText());
+            $"/api/ledger/lots/{dried}/residue-evaluations/{noAdoption.GetProperty("id").GetGuid()}")).GetRawText());
     }
 
     [Theory]
@@ -269,28 +182,54 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
     }
 
     [Fact]
-    public async Task Company_override_does_not_inherit_missing_step_and_return_restores_system_profile()
+    public async Task Company_override_merges_step_level_and_clear_restores_system_profile()
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
         var system = Relative(f, "10");
-        AddStep(system, "DRYING", "RAW_PADDY", "DRIED_PADDY");
-        await f.PublishRuleAsync(system, adopt: false);
-        var adoption = await f.PublishSettingAsync(f.SettingBody(system["code"]!.GetValue<string>()));
+        AddStep(system, "DRYING", "RAW_PADDY", "DRIED_PADDY", "1", "1");
+        AddStep(system, "MILLING", "DRIED_PADDY", "HEAD_RICE", "0.5", "0.5");
+        var packId = await f.PublishRuleAsync(system, adopt: false);
+        var packCode = system["code"]!.GetValue<string>();
+        await f.AdoptPackAsync(packCode, packId);
         await f.SelectAsync(sample, report, uncertainty: null);
         var dried = Output(await s.CommitAsync(await s.DraftAsync("DRYING", [(sample.LotId, "10")], [("DRIED_PADDY", "10")])));
-        Complete(ResultOf(await f.EvaluateAsync(dried), f.SubstanceId), 0.135m, 0.165m);
+        var head = Output(await s.CommitAsync(await s.DraftAsync("MILLING", [(dried, "10")], [("HEAD_RICE", "10")])));
+        Complete(ResultOf(await f.EvaluateAsync(head), f.SubstanceId), 0.0675m, 0.0825m);
 
-        var company = Relative(f, "10");
-        company["code"] = system["code"]!.DeepClone();
-        company["companyId"] = s.OwnerId;
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", company);
-        var overridden = await f.PublishSettingAsync(f.SettingBody(system["code"]!.GetValue<string>(), "COMPANY_OVERRIDE", 2, adoption));
-        Unresolved(ResultOf(await f.EvaluateAsync(dried), f.SubstanceId));
-        await f.PublishSettingAsync(f.SettingBody(system["code"]!.GetValue<string>(), version: 3, supersedesId: overridden));
-        Complete(ResultOf(await f.EvaluateAsync(dried), f.SubstanceId), 0.135m, 0.165m);
+        // Single-cell company override changes only DRYING while inheriting MILLING=0.5 from system factor
+        var overrideId = Guid.NewGuid();
+        var companyFactor = new JsonObject
+        {
+            ["id"] = overrideId,
+            ["companyId"] = s.OwnerId,
+            ["commodityId"] = s.CatalogCommodityId,
+            ["substanceId"] = f.SubstanceId,
+            ["versionNo"] = 1,
+            ["supersedesId"] = null,
+            ["residueDefinition"] = "SYNTHETIC_ANALYTE",
+            ["unit"] = "mg/kg",
+            ["decimalPlaces"] = 12,
+            ["steps"] = new JsonArray(),
+            ["massOverrides"] = new JsonArray(),
+            ["asReceivedConfirmed"] = true,
+            ["effectiveFrom"] = DateTimeOffset.UtcNow.AddYears(-1),
+            ["effectiveTo"] = null,
+            ["evidenceRef"] = Review,
+            ["applicabilityStatement"] = Review,
+            ["reviewedBy"] = "Synthetic reviewer",
+            ["reviewAuthority"] = "Isolated integration test",
+            ["reviewedAt"] = DateTimeOffset.UtcNow.AddMinutes(-1),
+            ["note"] = "Single-cell DRYING factor override"
+        };
+        AddStep(companyFactor, "DRYING", "RAW_PADDY", "DRIED_PADDY", "2", "2");
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-substance-factors", companyFactor);
+        await f.AdoptPackAsync(packCode, packId, overrideFactorIds: [overrideId]);
+        Complete(ResultOf(await f.EvaluateAsync(head), f.SubstanceId), 0.135m, 0.165m);
+        await f.AdoptPackAsync(packCode, packId, overrideFactorIds: []);
+        Complete(ResultOf(await f.EvaluateAsync(head), f.SubstanceId), 0.0675m, 0.0825m);
     }
 
     [Theory]
@@ -303,11 +242,10 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
         var rule = Relative(f, "10");
-        await f.PublishRuleAsync(rule, adopt: false);
-        var setting = f.SettingBody(rule["code"]!.GetValue<string>());
-        if (missing == "adoption-after-source") setting["effectiveFrom"] = DateTimeOffset.UtcNow.AddSeconds(1);
-        if (missing == "expired-adoption") setting["effectiveTo"] = DateTimeOffset.UtcNow.AddDays(-1);
-        await f.PublishSettingAsync(setting);
+        var packId = await f.PublishRuleAsync(rule, adopt: false);
+        var effectiveFrom = missing == "adoption-after-source" ? DateTimeOffset.UtcNow.AddSeconds(1) : DateTimeOffset.UtcNow.AddYears(-1);
+        var effectiveTo = missing == "expired-adoption" ? DateTimeOffset.UtcNow.AddDays(-1) : (DateTimeOffset?)null;
+        await f.AdoptPackAsync(rule["code"]!.GetValue<string>(), packId, effectiveFrom, effectiveTo);
         await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-report-selections",
             f.SelectionBody(sample, report, uncertainty: null), HttpStatusCode.BadRequest);
         Unresolved(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId));
@@ -319,35 +257,88 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var system = Relative(f, "10");
-        await f.PublishRuleAsync(system, adopt: false);
-        var own = Relative(f, "20"); own["code"] = system["code"]!.DeepClone(); own["companyId"] = s.OwnerId;
-        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", own, HttpStatusCode.Forbidden);
-        await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, "/api/residue-rules", own, HttpStatusCode.Forbidden);
-        var global = Relative(f, "20");
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", global, HttpStatusCode.Forbidden);
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", own);
-        var ownId = own["id"]!.GetValue<Guid>();
-        Assert.Equal(ownId, (await GetAsync(s.Customer, $"/api/residue-rules/{ownId}")).GetProperty("id").GetGuid());
+        var packId = await f.PublishRuleAsync(system, adopt: false);
+        var ownId = Guid.NewGuid();
+        var ownFactor = new JsonObject
+        {
+            ["id"] = ownId,
+            ["companyId"] = s.OwnerId,
+            ["commodityId"] = s.CatalogCommodityId,
+            ["substanceId"] = f.SubstanceId,
+            ["versionNo"] = 1,
+            ["supersedesId"] = null,
+            ["residueDefinition"] = "SYNTHETIC_ANALYTE",
+            ["unit"] = "mg/kg",
+            ["decimalPlaces"] = 12,
+            ["steps"] = new JsonArray(),
+            ["massOverrides"] = new JsonArray(),
+            ["asReceivedConfirmed"] = true,
+            ["effectiveFrom"] = DateTimeOffset.UtcNow.AddYears(-1),
+            ["effectiveTo"] = null,
+            ["evidenceRef"] = Review,
+            ["applicabilityStatement"] = Review,
+            ["reviewedBy"] = "Synthetic reviewer",
+            ["reviewAuthority"] = "Isolated integration test",
+            ["reviewedAt"] = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        AddStep(ownFactor, "DRYING", "RAW_PADDY", "DRIED_PADDY");
+        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-substance-factors", ownFactor, HttpStatusCode.Forbidden);
+        await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, "/api/residue-substance-factors", ownFactor, HttpStatusCode.Forbidden);
+        var globalFactor = (JsonObject)ownFactor.DeepClone();
+        globalFactor["id"] = Guid.NewGuid();
+        globalFactor["companyId"] = null;
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-substance-factors", globalFactor, HttpStatusCode.Forbidden);
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-substance-factors", ownFactor);
+        Assert.Equal(ownId, (await GetAsync(s.Customer, $"/api/residue-substance-factors/{ownId}")).GetProperty("id").GetGuid());
         foreach (var reader in new[] { s.Admin, s.ForeignCustomer })
         {
-            using var hidden = await reader.GetAsync($"/api/residue-rules/{ownId}");
+            using var hidden = await reader.GetAsync($"/api/residue-substance-factors/{ownId}");
             Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);
         }
-        var setting = f.SettingBody(system["code"]!.GetValue<string>());
+        var adoptionBody = AdoptionBody(s.OwnerId, system["code"]!.GetValue<string>(), packId);
         foreach (var client in new[] { s.Admin, s.ForeignCustomer, s.Purchaser, s.Operator })
-            await RejectedAsync(client, HttpMethod.Post, "/api/residue-policy-settings", setting, HttpStatusCode.Forbidden);
-        var settingId = await f.PublishSettingAsync(setting);
-        using var foreignSetting = await s.ForeignCustomer.GetAsync($"/api/residue-policy-settings/{settingId}");
-        Assert.Equal(HttpStatusCode.NotFound, foreignSetting.StatusCode);
-        var forgedScope = f.SettingBody(system["code"]!.GetValue<string>());
-        forgedScope["companyId"] = s.ForeignOwnerId;
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings", forgedScope, HttpStatusCode.Forbidden);
-        var unreviewed = Relative(f, "10"); unreviewed["reviewedBy"] = "";
-        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", unreviewed, HttpStatusCode.BadRequest);
+            await RejectedAsync(client, HttpMethod.Post, "/api/residue-pack-adoptions", adoptionBody, HttpStatusCode.Forbidden);
+        var adoptionId = adoptionBody["id"]!.GetValue<Guid>();
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", adoptionBody);
+        using var foreignAdoption = await s.ForeignCustomer.GetAsync($"/api/residue-pack-adoptions/{adoptionId}");
+        Assert.Equal(HttpStatusCode.NotFound, foreignAdoption.StatusCode);
+        var forgedScope = AdoptionBody(s.ForeignOwnerId, system["code"]!.GetValue<string>(), packId);
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", forgedScope, HttpStatusCode.Forbidden);
+        var unreviewedPack = new
+        {
+            id = Guid.NewGuid(),
+            code = $"UNREV-{Guid.NewGuid():N}",
+            commodityId = s.CatalogCommodityId,
+            versionNo = 1,
+            massDefaultVersionId = f.MassDefaultId,
+            methodPolicyVersionIds = new[] { f.MethodPoliciesByCode[DefaultMethod].Id },
+            factorVersionIds = new[] { f.FactorId },
+            asReceivedConfirmed = true,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = Review,
+            applicabilityStatement = Review,
+            reviewedBy = "",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-packs", unreviewedPack, HttpStatusCode.BadRequest);
+        var methodId = await f.EnsureMethodAsync();
         foreach (var invalid in new[] { "-1", "1e1", "10%" })
         {
-            var rule = Relative(f, invalid);
-            await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", rule, HttpStatusCode.BadRequest);
+            await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-method-policies", new
+            {
+                id = Guid.NewGuid(),
+                methodId,
+                methodCode = DefaultMethod,
+                versionNo = 99,
+                supersedesId = f.MethodPoliciesByCode[DefaultMethod].Id,
+                numericInterpretationKind = "NUMERIC_RELATIVE_UNCERTAINTY",
+                relativeUncertaintyPercent = invalid,
+                relativeUncertaintyAtZero = false,
+                belowLimit = false,
+                effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+                evidenceRef = Review
+            }, HttpStatusCode.BadRequest);
         }
     }
 
@@ -369,15 +360,15 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         revision["versionNo"] = 2;
         revision["supersedesId"] = profile["id"]!.DeepClone();
         AddStep(revision, "DRYING", "RAW_PADDY", "DRIED_PADDY");
-        var processId = await f.PublishRuleAsync(revision);
+        await f.PublishRuleAsync(revision);
         var result = ResultOf(await f.EvaluateAsync(dried), f.SubstanceId);
         Complete(result, 0.135m, 0.165m);
         var stepId = revision["steps"]![0]!["id"]!.GetValue<Guid>();
         var reference = result.GetProperty("rules").EnumerateArray().Single(x =>
-            x.GetProperty("id").GetGuid() == processId &&
-            x.GetProperty("componentKey").GetString() == stepId.ToString());
+            x.GetProperty("id").GetGuid() == f.FactorId!.Value &&
+            x.GetProperty("componentKey").GetString() == $"factor:{stepId}");
         Assert.Equal("SYSTEM_DEFAULT", reference.GetProperty("policyOrigin").GetString());
-        Assert.Equal(1, reference.GetProperty("policySettingVersion").GetInt32());
+        Assert.Equal(2, reference.GetProperty("policySettingVersion").GetInt32());
 
         var ndSample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, nd) = await f.ReportAsync(ndSample, [f.Result(null, null, "NOT_DETECTED", lod: null, loq: null)]);
@@ -405,20 +396,43 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
+        await f.EnsureMethodAsync("OTHER_REVIEWED_METHOD");
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var resultBody = JsonSerializer.SerializeToNode(f.Result(uncertainty: null))!.AsObject();
         resultBody["method"] = "OTHER_REVIEWED_METHOD";
         var (_, report) = await f.ReportAsync(sample, [resultBody]);
         var systemA = Relative(f, "10");
-        await f.PublishRuleAsync(systemA, adopt: false);
-        var adoptedA = await f.PublishSettingAsync(f.SettingBody(systemA["code"]!.GetValue<string>()));
-        var overrideA = Relative(f, "30");
-        overrideA["code"] = systemA["code"]!.DeepClone();
-        overrideA["companyId"] = s.OwnerId;
-        overrideA["laboratory"]![0]!["analyticalMethod"] = "OTHER_REVIEWED_METHOD";
-        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", overrideA);
-        var activeOverride = await f.PublishSettingAsync(f.SettingBody(systemA["code"]!.GetValue<string>(), "COMPANY_OVERRIDE", 2, adoptedA));
-        await f.PublishSettingAsync(f.SettingBody(systemA["code"]!.GetValue<string>(), version: 3, supersedesId: activeOverride));
+        var packAId = await f.PublishRuleAsync(systemA, adopt: false);
+        var packACode = systemA["code"]!.GetValue<string>();
+        await f.AdoptPackAsync(packACode, packAId);
+        var overrideFactorAId = Guid.NewGuid();
+        var overrideFactorA = new JsonObject
+        {
+            ["id"] = overrideFactorAId,
+            ["companyId"] = s.OwnerId,
+            ["commodityId"] = s.CatalogCommodityId,
+            ["substanceId"] = f.SubstanceId,
+            ["versionNo"] = 1,
+            ["supersedesId"] = null,
+            ["residueDefinition"] = "SYNTHETIC_ANALYTE",
+            ["unit"] = "mg/kg",
+            ["decimalPlaces"] = 12,
+            ["steps"] = new JsonArray(),
+            ["massOverrides"] = new JsonArray(),
+            ["asReceivedConfirmed"] = true,
+            ["effectiveFrom"] = DateTimeOffset.UtcNow.AddYears(-1),
+            ["effectiveTo"] = null,
+            ["evidenceRef"] = Review,
+            ["applicabilityStatement"] = Review,
+            ["reviewedBy"] = "Synthetic reviewer",
+            ["reviewAuthority"] = "Isolated integration test",
+            ["reviewedAt"] = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        AddStep(overrideFactorA, "DRYING", "RAW_PADDY", "DRIED_PADDY", "3", "3");
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-substance-factors", overrideFactorA);
+        await f.AdoptPackAsync(packACode, packAId, overrideFactorIds: [overrideFactorAId]);
+        await f.AdoptPackAsync(packACode, packAId, overrideFactorIds: []);
+
         var systemB = Relative(f, "20");
         systemB["laboratory"]![0]!["analyticalMethod"] = "OTHER_REVIEWED_METHOD";
         var selectedB = await f.PublishRuleAsync(systemB);
@@ -426,59 +440,80 @@ public sealed class ResidueCompanyPolicyTests(ApiFactory factory) : IClassFixtur
         var result = ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId);
         Complete(result, 0.12m, 0.18m);
         Assert.Contains(result.GetProperty("rules").EnumerateArray(), x => x.GetProperty("id").GetGuid() == selectedB);
-        Assert.DoesNotContain(result.GetProperty("rules").EnumerateArray(), x => x.GetProperty("id").GetGuid() == overrideA["id"]!.GetValue<Guid>());
+        Assert.DoesNotContain(result.GetProperty("rules").EnumerateArray(), x => x.GetProperty("id").GetGuid() == overrideFactorAId);
     }
 
     [Fact]
-    public async Task Protected_settings_command_rejects_non_json_timestamps_without_poisoning_reads()
+    public async Task Protected_adoptions_command_rejects_non_json_timestamps_without_poisoning_reads()
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var sample = await SampleAsync(s, await s.ReceiptAsync("10"));
         var (_, report) = await f.ReportAsync(sample, [f.Result(uncertainty: null)]);
         var rule = Relative(f, "10");
-        await f.PublishRuleAsync(rule, adopt: false);
-        var setting = f.SettingBody(rule["code"]!.GetValue<string>());
-        var payload = StoredSetting(setting);
+        var packId = await f.PublishRuleAsync(rule, adopt: false);
+        var adoption = AdoptionBody(s.OwnerId, rule["code"]!.GetValue<string>(), packId);
+        var payload = StoredAdoption(adoption);
         payload["ReviewedAt"] = "yesterday";
-        var error = await Assert.ThrowsAsync<PostgresException>(() => PublishStoredSetting(s, payload));
+        var error = await Assert.ThrowsAsync<PostgresException>(() => PublishStoredAdoption(s, payload));
         Assert.Equal(PostgresErrorCodes.InvalidParameterValue, error.SqlState);
-        Assert.Empty((await GetAsync(s.Customer, "/api/residue-policy-settings")).GetProperty("items").EnumerateArray());
-        await f.PublishSettingAsync(setting);
+        Assert.Empty((await GetAsync(s.Customer, "/api/residue-pack-adoptions")).GetProperty("items").EnumerateArray());
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", adoption);
         await f.SelectAsync(sample, report, uncertainty: null);
         Complete(ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId), 0.135m, 0.165m);
     }
 
     [Fact]
-    public async Task Protected_settings_command_treats_case_variants_as_same_superseded_uuid()
+    public async Task Protected_adoptions_command_treats_case_variants_as_same_superseded_uuid()
     {
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var rule = Relative(f, "10");
-        await f.PublishRuleAsync(rule, adopt: false);
-        var first = f.SettingBody(rule["code"]!.GetValue<string>());
-        first["id"] = Guid.Parse("abcdefab-abcd-4abc-8abc-abcdefabcdef");
-        var firstId = await f.PublishSettingAsync(first);
-        await f.PublishSettingAsync(f.SettingBody(rule["code"]!.GetValue<string>(), version: 2, supersedesId: firstId));
-        var fork = StoredSetting(f.SettingBody(rule["code"]!.GetValue<string>(), version: 3, supersedesId: firstId));
+        var packId = await f.PublishRuleAsync(rule, adopt: false);
+        var code = rule["code"]!.GetValue<string>();
+        var firstId = Guid.Parse("abcdefab-abcd-4abc-8abc-abcdefabcdef");
+        var first = AdoptionBody(s.OwnerId, code, packId, id: firstId);
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", first);
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", AdoptionBody(s.OwnerId, code, packId, version: 2, supersedesId: firstId));
+        var fork = StoredAdoption(AdoptionBody(s.OwnerId, code, packId, version: 3, supersedesId: firstId));
         fork["SupersedesId"] = firstId.ToString().ToUpperInvariant();
-        var error = await Assert.ThrowsAsync<PostgresException>(() => PublishStoredSetting(s, fork));
+        var error = await Assert.ThrowsAsync<PostgresException>(() => PublishStoredAdoption(s, fork));
         Assert.Equal(PostgresErrorCodes.UniqueViolation, error.SqlState);
-        var history = (await GetAsync(s.Customer, "/api/residue-policy-settings")).GetProperty("items").EnumerateArray().ToArray();
+        var history = (await GetAsync(s.Customer, "/api/residue-pack-adoptions")).GetProperty("items").EnumerateArray().ToArray();
         Assert.Equal(new[] { 1, 2 }, history.Select(x => x.GetProperty("versionNo").GetInt32()));
     }
 
-    private static JsonObject StoredSetting(JsonObject request) => JsonSerializer.SerializeToNode(
-        JsonSerializer.Deserialize<ResiduePolicySettingVersion>(request.ToJsonString(), new JsonSerializerOptions(JsonSerializerDefaults.Web)))!.AsObject();
+    private static JsonObject AdoptionBody(Guid companyId, string packCode, Guid packVersionId,
+        int version = 1, Guid? supersedesId = null, Guid? id = null) =>
+        JsonSerializer.SerializeToNode(new
+        {
+            id = id ?? Guid.NewGuid(),
+            companyId,
+            packCode,
+            packVersionId,
+            versionNo = version,
+            supersedesId,
+            overrideFactorVersionIds = Array.Empty<Guid>(),
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            effectiveTo = (DateTimeOffset?)null,
+            evidenceRef = Review,
+            applicabilityStatement = Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        })!.AsObject();
 
-    private static async Task PublishStoredSetting(LedgerScenario scenario, JsonObject payload)
+    private static JsonObject StoredAdoption(JsonObject request) => JsonSerializer.SerializeToNode(
+        JsonSerializer.Deserialize<ResiduePackAdoptionVersion>(request.ToJsonString(), new JsonSerializerOptions(JsonSerializerDefaults.Web)))!.AsObject();
+
+    private static async Task PublishStoredAdoption(LedgerScenario scenario, JsonObject payload)
     {
         payload["PublishedBy"] = scenario.Accounts["customer"].User.Id;
         await using var connection = new NpgsqlConnection(scenario.Factory.RuntimeConnectionString);
         await connection.OpenAsync();
         await using (var clock = new NpgsqlCommand("SELECT clock_timestamp()", connection))
             payload["PublishedAt"] = new DateTimeOffset((DateTime)(await clock.ExecuteScalarAsync())!);
-        await using var command = new NpgsqlCommand("SELECT grainledger.catalog_publish_residue_policy_setting($1,$2)", connection);
+        await using var command = new NpgsqlCommand("SELECT grainledger.catalog_publish_residue_pack_adoption($1,$2)", connection);
         command.Parameters.AddWithValue(scenario.Accounts["customer"].User.Id);
         command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, payload.ToJsonString());
         await command.ExecuteNonQueryAsync();

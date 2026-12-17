@@ -132,7 +132,7 @@ public sealed class ResidueConcentrationTests
         if (gap == "EXPIRED_SELECTION") selection = selection with { EffectiveTo = f.At.AddSeconds(-1) };
         var sources = gap == "WRONG_SOURCE_MAPPING" ? new[] { f.Source with { CompanyId = Guid.NewGuid() } } : [f.Source];
         var evidence = new ResidueEvidenceSnapshot(sources, results, [Group(f)], gap == "NO_SELECTION" ? [] : [selection]);
-        var policy = gap == "NO_PROFILE" ? new ResiduePolicySnapshot([], []) : f.Policy;
+        var policy = gap == "NO_PROFILE" ? new ResiduePolicySnapshot([], [], [], [], new Dictionary<Guid, bool>(), []) : f.Policy;
         var result = Assert.Single(ResidueEvaluationService.CalculateResults(f.Node.LotId, [f.Result.SubstanceId],
             [f.Node], evidence, policy, f.At, requireSourceLab: true));
         Assert.Equal("UNRESOLVED", result.Status);
@@ -175,8 +175,9 @@ public sealed class ResidueConcentrationTests
     private static ResidueSourceGroupVersion Group(Case f) => new(Guid.NewGuid(), f.Node.CompanyId, "SYNTHETIC-GROUP", 1,
         f.Result.SubstanceId, [f.Source.SourceId], f.Node.Stage, f.Node.ProductIdentity, "ANALYTE", "0.001", "0.002",
         "mg/kg", "GROUP_FIRST", [], f.At.AddDays(-2), null, null, "Synthetic", "Synthetic", "Reviewer", "Test", f.At.AddDays(-2),
-        DecimalPlaces: 12, SchemaVersion: 2, AsReceivedConfirmed: true, ProfileCode: "SYNTHETIC",
-        ProfileBindings: [new(f.Source.SourceId, f.Policy.Rules[0].Id, f.Policy.Settings[0].Id)]);
+        DecimalPlaces: 12, SchemaVersion: 3, AsReceivedConfirmed: true, PackCode: "SYNTHETIC",
+        ProfileCode: $"PACK:SYNTHETIC:{f.Result.SubstanceId}",
+        PackBindings: [new(f.Source.SourceId, f.Policy.Packs[0].Id, f.Policy.Adoptions[0].Id, f.Policy.Factors[0].Id)]);
 
     private sealed record Case(ResidueNode Node, ResidueSource Source, ResidueLabEvidence Result,
         ResidueReportSelection Selection, ResiduePolicySnapshot Policy, DateTimeOffset At)
@@ -194,18 +195,26 @@ public sealed class ResidueConcentrationTests
         var source = new ResidueSource(sourceId, lot, company, node.At, node.Stage, node.ProductIdentity);
         var result = new ResidueLabEvidence(sourceId, lot, Guid.NewGuid(), Guid.NewGuid(), resultId, Guid.NewGuid(), substance,
             "NUMERIC", "0.15", "mg/kg", "0.01", "0.02", "EXACT_METHOD", null, at, null, null, null, null, false);
-        var rule = new ResidueProfileVersion(Guid.NewGuid(), "SYNTHETIC", 1, "FLOW", 2, substance, node.CommodityId,
-            "ANALYTE", "mg/kg", 12,
-            [new ResidueLaboratorySettings("EXACT_METHOD",
-                kind == "NUMERIC_RELATIVE_UNCERTAINTY" ? kind : "NUMERIC_ABSOLUTE_UNCERTAINTY",
-                kind == "NUMERIC_RELATIVE_UNCERTAINTY" ? "10" : null, false, true, threshold ?? "LOD")],
-            [], true, from, null, null, "Synthetic evidence", "Synthetic applicability", "Reviewer", "Test authority", from);
-        var setting = new ResiduePolicySettingVersion(Guid.NewGuid(), company, rule.Code, 1, "SYSTEM_DEFAULT", from,
-            null, null, "Synthetic adoption", "Synthetic applicability", "Reviewer", "Test authority", from);
+        var methodId = Guid.NewGuid();
+        var methodPolicy = new ResidueMethodPolicyVersion(Guid.NewGuid(), methodId, "EXACT_METHOD", 1, null,
+            kind == "NUMERIC_RELATIVE_UNCERTAINTY" ? kind : "NUMERIC_ABSOLUTE_UNCERTAINTY",
+            kind == "NUMERIC_RELATIVE_UNCERTAINTY" ? "10" : null, false, true, threshold ?? "LOD", from, null);
+        var massDefault = new ResidueMassDefaultVersion(Guid.NewGuid(), node.CommodityId, 1, null,
+            [new ResidueProcessStep(Guid.NewGuid(), "BLENDING", "HEAD_RICE", "BLENDED_RICE", "BLENDED_RICE", "UNCONDITIONAL", "1", "1", "STEP_CONCENTRATION", null, true)],
+            from, null);
+        var factor = new ResidueSubstanceFactorVersion(Guid.NewGuid(), null, node.CommodityId, substance, 1, null,
+            "ANALYTE", "mg/kg", 12, [], [], true, from, null, "Synthetic evidence");
+        var pack = new ResiduePackVersion(Guid.NewGuid(), "SYNTHETIC", node.CommodityId, 1, null, massDefault.Id,
+            [methodPolicy.Id], [factor.Id], true, from, null, "Synthetic evidence", "Synthetic applicability",
+            "Reviewer", "Test authority", from);
+        var adoption = new ResiduePackAdoptionVersion(Guid.NewGuid(), company, pack.Code, pack.Id, 1, null, [],
+            from, null, "Synthetic adoption", "Synthetic applicability", "Reviewer", "Test authority", from);
         var selection = new ResidueReportSelection(Guid.NewGuid(), company, sourceId, substance, resultId, [],
             "ANALYTE", null, null, from, null, null, "Synthetic evidence", "Synthetic applicability",
-            "Reviewer", "Test authority", from, ProfileRuleId: rule.Id, ProfileSettingId: setting.Id,
-            SchemaVersion: 2, AsReceivedConfirmed: true, ProfileCode: rule.Code, LaboratoryMethod: "EXACT_METHOD");
-        return new(node, source, result, selection, new([rule], [setting]), at);
+            "Reviewer", "Test authority", from, PackCode: pack.Code, PackVersionId: pack.Id, PackAdoptionId: adoption.Id,
+            MethodPolicyVersionId: methodPolicy.Id, FactorVersionId: factor.Id, SchemaVersion: 3, AsReceivedConfirmed: true,
+            ProfileCode: $"PACK:{pack.Code}:{substance}", LaboratoryMethod: "EXACT_METHOD");
+        return new(node, source, result, selection,
+            new([adoption], [pack], [massDefault], [methodPolicy], new Dictionary<Guid, bool> { [methodId] = true }, [factor]), at);
     }
 }
