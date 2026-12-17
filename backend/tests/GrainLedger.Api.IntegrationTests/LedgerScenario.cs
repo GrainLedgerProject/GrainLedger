@@ -40,7 +40,7 @@ internal sealed class LedgerScenario : IDisposable
     public HttpClient ForeignCustomer => Accounts["foreignCustomer"].Client;
     private LedgerScenario(ApiFactory factory) => Factory = factory;
 
-    public static async Task<LedgerScenario> CreateAsync(ApiFactory factory, bool policies = true)
+    public static async Task<LedgerScenario> CreateAsync(ApiFactory factory, bool policies = true, bool historicalSource = false)
     {
         var s = new LedgerScenario(factory);
         var mill = await factory.SeedOrganizationAsync(OrganizationKind.Mill);
@@ -89,10 +89,13 @@ internal sealed class LedgerScenario : IDisposable
         await SendAsync(s.Operator, HttpMethod.Post, "/api/ledger/evidence", new { id = s.EvidenceId, ownerId = s.OwnerId, facilityId = s.FacilityId, fileName = "synthetic-test-policy.txt", contentType = "text/plain", contentBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes("SYNTHETIC TEST ONLY. Not factory-approved policy. Physical verification test evidence.")) });
         if (policies)
             foreach (var kind in new[] { "DRYING", "MILLING", "MERGE", "BLENDING", "BAGGING" }) await s.PolicyAsync(kind, "0");
-        var source = await s.RegisterSourceAsync(s.Purchaser, s.OwnerId);
-        s.FarmerId = source.Farmer;
-        s.SeasonId = source.Season;
-        s.PlotSeasonId = source.PlotSeason;
+        if (!historicalSource)
+        {
+            var source = await s.RegisterSourceAsync(s.Purchaser, s.OwnerId);
+            s.FarmerId = source.Farmer;
+            s.SeasonId = source.Season;
+            s.PlotSeasonId = source.PlotSeason;
+        }
         return s;
     }
 
