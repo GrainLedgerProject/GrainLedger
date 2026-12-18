@@ -35,7 +35,7 @@ Status: ready for implementation (aligned with `GrainLedger` branch `feat/residu
 
 | Operation | Method & Path | Authorization | Query Params |
 | --- | --- | --- | --- |
-| List analytical methods | `GET /api/analytical-methods` | `Admin`, `MillManager`, `MillOperator`, `CustomerManager`, `ExportStaff` (`Farmer`/`PurchasingStaff` = `403`) | `?activeOnly=true` |
+| List analytical methods | `GET /api/analytical-methods` | Any of `residue.policy.manage`, `residue.evaluate`, `lab.write`, or `lab.read` | `?activeOnly=true` |
 | Create analytical method | `POST /api/analytical-methods` | `residue.policy.manage` (`Administrator`) | — |
 | Toggle method status | `PATCH /api/analytical-methods/{id}/status` | `residue.policy.manage` (`Administrator`) | — |
 | List / Get method policies | `GET /api/residue-method-policies`, `GET /api/residue-method-policies/{id}` | `residue.policy.manage` or `residue.evaluate` | `?methodId={uuid}` |
@@ -341,21 +341,40 @@ export interface ResidueSourceGroupVersion {
      4. *Commodity Policy Packs* (compose Mass Default + Method Policies + System Factors under one formal review envelope, publish `v1 → v2` via `/api/residue-packs`)
 
 3. **`src/features/compliance/pages/CompanyResiduePoliciesPage.tsx`**
-   - Replace per-series adoption controls (`batchPolicySettings`) with **1-click Adopt / Upgrade Commodity Pack** (`/api/residue-pack-adoptions`).
-   - Add inline **Company Factor Override** cell editor on adopted packs: publish a company-scoped `ResidueSubstanceFactorVersion` (`companyId` set, full formal review metadata) and republish `POST /api/residue-pack-adoptions` pinning the updated `overrideFactorVersionIds` without cloning the pack.
+   - Replace per-series adoption controls (`batchPolicySettings`) with pack adoption and upgrade controls (`/api/residue-pack-adoptions`). Require the review fields and confirmation before publication; do not describe this as one-click adoption.
+   - Add an inline **Company Factor Override** cell editor. Load the latest company factor series for the commodity and substance, including factors published through other packs, before choosing `versionNo` and `supersedesId`. Publish the company-scoped factor with formal review metadata, then publish an adoption that pins it. If the second publication fails, show the published factor and allow the adoption to be retried without publishing the factor again.
+   - Show the pack's evidence, applicability, reviewer, effective period, component versions, and existing company overrides before the user confirms adoption. Do not silently substitute pack evidence for company-specific evidence without showing the values that will be submitted.
+   - Retain the adoption request ID and exact payload for an uncertain retry by the same actor. A changed payload or a new ID is not the same retry.
 
 4. **`src/features/compliance/components/LabReportEditor.tsx` (and `LabSampleRegistrationPage` / `LabResultsPage` if hosting `LabReportEditor`)**
-   - Fetch `/api/analytical-methods?activeOnly=true` and replace free-text `method` inputs (including section default method and row `method`) with a controlled `<select>` dropdown (retaining legacy/inactive method text as a labeled fallback option when editing older drafts).
-   - Update CSV/TSV import validation in `src/features/compliance/model/labCsv.ts` or editor preview to flag unrecognized method codes before submit.
+   - Fetch `/api/analytical-methods?activeOnly=true` and replace free-text `method` inputs, including section defaults and row methods, with a controlled selector. Display an existing inactive or unknown value for context, but require the user to replace or clear it before saving: the API rejects non-empty inactive and unknown methods on both create and update.
+   - Update CSV/TSV import validation in `src/features/compliance/model/labCsv.ts` or the editor preview to flag unrecognized and inactive method codes before submit. Preserve the server's field-level validation errors.
+   - Provide a searchable substance catalog selector rather than requiring a user to enter a substance UUID. Preserve the printed test parameter separately from the selected catalog substance.
 
 5. **`src/features/compliance/pages/ResidueEvidencePage.tsx` & `src/features/compliance/components/LabResidueReview.tsx`**
    - Update `LabResidueReview` to read `row.pack` and `row.adoption` instead of `row.profile` and `row.setting`.
-   - Update `ResidueEvidencePage` selection/source-group forms to send `schemaVersion: 3`, `packCode`, and `profileCode: "PACK:${packCode}:${substanceId}"`.
+   - Update selection and source-group forms to send `schemaVersion: 3`, `packCode`, and the required as-received confirmation. The server derives `profileCode` and resolves pack bindings; do not ask users to enter those values.
+   - For each source, explain that the adopted pack must be eligible for its commodity and receipt time. Surface missing, ambiguous, or incompatible adoptions and, for report selections, missing compatible method policies. Group publication requires an eligible pack for every source.
+   - Distinguish the original confirmation outcome from the current binding state. After exception review publishes a binding, refresh or label the original unresolved warning as historical so it does not contradict the confirmed binding.
+   - Support explicit review of reported uncertainty in the original unit, then refresh the preview before binding. Show the resulting interval and preserve the original report value.
 
 6. **`src/features/compliance/pages/ResidueRiskPage.tsx`**
    - Map `PACK_PUBLISHED` and `PACK_ADOPTED` in `changeKind` labels/badges alongside legacy `PROFILE_PUBLISHED` / `POLICY_ADOPTION` (for historical rows), and render `ResidueRuleReference.componentKey` badges (`pack`, `adoption`, `method-policy:*`, `factor:*`, `override:*`, `mass-default:*`).
 
-7. **Pre-existing ESLint Errors to Clean Up in `GrainLedger-Frontend`**
+7. **Cutover coverage and policy lifecycle**
+   - Update `tests/api/api-audit-contracts.test.ts` and `tests/fixtures/ApiAuditPreview.tsx`, which still reference removed routes.
+   - The mobile clients in `mobile/grainledger/src/services/endpoints/residue.ts` and `mobile/grainledger/src/services/api.ts` also call removed endpoints. They remain incompatible until migrated; mobile changes are outside this web handoff.
+   - Do not carry over the old rule retirement action. The pack API exposes no retirement endpoint; show effective windows and version history rather than presenting an unsupported action.
+   - Policy list filters are described in the generated OpenAPI document. Use the query names in Section 2.1 when generating or implementing clients.
+
+8. **Usability and safe publication**
+   - Make the policy workspace discoverable from the compliance navigation, rather than hiding it under ledger setup and catalog basics. Use consistent names for the workspace and its navigation entry.
+   - Explain disabled actions next to the action, including missing review fields, confirmation, component selection, and effective dates. Keep review context visible when editing an override.
+   - Label every override action with its substance and processing step for assistive technology. Show the source of each factor and its pinned version.
+   - Review effective windows and component versions before publication. Make clear that publishing a factor and pinning it in an adoption are separate operations.
+   - Preserve full precision in factor inputs and display, and validate scalar and range syntax before submitting.
+
+9. **Pre-existing ESLint Errors to Clean Up in `GrainLedger-Frontend`**
    - `src/app/layout/AppSidebar.tsx:171` (and surrounding callback dependencies)
    - `src/features/export/pages/BlendPlanRequestPage.tsx:38,44,750`
    - `src/features/export/pages/BlendPlanReviewPage.tsx:47`

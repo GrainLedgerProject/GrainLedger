@@ -18,7 +18,7 @@ public static class AnalyticalMethodEndpoints
         var group = endpoints.MapGroup("/api/analytical-methods").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Controlled analytical methods");
-        group.MapGet("", ListAsync);
+        ResiduePolicyPackEndpoints.DocumentListFilters(group.MapGet("", ListAsync), ("activeOnly", "boolean"));
         group.MapPost("", CreateAsync).RequireAuthorization(Permissions.ResiduePolicyManage);
         group.MapPatch("/{id:guid}/status", SetStatusAsync).RequireAuthorization(Permissions.ResiduePolicyManage);
         return endpoints;

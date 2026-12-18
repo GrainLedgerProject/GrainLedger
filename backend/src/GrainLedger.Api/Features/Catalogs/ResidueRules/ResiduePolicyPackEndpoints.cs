@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NpgsqlTypes;
+using Microsoft.OpenApi;
 
 namespace GrainLedger.Api.Features.Catalogs;
 
@@ -18,39 +19,56 @@ public static class ResiduePolicyPackEndpoints
         var methods = endpoints.MapGroup("/api/residue-method-policies").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Analytical method policies");
-        methods.MapGet("", ListMethodPoliciesAsync);
+        DocumentListFilters(methods.MapGet("", ListMethodPoliciesAsync), ("companyId", "uuid"), ("methodId", "uuid"));
         methods.MapGet("/{id:guid}", GetMethodPolicyAsync);
         methods.MapPost("", PublishMethodPolicyAsync).RequireAuthorization(Permissions.ResiduePolicyManage);
 
         var mass = endpoints.MapGroup("/api/residue-mass-defaults").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Mass-conservation defaults");
-        mass.MapGet("", ListMassDefaultsAsync);
+        DocumentListFilters(mass.MapGet("", ListMassDefaultsAsync), ("companyId", "uuid"), ("commodityId", "uuid"));
         mass.MapGet("/{id:guid}", GetMassDefaultAsync);
         mass.MapPost("", PublishMassDefaultAsync).RequireAuthorization(Permissions.ResiduePolicyManage);
 
         var factors = endpoints.MapGroup("/api/residue-substance-factors").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Substance processing factors");
-        factors.MapGet("", ListSubstanceFactorsAsync);
+        DocumentListFilters(factors.MapGet("", ListSubstanceFactorsAsync), ("companyId", "uuid"), ("commodityId", "uuid"), ("substanceId", "uuid"));
         factors.MapGet("/{id:guid}", GetSubstanceFactorAsync);
         factors.MapPost("", PublishSubstanceFactorAsync);
 
         var packs = endpoints.MapGroup("/api/residue-packs").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Commodity residue policy packs");
-        packs.MapGet("", ListPacksAsync);
+        DocumentListFilters(packs.MapGet("", ListPacksAsync), ("companyId", "uuid"), ("commodityId", "uuid"), ("code", null));
         packs.MapGet("/{id:guid}", GetPackAsync);
         packs.MapPost("", PublishPackAsync).RequireAuthorization(Permissions.ResiduePolicyManage);
 
         var adoptions = endpoints.MapGroup("/api/residue-pack-adoptions").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Company residue pack adoptions");
-        adoptions.MapGet("", ListAdoptionsAsync);
+        DocumentListFilters(adoptions.MapGet("", ListAdoptionsAsync), ("companyId", "uuid"));
         adoptions.MapGet("/{id:guid}", GetAdoptionAsync);
         adoptions.MapPost("", PublishAdoptionAsync).RequireAuthorization(Permissions.ResidueCompanyPolicyManage);
 
         return endpoints;
+    }
+
+    internal static void DocumentListFilters(RouteHandlerBuilder endpoint, params (string Name, string? Format)[] filters)
+    {
+        endpoint.AddOpenApiOperationTransformer((operation, _, _) =>
+        {
+            operation.Parameters ??= [];
+            foreach (var (name, format) in filters)
+                operation.Parameters.Add(new OpenApiParameter
+                {
+                    Name = name,
+                    In = ParameterLocation.Query,
+                    Required = false,
+                    Schema = new OpenApiSchema { Type = format == "boolean" ? JsonSchemaType.Boolean : JsonSchemaType.String, Format = format == "boolean" ? null : format }
+                });
+            return Task.CompletedTask;
+        });
     }
 
     // -------------------------------------------------------------------------

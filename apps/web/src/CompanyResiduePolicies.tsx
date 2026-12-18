@@ -41,10 +41,12 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
   const [editingCell, setEditingCell] = useState<{ adoption: PackAdoptionDetail; substanceId: string; pathKey: string; label: string } | null>(null);
   const [overrideInput, setOverrideInput] = useState('');
   const [overrideAsReceived, setOverrideAsReceived] = useState(false);
+  const [pendingOverride, setPendingOverride] = useState<{ factor: SubstanceFactorVersion; adoptionId: string } | null>(null);
 
   useEffect(() => {
     setConfirmed(false);
     setEditingCell(null);
+    setPendingOverride(null);
   }, [companyId]);
 
   useEffect(() => {
@@ -80,13 +82,13 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
   const packSeries = groupVersionSeries(packs, x => x.code);
   const adoptionSeries = groupVersionSeries(adoptions, x => x.packCode);
 
-  async function adoptOrUpgradePack(pack: PolicyPackDetail, currentAdoption?: PackAdoptionDetail, nextOverrideIds?: string[]) {
+  async function adoptOrUpgradePack(pack: PolicyPackDetail, currentAdoption?: PackAdoptionDetail, nextOverrideIds?: string[], adoptionId: string = crypto.randomUUID()) {
     if (!confirmed) throw new Error('Complete and confirm the company adoption review fields first.');
     const overrideIds = nextOverrideIds ?? currentAdoption?.overrideFactorVersionIds ?? [];
     await api('/api/residue-pack-adoptions', {
       method: 'POST',
       body: JSON.stringify({
-        id: crypto.randomUUID(),
+        id: adoptionId,
         companyId,
         packCode: pack.code,
         packVersionId: pack.id,
@@ -114,6 +116,11 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
       if (!confirmed) throw new Error('Complete and confirm the company adoption review fields above.');
       const parsed = parseFactorCellInput(overrideInput);
       if (!parsed) throw new Error('Enter a scalar factor like 0.5 or range like 0.4..0.6.');
+      if (!effectiveFrom || !reviewedAt || !reviewedBy.trim() || !reviewAuthority.trim() ||
+          !(evidenceRef || editingCell.adoption.pack?.evidenceRef)?.trim() ||
+          !(applicabilityStatement || editingCell.adoption.pack?.applicabilityStatement)?.trim()) {
+        throw new Error('Complete the company adoption review fields above.');
+      }
       const { adoption, substanceId, pathKey } = editingCell;
       const pack = adoption.pack;
       if (!pack) throw new Error('Adopted pack details unavailable.');
@@ -124,32 +131,50 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
       const pathDef = CHEMICAL_MATRIX_PATHS.find(p => p.key === pathKey);
       if (!pathDef) throw new Error('Unsupported matrix path.');
 
-      const remainingSteps = baseFactor.steps.filter(s => stepPathKey(s) !== pathKey);
+      const history = await api<{ items: SubstanceFactorVersion[] }>(`/api/residue-substance-factors?commodityId=${encodeURIComponent(pack.commodityId)}&substanceId=${encodeURIComponent(substanceId)}`);
+      const series = history.items.filter(f => f.companyId === companyId && f.commodityId === pack.commodityId && f.substanceId === substanceId);
+      const latest = series.reduce<SubstanceFactorVersion | undefined>((tip, factor) => !tip || factor.versionNo > tip.versionNo ? factor : tip, undefined);
+      if (pendingOverride) {
+        const adopted = await api<{ items: PackAdoptionDetail[] }>('/api/residue-pack-adoptions');
+        if (adopted.items.some(item => item.id === pendingOverride.adoptionId && item.companyId === companyId)) {
+          setPendingOverride(null);
+          setConfirmed(false);
+          setReload(n => n + 1);
+          setEditingCell(null);
+          setOverrideInput('');
+          setOverrideAsReceived(false);
+          return;
+        }
+      }
+      const previousStep = baseFactor.steps.find(s => stepPathKey(s) === pathKey);
+      const remainingSteps = baseFactor.steps.filter(s => s !== previousStep);
       const updatedStep: ResidueProcessStep = {
-        id: crypto.randomUUID(),
         process: pathDef.process,
         inputStage: pathDef.inputStage,
         outputStage: pathDef.outputStage,
         outputFraction: pathDef.outputFraction,
         conditions: 'UNCONDITIONAL',
-        factorLower: parsed.lower,
-        factorUpper: parsed.upper,
         factorSemantics: 'STEP_CONCENTRATION',
         anchorStage: null,
         homogeneousMixing: false,
+        ...previousStep,
+        id: crypto.randomUUID(),
+        factorLower: parsed.lower,
+        factorUpper: parsed.upper,
       };
 
       const overrideFactor: SubstanceFactorVersion = {
-        id: crypto.randomUUID(),
+        id: pendingOverride?.factor.id ?? crypto.randomUUID(),
         companyId,
         commodityId: pack.commodityId,
         substanceId,
-        versionNo: prevOverride ? prevOverride.versionNo + 1 : 1,
-        supersedesId: prevOverride?.id ?? null,
+        versionNo: latest ? latest.versionNo + 1 : 1,
+        supersedesId: latest?.id ?? null,
         residueDefinition: baseFactor.residueDefinition,
         unit: 'mg/kg',
         decimalPlaces: baseFactor.decimalPlaces,
         steps: [...remainingSteps, updatedStep],
+        note: baseFactor.note,
         massOverrides: baseFactor.massOverrides ?? [],
         asReceivedConfirmed: true,
         effectiveFrom: toIso(effectiveFrom),
@@ -161,12 +186,21 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
         reviewedAt: toIso(reviewedAt),
       };
 
-      await api('/api/residue-substance-factors', { method: 'POST', body: JSON.stringify(overrideFactor) });
+      const published = pendingOverride && series.find(f => f.id === pendingOverride.factor.id);
+      if (published && (pendingOverride.factor.steps.find(s => stepPathKey(s) === pathKey)?.factorLower !== parsed.lower ||
+          pendingOverride.factor.steps.find(s => stepPathKey(s) === pathKey)?.factorUpper !== parsed.upper)) {
+        throw new Error('The factor was already published. Restore its original value to finish the adoption.');
+      }
+      const factor = published ?? overrideFactor;
+      const adoptionId = pendingOverride?.adoptionId ?? crypto.randomUUID();
+      setPendingOverride({ factor, adoptionId });
+      if (!published) await api('/api/residue-substance-factors', { method: 'POST', body: JSON.stringify(factor) });
       const nextOverrides = [
         ...adoption.overrideFactorVersionIds.filter(id => id !== prevOverride?.id),
-        overrideFactor.id,
+        factor.id,
       ];
-      await adoptOrUpgradePack(pack, adoption, nextOverrides);
+      await adoptOrUpgradePack(pack, adoption, nextOverrides, adoptionId);
+      setPendingOverride(null);
       setEditingCell(null);
       setOverrideInput('');
       setOverrideAsReceived(false);
@@ -178,7 +212,7 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
       <header className="page-heading">
         <span className="eyebrow">COMPANY RESIDUE POLICY</span>
         <h1>Commodity residue policy packs</h1>
-        <p className="muted">Adopt a reviewed commodity policy pack in 1 click, upgrade when a new pack version is released, or apply inline company overrides for specific substance processing cells.</p>
+        <p className="muted">Review and adopt a commodity policy pack, upgrade when a new pack version is released, or apply company overrides for specific substance processing cells.</p>
       </header>
       {loading && <p role="status">Loading residue policy packs…</p>}
       {error && <div className="notice error" role="alert">{error}<button type="button" className="secondary" onClick={() => setReload(v => v + 1)}>Retry loading packs</button></div>}
@@ -223,12 +257,12 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
               )}
               <div className="admin-form-actions">
                 {!adopted && (
-                  <button type="button" disabled={action.busy || !confirmed} onClick={() => void action.run(() => adoptOrUpgradePack(latest), `Adopted ${latest.code} v${latest.versionNo}.`)}>
+                  <button type="button" disabled={action.busy || !!pendingOverride || !confirmed} onClick={() => void action.run(() => adoptOrUpgradePack(latest), `Adopted ${latest.code} v${latest.versionNo}.`)}>
                     Adopt {latest.code} v{latest.versionNo}
                   </button>
                 )}
                 {upgradeAvailable && (
-                  <button type="button" disabled={action.busy || !confirmed} onClick={() => void action.run(() => adoptOrUpgradePack(latest, adopted), `Upgraded ${latest.code} to v${latest.versionNo}.`)}>
+                  <button type="button" disabled={action.busy || !!pendingOverride || !confirmed} onClick={() => void action.run(() => adoptOrUpgradePack(latest, adopted), `Upgraded ${latest.code} to v${latest.versionNo}.`)}>
                     Upgrade {latest.code} to v{latest.versionNo}
                   </button>
                 )}
@@ -257,7 +291,7 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
                               return (
                                 <td key={path.key}>
                                   <span>{step ? formatFactorCell(step) : '—'}</span>{' '}
-                                  <button type="button" className="secondary" disabled={action.busy} onClick={() => {
+                                  <button type="button" className="secondary" aria-label={`Override ${name(substances, sysFactor.substanceId)} · ${path.label} in ${latest.code}`} disabled={action.busy || !!pendingOverride} onClick={() => {
                                     setEditingCell({ adoption: adopted, substanceId: sysFactor.substanceId, pathKey: path.key, label: `${name(substances, sysFactor.substanceId)} · ${path.label}` });
                                     setOverrideInput(step ? formatFactorCell(step) : '');
                                     setOverrideAsReceived(false);
@@ -285,9 +319,10 @@ export function CompanyResiduePolicies({ active, allowed, companyId }: { active:
           <form onSubmit={saveCellOverride}>
             <label>Override concentration factor (scalar or low..high)<input required value={overrideInput} onChange={e => setOverrideInput(e.target.value)} /></label>
             <label className="checkbox-label"><input type="checkbox" required checked={overrideAsReceived} onChange={e => setOverrideAsReceived(e.target.checked)} /> I confirm concentrations are mg/kg as received.</label>
+            {pendingOverride && <p role="status">The factor may already be published. Retry to finish the adoption. Cancel leaves any published factor in history.</p>}
             <div className="admin-form-actions">
               <button type="submit" disabled={action.busy || !confirmed || !overrideAsReceived}>Save company factor override</button>
-              <button type="button" className="secondary" onClick={() => setEditingCell(null)}>Cancel override</button>
+              <button type="button" className="secondary" disabled={action.busy} onClick={() => { setPendingOverride(null); setEditingCell(null); }}>Cancel override</button>
             </div>
           </form>
         </section>

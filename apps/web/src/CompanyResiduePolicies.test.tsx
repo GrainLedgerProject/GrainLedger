@@ -53,6 +53,9 @@ const packV1 = {
 
 let packs: Array<Record<string, unknown>>;
 let adoptions: Array<Record<string, unknown>>;
+let factors: Array<Record<string, unknown>>;
+let failAdoption: 'reject' | 'uncertain' | null;
+let failFactor: boolean;
 let posted: Array<{ path: string; body: Record<string, unknown> }>;
 
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -63,6 +66,9 @@ beforeEach(() => {
   fetchMock.mockReset();
   packs = [packV1];
   adoptions = [];
+  factors = [];
+  failAdoption = null;
+  failFactor = false;
   posted = [];
   fetchMock.mockImplementation(async (url, init) => {
     const path = String(url).split('?')[0];
@@ -70,13 +76,20 @@ beforeEach(() => {
     if (init?.method === 'POST') {
       const payload = JSON.parse(String(init.body));
       posted.push({ path, body: payload });
+      if (path === '/api/residue-substance-factors') {
+        factors = [...factors, payload];
+        if (failFactor) { failFactor = false; throw new TypeError('Network error'); }
+      }
       if (path === '/api/residue-pack-adoptions') {
         const pack = packs.find(p => p.id === payload.packVersionId);
         adoptions = [...adoptions, { ...payload, pack, overrides: [] }];
+        if (failAdoption === 'reject') { failAdoption = null; adoptions = adoptions.slice(0, -1); return response({ detail: 'Adoption failed' }, 400); }
+        if (failAdoption === 'uncertain') { failAdoption = null; throw new TypeError('Network error'); }
       }
       return response(payload, 201);
     }
     if (path === '/api/residue-packs') return response({ items: packs });
+    if (path === '/api/residue-substance-factors') return response({ items: factors });
     if (path === '/api/residue-pack-adoptions') return response({ items: adoptions });
     if (path === '/api/active-substances') return response({ items: [{ id: substanceId, code: 'SUB', name: 'Human substance' }], hasMore: false });
     if (path === '/api/commodities') return response({ items: [{ id: commodityId, code: 'RICE', name: 'Paddy Rice' }], hasMore: false });
@@ -116,7 +129,7 @@ it('upgrades an adopted pack and publishes inline single-cell company override',
   await waitFor(() => expect(posted.some(x => x.path === '/api/residue-pack-adoptions')).toBe(true));
   expect(posted[0].body).toMatchObject({ packVersionId: packIdV2, versionNo: 2, supersedesId: 'ad-1' });
 
-  const overrideBtns = screen.getAllByRole('button', { name: 'Override' });
+  const overrideBtns = screen.getAllByRole('button', { name: /^Override Human substance|^Override SUB/ });
   await user.click(overrideBtns[0]);
   await user.clear(screen.getByLabelText(/Override concentration factor/));
   await user.type(screen.getByLabelText(/Override concentration factor/), '0.65');
@@ -125,4 +138,62 @@ it('upgrades an adopted pack and publishes inline single-cell company override',
   await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
   await waitFor(() => expect(posted.some(x => x.path === '/api/residue-substance-factors')).toBe(true));
   expect(posted.find(x => x.path === '/api/residue-substance-factors')!.body).toMatchObject({ companyId, commodityId, substanceId });
+});
+
+it('uses company-wide factor history while preserving the adopted override', async () => {
+  const otherFactor = { ...sysFactor, id: 'other-factor', companyId, versionNo: 3, supersedesId: 'earlier-factor' };
+  const existingOverride = { ...sysFactor, id: 'existing-factor', companyId, versionNo: 1, note: 'Keep note', massOverrides: [{ ...sysFactor.steps[0], id: 'mass-step' }] };
+  factors = [existingOverride, otherFactor];
+  adoptions = [{ id: 'ad-1', companyId, packCode: 'PADDY_STD', packVersionId: packIdV1, versionNo: 1, supersedesId: null, overrideFactorVersionIds: ['existing-factor', 'another-substance-factor'], pack: packV1, overrides: [existingOverride] }];
+  const user = userEvent.setup();
+  render(<CompanyResiduePolicies active allowed companyId={companyId} />);
+  await user.click((await screen.findAllByRole('button', { name: /^Override SUB/ }))[0]);
+  await user.clear(screen.getByLabelText(/Override concentration factor/));
+  await user.type(screen.getByLabelText(/Override concentration factor/), '0.65');
+  await user.click(screen.getByLabelText(/I confirm concentrations are mg\/kg as received/));
+  await fillAdoptionReview();
+  await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
+  await waitFor(() => expect(posted.some(x => x.path === '/api/residue-pack-adoptions')).toBe(true));
+  expect(posted.find(x => x.path === '/api/residue-substance-factors')?.body).toMatchObject({
+    versionNo: 4, supersedesId: 'other-factor', note: 'Keep note', massOverrides: existingOverride.massOverrides,
+  });
+  expect(posted.find(x => x.path === '/api/residue-pack-adoptions')?.body.overrideFactorVersionIds).toEqual([
+    'another-substance-factor', posted.find(x => x.path === '/api/residue-substance-factors')?.body.id,
+  ]);
+});
+
+it.each(['reject', 'uncertain'] as const)('retries %s adoption without publishing another factor', async outcome => {
+  adoptions = [{ id: 'ad-1', companyId, packCode: 'PADDY_STD', packVersionId: packIdV1, versionNo: 1, supersedesId: null, overrideFactorVersionIds: [], pack: packV1, overrides: [] }];
+  failAdoption = outcome;
+  const user = userEvent.setup();
+  render(<CompanyResiduePolicies active allowed companyId={companyId} />);
+  await user.click((await screen.findAllByRole('button', { name: /^Override SUB/ }))[0]);
+  await user.clear(screen.getByLabelText(/Override concentration factor/));
+  await user.type(screen.getByLabelText(/Override concentration factor/), '0.65');
+  await user.click(screen.getByLabelText(/I confirm concentrations are mg\/kg as received/));
+  await fillAdoptionReview();
+  await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
+  await screen.findByRole('alert');
+  await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
+  await screen.findByText('Company factor override published and pinned to pack adoption.');
+  expect(posted.filter(x => x.path === '/api/residue-substance-factors')).toHaveLength(1);
+  expect(adoptions.at(-1)?.overrideFactorVersionIds).toEqual([posted.find(x => x.path === '/api/residue-substance-factors')?.body.id]);
+});
+
+it('recovers when factor publication succeeds but its response is lost', async () => {
+  adoptions = [{ id: 'ad-1', companyId, packCode: 'PADDY_STD', packVersionId: packIdV1, versionNo: 1, supersedesId: null, overrideFactorVersionIds: [], pack: packV1, overrides: [] }];
+  failFactor = true;
+  const user = userEvent.setup();
+  render(<CompanyResiduePolicies active allowed companyId={companyId} />);
+  await user.click((await screen.findAllByRole('button', { name: /^Override SUB/ }))[0]);
+  await user.clear(screen.getByLabelText(/Override concentration factor/));
+  await user.type(screen.getByLabelText(/Override concentration factor/), '0.65');
+  await user.click(screen.getByLabelText(/I confirm concentrations are mg\/kg as received/));
+  await fillAdoptionReview();
+  await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
+  await screen.findByRole('alert');
+  await user.click(screen.getByRole('button', { name: 'Save company factor override' }));
+  await screen.findByText('Company factor override published and pinned to pack adoption.');
+  expect(posted.filter(x => x.path === '/api/residue-substance-factors')).toHaveLength(1);
+  expect(adoptions.at(-1)?.overrideFactorVersionIds).toEqual([posted.find(x => x.path === '/api/residue-substance-factors')?.body.id]);
 });

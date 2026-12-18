@@ -18,9 +18,10 @@ import { MrlLookup } from './MrlLookup';
 import { ExportOrders, initialExportListState, type ExportListState } from './ExportOrders';
 
 import { CompanyResiduePolicies } from './CompanyResiduePolicies';
+import { ResidueRuleMaintenance } from './ResidueRuleMaintenance';
 import { ByproductVarietyPolicy } from './ByproductVarietyPolicy';
 import { ExportAssessment } from './ExportAssessment';
-type Tab = 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'export-assessment' | 'byproduct-mixing';
+type Tab = 'profile' | 'administration' | 'ledger' | 'farmers' | 'procurements' | 'samples' | 'lab' | 'mrl' | 'sprays' | 'export' | 'residue-policies' | 'admin-residue-policies' | 'export-assessment' | 'byproduct-mixing';
 type FarmerInvitation = { token: string; email: string; name: string };
 function readFarmerInvitation(): FarmerInvitation | null {
   if (!window.location.hash.startsWith('#farmer-invite=')) return null;
@@ -33,6 +34,7 @@ function tabForPath(path: string): Tab {
   if (path.startsWith('/farmer-access')) return 'farmers';
   if (path.startsWith('/byproduct-mixing')) return 'byproduct-mixing';
   if (path.startsWith('/export-assessment')) return 'export-assessment';
+  if (path.startsWith('/admin-residue-policies')) return 'admin-residue-policies';
   if (path.startsWith('/export/')) return 'export';
   if (path.startsWith('/mrl')) return 'mrl';
   if (path.startsWith('/lab-reports')) return 'lab';
@@ -97,9 +99,8 @@ export function App() {
   }, [user]);
 
   function openTab(next: Tab) {
-    const nextPath = next === 'farmers' ? '/capture/farmers' : next === 'procurements' ? '/capture/procurements' : next === 'samples' ? '/capture/samples' : next === 'lab' ? '/lab-reports' : next === 'sprays' ? '/capture/spray-declarations' : next === 'ledger' ? '/ledger' : next === 'administration' ? '/admin' : next === 'mrl' ? '/mrl' : next === 'export' ? '/export/orders' : next === 'residue-policies' ? '/residue-policies' : next === 'export-assessment' ? '/export-assessment' : next === 'byproduct-mixing' ? '/byproduct-mixing' : '/';
+    const nextPath = next === 'farmers' ? '/capture/farmers' : next === 'procurements' ? '/capture/procurements' : next === 'samples' ? '/capture/samples' : next === 'lab' ? '/lab-reports' : next === 'sprays' ? '/capture/spray-declarations' : next === 'ledger' ? '/ledger' : next === 'administration' ? '/admin' : next === 'mrl' ? '/mrl' : next === 'export' ? '/export/orders' : next === 'residue-policies' ? '/residue-policies' : next === 'admin-residue-policies' ? '/admin-residue-policies' : next === 'export-assessment' ? '/export-assessment' : next === 'byproduct-mixing' ? '/byproduct-mixing' : '/';
     window.history.pushState({}, '', nextPath);
-    setPath(nextPath);
     setTab(next);
   }
 
@@ -194,6 +195,7 @@ export function App() {
   const samplePathId = path.match(/^\/capture\/samples\/([^/]+)\/?$/)?.[1] ?? null;
   const adminSection: AdminSection = path.startsWith('/admin/mrl-lookup') ? 'mrl-lookup' : path.startsWith('/admin/mrl') ? 'mrl' : path.startsWith('/admin/catalogs') ? 'catalogs' : path.startsWith('/admin/crop-seasons') ? 'crop-seasons' : 'people';
   const canOpenLedger = ledgerSections.some(section => section.permissions.some(permission => user.permissions.includes(permission)));
+  const canManageResiduePolicies = user.permissions.includes('platform.configure') && user.permissions.includes('residue.policy.manage');
 
   return <div className="workspace">
     <aside className="sidebar">
@@ -203,6 +205,7 @@ export function App() {
         <button aria-current={tab === 'profile' ? 'page' : undefined} onClick={() => openTab('profile')}><span aria-hidden="true">◉</span> My profile</button>
         {canOpenLedger && <button aria-current={tab === 'ledger' ? 'page' : undefined} onClick={() => openTab('ledger')}><span aria-hidden="true">▤</span> Ledger</button>}
         {user.role === 'Administrator' && <button aria-current={tab === 'administration' ? 'page' : undefined} onClick={() => openTab('administration')}><span aria-hidden="true">▦</span> Administration</button>}
+        {canManageResiduePolicies && <button aria-current={tab === 'admin-residue-policies' ? 'page' : undefined} onClick={() => openTab('admin-residue-policies')}><span aria-hidden="true">▧</span> Residue policy packs</button>}
         {canReadFarmers && <button aria-current={tab === 'farmers' ? 'page' : undefined} onClick={() => openTab('farmers')}><span aria-hidden="true">▤</span> Farmers</button>}
         {canReadFarmers && <button aria-current={tab === 'sprays' ? 'page' : undefined} onClick={() => openTab('sprays')}><span aria-hidden="true">◈</span> Spray declarations</button>}
         {canReadPurchases && <button aria-current={tab === 'procurements' ? 'page' : undefined} onClick={() => openTab('procurements')}><span aria-hidden="true">▣</span> Paddy intake</button>}
@@ -216,7 +219,7 @@ export function App() {
       <div className="sidebar-bottom"><span className="avatar">{user.displayName.slice(0, 1).toUpperCase()}</span><div><strong>{user.displayName}</strong><span>{roleLabel(user.role)}</span></div></div>
     </aside>
     <div className="workspace-body">
-      <header className="topbar"><span>{user.organizationName || 'Personal account'} <span className="separator">/</span> {tab === 'profile' ? 'My profile' : tab === 'administration' ? 'Administration' : tab === 'ledger' ? 'Ledger' : tab === 'farmers' ? 'Farmers' : tab === 'sprays' ? 'Spray declarations' : tab === 'procurements' ? 'Paddy intake' : tab === 'mrl' ? 'Applicable MRL' : tab === 'lab' ? 'Laboratory reports' : tab === 'export' ? 'Export orders' : tab === 'residue-policies' ? 'Residue profiles' : tab === 'export-assessment' ? 'Export assessment' : tab === 'byproduct-mixing' ? 'Byproduct mixing' : 'Samples'}</span><button className="text-button" disabled={signingOut} onClick={() => void logout()}>Sign out <span aria-hidden="true">↗</span></button></header>
+      <header className="topbar"><span>{user.organizationName || 'Personal account'} <span className="separator">/</span> {tab === 'profile' ? 'My profile' : tab === 'administration' ? 'Administration' : tab === 'ledger' ? 'Ledger' : tab === 'farmers' ? 'Farmers' : tab === 'sprays' ? 'Spray declarations' : tab === 'procurements' ? 'Paddy intake' : tab === 'mrl' ? 'Applicable MRL' : tab === 'lab' ? 'Laboratory reports' : tab === 'export' ? 'Export orders' : tab === 'residue-policies' ? 'Residue profiles' : tab === 'admin-residue-policies' ? 'Residue policy packs' : tab === 'export-assessment' ? 'Export assessment' : tab === 'byproduct-mixing' ? 'Byproduct mixing' : 'Samples'}</span><button className="text-button" disabled={signingOut} onClick={() => void logout()}>Sign out <span aria-hidden="true">↗</span></button></header>
       <main className="content">
         {error && <div className="notice error" role="alert">{error}</div>}
         {tab === 'export-assessment' && user.role === 'CustomerManager' && user.permissions.includes('blend.assessment-policy.manage') && user.permissions.includes('blend.quality-evidence.manage') ? <ExportAssessment companyId={user.organizationId || ''} />
@@ -227,6 +230,7 @@ export function App() {
           : tab === 'mrl' && user.permissions.includes('mrl.read') ? <MrlLookup />
           : tab === 'administration' && user.role === 'Administrator' ? <AdminWorkspace user={user} section={adminSection} onSelect={openAdminSection} />
           : tab === 'ledger' && canOpenLedger ? <LedgerWorkspace user={user} initialLabOrigin={labTraceOrigin} initialLotId={path.match(/^\/ledger\/lots\/([^/]+)$/)?.[1]} />
+          : tab === 'admin-residue-policies' ? (canManageResiduePolicies ? <ResidueRuleMaintenance active allowed /> : <div className="notice error" role="alert">Your account cannot manage residue policy packs.</div>)
           : tab === 'residue-policies' && user.role === 'CustomerManager' && user.permissions.includes('residue.company-policy.manage') ? <CompanyResiduePolicies active allowed companyId={user.organizationId || ''} />
           : tab === 'byproduct-mixing' && user.role === 'CustomerManager' && user.permissions.includes('byproduct.variety-policy.manage') ? <ByproductVarietyPolicy />
           : tab === 'byproduct-mixing' ? <div className="notice error" role="alert">Your account cannot manage byproduct mixing.</div>

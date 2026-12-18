@@ -221,6 +221,28 @@ type AnalyticalMethodOption = { id: string; code: string; displayName: string; i
 
 function ReportIntake({ canWrite, initialSampleId, initialLaboratory, relatedReportId, initialKind, report, onCancel, onCreated }: { canWrite: boolean; initialSampleId?: string; initialLaboratory?: string; relatedReportId?: string; initialKind?: ReportKind; report?: Report; onCancel: () => void; onCreated: (id: string) => void }) {
   const [analyticalMethods, setAnalyticalMethods] = useState<AnalyticalMethodOption[]>([]);
+  const [substanceOptions, setSubstanceOptions] = useState<Array<{ id: string; code: string; name: string }>>([]);
+  const [substanceSearch, setSubstanceSearch] = useState<Record<string, string>>({});
+  const [substanceError, setSubstanceError] = useState('');
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const items: Array<{ id: string; code: string; name: string }> = [];
+        let page = 1, hasMore = true;
+        while (hasMore) {
+          const result = await api<Page<{ id: string; code: string; name: string }>>(`/api/active-substances?page=${page}&pageSize=100`);
+          items.push(...result.items);
+          hasMore = result.hasMore;
+          page += 1;
+        }
+        if (active) setSubstanceOptions(items);
+      } catch (cause) {
+        if (active) setSubstanceError(errorMessage(cause));
+      }
+    })();
+    return () => { active = false; };
+  }, []);
   useEffect(() => {
     let active = true;
     void api<{ items: AnalyticalMethodOption[] }>('/api/analytical-methods?activeOnly=true')
@@ -251,11 +273,16 @@ function ReportIntake({ canWrite, initialSampleId, initialLaboratory, relatedRep
       const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       let codeToId: Record<string, string> | null = null;
       if (!pending && sets.some(s => s.results.some(r => r.substanceId && !uuidRe.test(r.substanceId.trim())))) {
-        const catalog = await api<Page<{ id: string; code: string; name: string }>>('/api/active-substances?page=1&pageSize=100');
         codeToId = {};
-        for (const item of catalog.items) {
-          codeToId[item.code.toUpperCase()] = item.id;
-          codeToId[item.name.toUpperCase()] = item.id;
+        let page = 1, hasMore = true;
+        while (hasMore) {
+          const catalog = await api<Page<{ id: string; code: string; name: string }>>(`/api/active-substances?page=${page}&pageSize=100`);
+          for (const item of catalog.items) {
+            codeToId[item.code.toUpperCase()] = item.id;
+            codeToId[item.name.toUpperCase()] = item.id;
+          }
+          hasMore = catalog.hasMore;
+          page += 1;
         }
       }
       const contentBase64 = pending?.payload.contentBase64 ?? (file ? await encodeBase64(file) : null);
@@ -308,6 +335,7 @@ function ReportIntake({ canWrite, initialSampleId, initialLaboratory, relatedRep
       {(linkEarlier || ['SUPPLEMENTARY','AMENDMENT','RETEST'].includes(reportKind)) && <><ReportChooser value={relatedId} onChange={setRelatedId} disabled={busy || !!pending} excludeId={report?.id} /><label>Relationship reason<textarea value={relationshipReason} onChange={e => setRelationshipReason(e.target.value)} required disabled={busy || !!pending} /></label></>}
       <label>Original report file<input type="file" required={!report} disabled={busy || !!pending} onChange={e => { const replacement = e.target.files?.[0] ?? null; setFile(replacement); if (replacement) setCompanyOnly(false); }} />{report && <span className="field-help">Current original retained unless replacement file selected.</span>}</label><label className="checkbox-label"><input type="checkbox" checked={companyOnlyConfirmed} onChange={e => setCompanyOnly(e.target.checked)} disabled={busy || !!pending} /> I checked: this original file contains this company’s data only.</label>
       <details><summary>Optional report details</summary><div className="form-columns"><label>Laboratory conclusion <span className="optional">(as stated)</span><textarea value={laboratoryConclusion} onChange={e => setConclusion(e.target.value)} disabled={busy || !!pending} /></label><label>Stated standard/version <span className="optional">(as stated)</span><textarea value={statedStandard} onChange={e => setStandard(e.target.value)} disabled={busy || !!pending} /></label></div></details>
+      {substanceError && <div className="notice error" role="alert">Could not load active substances: {substanceError}</div>}
       <h3>Sample-specific sections</h3>{sets.map((set, index) => <fieldset className="lab-result-set" key={set.entityId}><legend>Section {index + 1}</legend><div className="form-columns"><SampleChooser label={`Registered sample for section ${index + 1}`} value={set.sampleId} onChange={sampleId => updateSet(index, { sampleId })} onSelectSample={smp => { if (smp) updateSet(index, { sampleId: smp.id, statedSampleCode: set.statedSampleCode.trim() || smp.code, statedSealCode: set.statedSealCode.trim() || smp.sealCode }); }} disabled={busy || !!pending} /><label>Lab sample reference<input value={set.laboratorySampleReference} onChange={e => updateSet(index, { laboratorySampleReference: e.target.value })} onBlur={e => updateSet(index, { laboratorySampleReference: e.target.value.trim() })} disabled={busy || !!pending} /></label><label>Stated sample code<input value={set.statedSampleCode} onChange={e => updateSet(index, { statedSampleCode: e.target.value })} onBlur={e => updateSet(index, { statedSampleCode: e.target.value.trim() })} disabled={busy || !!pending} /></label><label>Stated seal code<input value={set.statedSealCode} onChange={e => updateSet(index, { statedSealCode: e.target.value })} onBlur={e => updateSet(index, { statedSealCode: e.target.value.trim() })} disabled={busy || !!pending} /></label><label>Report section/page reference<input value={set.sectionReference} onChange={e => updateSet(index, { sectionReference: e.target.value })} onBlur={e => updateSet(index, { sectionReference: e.target.value.trim() })} disabled={busy || !!pending} /></label></div>
         <div className="admin-form-actions"><button className="secondary" type="button" disabled={busy || !!pending} onClick={() => { setPreviewSet(set.entityId); setPreview(null); }}>Import CSV / paste TSV</button></div>
         <div className="form-columns lab-intake-shared-defaults"><label>Section default unit<input aria-label={`Default unit section ${index + 1}`} value={set.defaultUnit} onChange={e => updateSet(index, { defaultUnit: e.target.value })} disabled={busy || !!pending} /></label><label>Section default method<select aria-label={`Default method section ${index + 1}`} value={set.defaultMethod} onChange={e => updateSet(index, { defaultMethod: e.target.value })} disabled={busy || !!pending}><option value="">No default method</option>{analyticalMethods.map(m => <option key={m.id} value={m.code}>{m.code} · {m.displayName}</option>)}</select></label></div>
@@ -319,7 +347,7 @@ function ReportIntake({ canWrite, initialSampleId, initialLaboratory, relatedRep
           };
           return <tr key={ri} className="lab-intake-result-row">
             <td data-label="Test parameter"><input aria-label={`Test parameter section ${index + 1} row ${ri + 1}`} value={row.testLabel} onChange={e => updateRow(index, ri, { testLabel: e.target.value })} disabled={busy || !!pending} /></td>
-            <td data-label="Substance"><input aria-label={`Substance section ${index + 1} row ${ri + 1}`} value={row.substanceId ?? ''} onChange={e => updateRow(index, ri, { substanceId: e.target.value || undefined })} disabled={busy || !!pending} /></td>
+            <td data-label="Substance"><input type="search" aria-label={`Find substance section ${index + 1} row ${ri + 1}`} value={substanceSearch[`${set.entityId}-${ri}`] ?? ''} onChange={e => setSubstanceSearch(current => ({ ...current, [`${set.entityId}-${ri}`]: e.target.value }))} disabled={busy || !!pending} /><select aria-label={`Substance section ${index + 1} row ${ri + 1}`} value={row.substanceId ?? ''} onChange={e => updateRow(index, ri, { substanceId: e.target.value || undefined })} disabled={busy || !!pending}><option value="">Unmapped</option>{row.substanceId && !substanceOptions.some(item => item.id === row.substanceId) && <option value={row.substanceId}>{row.substanceId} (legacy or imported)</option>}{substanceOptions.filter(item => item.id === row.substanceId || `${item.code} ${item.name}`.toLowerCase().includes((substanceSearch[`${set.entityId}-${ri}`] ?? '').toLowerCase())).map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></td>
             <td data-label="Reported result"><input aria-label={`Reported result section ${index + 1} row ${ri + 1}`} value={row.originalResultText} onChange={e => updateReportedText(e.target.value)} disabled={busy || !!pending} />{!parsed && row.originalResultText && !row.manualOverrideReviewed && <span className="field-help">Review result kind and numeric value in additional details.</span>}</td>
             <td data-label="Unit"><input aria-label={`Unit section ${index + 1} row ${ri + 1}`} value={row.unit ?? ''} placeholder={set.defaultUnit ? `Section: ${set.defaultUnit}` : ''} onChange={e => updateRow(index, ri, { unit: e.target.value || undefined })} disabled={busy || !!pending} /></td>
             <td data-label="Additional lab details"><details className="lab-intake-additional-details"><summary>Additional lab details{[row.lod && 'LOD', row.loq && 'LOQ', row.method && 'method', row.uncertainty && 'uncertainty', row.reference && 'reference'].filter(Boolean).length ? ` · supplied: ${[row.lod && 'LOD', row.loq && 'LOQ', row.method && 'method', row.uncertainty && 'uncertainty', row.reference && 'reference'].filter(Boolean).join(', ')}` : ''}</summary>{hasInterpretationConflict(row) && <p className="notice error" role="alert">Reported result conflicts with structured kind/value. Review and confirm correction below; imported values are preserved.</p>}<div className="form-columns"><label>Result kind<select aria-label={`Result kind section ${index + 1} row ${ri + 1}`} value={row.resultKind} onChange={e => updateRow(index, ri, { resultKind: e.target.value as LabCsvRow['resultKind'], manualOverrideReviewed: false })} disabled={busy || !!pending}>{resultKinds.map(kind => <option key={kind}>{kind}</option>)}</select></label><label>Exact numeric string<input aria-label={`Exact numeric string section ${index + 1} row ${ri + 1}`} value={row.numericValue ?? ''} onChange={e => updateRow(index, ri, { numericValue: e.target.value || undefined, manualOverrideReviewed: false })} disabled={busy || !!pending} /></label>{(parseReportedResult(row.originalResultText) === null || hasInterpretationConflict(row)) && <label className="checkbox-label"><input type="checkbox" aria-label={`Confirm structured interpretation section ${index + 1} row ${ri + 1}`} checked={!!row.manualOverrideReviewed} onChange={e => updateRow(index, ri, { manualOverrideReviewed: e.target.checked })} disabled={busy || !!pending} /> I checked this structured interpretation against report</label>}{(['lod','loq','method','uncertainty','reference'] as const).map(key => key === 'method' ? <label key={key}>METHOD<select aria-label={`method section ${index + 1} row ${ri + 1}`} value={row.method ?? ''} onChange={e => updateRow(index, ri, { method: e.target.value || undefined })} disabled={busy || !!pending}><option value="">{set.defaultMethod ? `Section: ${set.defaultMethod}` : 'Not specified'}</option>{row.method && !analyticalMethods.some(m => m.code === row.method) && <option value={row.method}>{row.method} (legacy/inactive)</option>}{analyticalMethods.map(m => <option key={m.id} value={m.code}>{m.code} · {m.displayName}</option>)}</select></label> : <label key={key}>{key.toUpperCase()}<input aria-label={`${key} section ${index + 1} row ${ri + 1}`} value={row[key] ?? ''} onChange={e => updateRow(index, ri, { [key]: e.target.value || undefined })} disabled={busy || !!pending} /></label>)}</div></details></td>
@@ -472,7 +500,7 @@ function ReportDetail({ id, canWrite, canManageResidueEvidence, companyId, onBac
       </div>
     </header>
     {residueBindings && <section className="notice" aria-label="Confirmation residue bindings" role="status">
-      <p>Identity and transcription confirmed. {residueBindings.filter(row => row.published).length} compatible residue rows bound; {residueBindings.filter(row => !row.published).length} require exception review. No stock or HOLD changed.</p>
+      <p>At initial confirmation, identity and transcription were confirmed. {residueBindings.filter(row => row.published).length} compatible residue rows were bound; {residueBindings.filter(row => !row.published).length} required exception review. Later residue binding changes are not reflected in this historical summary. No stock or HOLD changed.</p>
       {residueBindings.filter(row => !row.published).map(row => <p key={`${row.resultId}-${row.sourceId}`}>{report.resultSets.flatMap(set => set.results).find(result => result.id === row.resultId)?.testLabel || row.resultId}: {row.reasons.join('; ')}</p>)}
     </section>}
     <section className={bannerClass} aria-label="Server-provided assessment summary">

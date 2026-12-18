@@ -72,7 +72,7 @@ it('requires related report choice before file encoding for linked report kind',
 });
 
 it('edits unconfirmed report using prefilled multi-section facts and retains original file', async () => {
-  const row = { id: 'result-a', testLabel: 'Cadmium', originalResultText: '0.15', resultKind: 'NUMERIC', numericValue: '0.15', unit: 'mg/kg', lod: '0.01', loq: '0.02', method: 'ICP-MS', uncertainty: '5%', reference: 'Page 2' };
+  const row = { id: 'result-a', testLabel: 'Cadmium', substanceId: '11111111-1111-4111-8111-111111111111', originalResultText: '0.15', resultKind: 'NUMERIC', numericValue: '0.15', unit: 'mg/kg', lod: '0.01', loq: '0.02', method: 'ICP-MS', uncertainty: '5%', reference: 'Page 2' };
   const report = { id: 'report-a', reportNumber: 'R-001', laboratoryName: 'North Lab', issuedOn: '2026-10-19', receivedAt: '2026-10-20T10:00:00Z', reportKind: 'FINAL', status: 'UNRESOLVED', fileName: 'original.pdf', contentType: 'application/pdf', fileSize: 12, sha256: 'hash', recordedBy: 'operator', capturedAt: '2026-10-20T10:00:00Z', recordedAt: '2026-10-20T10:00:00Z', confirmedBy: null, confirmedAt: null, suggestedMarketCode: 'VN', assessmentStatus: 'NOT_ASSESSED', assessmentReasons: [], resultSets: [{ id: 'set-a', sampleId: null, confirmedSampleId: null, sourceLotId: null, laboratorySampleReference: 'LAB-01', statedSampleCode: 'S-01', statedSealCode: 'SEAL-01', sectionReference: 'Page 2', results: [row] }, { id: 'set-b', sampleId: null, confirmedSampleId: null, sourceLotId: null, laboratorySampleReference: 'LAB-02', statedSampleCode: 'S-02', statedSealCode: 'SEAL-02', sectionReference: 'Page 3', results: [{ ...row, id: 'result-b', testLabel: 'Lead' }] }] };
   let submitted: { payload: { entityId: string; reportNumber: string; contentBase64: string | null; resultSets: Array<{ results: Array<{ testLabel: string; unit?: string; method?: string }> }> } } | undefined;
   const requestBodies: string[] = [];
@@ -81,7 +81,8 @@ it('edits unconfirmed report using prefilled multi-section facts and retains ori
     if (path === '/api/auth/csrf') return new Response(JSON.stringify({ token: 'csrf' }), { headers: { 'Content-Type': 'application/json' } });
     if (path === '/api/lab-reports?page=1&pageSize=20') return new Response(JSON.stringify({ items: [report], page: 1, pageSize: 20, hasMore: false }), { headers: { 'Content-Type': 'application/json' } });
     if (path === '/api/lab-reports/report-a' && init?.method !== 'PUT') return new Response(JSON.stringify(report), { headers: { 'Content-Type': 'application/json' } });
-    if (path === '/api/active-substances?page=1&pageSize=100') return new Response(JSON.stringify({ items: [], page: 1, pageSize: 100, hasMore: false }), { headers: { 'Content-Type': 'application/json' } });
+    if (path === '/api/active-substances?page=1&pageSize=100') return new Response(JSON.stringify({ items: [{ id: '22222222-2222-4222-8222-222222222222', code: 'CD', name: 'Cadmium' }], page: 1, pageSize: 100, hasMore: true }), { headers: { 'Content-Type': 'application/json' } });
+    if (path === '/api/active-substances?page=2&pageSize=100') return new Response(JSON.stringify({ items: [{ id: '33333333-3333-4333-8333-333333333333', code: 'PB', name: 'Lead' }], page: 2, pageSize: 100, hasMore: false }), { headers: { 'Content-Type': 'application/json' } });
     if (path === '/api/lab-reports/report-a' && init?.method === 'PUT') { requestBodies.push(String(init.body)); submitted = JSON.parse(String(init.body)); return requestBodies.length === 1 ? new Response(JSON.stringify({ title: 'Temporary failure' }), { status: 503, headers: { 'Content-Type': 'application/json' } }) : new Response(JSON.stringify({ ...report, id: 'replacement-a', reportNumber: 'R-002' }), { headers: { 'Content-Type': 'application/json' } }); }
     if (path === '/api/lab-reports/replacement-a') return new Response(JSON.stringify({ ...report, id: 'replacement-a', reportNumber: 'R-002' }), { headers: { 'Content-Type': 'application/json' } });
     return new Response(JSON.stringify({ items: [], page: 1, pageSize: 20, hasMore: false }), { headers: { 'Content-Type': 'application/json' } });
@@ -93,6 +94,12 @@ it('edits unconfirmed report using prefilled multi-section facts and retains ori
   expect(screen.getByLabelText('Test parameter section 1 row 1')).toHaveValue('Cadmium');
   expect(screen.getByLabelText('Test parameter section 2 row 1')).toHaveValue('Lead');
   expect(screen.getByLabelText('method section 1 row 1')).toHaveValue('ICP-MS');
+  expect(screen.getByLabelText('Substance section 2 row 1')).toHaveValue('11111111-1111-4111-8111-111111111111');
+  await within(screen.getByLabelText('Substance section 1 row 1')).findByRole('option', { name: 'PB · Lead' });
+  await user.type(screen.getByLabelText('Find substance section 1 row 1'), 'lead');
+  expect(within(screen.getByLabelText('Substance section 1 row 1')).queryByRole('option', { name: 'CD · Cadmium' })).not.toBeInTheDocument();
+  await user.selectOptions(screen.getByLabelText('Substance section 1 row 1'), '33333333-3333-4333-8333-333333333333');
+  expect(screen.getByLabelText('Test parameter section 1 row 1')).toHaveValue('Cadmium');
   await user.clear(screen.getByLabelText('Report number'));
   await user.type(screen.getByLabelText('Report number'), 'R-002');
   fireEvent.submit(screen.getByRole('button', { name: 'Save draft changes' }).closest('form')!);
@@ -106,7 +113,8 @@ it('edits unconfirmed report using prefilled multi-section facts and retains ori
   expect(submitted?.payload.entityId).toBe('report-a');
   expect(submitted?.payload.contentBase64).toBeNull();
   expect(submitted?.payload.resultSets).toHaveLength(2);
-  expect(submitted?.payload.resultSets[0].results[0]).toMatchObject({ testLabel: 'Cadmium', unit: 'mg/kg', method: 'ICP-MS' });
+  expect(submitted?.payload.resultSets[0].results[0]).toMatchObject({ testLabel: 'Cadmium', substanceId: '33333333-3333-4333-8333-333333333333', unit: 'mg/kg', method: 'ICP-MS' });
+  expect(submitted?.payload.resultSets[1].results[0]).toMatchObject({ testLabel: 'Lead', substanceId: '11111111-1111-4111-8111-111111111111' });
   expect(await screen.findByRole('heading', { name: 'R-002' })).toBeInTheDocument();
 });
 it('edits null optional result fields safely and preserves untouched result facts and exact received instant', async () => {
@@ -388,7 +396,9 @@ it('shows rejected confirmation inside dialog, allows correction and retry, and 
   expect(correctedConfirmation?.payload.asReceivedConfirmed).toBe(true);
   await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Review report transcription' })).not.toBeInTheDocument());
   expect(screen.getByText('NOT_ASSESSED')).toBeVisible();
-  expect(screen.getByLabelText('Confirmation residue bindings')).toHaveTextContent('1 compatible residue rows bound; 1 require exception review');
+  expect(screen.getByLabelText('Confirmation residue bindings')).toHaveTextContent('At initial confirmation');
+  expect(screen.getByLabelText('Confirmation residue bindings')).toHaveTextContent('1 compatible residue rows were bound; 1 required exception review');
+  expect(screen.getByLabelText('Confirmation residue bindings')).toHaveTextContent('Later residue binding changes are not reflected in this historical summary');
   expect(screen.getByLabelText('Confirmation residue bindings')).toHaveTextContent('Missing compatible adopted profile');
   expect(fetchMock.mock.calls.filter(([url]) => String(url).includes('/residue-review/confirm'))).toHaveLength(0);
 });

@@ -34,5 +34,29 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.True(loginSchema.TryGetProperty("$ref", out _) || loginSchema.TryGetProperty("properties", out _));
         var parameters = paths.GetProperty("/api/admin/users/{id}/access").GetProperty("put").GetProperty("parameters");
         Assert.Contains(parameters.EnumerateArray(), parameter => parameter.GetProperty("name").GetString() == "If-Match");
+        foreach (var (path, name, type, format) in new (string, string, string, string?)[]
+        {
+            ("/api/analytical-methods", "activeOnly", "boolean", null),
+            ("/api/residue-method-policies", "companyId", "string", "uuid"),
+            ("/api/residue-method-policies", "methodId", "string", "uuid"),
+            ("/api/residue-mass-defaults", "companyId", "string", "uuid"),
+            ("/api/residue-mass-defaults", "commodityId", "string", "uuid"),
+            ("/api/residue-substance-factors", "companyId", "string", "uuid"),
+            ("/api/residue-substance-factors", "commodityId", "string", "uuid"),
+            ("/api/residue-substance-factors", "substanceId", "string", "uuid"),
+            ("/api/residue-packs", "companyId", "string", "uuid"),
+            ("/api/residue-packs", "commodityId", "string", "uuid"),
+            ("/api/residue-packs", "code", "string", null),
+            ("/api/residue-pack-adoptions", "companyId", "string", "uuid")
+        })
+        {
+            var parameter = Assert.Single(paths.GetProperty(path).GetProperty("get").GetProperty("parameters").EnumerateArray(),
+                item => item.GetProperty("name").GetString() == name);
+            Assert.Equal("query", parameter.GetProperty("in").GetString());
+            Assert.False(parameter.TryGetProperty("required", out var required) && required.GetBoolean());
+            var schema = parameter.GetProperty("schema");
+            Assert.Equal(type, schema.GetProperty("type").GetString());
+            Assert.Equal(format, schema.TryGetProperty("format", out var value) ? value.GetString() : null);
+        }
     }
 }
