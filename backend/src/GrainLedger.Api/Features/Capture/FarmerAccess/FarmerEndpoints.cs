@@ -72,7 +72,8 @@ public static class FarmerEndpoints
 
     // Caller selects company only through a scoped persisted object, never from a Farmer request field.
     private static async Task<IResult> WriteAsync<T>(Guid company, string operation, FarmerCommand<T> req,
-        Actor actor, AppDbContext db, TimeProvider clock, Func<DateTimeOffset, Task<object>> mutation, CancellationToken ct)
+        Actor actor, AppDbContext db, TimeProvider clock, Func<DateTimeOffset, Task<object>> mutation, CancellationToken ct,
+        Func<Task>? beforeCommit = null)
     {
         if (req.ClientOperationId == Guid.Empty || string.IsNullOrWhiteSpace(req.DeviceId) || req.DeviceId.Trim().Length > 100 ||
             req.CapturedAt == default || req.CapturedAt > clock.GetUtcNow().AddMinutes(5) || req.Payload is null)
@@ -96,8 +97,6 @@ public static class FarmerEndpoints
         {
             var now = clock.GetUtcNow(); var result = await mutation(now);
             var storedResult = JsonSerializer.SerializeToNode(result, Json)!;
-            if (operation == "FARMER_INVITED" && storedResult is System.Text.Json.Nodes.JsonObject invitationResult)
-                invitationResult.Remove("token"); // One-time display only; no plaintext invitation secret in history/replay.
             var resultJson = storedResult.ToJsonString(Json);
             var e = new CaptureBusinessEvent { Id = Guid.NewGuid(), CompanyId = company, ActorId = actor.Id,
                 EventType = operation.Split(':', 2)[0], OccurredAt = req.CapturedAt.ToUniversalTime(), RecordedAt = now,
@@ -109,7 +108,9 @@ public static class FarmerEndpoints
                     ? JsonSerializer.Serialize(new { operation, actor.Id, req.CapturedAt, tokenHash = Hash(acceptSecret.Token) }, Json) : canonical,
                 Status = "APPLIED", AppliedEventId = e.Id,
                 ResultPayload = resultJson });
-            await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return Results.Ok(result);
+            await db.SaveChangesAsync(ct);
+            if (beforeCommit is not null) await beforeCommit();
+            await tx.CommitAsync(ct); return Results.Ok(result);
         }
         catch (Rejected ex) { return Problem(ex.Status, ex.Code, ex.Message); }
         catch (DbUpdateConcurrencyException) { return Problem(412, "FARMER_RECORD_STALE", "Reload the record before changing it."); }
@@ -127,9 +128,19 @@ public static class FarmerEndpoints
                 l.UserId, u.Email, l.Status, l.Version }).Take(100).ToArrayAsync(ct);
         return Results.Ok(new { items = rows });
     }
-    private static async Task<IResult> InviteAsync(FarmerCommand<FarmerInviteInput> req, ClaimsPrincipal p, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> InviteAsync(FarmerCommand<FarmerInviteInput> req, ClaimsPrincipal p, AppDbContext db, TimeProvider clock,
+        IEmailSender emailSender, IConfiguration configuration, CancellationToken ct)
     {
         var a = await ActorAsync(p, db, ct); if (!Staff(a)) return Results.Forbid();
+        if (!emailSender.IsConfigured) return Problem(503, "EMAIL_NOT_CONFIGURED", "Invitation email is not configured.");
+        var configuredWebBaseUrl = configuration["FarmerInvitations:WebBaseUrl"];
+        var webBaseUrl = !string.IsNullOrWhiteSpace(configuredWebBaseUrl)
+            ? configuredWebBaseUrl
+            : configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()?.FirstOrDefault();
+        if (!Uri.TryCreate(webBaseUrl, UriKind.Absolute, out var webUri) || webUri.Scheme is not ("http" or "https") ||
+            webUri.UserInfo.Length > 0 || webUri.Query.Length > 0 || webUri.Fragment.Length > 0)
+            return Problem(503, "INVITATION_URL_NOT_CONFIGURED", "Farmer invitation web URL is not configured.");
+        string? invitationEmail = null, invitationName = null, invitationUrl = null;
         return await WriteAsync(a!.CompanyId!.Value, "FARMER_INVITED", req, a, db, clock, async now =>
         {
             Require(req.Payload.FarmerId != Guid.Empty, 400, "INVITATION_INVALID", "A farmer is required.");
@@ -144,9 +155,11 @@ public static class FarmerEndpoints
                 FarmerId = req.Payload.FarmerId, Email = email!.ToLowerInvariant(), TokenHash = Hash(token),
                 InvitedBy = a.Id, CreatedAt = now, ExpiresAt = now.AddDays(7) };
             db.Add(invite);
-            // Deliberately no automatic email. The inviter shares this one-time invitation securely.
-            return new { invite.Id, invite.CompanyId, invite.FarmerId, invite.Email, invite.ExpiresAt, token };
-        }, ct);
+            var invitation = Uri.EscapeDataString(JsonSerializer.Serialize(new { token, email = invite.Email, name = farmer.Name }, Json));
+            invitationEmail = invite.Email; invitationName = farmer.Name;
+            invitationUrl = $"{webBaseUrl!.TrimEnd('/')}/#farmer-invite={invitation}";
+            return new { invite.Id, invite.CompanyId, invite.FarmerId, invite.Email, invite.ExpiresAt, emailSent = true };
+        }, ct, () => emailSender.SendFarmerInvitationAsync(invitationEmail!, invitationName!, invitationUrl!, ct));
     }
     private static async Task<IResult> InvitationsAsync(Guid? farmerId,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
     {

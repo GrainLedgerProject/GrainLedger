@@ -17,6 +17,12 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         User FarmerUser, HttpClient Farmer, HttpClient Staff);
     private static object Command(object payload, int version=0, Guid? operation=null) => new
     {deviceId="farmer-tests",clientOperationId=operation??Guid.NewGuid(),capturedAt=new DateTimeOffset(2026,1,2,8,0,0,TimeSpan.Zero),expectedVersion=version,payload};
+    private string InvitationToken(string email)
+    {
+        var url = factory.Email.InvitationUrl(email);
+        using var json = JsonDocument.Parse(Uri.UnescapeDataString(url.Split("#farmer-invite=", 2)[1]));
+        return json.RootElement.GetProperty("token").GetString()!;
+    }
     private async Task<HttpClient> Client(User user,LoginSession session)
     {
         var client=factory.CreateRealCookieClient(user,session);
@@ -40,7 +46,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
             db.PlotSeasons.Add(new PlotSeason{Id=ps,CompanyId=company.Id,PlotId=plotId,SeasonId=seasonId,RiceVariety="ST25"});await db.SaveChangesAsync();
         }
         var invite=await Post(staff,"/api/farmer-access/invitations",Command(new{farmerId,email=farmerUser.Email}));
-        var accepted=await Post(farmer,"/api/farmer-access/invitations/accept",Command(new{token=invite.GetProperty("token").GetString()}));
+        var accepted=await Post(farmer,"/api/farmer-access/invitations/accept",Command(new{token=InvitationToken(farmerUser.Email)}));
         var link=accepted.GetProperty("id").GetGuid();
         var assignments=await staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/links/{link}/assignments");
         var assigned=Assert.Single(assignments.GetProperty("items").EnumerateArray());
@@ -97,8 +103,31 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
             contact = (string?)null, email = s.FarmerUser.Email, expectedVersion = 2 })).StatusCode);
         var invited = await Post(s.Staff, "/api/farmer-access/invitations", Command(new { farmerId = s.FarmerId }));
         Assert.Equal(s.FarmerUser.Email, invited.GetProperty("email").GetString());
+        Assert.True(invited.GetProperty("emailSent").GetBoolean());
+        var invitationUrl = factory.Email.InvitationUrl(s.FarmerUser.Email);
+        Assert.StartsWith("https://farmer.example.test/#farmer-invite=", invitationUrl);
+        var invitationData = JsonDocument.Parse(Uri.UnescapeDataString(invitationUrl.Split("#farmer-invite=", 2)[1])).RootElement;
+        Assert.False(invited.TryGetProperty("token", out _));
+        Assert.Equal(InvitationToken(s.FarmerUser.Email), invitationData.GetProperty("token").GetString());
+        Assert.Equal(s.FarmerUser.Email.ToLowerInvariant(), invitationData.GetProperty("email").GetString());
         Assert.Equal(HttpStatusCode.BadRequest, (await s.Staff.PostAsJsonAsync("/api/farmer-access/invitations",
             Command(new { farmerId = s.FarmerId, email = "other@example.test" }))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Failed_invitation_email_does_not_create_a_pending_invitation()
+    {
+        var s = await Setup();
+        var before = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/invitations?farmerId={s.FarmerId}");
+        factory.Email.FailDelivery = true;
+        try
+        {
+            var response = await s.Staff.PostAsJsonAsync("/api/farmer-access/invitations", Command(new { farmerId = s.FarmerId, email = s.FarmerUser.Email }));
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        }
+        finally { factory.Email.FailDelivery = false; }
+        var after = await s.Staff.GetFromJsonAsync<JsonElement>($"/api/farmer-access/invitations?farmerId={s.FarmerId}");
+        Assert.Equal(before.GetProperty("items").GetArrayLength(), after.GetProperty("items").GetArrayLength());
     }
 
     [Fact]
@@ -129,7 +158,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         var invite = await Post(scenario.Purchaser, "/api/farmer-access/invitations",
             Command(new { farmerId = scenario.FarmerId, email = pending.User.Email }));
         var accepted = await Post(pending.Client, "/api/farmer-access/invitations/accept",
-            Command(new { token = invite.GetProperty("token").GetString() }));
+            Command(new { token = InvitationToken(pending.User.Email) }));
         var own = await LedgerScenario.SendAsync(scenario.Purchaser, HttpMethod.Post, "/api/procurements",
             scenario.ReceiptBody(Guid.NewGuid(), ["100"]));
         var ownItem = own.GetProperty("items")[0].GetProperty("id").GetGuid();
@@ -219,7 +248,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var s=await Setup();var (invitee,session)=await factory.SeedUserAsync(null);var (stranger,otherSession)=await factory.SeedUserAsync(null);
         using var strangerClient=await Client(stranger,otherSession);using var inviteeClient=await Client(invitee,session);
-        var invite=await Post(s.Staff,"/api/farmer-access/invitations",Command(new{farmerId=s.FarmerId,email=invitee.Email}));var token=invite.GetProperty("token").GetString()!;
+        var invite=await Post(s.Staff,"/api/farmer-access/invitations",Command(new{farmerId=s.FarmerId,email=invitee.Email}));var token=InvitationToken(invitee.Email);
         Assert.Equal(HttpStatusCode.Forbidden,(await strangerClient.PostAsJsonAsync("/api/farmer-access/invitations/accept",Command(new{token}))).StatusCode);
         var command=Command(new{token});await Post(inviteeClient,"/api/farmer-access/invitations/accept",command);await Post(inviteeClient,"/api/farmer-access/invitations/accept",command);
         using var scope=factory.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -281,7 +310,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         var s=await Setup();var (u,session)=await factory.SeedUserAsync(null);using var client=await Client(u,session);
         var invite=await Post(s.Staff,"/api/farmer-access/invitations",Command(new{farmerId=s.FarmerId,email=u.Email}));
         await Post(s.Staff,$"/api/farmer-access/invitations/{invite.GetProperty("id").GetGuid()}/revoke",Command(new{reason="Wrong contact"}));
-        Assert.Equal(HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/farmer-access/invitations/accept",Command(new{token=invite.GetProperty("token").GetString()}))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict,(await client.PostAsJsonAsync("/api/farmer-access/invitations/accept",Command(new{token=InvitationToken(u.Email)}))).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest,(await s.Farmer.PostAsJsonAsync("/api/farmer/me/spray-submissions",Command(new{assignmentId=s.AssignmentId,appliedOn="2099-01-01",items=new[]{new{productName="Product"}}}))).StatusCode);
     }
     [Fact]
@@ -289,7 +318,7 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
     {
         var a=await Setup();var b=await Setup();
         var invitation=await Post(b.Staff,"/api/farmer-access/invitations",Command(new{farmerId=b.FarmerId,email=a.FarmerUser.Email}));
-        await Post(a.Farmer,"/api/farmer-access/invitations/accept",Command(new{token=invitation.GetProperty("token").GetString()}));
+        await Post(a.Farmer,"/api/farmer-access/invitations/accept",Command(new{token=InvitationToken(a.FarmerUser.Email)}));
         var rows=await a.Farmer.GetFromJsonAsync<JsonElement>("/api/farmer/me/assignments");Assert.Equal(2,rows.GetProperty("items").GetArrayLength());
         var companies=rows.GetProperty("items").EnumerateArray().Select(x=>x.GetProperty("companyId").GetGuid()).ToArray();Assert.Contains(a.CompanyId,companies);Assert.Contains(b.CompanyId,companies);
         Assert.Equal(HttpStatusCode.Forbidden,(await a.Farmer.GetAsync("/api/plot-seasons")).StatusCode);
