@@ -17,6 +17,30 @@ beforeEach(() => {
   window.history.replaceState({}, '', '/');
 });
 
+it('opens residue policy packs from navigation and the direct route', async () => {
+  fetchMock.mockImplementation(async url => url === '/api/auth/session'
+    ? json({ ...user, role: 'Administrator', permissions: ['platform.configure', 'residue.policy.manage'] })
+    : json({ items: [], hasMore: false }));
+  const { unmount } = render(<App />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Residue policy packs' }));
+  expect(window.location.pathname).toBe('/admin-residue-policies');
+  expect(await screen.findByRole('heading', { name: 'Composable residue policy packs' })).toBeInTheDocument();
+  unmount();
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Composable residue policy packs' })).toBeInTheDocument();
+});
+
+it.each([['platform.configure'], ['residue.policy.manage']])('denies the residue policy route without both permissions: %s', async permission => {
+  window.history.replaceState({}, '', '/admin-residue-policies');
+  fetchMock.mockImplementation(async url => url === '/api/auth/session'
+    ? json({ ...user, role: 'Administrator', permissions: [permission] })
+    : json({ items: [], hasMore: false }));
+  render(<App />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Your account cannot manage residue policy packs.');
+  expect(screen.queryByRole('button', { name: 'Residue policy packs' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Composable residue policy packs' })).not.toBeInTheDocument();
+});
+
 describe('Account experience', () => {
   it('prefills invited farmer identity for signup and keeps the existing-account login option', async () => {
     const token = 'A'.repeat(64);

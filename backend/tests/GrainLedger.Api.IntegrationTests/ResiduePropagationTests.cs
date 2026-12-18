@@ -154,10 +154,67 @@ public sealed class ResiduePropagationTests
         await using var factory = new ApiFactory { MigrationTarget = "20261123000000_ResidueChangeFoundation" };
         await factory.InitializeAsync();
         Assert.Equal(true, await Owner(factory, "SELECT to_regprocedure('grainledger.ledger_location_stock(uuid,uuid,jsonb)') IS NULL"));
-        using var s = await CreateAsync(factory, historicalSource: true); var f = await ResidueScenario.CreateAsync(s);
+        using var s = await CreateAsync(factory, historicalSource: true);
         var sample = await SampleAsync(s, await HistoricalCaptureData.ReceiptAsync(s, "10", hasRiceVariety: false));
-        var (_, report) = await f.ReportAsync(sample); await f.PublishRuleAsync(); await f.SelectAsync(sample, report);
-        var manual = await f.EvaluateAsync(sample.LotId);
+        var substance = await SendAsync(s.Admin, HttpMethod.Post, "/api/active-substances",
+            new { code = $"RES{Guid.NewGuid():N}", name = "SYNTHETIC upgrade analyte" });
+        var substanceId = substance.GetProperty("id").GetGuid();
+        var actorId = s.Accounts["customer"].User.Id;
+        var reportId = Guid.NewGuid();
+        var resultSetId = Guid.NewGuid();
+        var resultId = Guid.NewGuid();
+        var confirmationId = Guid.NewGuid();
+        var associationId = Guid.NewGuid();
+        var manualId = Guid.NewGuid();
+        var manualSnapshot = JsonSerializer.Serialize(new
+        {
+            id = manualId,
+            lotId = sample.LotId,
+            companyId = s.OwnerId,
+            snapshotAt = DateTimeOffset.UtcNow.AddMinutes(-1),
+            engineVersion = "residue-flow-as-received-3",
+            results = new[]
+            {
+                new { substanceId, status = "COMPLETE", lower = "0.1", upper = "0.2", unit = "mg/kg", reasons = Array.Empty<string>() }
+            }
+        });
+        await using (var conn = new NpgsqlConnection(factory.OwnerConnectionString))
+        {
+            await conn.OpenAsync();
+            await using var tx = await conn.BeginTransactionAsync();
+            await using var cmd = new NpgsqlCommand("""
+                INSERT INTO grainledger.capture_lab_reports(id,company_id,laboratory_name,report_number,issued_on,received_at,report_kind,file_name,content_type,file_size,sha256,content,company_only_confirmed,recorded_by,captured_at,recorded_at)
+                VALUES(@rep,@comp,'Upgrade Lab','UPG-001',current_date,now()-interval '1 hour','FINAL','upg.pdf','application/pdf',3,repeat('a',64),decode('706466','hex'),true,@actor,now(),now());
+                INSERT INTO grainledger.capture_lab_result_sets(id,company_id,report_id,"position",sample_id,stated_sample_code)
+                VALUES(@rset,@comp,@rep,0,@samp,@scode);
+                INSERT INTO grainledger.capture_lab_results(id,company_id,result_set_id,"position",test_label,substance_id,original_result_text,result_kind,numeric_value,unit,lod,loq,method,uncertainty,reference)
+                VALUES(@res,@comp,@rset,0,'SYNTHETIC residue analyte',@sub,'0.15','NUMERIC','0.15','mg/kg','0.01','0.02','LC-MS/MS','±0.05','SYNTHETIC TEST ONLY');
+                INSERT INTO grainledger.capture_lab_report_confirmations(id,company_id,report_id,confirmed_by,confirmed_at,identity_checked,transcription_checked)
+                VALUES(@conf,@comp,@rep,@actor,now(),true,true);
+                INSERT INTO grainledger.capture_lab_confirmed_associations(id,company_id,confirmation_id,result_set_id,sample_id,identity_basis)
+                VALUES(@assoc,@comp,@conf,@rset,@samp,'SAMPLE_CODE');
+                INSERT INTO grainledger.ledger_residue_evaluations(id,lot_id,actor_id,request,snapshot)
+                VALUES(@manual,@lot,@actor,@req::jsonb,@snap::jsonb);
+                """, conn, tx);
+            cmd.Parameters.AddWithValue("rep", reportId);
+            cmd.Parameters.AddWithValue("comp", s.OwnerId);
+            cmd.Parameters.AddWithValue("actor", actorId);
+            cmd.Parameters.AddWithValue("rset", resultSetId);
+            cmd.Parameters.AddWithValue("samp", sample.Id);
+            cmd.Parameters.AddWithValue("scode", sample.Code);
+            cmd.Parameters.AddWithValue("res", resultId);
+            cmd.Parameters.AddWithValue("sub", substanceId);
+            cmd.Parameters.AddWithValue("conf", confirmationId);
+            cmd.Parameters.AddWithValue("assoc", associationId);
+            cmd.Parameters.AddWithValue("manual", manualId);
+            cmd.Parameters.AddWithValue("lot", sample.LotId);
+            cmd.Parameters.AddWithValue("req", JsonSerializer.Serialize(new { id = manualId, substanceIds = new[] { substanceId } }));
+            cmd.Parameters.AddWithValue("snap", manualSnapshot);
+            await cmd.ExecuteNonQueryAsync();
+            await tx.CommitAsync();
+        }
+        var manual = await GetAsync(s.Customer, $"/api/ledger/lots/{sample.LotId}/residue-evaluations/{manualId}");
+
         var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(factory.OwnerConnectionString,
             p => p.MigrationsHistoryTable("__EFMigrationsHistory", "grainledger")).Options;
         await using (var db = new AppDbContext(options)) await db.Database.MigrateAsync();
@@ -169,10 +226,41 @@ public sealed class ResiduePropagationTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => LedgerDatabase.ValidateRuntimeAsync(factory.RuntimeConnectionString));
         await LedgerDatabase.ConfigureRuntimeRoleAsync(factory.OwnerConnectionString, "grainledger_test_runtime");
         await LedgerDatabase.ValidateRuntimeAsync(factory.RuntimeConnectionString);
+
+        var f = await ResidueScenario.CreateAsync(s);
+        var packBody = f.RuleBody();
+        packBody["substanceId"] = substanceId;
+        await f.PublishRuleAsync(packBody);
+        var selection = new
+        {
+            id = Guid.NewGuid(),
+            companyId = s.OwnerId,
+            sourceId = sample.SourceLotId,
+            substanceId,
+            selectedResultId = resultId,
+            supersededResultIds = Array.Empty<Guid>(),
+            schemaVersion = 3,
+            asReceivedConfirmed = true,
+            packCode = f.ProfileCode,
+            profileCode = $"PACK:{f.ProfileCode}:{substanceId}",
+            residueDefinition = "SYNTHETIC_ANALYTE",
+            absoluteUncertainty = "0.05",
+            reportingThreshold = (string?)null,
+            laboratoryMethod = DefaultMethod,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            effectiveTo = (DateTimeOffset?)null,
+            supersedesId = (Guid?)null,
+            evidenceRef = Review,
+            applicabilityStatement = Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-report-selections", selection);
         var job = (Guid)(await Owner(factory, "SELECT id FROM grainledger.ledger_residue_changes WHERE company_id=@c AND origin->>'cutover'='true'", ("c", s.OwnerId)))!;
         await CompleteJob(factory, job, 2);
-        Complete(ResultOf(await SystemEvaluation(factory, job, sample.LotId), f.SubstanceId), 0.1m, 0.2m);
-        Assert.Equal(manual.GetRawText(), (await GetAsync(s.Customer, $"/api/ledger/lots/{sample.LotId}/residue-evaluations/{manual.GetProperty("id").GetGuid()}")).GetRawText());
+        Complete(ResultOf(await SystemEvaluation(factory, job, sample.LotId), substanceId), 0.1m, 0.2m);
+        Assert.Equal(manual.GetRawText(), (await GetAsync(s.Customer, $"/api/ledger/lots/{sample.LotId}/residue-evaluations/{manualId}")).GetRawText());
     }
 
     [Fact]
@@ -301,7 +389,7 @@ public sealed class ResiduePropagationTests
         using var s = await CreateAsync(factory); var f = await ResidueScenario.CreateAsync(s);
         var own = Lots(await s.ReceiptAsync("10")).Single(); var foreign = Lots(await s.ForeignReceiptAsync("10")).Single();
         var profile = await f.PublishRuleAsync();
-        var job = (Guid)(await Owner(factory, "SELECT id FROM grainledger.ledger_residue_changes WHERE subject_id=@id AND cause_kind='PROFILE_PUBLISHED'", ("id", profile)))!;
+        var job = (Guid)(await Owner(factory, "SELECT id FROM grainledger.ledger_residue_changes WHERE subject_id=@id AND cause_kind='PACK_PUBLISHED'", ("id", profile)))!;
         await CompleteJob(factory, job, 1);
         Assert.Equal(1L, await Owner(factory, "SELECT count(*) FROM grainledger.ledger_residue_change_targets WHERE change_id=@id AND target_id=@lot", ("id", job), ("lot", own)));
         Assert.Equal(0L, await Owner(factory, "SELECT count(*) FROM grainledger.ledger_residue_change_targets WHERE change_id=@id AND target_id=@lot", ("id", job), ("lot", foreign)));

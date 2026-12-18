@@ -140,17 +140,29 @@ public sealed class ResidueExportPropagationTests
             var metadata = await f.Post("metadata", new ContainerMetadataRequest(Guid.NewGuid(), current.GetProperty("version").GetInt32(), "SYNTHETIC-F12", "SYNTHETIC-SEAL"));
             await f.Post("close", new ContainerCloseRequest(Guid.NewGuid(), metadata.GetProperty("version").GetInt32()));
         }
-        var oldProfile = (Guid)(await Owner(factory, "SELECT id FROM grainledger.catalog_residue_rule_versions WHERE code=$1", f.Residue.ProfileCode!))!;
-        var rule = System.Text.Json.Nodes.JsonNode.Parse((string)(await Owner(factory,
-            "SELECT payload::text FROM grainledger.catalog_residue_rule_versions WHERE id=$1", oldProfile))!)!.AsObject();
-        var profile = Guid.NewGuid();
-        rule["Id"] = profile; rule["VersionNo"] = 2; rule["SupersedesId"] = oldProfile;
-        foreach (var step in rule["Steps"]!.AsArray().Where(s => s!["Process"]!.GetValue<string>() == "MILLING" && s["OutputStage"]!.GetValue<string>() == "HEAD_RICE"))
+        var oldPackId = (Guid)(await Owner(factory, "SELECT id FROM grainledger.catalog_residue_pack_versions WHERE code=$1 ORDER BY version_no DESC LIMIT 1", f.Residue.ProfileCode!))!;
+        var oldPack = System.Text.Json.Nodes.JsonNode.Parse((string)(await Owner(factory,
+            "SELECT payload::text FROM grainledger.catalog_residue_pack_versions WHERE id=$1", oldPackId))!)!.AsObject();
+        var oldFactorId = oldPack["FactorVersionIds"]![0]!.GetValue<Guid>();
+        var factor = System.Text.Json.Nodes.JsonNode.Parse((string)(await Owner(factory,
+            "SELECT payload::text FROM grainledger.catalog_residue_factor_versions WHERE id=$1", oldFactorId))!)!.AsObject();
+        var newFactorId = Guid.NewGuid();
+        factor["Id"] = newFactorId;
+        factor["VersionNo"] = factor["VersionNo"]!.GetValue<int>() + 1;
+        factor["SupersedesId"] = oldFactorId;
+        foreach (var step in factor["Steps"]!.AsArray().Where(s => s!["Process"]!.GetValue<string>() == "MILLING" && s["OutputStage"]!.GetValue<string>() == "HEAD_RICE"))
         {
             step!["FactorLower"] = "20"; step["FactorUpper"] = "20";
         }
-        await SendAsync(f.Stock.Admin, HttpMethod.Post, "/api/residue-rules", rule);
-        var job = (Guid)(await Owner(factory, "SELECT id FROM grainledger.ledger_residue_changes WHERE subject_id=$1 AND cause_kind='PROFILE_PUBLISHED'", profile))!;
+        await SendAsync(f.Stock.Admin, HttpMethod.Post, "/api/residue-substance-factors", factor);
+        var pack = Guid.NewGuid();
+        oldPack["Id"] = pack;
+        oldPack["VersionNo"] = oldPack["VersionNo"]!.GetValue<int>() + 1;
+        oldPack["SupersedesId"] = oldPackId;
+        oldPack["FactorVersionIds"] = new System.Text.Json.Nodes.JsonArray(newFactorId);
+        await SendAsync(f.Stock.Admin, HttpMethod.Post, "/api/residue-packs", oldPack);
+        var adoptionId = await f.Residue.AdoptPackAsync(f.Residue.ProfileCode!, pack);
+        var job = (Guid)(await Owner(factory, "SELECT id FROM grainledger.ledger_residue_changes WHERE subject_id=$1 AND cause_kind='PACK_ADOPTED'", adoptionId))!;
         var authority = await Authority(factory); var business = await f.Residue.BusinessStateAsync();
         await CompleteJob(factory, job);
         Assert.Equal(authority, await Authority(factory)); Assert.Equal(business, await f.Residue.BusinessStateAsync());

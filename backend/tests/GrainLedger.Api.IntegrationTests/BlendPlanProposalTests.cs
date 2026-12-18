@@ -70,9 +70,9 @@ public sealed class BlendPlanProposalTests(ApiFactory factory) : IClassFixture<A
         JsonElement report = default;
         if (flow is not (8 or 16)) (_, report) = await f.ReportAsync(sample, confirm: flow != 9);
         // Publication uses the database clock. Selection reads the policy at the API clock.
-        var settings = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-policy-settings");
-        var adopted = Assert.Single(settings.GetProperty("items").EnumerateArray(),
-            setting => setting.GetProperty("ruleCode").GetString() == f.ProfileCode);
+        var adoptions = await LedgerScenario.GetAsync(scenario.Customer, "/api/residue-pack-adoptions");
+        var adopted = Assert.Single(adoptions.GetProperty("items").EnumerateArray(),
+            adoption => adoption.GetProperty("packCode").GetString() == f.ProfileCode);
         await WaitForFixtureTimestampAsync(adopted.GetProperty("publishedAt").GetDateTimeOffset());
         var selectionId = Guid.Empty;
         if (flow is not (8 or 9 or 10 or 16))

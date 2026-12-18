@@ -1,244 +1,567 @@
-import { Fragment, useEffect, useState, type FormEvent } from 'react';
-import { api, ApiError, errorMessage } from './api';
-import { Feedback, kinds, stages, useAction } from './ledger-ui';
-import { ResidueDialog } from './ResidueDialog';
-import { effectiveWindowLabel, groupRuleSeries } from './residueProfiles';
+import { useEffect, useState, type FormEvent } from 'react';
+import { api, errorMessage } from './api';
+import { Feedback, stages, useAction } from './ledger-ui';
+import {
+  CHEMICAL_MATRIX_PATHS,
+  defaultMassDefaultSteps,
+  effectiveWindowLabel,
+  formatFactorCell,
+  groupVersionSeries,
+  massProcessPaths,
+  parseFactorCellInput,
+  stepPathKey,
+  type AnalyticalMethod,
+  type MassDefaultVersion,
+  type MethodPolicyVersion,
+  type PolicyPackDetail,
+  type ResidueProcessStep,
+  type SubstanceFactorVersion,
+} from './residueProfiles';
 
-export type LaboratorySettings = { analyticalMethod: string; numericInterpretationKind: string | null; relativeUncertaintyPercent: string | null; relativeUncertaintyAtZero: boolean; belowLimit: boolean; ndThresholdKind: string | null };
-export type ProcessStep = { id: string; process: string; inputStage: string; outputStage: string; outputFraction: string; conditions: string; factorLower: string; factorUpper: string; factorSemantics: string; anchorStage: string | null; homogeneousMixing: boolean };
-export type Rule = {
-  id: string; code: string; versionNo: number; companyId?: string | null; kind: 'FLOW'; schemaVersion: 2;
-  substanceId: string; commodityId: string; residueDefinition: string; unit: 'mg/kg'; decimalPlaces: number;
-  laboratory: LaboratorySettings[]; steps: ProcessStep[]; asReceivedConfirmed: boolean;
-  effectiveFrom: string; effectiveTo: string | null; supersedesId: string | null; evidenceRef: string; applicabilityStatement: string;
-  reviewedBy: string; reviewAuthority: string; reviewedAt: string; publishedBy: string; publishedAt: string;
-  retirement?: { profileId: string; code: string; companyId: string | null; reason: string; retiredBy: string; retiredAt: string } | null;
-};
-type RuleForm = Omit<Rule, 'publishedBy' | 'publishedAt' | 'retirement' | 'decimalPlaces'> & { decimalPlaces: number | null };
-type Item = { id: string; code: string; name: string };
-type Setting = { id: string; ruleCode: string; mode: string; supersedesId: string | null; effectiveFrom: string; effectiveTo: string | null };
-const blank = (companyId: string | null): RuleForm => {
-  const id = crypto.randomUUID();
-  return { id, code: `RES-${id}`, versionNo: 1, companyId, kind: 'FLOW', schemaVersion: 2, substanceId: '', commodityId: '', residueDefinition: '', unit: 'mg/kg', decimalPlaces: null, laboratory: [], steps: [], asReceivedConfirmed: false, effectiveFrom: '', effectiveTo: null, supersedesId: null, evidenceRef: '', applicabilityStatement: '', reviewedBy: '', reviewAuthority: '', reviewedAt: '' };
-};
-const newLab = (): LaboratorySettings => ({ analyticalMethod: '', numericInterpretationKind: null, relativeUncertaintyPercent: null, relativeUncertaintyAtZero: false, belowLimit: false, ndThresholdKind: null });
-const newStep = (): ProcessStep => ({ id: crypto.randomUUID(), process: '', inputStage: '', outputStage: '', outputFraction: '', conditions: '', factorLower: '', factorUpper: '', factorSemantics: 'STEP_CONCENTRATION', anchorStage: null, homogeneousMixing: false });
-const operations = [...kinds, 'CUSTODY_INGRESS', 'CUSTODY_WITHDRAW'];
-const materials = [...['RAW_PADDY', 'DRIED_PADDY', 'HEAD_RICE', 'BROKEN_RICE', 'BRAN', 'HUSK', 'BLENDED_RICE'].map(stage => ({ stage, product: stage })), ...['HEAD_RICE', 'BROKEN_RICE', 'BLENDED_RICE'].map(product => ({ stage: 'BAGGED_RICE', product }))];
-type ProcessPath = Pick<ProcessStep, 'inputStage' | 'outputStage' | 'outputFraction'>;
-function processPaths(operation: string): ProcessPath[] {
-  switch (operation) {
-    case 'DRYING': return [{ inputStage: 'RAW_PADDY', outputStage: 'DRIED_PADDY', outputFraction: 'DRIED_PADDY' }];
-    case 'MILLING': return ['HEAD_RICE', 'BROKEN_RICE', 'BRAN', 'HUSK'].map(product => ({ inputStage: 'DRIED_PADDY', outputStage: product, outputFraction: product }));
-    case 'BLENDING': return ['HEAD_RICE', 'BROKEN_RICE', 'BLENDED_RICE'].map(stage => ({ inputStage: stage, outputStage: 'BLENDED_RICE', outputFraction: 'BLENDED_RICE' }));
-    case 'BAGGING': return ['HEAD_RICE', 'BROKEN_RICE', 'BLENDED_RICE'].map(stage => ({ inputStage: stage, outputStage: 'BAGGED_RICE', outputFraction: stage }));
-    case 'MERGE': case 'CUSTODY_INGRESS': case 'CUSTODY_WITHDRAW': return materials.map(material => ({ inputStage: material.stage, outputStage: material.stage, outputFraction: material.product }));
-    default: return [];
-  }
-}
-const pathKey = (path: ProcessPath) => `${path.inputStage}:${path.outputStage}:${path.outputFraction}`;
-const decimal = (value: string | null) => value !== null && /^[0-9]{1,24}(\.[0-9]{1,18})?$/.test(value);
-const dateValue = (value: string) => value ? new Date(value).toISOString() : '';
-const localDate = (value: string) => value ? value.slice(0, 16) : '';
+type CatalogItem = { id: string; code: string; name: string };
+type TabKey = 'mass' | 'methods' | 'factors' | 'packs';
 
-const display = (value: string | number | null | undefined) => value === null || value === undefined || value === '' ? 'Not specified' : String(value);
-const readable = (value: string | null | undefined) => value ? value.replaceAll('_', ' ').toLowerCase() : 'Not specified';
+const toIso = (value: string) => (value ? new Date(value).toISOString() : '');
+const decimal = (value: string | null | undefined) => !!value && /^[0-9]{1,24}(\.[0-9]{1,18})?$/.test(value);
 
-function ProfileReadout({ rule, substances, commodities, ranges, published = false }: { rule: RuleForm | Rule; substances: Item[]; commodities: Item[]; ranges?: Record<string, boolean>; published?: boolean }) {
-  const itemName = (items: Item[], id: string) => {
-    const item = items.find(candidate => candidate.id === id);
-    return item ? `${item.code} · ${item.name}` : display(id);
-  };
-  return <section className={`residue-readout${published ? ' residue-readout-published' : ''}`} aria-label={published ? 'Published profile details' : 'Live profile preview'}>
-    <h3>{published ? 'Published profile details' : 'Live profile preview'}</h3>
-    {!published && <p>Current configuration only. This preview does not calculate results or determine compliance.</p>}
-    <div className="residue-readout-section"><h4>Profile and applicability</h4><dl>
-      <div><dt>Profile</dt><dd>{rule.code} v{rule.versionNo} · {rule.companyId ? 'Company' : 'System'}</dd></div>
-      <div><dt>Supersedes profile ID</dt><dd>{rule.supersedesId || 'None'}</dd></div>
-      <div><dt>Substance</dt><dd>{itemName(substances, rule.substanceId)}</dd></div>
-      <div><dt>Commodity</dt><dd>{itemName(commodities, rule.commodityId)}</dd></div>
-      <div><dt>Residue definition</dt><dd>{display(rule.residueDefinition)}</dd></div>
-      <div><dt>Concentration basis</dt><dd>{rule.unit}, as received at each physical stage · {rule.asReceivedConfirmed ? 'confirmed' : 'not confirmed'}</dd></div>
-      <div><dt>Outward precision</dt><dd>{rule.decimalPlaces === null ? 'Not specified' : `${rule.decimalPlaces} decimal places`}</dd></div>
-      <div><dt>Applicability statement</dt><dd>{display(rule.applicabilityStatement)}</dd></div>
-      <div><dt>Evidence reference</dt><dd>{display(rule.evidenceRef)}</dd></div>
-    </dl></div>
-    <div className="residue-readout-section"><h4>Laboratory results</h4><p>Source stage: RAW_PADDY. Coverage applies only to each exact analytical method and its configured result forms.</p>
-      {!rule.laboratory.length ? <p>No laboratory methods configured.</p> : <ol>{rule.laboratory.map((row, index) => <li key={index}><strong>{row.analyticalMethod || 'Method not specified'}</strong><dl>
-        <div><dt>Numeric results</dt><dd>{row.numericInterpretationKind === 'NUMERIC_ABSOLUTE_UNCERTAINTY' ? 'Absolute uncertainty' : row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' ? 'Relative uncertainty' : row.numericInterpretationKind ? readable(row.numericInterpretationKind) : 'Not supported'}</dd></div>
-        {row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && <><div><dt>Relative uncertainty</dt><dd>{row.relativeUncertaintyPercent ? `${row.relativeUncertaintyPercent}%` : 'Not specified'}</dd></div><div><dt>Relative uncertainty at numeric zero</dt><dd>{row.relativeUncertaintyAtZero ? 'Reviewed' : 'Not reviewed'}</dd></div></>}
-        <div><dt>Below-limit results</dt><dd>{row.belowLimit ? 'Supported (reported below a limit)' : 'Not supported'}</dd></div>
-        <div><dt>ND threshold</dt><dd>{row.ndThresholdKind === 'LOD' ? 'Limit of detection (LOD)' : row.ndThresholdKind === 'LOQ' ? 'Limit of quantification (LOQ)' : row.ndThresholdKind === 'REPORTING_THRESHOLD' ? 'Reporting threshold' : row.ndThresholdKind ? readable(row.ndThresholdKind) : 'Not supported'}</dd></div>
-      </dl></li>)}</ol>}
-    </div>
-    <div className="residue-readout-section"><h4>Processing steps</h4><p>Only the configured operation, material path and conditions are covered; missing downstream coverage remains unresolved.</p>
-      {!rule.steps.length ? <p>No processing steps configured. Downstream coverage remains unresolved.</p> : <ol>{rule.steps.map(row => <li key={row.id}><strong>{row.process ? readable(row.process) : 'Operation not specified'}</strong><dl>
-        <div><dt>Input stage</dt><dd>{display(row.inputStage)}</dd></div><div><dt>Output stage</dt><dd>{display(row.outputStage)}</dd></div><div><dt>Output fraction</dt><dd>{display(row.outputFraction)}</dd></div>
-        <div><dt>Conditions</dt><dd>{display(row.conditions)}</dd></div>
-        <div><dt>Concentration factor</dt><dd>{display(row.factorLower)}{(ranges ? ranges[row.id] : row.factorLower !== row.factorUpper) && ` to ${display(row.factorUpper)}`}</dd></div>
-        <div><dt>Factor semantics</dt><dd>{readable(row.factorSemantics)}</dd></div>
-        {row.factorSemantics === 'CUMULATIVE_CONCENTRATION' && <div><dt>Cumulative ancestor stage</dt><dd>{display(row.anchorStage)}</dd></div>}
-        <div><dt>Homogeneous mixing applicability</dt><dd>{row.homogeneousMixing ? 'Reviewed' : 'Not reviewed'}</dd></div>
-      </dl></li>)}</ol>}
-    </div>
-    <div className="residue-readout-section"><h4>Review and publication</h4><dl>
-      <div><dt>Effective from</dt><dd>{display(rule.effectiveFrom)}</dd></div><div><dt>Effective until</dt><dd>{rule.effectiveTo || 'No stated end'}</dd></div>
-      <div><dt>Scientific reviewer</dt><dd>{display(rule.reviewedBy)}</dd></div><div><dt>Review authority</dt><dd>{display(rule.reviewAuthority)}</dd></div><div><dt>Reviewed at</dt><dd>{display(rule.reviewedAt)}</dd></div>
-      {'publishedBy' in rule && <><div><dt>Published by</dt><dd>{display(rule.publishedBy)}</dd></div><div><dt>Published at</dt><dd>{display(rule.publishedAt)}</dd></div></>}
-    </dl></div>
-  </section>;
-}
-
-export function ResidueRuleMaintenance({ active, allowed, companyId = null, onPublished }: { active: boolean; allowed: boolean; companyId?: string | null; onPublished?: () => void; policySettings?: Setting[] }) {
-  const [rules, setRules] = useState<Rule[]>([]), [substances, setSubstances] = useState<Item[]>([]), [commodities, setCommodities] = useState<Item[]>([]);
-  const [form, setForm] = useState<RuleForm>(() => blank(companyId)), [source, setSource] = useState<Rule | null>(null), [editorOpen, setEditorOpen] = useState(false);
-  const [ranges, setRanges] = useState<Record<string, boolean>>({}), [conditionModes, setConditionModes] = useState<Record<string, boolean>>({}), [confirmed, setConfirmed] = useState(false);
-  const [error, setError] = useState(''), [loading, setLoading] = useState(false), [reload, setReload] = useState(0), [loadedScope, setLoadedScope] = useState<string | null | undefined>();
-  const [search, setSearch] = useState(''), [operation, setOperation] = useState(''), [scope, setScope] = useState(''), [status, setStatus] = useState(''), [sort, setSort] = useState('code'), [reuseId, setReuseId] = useState('');
-  const [method, setMethod] = useState('');
-  const [historyOpen, setHistoryOpen] = useState<Record<string, boolean>>({}), [expanded, setExpanded] = useState<string | null>(null);
-  const [retiring, setRetiring] = useState<Rule | null>(null), [retirementReason, setRetirementReason] = useState(''), [retirementConfirmed, setRetirementConfirmed] = useState(false);
+export function ResidueRuleMaintenance({ active, allowed }: { active: boolean; allowed: boolean; companyId?: string | null; onPublished?: () => void }) {
+  const [tab, setTab] = useState<TabKey>('mass');
+  const [methods, setMethods] = useState<AnalyticalMethod[]>([]);
+  const [methodPolicies, setMethodPolicies] = useState<MethodPolicyVersion[]>([]);
+  const [massDefaults, setMassDefaults] = useState<MassDefaultVersion[]>([]);
+  const [factors, setFactors] = useState<SubstanceFactorVersion[]>([]);
+  const [packs, setPacks] = useState<PolicyPackDetail[]>([]);
+  const [substances, setSubstances] = useState<CatalogItem[]>([]);
+  const [commodities, setCommodities] = useState<CatalogItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
   const action = useAction();
-  useEffect(() => { setForm(blank(companyId)); setSource(null); setEditorOpen(false); setConfirmed(false); setReuseId(''); setRetiring(null); setRetirementReason(''); setRetirementConfirmed(false); }, [companyId]);
+
+  // Tab 1: Mass-Conservation Defaults state
+  const [massCommodityId, setMassCommodityId] = useState('');
+  const [massSteps, setMassSteps] = useState<ResidueProcessStep[]>(() => defaultMassDefaultSteps(true));
+  const [massEffectiveFrom, setMassEffectiveFrom] = useState('');
+  const [massEffectiveTo, setMassEffectiveTo] = useState('');
+  const [massEvidenceRef, setMassEvidenceRef] = useState('');
+  const [massNote, setMassNote] = useState('');
+
+  // Tab 2: Analytical Methods & Lab Policies state
+  const [newMethodCode, setNewMethodCode] = useState('');
+  const [newMethodName, setNewMethodName] = useState('');
+  const [policyMethodId, setPolicyMethodId] = useState('');
+  const [policyNumericKind, setPolicyNumericKind] = useState('NUMERIC_ABSOLUTE_UNCERTAINTY');
+  const [policyRelPercent, setPolicyRelPercent] = useState('');
+  const [policyRelAtZero, setPolicyRelAtZero] = useState(false);
+  const [policyBelowLimit, setPolicyBelowLimit] = useState(true);
+  const [policyNdKind, setPolicyNdKind] = useState('LOD');
+  const [policyEffectiveFrom, setPolicyEffectiveFrom] = useState('');
+  const [policyEffectiveTo, setPolicyEffectiveTo] = useState('');
+  const [policyEvidenceRef, setPolicyEvidenceRef] = useState('');
+  const [policyNote, setPolicyNote] = useState('');
+
+  // Tab 3: Processing Factors Matrix state
+  const [matrixCommodityId, setMatrixCommodityId] = useState('');
+  const [selectedSubstanceId, setSelectedSubstanceId] = useState('');
+  const [residueDefinition, setResidueDefinition] = useState('');
+  const [decimalPlaces, setDecimalPlaces] = useState('4');
+  const [cellValues, setCellValues] = useState<Record<string, string>>({});
+  const [cellAdvanced, setCellAdvanced] = useState<Record<string, { semantics: string; anchorStage: string; conditions: string; homogeneousMixing: boolean }>>({});
+  const [massOverrides, setMassOverrides] = useState<ResidueProcessStep[]>([]);
+  const [factorEffectiveFrom, setFactorEffectiveFrom] = useState('');
+  const [factorEffectiveTo, setFactorEffectiveTo] = useState('');
+  const [factorEvidenceRef, setFactorEvidenceRef] = useState('');
+  const [factorNote, setFactorNote] = useState('');
+  const [factorAsReceived, setFactorAsReceived] = useState(false);
+
+  // Tab 4: Commodity Policy Packs state
+  const [packCode, setPackCode] = useState('');
+  const [packCommodityId, setPackCommodityId] = useState('');
+  const [packMassDefaultId, setPackMassDefaultId] = useState('');
+  const [packMethodPolicyIds, setPackMethodPolicyIds] = useState<string[]>([]);
+  const [packFactorIds, setPackFactorIds] = useState<string[]>([]);
+  const [packEffectiveFrom, setPackEffectiveFrom] = useState('');
+  const [packEffectiveTo, setPackEffectiveTo] = useState('');
+  const [packEvidenceRef, setPackEvidenceRef] = useState('');
+  const [packApplicability, setPackApplicability] = useState('');
+  const [packReviewedBy, setPackReviewedBy] = useState('');
+  const [packAuthority, setPackAuthority] = useState('');
+  const [packReviewedAt, setPackReviewedAt] = useState('');
+  const [packAsReceived, setPackAsReceived] = useState(false);
+  const [packConfirmed, setPackConfirmed] = useState(false);
+
   useEffect(() => {
     if (!active || !allowed) return;
-    let current = true; setLoading(true); setError('');
-    void Promise.all([api<{ items: Rule[] }>('/api/residue-rules'), loadAll<Item>('/api/active-substances'), loadAll<Item>('/api/commodities')])
-      .then(([page, substances, commodities]) => { if (current) { setRules(page.items); setSubstances(substances); setCommodities(commodities); setLoadedScope(companyId); } })
-      .catch(cause => { if (current) setError(errorMessage(cause)); }).finally(() => { if (current) setLoading(false); });
+    let current = true;
+    setLoading(true);
+    setError('');
+    void Promise.all([
+      api<{ items: AnalyticalMethod[] }>('/api/analytical-methods'),
+      api<{ items: MethodPolicyVersion[] }>('/api/residue-method-policies'),
+      api<{ items: MassDefaultVersion[] }>('/api/residue-mass-defaults'),
+      api<{ items: SubstanceFactorVersion[] }>('/api/residue-substance-factors'),
+      api<{ items: PolicyPackDetail[] }>('/api/residue-packs'),
+      loadAll<CatalogItem>('/api/active-substances'),
+      loadAll<CatalogItem>('/api/commodities'),
+    ])
+      .then(([m, mp, md, sf, pk, sub, com]) => {
+        if (!current) return;
+        setMethods(m.items);
+        setMethodPolicies(mp.items);
+        setMassDefaults(md.items);
+        setFactors(sf.items.filter(x => !x.companyId));
+        setPacks(pk.items);
+        setSubstances(sub);
+        setCommodities(com);
+      })
+      .catch(cause => { if (current) setError(errorMessage(cause)); })
+      .finally(() => { if (current) setLoading(false); });
     return () => { current = false; };
-  }, [active, allowed, companyId, reload]);
-  function set<K extends keyof RuleForm>(key: K, value: RuleForm[K]) { setConfirmed(false); setForm(current => ({ ...current, [key]: value })); }
-  function lab(index: number, patch: Partial<LaboratorySettings>) { setConfirmed(false); setForm(current => ({ ...current, laboratory: current.laboratory.map((row, i) => i === index ? { ...row, ...patch } : row) })); }
-  function step(id: string, patch: Partial<ProcessStep>) {
-    setConfirmed(false);
-    const row = form.steps.find(item => item.id === id);
-    const changed = row && !!row.inputStage && (patch.process !== undefined && patch.process !== row.process ||
-      patch.inputStage !== undefined && (patch.inputStage !== row.inputStage || patch.outputStage !== row.outputStage || patch.outputFraction !== row.outputFraction) ||
-      patch.conditions !== undefined && patch.conditions !== row.conditions);
-    const nextId = changed ? crypto.randomUUID() : id;
-    if (changed) {
-      setRanges(current => ({ ...current, [nextId]: current[id] }));
-      setConditionModes(current => ({ ...current, [nextId]: current[id] }));
-    }
-    setForm(current => ({ ...current, steps: current.steps.map(item => item.id === id ? { ...item, ...patch, id: nextId } : item) }));
-  }
-  function closeEditor() { action.setError(''); action.setStatus(''); setSource(null); setForm(blank(companyId)); setConfirmed(false); setEditorOpen(false); }
-  function start(rule: Rule, clone: boolean) {
-    action.setError(''); action.setStatus(''); setSource(rule); setConfirmed(false);
-    setRanges(Object.fromEntries(rule.steps.map(row => [row.id, row.factorLower !== row.factorUpper])));
-    setConditionModes(Object.fromEntries(rule.steps.map(row => [row.id, row.conditions !== 'UNCONDITIONAL'])));
-    const { publishedBy: _publishedBy, publishedAt: _publishedAt, retirement: _retirement, ...rest } = rule;
-    setForm({ ...rest, id: crypto.randomUUID(), companyId, versionNo: clone ? 1 : Math.max(...rules.filter(item => (item.companyId || null) === companyId && item.code === rule.code).map(item => item.versionNo)) + 1, supersedesId: clone ? null : rule.id, effectiveFrom: '', effectiveTo: null, reviewedBy: '', reviewAuthority: '', reviewedAt: '', asReceivedConfirmed: false });
-    setEditorOpen(true);
-  }
-  async function publish(event: FormEvent) {
-    event.preventDefault(); if (!allowed || loading || error || loadedScope !== companyId) return;
-    await action.run(async () => {
-      if (!confirmed || !form.asReceivedConfirmed) throw new Error('Confirm the complete review and as-received convention before publishing.');
-      if (form.decimalPlaces === null || !Number.isInteger(form.decimalPlaces) || form.decimalPlaces < 0 || form.decimalPlaces > 18) throw new Error('Set reviewed outward precision between 0 and 18 decimal places.');
-      if (!form.laboratory.length && !form.steps.length) throw new Error('Add at least one laboratory method or processing step.');
-      if (form.laboratory.some(row => !row.analyticalMethod.trim() || (!row.numericInterpretationKind && !row.belowLimit && !row.ndThresholdKind) || (row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && !decimal(row.relativeUncertaintyPercent)))) throw new Error('Complete each laboratory method and at least one supported result form.');
-      if (new Set(form.laboratory.map(row => row.analyticalMethod)).size !== form.laboratory.length) throw new Error('Each analytical method must be unique.');
-      if (form.steps.some(row => !processPaths(row.process).some(path => pathKey(path) === pathKey(row)) || !row.conditions.trim() || !decimal(row.factorLower) || (ranges[row.id] && !decimal(row.factorUpper)) || (row.factorSemantics === 'CUMULATIVE_CONCENTRATION' && !row.anchorStage))) throw new Error('Complete each supported process path, condition, factor and cumulative anchor.');
-      const steps = form.steps.map(row => ({ ...row, factorUpper: ranges[row.id] ? row.factorUpper : row.factorLower, anchorStage: row.factorSemantics === 'STEP_CONCENTRATION' ? null : row.anchorStage }));
-      const body = { ...form, laboratory: form.laboratory.map(row => ({ ...row, relativeUncertaintyPercent: row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' ? row.relativeUncertaintyPercent : null, relativeUncertaintyAtZero: row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && row.relativeUncertaintyAtZero })), steps, effectiveFrom: dateValue(form.effectiveFrom), effectiveTo: form.effectiveTo ? dateValue(form.effectiveTo) : null, reviewedAt: dateValue(form.reviewedAt) };
-      try { await api('/api/residue-rules', { method: 'POST', body: JSON.stringify(body) }); }
-      catch (cause) {
-        if (cause instanceof ApiError && cause.status === 409) {
-          try { setRules((await api<{ items: Rule[] }>('/api/residue-rules')).items); } catch (refreshCause) { throw new Error(`Published profile history changed. Draft preserved; history refresh failed: ${errorMessage(refreshCause)}`); }
-          throw new Error('Published profile history changed. Draft preserved. Cancel when ready, review latest history and start a fresh revision.');
-        }
-        throw cause;
-      }
-      setForm(blank(companyId)); setSource(null); setConfirmed(false); setEditorOpen(false); onPublished?.();
-      try { setRules((await api<{ items: Rule[] }>('/api/residue-rules')).items); }
-      catch (cause) { setError(`Profile was published, but the profile list could not be refreshed: ${errorMessage(cause)}`); }
-    }, 'Reviewed residue profile published.');
-  }
-  async function retire(event: FormEvent) {
+  }, [active, allowed, reload]);
+
+  const itemName = (list: CatalogItem[], id: string) => {
+    const found = list.find(x => x.id === id);
+    return found ? `${found.code} · ${found.name}` : id;
+  };
+
+  async function publishMassDefault(event: FormEvent) {
     event.preventDefault();
-    if (!retiring || !allowed || loading || error || loadedScope !== companyId) return;
+    if (!allowed || !massCommodityId) return;
     await action.run(async () => {
-      const reason = retirementReason.trim();
-      if (!reason || reason.length > 1000 || !retirementConfirmed) throw new Error('Enter a reason of up to 1000 characters and confirm retirement.');
-      let retirement: NonNullable<Rule['retirement']>;
-      try { retirement = await api<NonNullable<Rule['retirement']>>(`/api/residue-rules/${retiring.id}/retire`, { method: 'POST', body: JSON.stringify({ reason }) }); }
-      catch (cause) {
-        if (cause instanceof ApiError && cause.status === 409) {
-          try { setRules((await api<{ items: Rule[] }>('/api/residue-rules')).items); onPublished?.(); }
-          catch (refreshCause) { throw new Error(`Profile history changed; refresh failed: ${errorMessage(refreshCause)}`); }
-          throw new Error('Profile history changed. Review the latest status before trying again.');
-        }
-        throw cause;
-      }
-      setRules(current => current.map(rule => rule.code === retirement.code && (rule.companyId || null) === (retirement.companyId || null) ? { ...rule, retirement } : rule));
-      setReuseId(''); setRetiring(null); setRetirementReason(''); setRetirementConfirmed(false); onPublished?.();
-    }, 'Profile series retired.');
+      const prior = massDefaults.filter(x => x.commodityId === massCommodityId).sort((a, b) => b.versionNo - a.versionNo)[0];
+      const payload: MassDefaultVersion = {
+        id: crypto.randomUUID(),
+        commodityId: massCommodityId,
+        versionNo: prior ? prior.versionNo + 1 : 1,
+        supersedesId: prior?.id ?? null,
+        steps: massSteps,
+        effectiveFrom: toIso(massEffectiveFrom),
+        effectiveTo: massEffectiveTo ? toIso(massEffectiveTo) : null,
+        evidenceRef: massEvidenceRef.trim() || null,
+        note: massNote.trim() || null,
+      };
+      await api('/api/residue-mass-defaults', { method: 'POST', body: JSON.stringify(payload) });
+      setReload(n => n + 1);
+    }, 'Mass-conservation defaults published.');
   }
-  const name = (items: Item[], id: string) => { const item = items.find(value => value.id === id); return item ? `${item.code} · ${item.name}` : id; };
-  const profileLabel = (rule: Rule) => `${substances.find(item => item.id === rule.substanceId)?.name || rule.substanceId} · ${commodities.find(item => item.id === rule.commodityId)?.name || rule.commodityId} · ${rule.residueDefinition}`;
-  const visible = rules.filter(rule => (rule.companyId || null) === companyId || (companyId && !rule.companyId));
-  const methods = Array.from(new Set(visible.flatMap(rule => rule.laboratory.map(row => row.analyticalMethod)).filter(value => value.trim()))).sort();
-  const groups = groupRuleSeries(visible), successors = new Set(visible.map(rule => rule.supersedesId).filter(Boolean)), companyCodes = new Set(visible.filter(rule => rule.companyId === companyId).map(rule => rule.code));
-  const reusable = groups.flatMap(group => group.tips.length === 1 ? group.tips : []).filter(rule => !rule.retirement && (!companyId || rule.companyId || !companyCodes.has(rule.code)));
-  const matches = (rule: Rule) => (!method || rule.laboratory.some(row => row.analyticalMethod === method)) && (!operation || rule.steps.some(row => row.process === operation)) && (!scope || (scope === 'company' ? !!rule.companyId : !rule.companyId)) && (!status || (status === 'conflict' ? groups.some(group => group.tips.length > 1 && group.tips.some(tip => tip.id === rule.id)) : status === 'Retired' ? !!rule.retirement : !rule.retirement && effectiveWindowLabel(rule) === status)) && (!search.trim() || `${JSON.stringify(rule)} ${name(substances, rule.substanceId)} ${name(commodities, rule.commodityId)}`.toLowerCase().includes(search.trim().toLowerCase()));
-  const filtered = groups.filter(group => group.versions.some(matches)).sort((a, b) => sort === 'substance' ? name(substances, a.tips[0].substanceId).localeCompare(name(substances, b.tips[0].substanceId)) : sort === 'published' ? Math.max(...b.tips.map(rule => Date.parse(rule.publishedAt))) - Math.max(...a.tips.map(rule => Date.parse(rule.publishedAt))) : a.tips[0].code.localeCompare(b.tips[0].code));
-  const issues: { section: string; text: string }[] = [];
-  if (!form.substanceId || !form.commodityId || !form.residueDefinition.trim()) issues.push({ section: 'profile', text: 'Complete substance, commodity and residue definition.' });
-  if (!form.laboratory.length && !form.steps.length) issues.push({ section: 'laboratory', text: 'Add at least one laboratory method or processing step.' });
-  form.laboratory.forEach((row, index) => {
-    if (!row.analyticalMethod.trim()) issues.push({ section: 'laboratory', text: `Method ${index + 1}: enter an exact analytical method.` });
-    if (!row.numericInterpretationKind && !row.belowLimit && !row.ndThresholdKind) issues.push({ section: 'laboratory', text: `Method ${index + 1}: select at least one supported result form.` });
-    if (row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && !decimal(row.relativeUncertaintyPercent)) issues.push({ section: 'laboratory', text: `Method ${index + 1}: enter a valid relative uncertainty.` });
-  });
-  if (new Set(form.laboratory.map(row => row.analyticalMethod)).size !== form.laboratory.length) issues.push({ section: 'laboratory', text: 'Each analytical method must be unique.' });
-  form.steps.forEach((row, index) => {
-    if (!processPaths(row.process).some(path => pathKey(path) === pathKey(row))) issues.push({ section: 'processing', text: `Step ${index + 1}: choose a supported operation and material path.` });
-    if (!row.conditions.trim()) issues.push({ section: 'processing', text: `Step ${index + 1}: specify reviewed conditions in advanced step settings.` });
-    if (!decimal(row.factorLower) || (ranges[row.id] && !decimal(row.factorUpper))) issues.push({ section: 'processing', text: `Step ${index + 1}: enter valid concentration factor values.` });
-    if (row.factorSemantics === 'CUMULATIVE_CONCENTRATION' && !row.anchorStage) issues.push({ section: 'processing', text: `Step ${index + 1}: choose a cumulative ancestor stage in advanced step settings.` });
-  });
-  if (form.decimalPlaces === null || !Number.isInteger(form.decimalPlaces) || form.decimalPlaces < 0 || form.decimalPlaces > 18) issues.push({ section: 'precision', text: 'Set reviewed outward precision between 0 and 18 decimal places.' });
-  if (!form.effectiveFrom || !form.evidenceRef.trim() || !form.applicabilityStatement.trim() || !form.reviewedBy.trim() || !form.reviewAuthority.trim() || !form.reviewedAt) issues.push({ section: 'review', text: 'Complete effective date, evidence, applicability and reviewer details.' });
-  if (!confirmed || !form.asReceivedConfirmed) issues.push({ section: 'review', text: 'Confirm the complete review and as-received convention before publishing.' });
-  return <section className="panel residue-rule-maintenance" aria-labelledby="residue-rules-title">
-    <h2 id="residue-rules-title">{companyId ? 'Company residue profiles' : 'System residue profiles'}</h2>
-    <p>One reviewed profile covers laboratory results and processing steps. Concentrations are mg/kg as received at each physical stage.</p>
-    <button type="button" disabled={loading || !!error || !allowed || loadedScope !== companyId || action.busy} onClick={() => { closeEditor(); setRanges({}); setConditionModes({}); setEditorOpen(true); }}>Create profile</button>
-    {loading && <p role="status">Loading published profiles…</p>}{error && <div className="notice error" role="alert">{error}<button type="button" className="secondary" onClick={() => setReload(value => value + 1)}>Retry loading profiles</button></div>}
-    {!editorOpen && !retiring && <Feedback {...action} />}
-    <section aria-label="Reuse a reviewed profile" hidden={editorOpen}><h3>Reuse a reviewed profile</h3><label>Reviewed profile<select value={reuseId} onChange={event => setReuseId(event.target.value)} disabled={loading || !!error || !allowed}><option value="">Choose a reviewed profile</option>{reusable.map(rule => <option key={rule.id} value={rule.id}>{profileLabel(rule)} · {rule.code} v{rule.versionNo} · {rule.companyId ? 'Company' : 'System'}</option>)}</select></label><button type="button" disabled={!reuseId || loading || !!error || !allowed} onClick={() => { const rule = reusable.find(item => item.id === reuseId); if (rule) start(rule, !!companyId && !rule.companyId); }}>Use reviewed profile</button></section>
-    <div role="region" aria-label="Residue profile overview" hidden={editorOpen}>
-      <p className="residue-counts">{groups.length} scoped series. Latest publication is not necessarily effective now; company adoption remains separate.</p>
-      <div className="residue-toolbar"><label>Analytical method<select value={method} onChange={event => setMethod(event.target.value)}><option value="">All methods</option>{methods.map(value => <option key={value} value={value}>{value}</option>)}</select></label></div>
-      <div className="residue-toolbar"><label>Search profiles and history<input type="search" value={search} onChange={event => setSearch(event.target.value)} /></label><label>Operation<select value={operation} onChange={event => setOperation(event.target.value)}><option value="">All operations</option>{Array.from(new Set(visible.flatMap(rule => rule.steps.map(row => row.process)))).sort().map(value => <option key={value}>{value}</option>)}</select></label><label>Scope<select value={scope} onChange={event => setScope(event.target.value)}><option value="">All scopes</option><option value="system">System</option><option value="company">Company</option></select></label><label>Status<select value={status} onChange={event => setStatus(event.target.value)}><option value="">All statuses</option>{['Within effective window now', 'Scheduled', 'Outside effective window', 'Retired'].map(value => <option key={value}>{value}</option>)}<option value="conflict">Conflicting published tips</option></select></label><label>Sort profiles<select value={sort} onChange={event => setSort(event.target.value)}><option value="code">Series code</option><option value="substance">Substance</option><option value="published">Recently published</option></select></label></div>
-      {!loading && !error && !filtered.length && <p className="empty">No profiles match. Create a reviewed profile or change filters.</p>}
-      {!loading && !error && !!filtered.length && <div className="table-scroll residue-rule-table-scroll" role="region" aria-label="Published residue profiles" tabIndex={0}><table className="residue-rule-table"><thead><tr><th>Profile</th><th>Applies to</th><th>Operations</th><th>Effective period</th><th>Status</th><th>Actions</th></tr></thead><tbody>{filtered.flatMap(group => {
-        const historicalMatch = group.history.some(matches) && !group.tips.some(matches), open = !!historyOpen[group.key] || historicalMatch;
-        return [...group.tips, ...(open ? group.history : [])].map((rule, index) => <Fragment key={rule.id}>{index === 0 && <tr className="residue-rule-history-heading"><td colSpan={6}><strong>{profileLabel(rule)} · {rule.companyId ? 'Company' : 'System'}</strong><span className="table-subtitle">{rule.code}</span>{group.tips.length > 1 && <span className="notice pending"> Conflicting published tips</span>}{!!group.history.length && <button type="button" className="secondary" disabled={historicalMatch} aria-expanded={open} onClick={() => setHistoryOpen(current => ({ ...current, [group.key]: !current[group.key] }))}>{open ? 'Collapse' : 'Show'} earlier versions · {group.history.length}</button>}</td></tr>}<tr><td><strong>{profileLabel(rule)}</strong><span className="table-subtitle">{rule.code}</span><span className="table-subtitle">v{rule.versionNo} · {rule.companyId ? 'Company' : 'System'}</span></td><td>{name(substances, rule.substanceId)}<span className="table-subtitle">{name(commodities, rule.commodityId)} · {rule.residueDefinition}</span></td><td>{Array.from(new Set(rule.steps.map(row => row.process))).join(', ') || 'Source only'}<span className="table-subtitle">{rule.laboratory.length} laboratory methods · {rule.steps.length} steps</span></td><td>{rule.effectiveFrom}<span className="table-subtitle">{rule.effectiveTo || 'No stated end'}</span></td><td>{rule.retirement ? 'Retired series' : successors.has(rule.id) ? 'Superseded history' : 'Latest published tip'}<span className="table-subtitle">{effectiveWindowLabel(rule)}</span></td><td className="admin-row-actions"><button type="button" className="secondary" aria-expanded={expanded === rule.id} aria-controls={`details-${rule.id}`} onClick={() => setExpanded(current => current === rule.id ? null : rule.id)}>Details</button>{companyId && !rule.companyId && !rule.retirement && !successors.has(rule.id) && !companyCodes.has(rule.code) && <button type="button" className="secondary" disabled={group.tips.length !== 1} onClick={() => start(rule, true)}>Clone as company profile</button>}{(rule.companyId || null) === companyId && !rule.retirement && <><button type="button" className="secondary" disabled={successors.has(rule.id) || group.tips.length !== 1 || action.busy} onClick={() => start(rule, false)}>Revise profile</button>{!successors.has(rule.id) && <button type="button" className="secondary" disabled={!allowed || loading || !!error || action.busy || group.tips.length !== 1} onClick={() => { action.setError(''); action.setStatus(''); setRetirementReason(''); setRetirementConfirmed(false); setRetiring(rule); }}>Retire profile</button>}</>}</td></tr><tr hidden={expanded !== rule.id}><td colSpan={6}><div id={`details-${rule.id}`} className="residue-rule-details-panel"><ProfileReadout rule={rule} substances={substances} commodities={commodities} published />{rule.retirement && <p>Series retired {rule.retirement.retiredAt} by {rule.retirement.retiredBy}. Reason: {rule.retirement.reason}</p>}</div></td></tr></Fragment>);
-      })}</tbody></table></div>}
-    </div>
-    {retiring && <ResidueDialog title="Retire profile series" busy={action.busy} onClose={() => { setRetiring(null); action.setError(''); }}><Feedback {...action} /><form onSubmit={retire}><p>Retire {retiring.code} ({retiring.companyId ? 'company' : 'system'}) immediately. New evaluations cannot use this series or fall back to an older version. Published history and existing snapshots remain unchanged.</p><label>Reason for retirement<textarea required maxLength={1000} value={retirementReason} onChange={event => setRetirementReason(event.target.value)} /></label><label><input type="checkbox" required checked={retirementConfirmed} onChange={event => setRetirementConfirmed(event.target.checked)} /> I confirm retirement of this entire profile series.</label><div><button type="submit" disabled={action.busy || !retirementReason.trim() || !retirementConfirmed || !!rules.find(rule => rule.id === retiring.id)?.retirement}>Confirm retirement</button> <button type="button" className="secondary" disabled={action.busy} onClick={() => { setRetiring(null); action.setError(''); }}>Cancel</button></div></form></ResidueDialog>}
-    {editorOpen && <ResidueDialog title={form.supersedesId ? 'Revise profile' : source ? 'Clone as company profile' : 'Create profile'} busy={action.busy} onClose={closeEditor}><Feedback {...action} /><form className="residue-profile-editor" onSubmit={publish} onInvalidCapture={event => { const details = (event.target as HTMLElement).closest('details'); if (details) details.open = true; }}><fieldset disabled={action.busy || loading || !!error || !allowed || loadedScope !== companyId}>
-      {issues.length > 0 && <section className="residue-issues" aria-label="Setup issues"><h3>Setup issues</h3><p>Complete these items before publishing:</p><ul>{issues.map((issue, index) => <li key={`${issue.section}-${index}`}><a href={`#residue-setup-${issue.section}`} onClick={event => { event.preventDefault(); const target = document.getElementById(`residue-setup-${issue.section}`); target?.querySelectorAll('details').forEach(details => { details.open = true; }); target?.focus(); }}>{issue.text}</a></li>)}</ul></section>}
-      <div id="residue-setup-profile" tabIndex={-1}>
-      <fieldset><legend>Profile</legend><div className="ledger-form-grid"><label>Substance<select required disabled={!!source} value={form.substanceId} onChange={event => set('substanceId', event.target.value)}><option value="">Choose substance</option>{substances.map(item => <option key={item.id} value={item.id}>{item.code}: {item.name}</option>)}</select></label><label>Commodity<select required disabled={!!source} value={form.commodityId} onChange={event => set('commodityId', event.target.value)}><option value="">Choose commodity</option>{commodities.map(item => <option key={item.id} value={item.id}>{item.code}: {item.name}</option>)}</select></label><label>Residue definition<input required value={form.residueDefinition} onChange={event => set('residueDefinition', event.target.value)} /></label></div><p>Concentrations are mg/kg as received at each physical stage.</p></fieldset>
-      </div><div id="residue-setup-laboratory" tabIndex={-1}>
-      <fieldset><legend>Laboratory results</legend><p>Source stage: RAW_PADDY. Leave empty for reviewed source-group fallback only. Choose a previously used exact method or enter one; spelling and case matter.</p><datalist id="residue-method-suggestions">{methods.map(value => <option key={value} value={value} />)}</datalist>{form.laboratory.map((row, index) => <fieldset key={index}><legend>Laboratory method {index + 1}</legend><div className="ledger-form-grid"><label>Exact analytical method<input required list="residue-method-suggestions" value={row.analyticalMethod} onChange={event => lab(index, { analyticalMethod: event.target.value })} /></label><label>Numeric results<select value={row.numericInterpretationKind || ''} onChange={event => lab(index, { numericInterpretationKind: event.target.value || null })}><option value="">Not supported</option><option value="NUMERIC_ABSOLUTE_UNCERTAINTY">Absolute uncertainty</option><option value="NUMERIC_RELATIVE_UNCERTAINTY">Relative uncertainty</option></select></label>{row.numericInterpretationKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && <><label>Relative uncertainty (%)<input required inputMode="decimal" value={row.relativeUncertaintyPercent || ''} onChange={event => lab(index, { relativeUncertaintyPercent: event.target.value || null })} /></label><label className="checkbox-label"><input type="checkbox" checked={row.relativeUncertaintyAtZero} onChange={event => lab(index, { relativeUncertaintyAtZero: event.target.checked })} /> Reviewed relative uncertainty at numeric zero</label></>}<label className="checkbox-label"><input type="checkbox" checked={row.belowLimit} onChange={event => lab(index, { belowLimit: event.target.checked })} /> Support below-limit results</label><label>ND threshold<select value={row.ndThresholdKind || ''} onChange={event => lab(index, { ndThresholdKind: event.target.value || null })}><option value="">Not supported</option><option value="REPORTING_THRESHOLD">Reporting threshold</option><option value="LOD">Limit of detection (LOD)</option><option value="LOQ">Limit of quantification (LOQ)</option></select></label></div><button type="button" className="secondary" onClick={() => set('laboratory', form.laboratory.filter((_, i) => i !== index))}>Remove method {index + 1}</button></fieldset>)}<button type="button" className="secondary" onClick={() => set('laboratory', [...form.laboratory, newLab()])}>Add laboratory method</button></fieldset>
-      </div><div id="residue-setup-processing" tabIndex={-1}>
-      <fieldset><legend>Processing steps</legend><p>Optional. Missing downstream coverage remains unresolved. Enter reviewed concentration factors, not yields.</p>{form.steps.map((row, index) => <fieldset key={index}><legend>Processing step {index + 1}</legend><div className="ledger-form-grid"><label>Operation<select required value={row.process} onChange={event => { const process = event.target.value, paths = processPaths(process); step(row.id, { process, ...(paths.length === 1 ? paths[0] : { inputStage: '', outputStage: '', outputFraction: '' }) }); }}><option value="">Choose operation</option>{operations.map(value => <option key={value}>{value}</option>)}</select></label><label>Operation material path<select required value={pathKey(row)} onChange={event => { const path = processPaths(row.process).find(value => pathKey(value) === event.target.value); if (path) step(row.id, path); }}><option value="">Choose input and output</option>{processPaths(row.process).map(path => <option key={pathKey(path)} value={pathKey(path)}>{path.inputStage} → {path.outputStage} · {path.outputFraction}</option>)}</select></label><label className="checkbox-label"><input type="checkbox" checked={!!ranges[row.id]} onChange={event => { setConfirmed(false); setRanges(current => ({ ...current, [row.id]: event.target.checked })); }} /> Use factor range</label><label>{ranges[row.id] ? 'Factor lower bound' : 'Concentration factor'}<input required inputMode="decimal" value={row.factorLower} onChange={event => step(row.id, { factorLower: event.target.value })} /></label>{ranges[row.id] && <label>Factor upper bound<input required inputMode="decimal" value={row.factorUpper} onChange={event => step(row.id, { factorUpper: event.target.value })} /></label>}</div><details><summary>Advanced step settings</summary><div className="ledger-form-grid"><label>Factor semantics<select value={row.factorSemantics} onChange={event => step(row.id, { factorSemantics: event.target.value, anchorStage: null })}><option value="STEP_CONCENTRATION">Per-step concentration</option><option value="CUMULATIVE_CONCENTRATION">Cumulative concentration</option></select></label>{row.factorSemantics === 'CUMULATIVE_CONCENTRATION' && <label>Cumulative ancestor stage<select required value={row.anchorStage || ''} onChange={event => step(row.id, { anchorStage: event.target.value || null })}><option value="">Choose ancestor stage</option>{stages.map(value => <option key={value}>{value}</option>)}</select></label>}<label>Conditions<select required value={row.conditions === 'UNCONDITIONAL' ? 'UNCONDITIONAL' : conditionModes[row.id] ? 'CONDITIONAL' : ''} onChange={event => { setConditionModes(current => ({ ...current, [row.id]: event.target.value === 'CONDITIONAL' })); step(row.id, { conditions: event.target.value === 'UNCONDITIONAL' ? 'UNCONDITIONAL' : '' }); }}><option value="">Choose applicability</option><option value="UNCONDITIONAL">Unconditional</option><option value="CONDITIONAL">Specific conditions</option></select></label>{conditionModes[row.id] && <label>Exact reviewed conditions<input required value={row.conditions} onChange={event => step(row.id, { conditions: event.target.value })} /></label>}<label className="checkbox-label"><input type="checkbox" checked={row.homogeneousMixing} onChange={event => step(row.id, { homogeneousMixing: event.target.checked })} /> Reviewed homogeneous mixing applicability</label></div></details><button type="button" className="secondary" onClick={() => set('steps', form.steps.filter(item => item.id !== row.id))}>Remove step {index + 1}</button></fieldset>)}<button type="button" className="secondary" onClick={() => set('steps', [...form.steps, newStep()])}>Add processing step</button></fieldset>
-      </div><div id="residue-setup-precision" tabIndex={-1}>
-      <details><summary>Advanced profile settings</summary><label>Reviewed outward precision (decimal places)<input required type="number" min="0" max="18" step="1" value={form.decimalPlaces ?? ''} onChange={event => set('decimalPlaces', event.target.value === '' ? null : Number(event.target.value))} /></label></details>
+
+  async function createMethod(event: FormEvent) {
+    event.preventDefault();
+    if (!allowed) return;
+    await action.run(async () => {
+      await api('/api/analytical-methods', {
+        method: 'POST',
+        body: JSON.stringify({ id: crypto.randomUUID(), code: newMethodCode.trim(), displayName: newMethodName.trim() }),
+      });
+      setNewMethodCode('');
+      setNewMethodName('');
+      setReload(n => n + 1);
+    }, 'Analytical method added to catalog.');
+  }
+
+  async function toggleMethodStatus(method: AnalyticalMethod) {
+    if (!allowed) return;
+    await action.run(async () => {
+      await api(`/api/analytical-methods/${method.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !method.isActive }),
+      });
+      setReload(n => n + 1);
+    }, `Method ${method.code} ${method.isActive ? 'deactivated' : 'activated'}.`);
+  }
+
+  async function publishMethodPolicy(event: FormEvent) {
+    event.preventDefault();
+    if (!allowed || !policyMethodId) return;
+    await action.run(async () => {
+      const method = methods.find(x => x.id === policyMethodId);
+      if (!method) throw new Error('Select an active analytical method.');
+      if (!policyNumericKind && !policyBelowLimit && !policyNdKind) {
+        throw new Error('Enable at least one supported result form.');
+      }
+      if (policyNumericKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && !decimal(policyRelPercent)) {
+        throw new Error('Enter a valid relative uncertainty percentage.');
+      }
+      const prior = methodPolicies.filter(x => x.methodId === policyMethodId).sort((a, b) => b.versionNo - a.versionNo)[0];
+      const payload: MethodPolicyVersion = {
+        id: crypto.randomUUID(),
+        methodId: policyMethodId,
+        methodCode: method.code,
+        versionNo: prior ? prior.versionNo + 1 : 1,
+        supersedesId: prior?.id ?? null,
+        numericInterpretationKind: policyNumericKind || null,
+        relativeUncertaintyPercent: policyNumericKind === 'NUMERIC_RELATIVE_UNCERTAINTY' ? policyRelPercent.trim() : null,
+        relativeUncertaintyAtZero: policyNumericKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && policyRelAtZero,
+        belowLimit: policyBelowLimit,
+        ndThresholdKind: policyNdKind || null,
+        effectiveFrom: toIso(policyEffectiveFrom),
+        effectiveTo: policyEffectiveTo ? toIso(policyEffectiveTo) : null,
+        evidenceRef: policyEvidenceRef.trim() || null,
+        note: policyNote.trim() || null,
+      };
+      await api('/api/residue-method-policies', { method: 'POST', body: JSON.stringify(payload) });
+      setReload(n => n + 1);
+    }, 'Analytical method policy published.');
+  }
+
+  function loadSubstanceIntoMatrix(substanceId: string) {
+    setSelectedSubstanceId(substanceId);
+    const latest = factors
+      .filter(x => x.commodityId === matrixCommodityId && x.substanceId === substanceId)
+      .sort((a, b) => b.versionNo - a.versionNo)[0];
+    if (!latest) {
+      setResidueDefinition('');
+      setDecimalPlaces('4');
+      setCellValues({});
+      setCellAdvanced({});
+      setMassOverrides([]);
+      return;
+    }
+    setResidueDefinition(latest.residueDefinition);
+    setDecimalPlaces(String(latest.decimalPlaces));
+    const vals: Record<string, string> = {};
+    const adv: Record<string, { semantics: string; anchorStage: string; conditions: string; homogeneousMixing: boolean }> = {};
+    for (const path of CHEMICAL_MATRIX_PATHS) {
+      const step = latest.steps.find(s => stepPathKey(s) === path.key);
+      if (step) {
+        vals[path.key] = formatFactorCell(step);
+        adv[path.key] = {
+          semantics: step.factorSemantics,
+          anchorStage: step.anchorStage ?? '',
+          conditions: step.conditions,
+          homogeneousMixing: step.homogeneousMixing,
+        };
+      }
+    }
+    setCellValues(vals);
+    setCellAdvanced(adv);
+    setMassOverrides(latest.massOverrides ?? []);
+  }
+
+  async function publishSubstanceFactor(event: FormEvent) {
+    event.preventDefault();
+    if (!allowed || !matrixCommodityId || !selectedSubstanceId) return;
+    await action.run(async () => {
+      if (!factorAsReceived) throw new Error('Confirm mg/kg as-received convention.');
+      const dp = Number(decimalPlaces);
+      if (!Number.isInteger(dp) || dp < 0 || dp > 18) throw new Error('Decimal places must be 0..18.');
+      const steps: ResidueProcessStep[] = [];
+      for (const path of CHEMICAL_MATRIX_PATHS) {
+        const raw = cellValues[path.key] ?? '';
+        if (!raw.trim()) continue;
+        const parsed = parseFactorCellInput(raw);
+        if (!parsed) throw new Error(`Invalid factor in ${path.label}. Enter a scalar like 0.5 or range like 0.4..0.6.`);
+        const adv = cellAdvanced[path.key];
+        const semantics = adv?.semantics || 'STEP_CONCENTRATION';
+        if (semantics === 'CUMULATIVE_CONCENTRATION' && !adv?.anchorStage) {
+          throw new Error(`Choose cumulative anchor stage for ${path.label}.`);
+        }
+        steps.push({
+          id: crypto.randomUUID(),
+          process: path.process,
+          inputStage: path.inputStage,
+          outputStage: path.outputStage,
+          outputFraction: path.outputFraction,
+          conditions: adv?.conditions?.trim() || 'UNCONDITIONAL',
+          factorLower: parsed.lower,
+          factorUpper: parsed.upper,
+          factorSemantics: semantics,
+          anchorStage: semantics === 'CUMULATIVE_CONCENTRATION' ? adv.anchorStage : null,
+          homogeneousMixing: adv?.homogeneousMixing ?? false,
+        });
+      }
+      if (!steps.length && !massOverrides.length) {
+        throw new Error('Provide at least one processing factor or mass override.');
+      }
+      const prior = factors
+        .filter(x => x.commodityId === matrixCommodityId && x.substanceId === selectedSubstanceId)
+        .sort((a, b) => b.versionNo - a.versionNo)[0];
+      const payload: SubstanceFactorVersion = {
+        id: crypto.randomUUID(),
+        companyId: null,
+        commodityId: matrixCommodityId,
+        substanceId: selectedSubstanceId,
+        versionNo: prior ? prior.versionNo + 1 : 1,
+        supersedesId: prior?.id ?? null,
+        residueDefinition: residueDefinition.trim(),
+        unit: 'mg/kg',
+        decimalPlaces: dp,
+        steps,
+        massOverrides,
+        asReceivedConfirmed: true,
+        effectiveFrom: toIso(factorEffectiveFrom),
+        effectiveTo: factorEffectiveTo ? toIso(factorEffectiveTo) : null,
+        evidenceRef: factorEvidenceRef.trim() || null,
+        note: factorNote.trim() || null,
+      };
+      await api('/api/residue-substance-factors', { method: 'POST', body: JSON.stringify(payload) });
+      setReload(n => n + 1);
+    }, 'System substance processing factors published.');
+  }
+
+  async function publishPack(event: FormEvent) {
+    event.preventDefault();
+    if (!allowed) return;
+    await action.run(async () => {
+      if (!packAsReceived || !packConfirmed) throw new Error('Confirm as-received convention and complete pack review.');
+      if (!packFactorIds.length) throw new Error('Select at least one substance factor for the pack.');
+      const code = packCode.trim();
+      const prior = packs.filter(x => x.code === code).sort((a, b) => b.versionNo - a.versionNo)[0];
+      const payload = {
+        id: crypto.randomUUID(),
+        code,
+        commodityId: packCommodityId,
+        versionNo: prior ? prior.versionNo + 1 : 1,
+        supersedesId: prior?.id ?? null,
+        massDefaultVersionId: packMassDefaultId,
+        methodPolicyVersionIds: packMethodPolicyIds,
+        factorVersionIds: packFactorIds,
+        asReceivedConfirmed: true,
+        effectiveFrom: toIso(packEffectiveFrom),
+        effectiveTo: packEffectiveTo ? toIso(packEffectiveTo) : null,
+        evidenceRef: packEvidenceRef.trim(),
+        applicabilityStatement: packApplicability.trim(),
+        reviewedBy: packReviewedBy.trim(),
+        reviewAuthority: packAuthority.trim(),
+        reviewedAt: toIso(packReviewedAt),
+      };
+      await api('/api/residue-packs', { method: 'POST', body: JSON.stringify(payload) });
+      setPackConfirmed(false);
+      setReload(n => n + 1);
+    }, 'Commodity residue policy pack published.');
+  }
+
+  if (!allowed) return null;
+
+  const packSeries = groupVersionSeries(packs, x => x.code);
+  const commodityMassDefaults = massDefaults.filter(x => x.commodityId === packCommodityId);
+  const commodityFactors = factors.filter(x => x.commodityId === packCommodityId);
+  const latestMethodPolicies = groupVersionSeries(methodPolicies, x => x.methodId).flatMap(g => g.tips);
+
+  return (
+    <section className="panel residue-rule-maintenance" aria-labelledby="residue-rules-title">
+      <h2 id="residue-rules-title">Composable residue policy packs</h2>
+      <p>Configure mass-conservation defaults, controlled analytical methods, 5-factor substance matrices, and versioned commodity policy packs (mg/kg as received).</p>
+      {loading && <p role="status">Loading residue policy catalog…</p>}
+      {error && <div className="notice error" role="alert">{error}<button type="button" className="secondary" onClick={() => setReload(v => v + 1)}>Retry loading policy catalog</button></div>}
+      <Feedback {...action} />
+
+      <div role="tablist" aria-label="Residue policy layers" className="residue-toolbar">
+        <button type="button" role="tab" aria-selected={tab === 'mass'} className={tab === 'mass' ? '' : 'secondary'} onClick={() => setTab('mass')}>Mass-Conservation Defaults</button>
+        <button type="button" role="tab" aria-selected={tab === 'methods'} className={tab === 'methods' ? '' : 'secondary'} onClick={() => setTab('methods')}>Analytical Methods &amp; Lab Policies</button>
+        <button type="button" role="tab" aria-selected={tab === 'factors'} className={tab === 'factors' ? '' : 'secondary'} onClick={() => setTab('factors')}>Processing Factors Matrix</button>
+        <button type="button" role="tab" aria-selected={tab === 'packs'} className={tab === 'packs' ? '' : 'secondary'} onClick={() => setTab('packs')}>Commodity Policy Packs</button>
       </div>
-      <ProfileReadout rule={form} substances={substances} commodities={commodities} ranges={ranges} />
-      <div id="residue-setup-review" tabIndex={-1}>
-      <fieldset><legend>Review &amp; publish</legend><div className="ledger-form-grid"><label>Effective from<input required type="datetime-local" value={localDate(form.effectiveFrom)} onChange={event => set('effectiveFrom', event.target.value)} /></label><label>Effective until (optional)<input type="datetime-local" value={localDate(form.effectiveTo || '')} onChange={event => set('effectiveTo', event.target.value || null)} /></label><label>Evidence reference<input required value={form.evidenceRef} onChange={event => set('evidenceRef', event.target.value)} /></label><label>Applicability statement<textarea required value={form.applicabilityStatement} onChange={event => set('applicabilityStatement', event.target.value)} /></label><label>Scientific reviewer<input required value={form.reviewedBy} onChange={event => set('reviewedBy', event.target.value)} /></label><label>Review authority<input required value={form.reviewAuthority} onChange={event => set('reviewAuthority', event.target.value)} /></label><label>Reviewed at<input required type="datetime-local" value={localDate(form.reviewedAt)} onChange={event => set('reviewedAt', event.target.value)} /></label></div><label className="checkbox-label"><input required type="checkbox" checked={form.asReceivedConfirmed} onChange={event => set('asReceivedConfirmed', event.target.checked)} /> I confirm concentrations are mg/kg as received at each physical stage.</label><label className="checkbox-label"><input required type="checkbox" checked={confirmed} onChange={event => setConfirmed(event.target.checked)} /> I reviewed the complete scientific profile, evidence and effective period.</label><button disabled={action.busy}>{action.busy ? 'Publishing…' : 'Publish reviewed profile'}</button> <button type="button" className="secondary" onClick={closeEditor}>Cancel profile draft</button></fieldset>
-      </div>
-    </fieldset></form></ResidueDialog>}
-  </section>;
+
+      {tab === 'mass' && (
+        <section role="tabpanel" aria-label="Mass-Conservation Defaults">
+          <h3>Commodity mass-conservation defaults (factor = 1)</h3>
+          <form onSubmit={publishMassDefault}>
+            <div className="ledger-form-grid">
+              <label>Mass default commodity<select required value={massCommodityId} onChange={e => setMassCommodityId(e.target.value)}><option value="">Choose commodity</option>{commodities.map(c => <option key={c.id} value={c.id}>{c.code}: {c.name}</option>)}</select></label>
+              <label>Mass default effective from<input required type="datetime-local" value={massEffectiveFrom} onChange={e => setMassEffectiveFrom(e.target.value)} /></label>
+              <label>Mass default effective until (optional)<input type="datetime-local" value={massEffectiveTo} onChange={e => setMassEffectiveTo(e.target.value)} /></label>
+              <label>Evidence reference (optional)<input value={massEvidenceRef} onChange={e => setMassEvidenceRef(e.target.value)} /></label>
+              <label>Note (optional)<input value={massNote} onChange={e => setMassNote(e.target.value)} /></label>
+            </div>
+            <p>{massSteps.length} mass-conservation paths configured (BLENDING, BAGGING, MERGE, CUSTODY_INGRESS, CUSTODY_WITHDRAW; factor 1).</p>
+            <label className="checkbox-label">
+              <input type="checkbox" checked={massSteps.every(s => s.homogeneousMixing)} onChange={e => setMassSteps(curr => curr.map(s => ({ ...s, homogeneousMixing: e.target.checked })))} />
+              Enable homogeneous mixing across mass-conservation steps
+            </label>
+            <button type="submit" disabled={action.busy || !massCommodityId}>Publish mass defaults</button>
+          </form>
+          {massDefaults.length > 0 && (
+            <ul>{massDefaults.map(md => <li key={md.id}>{itemName(commodities, md.commodityId)} · v{md.versionNo} · {md.steps.length} steps · {effectiveWindowLabel(md)}</li>)}</ul>
+          )}
+        </section>
+      )}
+
+      {tab === 'methods' && (
+        <section role="tabpanel" aria-label="Analytical Methods & Lab Policies">
+          <h3>Controlled analytical method catalog</h3>
+          <form onSubmit={createMethod} className="ledger-form-grid">
+            <label>Method code<input required value={newMethodCode} onChange={e => setNewMethodCode(e.target.value)} placeholder="e.g. LC-MS/MS" /></label>
+            <label>Display name<input required value={newMethodName} onChange={e => setNewMethodName(e.target.value)} placeholder="Liquid Chromatography-Tandem MS" /></label>
+            <button type="submit" disabled={action.busy}>Add analytical method</button>
+          </form>
+          <ul>
+            {methods.map(m => (
+              <li key={m.id}>
+                <strong>{m.code}</strong> · {m.displayName} · {m.isActive ? 'Active' : 'Inactive'}{' '}
+                <button type="button" className="secondary" disabled={action.busy} onClick={() => void toggleMethodStatus(m)}>
+                  {m.isActive ? 'Deactivate' : 'Activate'} {m.code}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h3>Analytical method interpretation policies</h3>
+          <form onSubmit={publishMethodPolicy}>
+            <div className="ledger-form-grid">
+              <label>Policy analytical method<select required value={policyMethodId} onChange={e => setPolicyMethodId(e.target.value)}><option value="">Choose active method</option>{methods.filter(m => m.isActive).map(m => <option key={m.id} value={m.id}>{m.code} · {m.displayName}</option>)}</select></label>
+              <label>Numeric results<select value={policyNumericKind} onChange={e => setPolicyNumericKind(e.target.value)}><option value="">Not supported</option><option value="NUMERIC_ABSOLUTE_UNCERTAINTY">Absolute uncertainty</option><option value="NUMERIC_RELATIVE_UNCERTAINTY">Relative uncertainty</option></select></label>
+              {policyNumericKind === 'NUMERIC_RELATIVE_UNCERTAINTY' && (
+                <>
+                  <label>Relative uncertainty (%)<input required inputMode="decimal" value={policyRelPercent} onChange={e => setPolicyRelPercent(e.target.value)} /></label>
+                  <label className="checkbox-label"><input type="checkbox" checked={policyRelAtZero} onChange={e => setPolicyRelAtZero(e.target.checked)} /> Relative uncertainty at numeric zero</label>
+                </>
+              )}
+              <label className="checkbox-label"><input type="checkbox" checked={policyBelowLimit} onChange={e => setPolicyBelowLimit(e.target.checked)} /> Support below-limit results</label>
+              <label>ND threshold<select value={policyNdKind} onChange={e => setPolicyNdKind(e.target.value)}><option value="">Not supported</option><option value="REPORTING_THRESHOLD">Reporting threshold</option><option value="LOD">LOD</option><option value="LOQ">LOQ</option></select></label>
+              <label>Method policy effective from<input required type="datetime-local" value={policyEffectiveFrom} onChange={e => setPolicyEffectiveFrom(e.target.value)} /></label>
+              <label>Method policy effective until (optional)<input type="datetime-local" value={policyEffectiveTo} onChange={e => setPolicyEffectiveTo(e.target.value)} /></label>
+              <label>Method policy evidence reference (optional)<input value={policyEvidenceRef} onChange={e => setPolicyEvidenceRef(e.target.value)} /></label>
+              <label>Method policy note (optional)<input value={policyNote} onChange={e => setPolicyNote(e.target.value)} /></label>
+            </div>
+            <button type="submit" disabled={action.busy || !policyMethodId}>Publish method policy</button>
+          </form>
+          {methodPolicies.length > 0 && (
+            <ul>{methodPolicies.map(mp => <li key={mp.id}>{mp.methodCode} v{mp.versionNo} · {mp.numericInterpretationKind || 'No numeric'} · {mp.belowLimit ? '<limit' : 'no <limit'} · {mp.ndThresholdKind || 'no ND'} · {effectiveWindowLabel(mp)}</li>)}</ul>
+          )}
+        </section>
+      )}
+
+      {tab === 'factors' && (
+        <section role="tabpanel" aria-label="Processing Factors Matrix">
+          <h3>System substance 5-factor processing matrix</h3>
+          <div className="ledger-form-grid">
+            <label>Matrix commodity<select value={matrixCommodityId} onChange={e => { setMatrixCommodityId(e.target.value); setSelectedSubstanceId(''); }}><option value="">Choose commodity</option>{commodities.map(c => <option key={c.id} value={c.id}>{c.code}: {c.name}</option>)}</select></label>
+            <label>Matrix substance<select value={selectedSubstanceId} disabled={!matrixCommodityId} onChange={e => loadSubstanceIntoMatrix(e.target.value)}><option value="">Choose substance</option>{substances.map(s => <option key={s.id} value={s.id}>{s.code}: {s.name}</option>)}</select></label>
+          </div>
+          {matrixCommodityId && (
+            <div className="table-scroll">
+              <table className="residue-rule-table">
+                <thead>
+                  <tr>
+                    <th>Substance</th>
+                    <th>Latest version</th>
+                    {CHEMICAL_MATRIX_PATHS.map(p => <th key={p.key}>{p.label}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {substances.map(sub => {
+                    const latest = factors.filter(f => f.commodityId === matrixCommodityId && f.substanceId === sub.id).sort((a, b) => b.versionNo - a.versionNo)[0];
+                    return (
+                      <tr key={sub.id}>
+                        <td><button type="button" className="secondary" onClick={() => loadSubstanceIntoMatrix(sub.id)}>{sub.code} · {sub.name}</button></td>
+                        <td>{latest ? `v${latest.versionNo} (${latest.residueDefinition})` : 'Not set'}</td>
+                        {CHEMICAL_MATRIX_PATHS.map(path => {
+                          const step = latest?.steps.find(s => stepPathKey(s) === path.key);
+                          return <td key={path.key}>{step ? formatFactorCell(step) : '—'}</td>;
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {matrixCommodityId && selectedSubstanceId && (
+            <form onSubmit={publishSubstanceFactor}>
+              <h4>Edit factors for {itemName(substances, selectedSubstanceId)}</h4>
+              <div className="ledger-form-grid">
+                <label>Residue definition<input required value={residueDefinition} onChange={e => setResidueDefinition(e.target.value)} /></label>
+                <label>Outward precision (decimal places)<input required type="number" min="0" max="18" value={decimalPlaces} onChange={e => setDecimalPlaces(e.target.value)} /></label>
+                <label>Factor effective from<input required type="datetime-local" value={factorEffectiveFrom} onChange={e => setFactorEffectiveFrom(e.target.value)} /></label>
+                <label>Factor effective until (optional)<input type="datetime-local" value={factorEffectiveTo} onChange={e => setFactorEffectiveTo(e.target.value)} /></label>
+                <label>Factor evidence reference (optional)<input value={factorEvidenceRef} onChange={e => setFactorEvidenceRef(e.target.value)} /></label>
+                <label>Factor note (optional)<input value={factorNote} onChange={e => setFactorNote(e.target.value)} /></label>
+              </div>
+              <div className="ledger-form-grid">
+                {CHEMICAL_MATRIX_PATHS.map(path => (
+                  <div key={path.key}>
+                    <label>{path.label} (scalar or low..high)<input value={cellValues[path.key] ?? ''} onChange={e => setCellValues(curr => ({ ...curr, [path.key]: e.target.value }))} placeholder="e.g. 0.5 or 0.4..0.6" /></label>
+                    <details>
+                      <summary>Advanced: {path.label}</summary>
+                      <label>Semantics<select value={cellAdvanced[path.key]?.semantics || 'STEP_CONCENTRATION'} onChange={e => setCellAdvanced(curr => ({ ...curr, [path.key]: { semantics: e.target.value, anchorStage: curr[path.key]?.anchorStage || '', conditions: curr[path.key]?.conditions || 'UNCONDITIONAL', homogeneousMixing: curr[path.key]?.homogeneousMixing ?? false } }))}><option value="STEP_CONCENTRATION">STEP_CONCENTRATION</option><option value="CUMULATIVE_CONCENTRATION">CUMULATIVE_CONCENTRATION</option></select></label>
+                      {cellAdvanced[path.key]?.semantics === 'CUMULATIVE_CONCENTRATION' && (
+                        <label>Anchor stage<select value={cellAdvanced[path.key]?.anchorStage || ''} onChange={e => setCellAdvanced(curr => ({ ...curr, [path.key]: { ...curr[path.key], anchorStage: e.target.value } }))}><option value="">Choose anchor</option>{stages.map(st => <option key={st}>{st}</option>)}</select></label>
+                      )}
+                      <label>Conditions<input value={cellAdvanced[path.key]?.conditions ?? 'UNCONDITIONAL'} onChange={e => setCellAdvanced(curr => ({ ...curr, [path.key]: { semantics: curr[path.key]?.semantics || 'STEP_CONCENTRATION', anchorStage: curr[path.key]?.anchorStage || '', conditions: e.target.value, homogeneousMixing: curr[path.key]?.homogeneousMixing ?? false } }))} /></label>
+                    </details>
+                  </div>
+                ))}
+              </div>
+              <details>
+                <summary>Per-substance mass-step overrides ({massOverrides.length})</summary>
+                <button type="button" className="secondary" onClick={() => setMassOverrides(curr => [...curr, { id: crypto.randomUUID(), process: 'BLENDING', ...massProcessPaths('BLENDING')[0], conditions: 'UNCONDITIONAL', factorLower: '1', factorUpper: '1', factorSemantics: 'STEP_CONCENTRATION', anchorStage: null, homogeneousMixing: true }])}>Add mass override</button>
+                {massOverrides.map((ov, idx) => (
+                  <div key={ov.id} className="ledger-form-grid">
+                    <label>Override process<select value={ov.process} onChange={e => { const p = e.target.value; const first = massProcessPaths(p)[0]; setMassOverrides(curr => curr.map((item, i) => i === idx ? { ...item, process: p, ...first } : item)); }}><option value="BLENDING">BLENDING</option><option value="BAGGING">BAGGING</option><option value="MERGE">MERGE</option><option value="CUSTODY_INGRESS">CUSTODY_INGRESS</option><option value="CUSTODY_WITHDRAW">CUSTODY_WITHDRAW</option></select></label>
+                    <label>Override factor lower<input value={ov.factorLower} onChange={e => setMassOverrides(curr => curr.map((item, i) => i === idx ? { ...item, factorLower: e.target.value } : item))} /></label>
+                    <label>Override factor upper<input value={ov.factorUpper} onChange={e => setMassOverrides(curr => curr.map((item, i) => i === idx ? { ...item, factorUpper: e.target.value } : item))} /></label>
+                    <button type="button" className="secondary" onClick={() => setMassOverrides(curr => curr.filter((_, i) => i !== idx))}>Remove override</button>
+                  </div>
+                ))}
+              </details>
+              <label className="checkbox-label"><input type="checkbox" required checked={factorAsReceived} onChange={e => setFactorAsReceived(e.target.checked)} /> I confirm concentrations are mg/kg as received at each physical stage.</label>
+              <button type="submit" disabled={action.busy}>Publish substance factors</button>
+            </form>
+          )}
+        </section>
+      )}
+
+      {tab === 'packs' && (
+        <section role="tabpanel" aria-label="Commodity Policy Packs">
+          <h3>Publish commodity policy pack</h3>
+          <form onSubmit={publishPack}>
+            <div className="ledger-form-grid">
+              <label>Pack code<input required value={packCode} onChange={e => setPackCode(e.target.value)} placeholder="e.g. PADDY_RICE_STANDARD" /></label>
+              <label>Pack commodity<select required value={packCommodityId} onChange={e => { setPackCommodityId(e.target.value); setPackMassDefaultId(''); setPackFactorIds([]); }}><option value="">Choose commodity</option>{commodities.map(c => <option key={c.id} value={c.id}>{c.code}: {c.name}</option>)}</select></label>
+              <label>Mass-conservation default<select required value={packMassDefaultId} onChange={e => setPackMassDefaultId(e.target.value)}><option value="">Choose mass default</option>{commodityMassDefaults.map(md => <option key={md.id} value={md.id}>v{md.versionNo} · {md.steps.length} steps ({effectiveWindowLabel(md)})</option>)}</select></label>
+            </div>
+            <fieldset>
+              <legend>Pin analytical method policies</legend>
+              {latestMethodPolicies.map(mp => (
+                <label key={mp.id} className="checkbox-label">
+                  <input type="checkbox" checked={packMethodPolicyIds.includes(mp.id)} onChange={e => setPackMethodPolicyIds(curr => e.target.checked ? [...curr, mp.id] : curr.filter(id => id !== mp.id))} />
+                  {mp.methodCode} v{mp.versionNo} ({mp.numericInterpretationKind || 'no numeric'})
+                </label>
+              ))}
+            </fieldset>
+            <fieldset>
+              <legend>Pin system substance factors</legend>
+              {commodityFactors.map(sf => (
+                <label key={sf.id} className="checkbox-label">
+                  <input type="checkbox" checked={packFactorIds.includes(sf.id)} onChange={e => setPackFactorIds(curr => e.target.checked ? [...curr, sf.id] : curr.filter(id => id !== sf.id))} />
+                  {itemName(substances, sf.substanceId)} · v{sf.versionNo} ({sf.residueDefinition})
+                </label>
+              ))}
+            </fieldset>
+            <div className="ledger-form-grid">
+              <label>Pack effective from<input required type="datetime-local" value={packEffectiveFrom} onChange={e => setPackEffectiveFrom(e.target.value)} /></label>
+              <label>Pack effective until (optional)<input type="datetime-local" value={packEffectiveTo} onChange={e => setPackEffectiveTo(e.target.value)} /></label>
+              <label>Pack evidence reference<input required value={packEvidenceRef} onChange={e => setPackEvidenceRef(e.target.value)} /></label>
+              <label>Pack applicability statement<textarea required value={packApplicability} onChange={e => setPackApplicability(e.target.value)} /></label>
+              <label>Pack reviewer<input required value={packReviewedBy} onChange={e => setPackReviewedBy(e.target.value)} /></label>
+              <label>Pack review authority<input required value={packAuthority} onChange={e => setPackAuthority(e.target.value)} /></label>
+              <label>Pack reviewed at<input required type="datetime-local" value={packReviewedAt} onChange={e => setPackReviewedAt(e.target.value)} /></label>
+            </div>
+            <label className="checkbox-label"><input type="checkbox" required checked={packAsReceived} onChange={e => { setPackAsReceived(e.target.checked); setPackConfirmed(false); }} /> I confirm concentrations are mg/kg as received at each physical stage.</label>
+            <label className="checkbox-label"><input type="checkbox" required checked={packConfirmed} onChange={e => setPackConfirmed(e.target.checked)} /> I reviewed the complete commodity policy pack, evidence and effective period.</label>
+            <button type="submit" disabled={action.busy || !packConfirmed || !packAsReceived}>Publish commodity policy pack</button>
+          </form>
+          <h3>Published commodity policy packs</h3>
+          {!packSeries.length ? <p className="empty">No commodity policy packs published yet.</p> : (
+            <ul>
+              {packSeries.map(series => (
+                <li key={series.key}>
+                  <strong>{series.tips[0].code}</strong> · {itemName(commodities, series.tips[0].commodityId)} · latest v{series.tips[0].versionNo} · {series.tips[0].factors.length} substances · {series.tips[0].methodPolicies.length} methods · {effectiveWindowLabel(series.tips[0])}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </section>
+  );
 }
+
 async function loadAll<T>(path: string): Promise<T[]> {
   const items: T[] = [];
-  for (let page = 1; ; page++) { const result = await api<{ items: T[]; hasMore: boolean }>(`${path}?page=${page}&pageSize=100`); items.push(...result.items); if (!result.hasMore) return items; }
+  for (let page = 1; ; page++) {
+    const result = await api<{ items: T[]; hasMore: boolean }>(`${path}?page=${page}&pageSize=100`);
+    items.push(...result.items);
+    if (!result.hasMore) return items;
+  }
 }

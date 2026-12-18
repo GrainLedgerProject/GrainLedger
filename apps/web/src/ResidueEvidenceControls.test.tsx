@@ -17,8 +17,8 @@ const json = (value: unknown) => new Response(JSON.stringify(value), { headers: 
 const reviewRow = {
   input: { id: 'binding-1', resultId: 'result-one', sourceId: 'source-one', absoluteUncertainty: null, reportingThreshold: null, supersededResultIds: [], supersedesId: null, note: null, previewFingerprint: 'server-fingerprint' },
   label: 'R-001 · section 1 · Analyte A · 0.12', rawUncertainty: null,
-  profile: { code: 'Reviewed profile A', versionNo: 2, residueDefinition: 'Analyte A', evidenceRef: 'Scientific evidence A', applicabilityStatement: 'Reviewed method and material', reviewedBy: 'Original scientist', reviewAuthority: 'Scientific authority', reviewedAt: '2026-01-01T00:00:00Z' },
-  setting: { mode: 'SYSTEM_DEFAULT', versionNo: 1, reviewedBy: 'Company policy reviewer', reviewAuthority: 'Company authority', evidenceRef: 'Company adoption evidence' },
+  pack: { id: 'pack-1', code: 'PACK_A', versionNo: 2, residueDefinition: 'Analyte A', evidenceRef: 'Scientific evidence A', applicabilityStatement: 'Reviewed method and material', reviewedBy: 'Original scientist', reviewAuthority: 'Scientific authority', reviewedAt: '2026-01-01T00:00:00Z' },
+  adoption: { id: 'adoption-1', versionNo: 1, hasOverride: false, reviewedBy: 'Company policy reviewer', reviewAuthority: 'Company authority', evidenceRef: 'Company adoption evidence' },
   assessment: { lower: '0.10', upper: '0.14', unit: 'mg/kg', reasons: [], provenance: [], rules: [], decimalPlaces: 3 },
   reasons: [] as string[], conflictingResults: [] as Array<{ resultId: string; label: string; selectionId: string | null }>, existingSelections: [] as Array<{ resultId: string; label: string; selectionId: string | null }>, published: false,
 };
@@ -92,17 +92,17 @@ it('shows non-mutating server preview and clears it when proposed evidence chang
   expect(await screen.findByLabelText('Server residue preview')).toHaveTextContent('Lab-reported result/uncertainty text: 0.12');
   expect(fetchMock.mock.calls.filter(([url]) => String(url) === '/api/residue-report-selections/preview')).toHaveLength(1);
   const previewRequest = fetchMock.mock.calls.find(([url]) => String(url) === '/api/residue-report-selections/preview');
-  expect(JSON.parse(String(previewRequest?.[1]?.body))).toMatchObject({ schemaVersion: 2, asReceivedConfirmed: false, profileCode: '' });
+  expect(JSON.parse(String(previewRequest?.[1]?.body))).toMatchObject({ schemaVersion: 3, asReceivedConfirmed: false, packCode: '' });
   expect(JSON.parse(String(previewRequest?.[1]?.body))).not.toHaveProperty('materialBasis');
   expect(fetchMock.mock.calls.filter(([url, init]) => String(url) === '/api/residue-report-selections' && init?.method === 'POST')).toHaveLength(0);
-  await user.type(within(screen.getByRole('group', { name: 'Record reviewed report-result evidence' })).getByLabelText('Adopted profile code'), 'PROFILE');
+  await user.type(within(screen.getByRole('group', { name: 'Record reviewed report-result evidence' })).getByLabelText('Adopted pack code'), 'PACK_A');
   expect(screen.queryByLabelText('Server residue preview')).not.toBeInTheDocument();
 });
 
-it('prepares authoritative profile summary and confirms compatible rows once without scientific re-entry', async () => {
+it('prepares authoritative pack summary and confirms compatible rows once without scientific re-entry', async () => {
   const user = userEvent.setup();
   render(<ResidueEvidenceControls active allowed companyId="company-1" report={confirmedReport} />);
-  expect(await screen.findByText('Reviewed profile A v2')).toBeVisible();
+  expect(await screen.findByText('PACK_A v2')).toBeVisible();
   expect(screen.getByText(/Ready for binding confirmation/)).toHaveTextContent('0.10–0.14 mg/kg');
   expect(screen.queryByLabelText('Material basis')).not.toBeInTheDocument();
   await user.click(screen.getByText('Scientific review and applicability', { selector: 'summary' }));
@@ -146,14 +146,14 @@ it('shows unresolved prerequisites and named conflicts; editing invalidates prev
 
 it('shows scoped method mismatch guidance without enabling confirmation or suggesting it for other failures', async () => {
   reviewRows = [
-    { ...reviewRow, profile: null, setting: null, assessment: null, reasons: ['Method mismatch. Reported method: LAB X. Eligible adopted profile methods: METHOD A, METHOD B'] },
-    { ...reviewRow, input: { ...reviewRow.input, resultId: 'result-two', sourceId: 'source-two' }, label: 'Other result', profile: null, setting: null, assessment: null, reasons: ["No compatible adopted profile for this result's unit, stage or result kind"] },
+    { ...reviewRow, pack: null, adoption: null, assessment: null, reasons: ['Method mismatch. Reported method: LAB X. Eligible adopted pack methods: METHOD A, METHOD B'] },
+    { ...reviewRow, input: { ...reviewRow.input, resultId: 'result-two', sourceId: 'source-two' }, label: 'Other result', pack: null, adoption: null, assessment: null, reasons: ["No compatible adopted policy pack for this result's unit, stage or result kind"] },
   ];
   const user = userEvent.setup();
   render(<ResidueEvidenceControls active allowed companyId="company-1" report={confirmedReport} />);
-  const diagnostic = await screen.findByText('Method mismatch. Reported method: LAB X. Eligible adopted profile methods: METHOD A, METHOD B');
+  const diagnostic = await screen.findByText('Method mismatch. Reported method: LAB X. Eligible adopted pack methods: METHOD A, METHOD B');
   const firstRow = diagnostic.closest('article')!;
-  expect(within(firstRow).getByText('Compare the reported method with eligible adopted profile methods; no method is selected automatically.')).toBeVisible();
+  expect(within(firstRow).getByText('Compare the reported method with eligible adopted pack methods; no method is selected automatically.')).toBeVisible();
   const otherRow = screen.getByText('Other result').closest('article')!;
   expect(within(otherRow).queryByText(/no method is selected automatically/)).not.toBeInTheDocument();
   await user.click(screen.getByText('Resolve exceptions or bind after policy adoption', { selector: 'summary' }));

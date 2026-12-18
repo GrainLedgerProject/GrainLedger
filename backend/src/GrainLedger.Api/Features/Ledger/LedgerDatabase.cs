@@ -136,9 +136,6 @@ public static class LedgerDatabase
                 grainledger."capture_residue_report_selections",
                 grainledger."capture_residue_source_group_versions",
                 grainledger."catalog_blend_assessment_policies",
-                grainledger."catalog_residue_policy_setting_versions",
-                grainledger."catalog_residue_rule_versions",
-                grainledger."catalog_residue_rule_retirements",
                 grainledger."ledger_arrival_measurement_sets",
                 grainledger."ledger_arrival_measurements",
                 grainledger."ledger_arrival_operations",
@@ -186,8 +183,7 @@ public static class LedgerDatabase
                             grainledger.ledger_receiving_threshold_read(uuid,text,jsonb),grainledger.ledger_receiving_threshold_command(uuid,text,jsonb),
                             grainledger.ledger_residue_graph(uuid,uuid),grainledger.ledger_residue_history(uuid,uuid,uuid),
                             grainledger.ledger_residue_replay(uuid,uuid,uuid,jsonb),grainledger.ledger_residue_append(uuid,uuid,uuid,jsonb,jsonb),
-                            grainledger.catalog_publish_residue_rule(uuid,jsonb),grainledger.catalog_publish_residue_policy_setting(uuid,jsonb),grainledger.capture_publish_residue_group(uuid,jsonb),
-                            grainledger.catalog_retire_residue_rule(uuid,uuid,text),
+                            grainledger.capture_publish_residue_group(uuid,jsonb),
                             grainledger.catalog_publish_blend_assessment_policy(uuid,jsonb),
                             grainledger.capture_publish_residue_selection(uuid,jsonb),
                             grainledger.ledger_can_read_lot(uuid,uuid),grainledger.ledger_assigned(uuid,uuid),
@@ -258,6 +254,24 @@ public static class LedgerDatabase
                 IF to_regprocedure('grainledger.ledger_release_revoked_blend(uuid,uuid)') IS NOT NULL THEN
                     EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.ledger_release_revoked_blend(uuid,uuid) TO %I', runtime_role);
                 END IF;
+                IF to_regclass('grainledger.catalog_analytical_methods') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT ON TABLE grainledger.catalog_analytical_methods, grainledger.catalog_residue_mass_default_versions, grainledger.catalog_residue_method_policy_versions, grainledger.catalog_residue_factor_versions, grainledger.catalog_residue_pack_versions, grainledger.catalog_residue_pack_adoptions TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.catalog_create_analytical_method(uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.catalog_create_analytical_method(uuid,jsonb), grainledger.catalog_set_analytical_method_status(uuid,uuid,boolean), grainledger.catalog_publish_residue_mass_default(uuid,jsonb), grainledger.catalog_publish_residue_method_policy(uuid,jsonb), grainledger.catalog_publish_residue_factor(uuid,jsonb), grainledger.catalog_publish_residue_pack(uuid,jsonb), grainledger.catalog_publish_residue_pack_adoption(uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regclass('grainledger.catalog_residue_rule_versions') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT ON TABLE grainledger.catalog_residue_rule_versions, grainledger.catalog_residue_policy_setting_versions TO %I', runtime_role);
+                END IF;
+                IF to_regclass('grainledger.catalog_residue_rule_retirements') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT ON TABLE grainledger.catalog_residue_rule_retirements TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.catalog_publish_residue_rule(uuid,jsonb)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.catalog_publish_residue_rule(uuid,jsonb), grainledger.catalog_publish_residue_policy_setting(uuid,jsonb) TO %I', runtime_role);
+                END IF;
+                IF to_regprocedure('grainledger.catalog_retire_residue_rule(uuid,uuid,text)') IS NOT NULL THEN
+                    EXECUTE format('GRANT EXECUTE ON FUNCTION grainledger.catalog_retire_residue_rule(uuid,uuid,text) TO %I', runtime_role);
+                END IF;
             END $grants$;
             """, connection, transaction);
         await approvalGrants.ExecuteNonQueryAsync(ct);
@@ -315,9 +329,6 @@ public static class LedgerDatabase
               ('catalog_mrl_limits',true,true,true,true),
               ('catalog_mrl_versions',true,true,true,true),
               ('catalog_quality_attributes',true,true,true,true),
-              ('catalog_residue_policy_setting_versions',true,false,false,false),
-              ('catalog_residue_rule_versions',true,false,false,false),
-              ('catalog_residue_rule_retirements',true,false,false,false),
               ('catalog_rice_varieties',true,true,true,true),
               ('exports_blend_plan_drafts',true,true,true,true),
               ('exports_blend_plan_events',true,true,true,true),
@@ -424,7 +435,16 @@ public static class LedgerDatabase
               ('exports_blend_plan_decisions',true,true,false,false),
               ('exports_active_blend_approvals',true,true,false,true),
               ('ledger_blend_reservations',true,false,false,false),
-              ('ledger_blend_reservation_events',true,false,false,false)
+              ('ledger_blend_reservation_events',true,false,false,false),
+              ('catalog_analytical_methods',true,false,false,false),
+              ('catalog_residue_mass_default_versions',true,false,false,false),
+              ('catalog_residue_method_policy_versions',true,false,false,false),
+              ('catalog_residue_factor_versions',true,false,false,false),
+              ('catalog_residue_pack_versions',true,false,false,false),
+              ('catalog_residue_pack_adoptions',true,false,false,false),
+              ('catalog_residue_rule_versions',true,false,false,false),
+              ('catalog_residue_policy_setting_versions',true,false,false,false),
+              ('catalog_residue_rule_retirements',true,false,false,false)
             ), expected_function(signature) AS (VALUES
               ('grainledger.ledger_command(uuid,text,jsonb)'),
               ('grainledger.ledger_read(uuid,text,jsonb)'),
@@ -452,9 +472,6 @@ public static class LedgerDatabase
               ('grainledger.ledger_residue_history(uuid,uuid,uuid)'),
               ('grainledger.ledger_residue_replay(uuid,uuid,uuid,jsonb)'),
               ('grainledger.ledger_residue_append(uuid,uuid,uuid,jsonb,jsonb)'),
-              ('grainledger.catalog_publish_residue_rule(uuid,jsonb)'),
-              ('grainledger.catalog_retire_residue_rule(uuid,uuid,text)'),
-              ('grainledger.catalog_publish_residue_policy_setting(uuid,jsonb)'),
               ('grainledger.capture_publish_residue_group(uuid,jsonb)'),
               ('grainledger.catalog_publish_blend_assessment_policy(uuid,jsonb)'),
               ('grainledger.capture_publish_residue_selection(uuid,jsonb)'),
@@ -479,7 +496,17 @@ public static class LedgerDatabase
               ('grainledger.ledger_residue_job(uuid,uuid,integer,text,uuid,jsonb)'),
               ('grainledger.ledger_location_stock(uuid,uuid,jsonb)'),
               ('grainledger.ledger_closed_order_kg(uuid,uuid)'),
-              ('grainledger.ledger_business_history(uuid,jsonb)')
+              ('grainledger.ledger_business_history(uuid,jsonb)'),
+              ('grainledger.catalog_create_analytical_method(uuid,jsonb)'),
+              ('grainledger.catalog_set_analytical_method_status(uuid,uuid,boolean)'),
+              ('grainledger.catalog_publish_residue_mass_default(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_method_policy(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_factor(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_pack(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_pack_adoption(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_rule(uuid,jsonb)'),
+              ('grainledger.catalog_publish_residue_policy_setting(uuid,jsonb)'),
+              ('grainledger.catalog_retire_residue_rule(uuid,uuid,text)')
             ), private_function(signature) AS (VALUES
               ('grainledger.ledger_bulk_refill_guard(uuid,uuid)'),
               ('grainledger.ledger_separate_bulk_deferred_guard()'),

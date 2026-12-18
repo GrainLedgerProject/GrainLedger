@@ -76,7 +76,7 @@ public sealed class ResidueReportReviewTests(ApiFactory factory) : IClassFixture
         foreach (var row in preview.GetProperty("rows").EnumerateArray())
         {
             Assert.Empty(row.GetProperty("reasons").EnumerateArray());
-            Assert.Equal(ruleId, row.GetProperty("profile").GetProperty("id").GetGuid());
+            Assert.Equal(ruleId, row.GetProperty("pack").GetProperty("id").GetGuid());
             Assert.False(row.GetProperty("assessment").TryGetProperty("basis", out _));
             Assert.Equal(0.135m, Decimal(row.GetProperty("assessment").GetProperty("lower")));
         }
@@ -89,12 +89,15 @@ public sealed class ResidueReportReviewTests(ApiFactory factory) : IClassFixture
             Assert.Equal("Synthetic reviewer", selection.GetProperty("reviewedBy").GetString());
             Assert.Equal(s.Accounts["customer"].User.Id, selection.GetProperty("publishedBy").GetGuid());
             Assert.Equal(reportId, selection.GetProperty("bindingReportId").GetGuid());
-            Assert.Equal(ruleId, selection.GetProperty("profileRuleId").GetGuid());
-            Assert.Equal(2, selection.GetProperty("schemaVersion").GetInt32());
+            Assert.Equal(ruleId, selection.GetProperty("packVersionId").GetGuid());
+            Assert.Equal(3, selection.GetProperty("schemaVersion").GetInt32());
             Assert.True(selection.GetProperty("asReceivedConfirmed").GetBoolean());
-            Assert.Equal(rule["code"]!.GetValue<string>(), selection.GetProperty("profileCode").GetString());
-            Assert.NotEqual(Guid.Empty, selection.GetProperty("profileSettingId").GetGuid());
-            Assert.Equal("SYNTHETIC_METHOD", selection.GetProperty("laboratoryMethod").GetString());
+            Assert.Equal(rule["code"]!.GetValue<string>(), selection.GetProperty("packCode").GetString());
+            Assert.Equal($"PACK:{rule["code"]!.GetValue<string>()}:{f.SubstanceId}", selection.GetProperty("profileCode").GetString());
+            Assert.NotEqual(Guid.Empty, selection.GetProperty("packAdoptionId").GetGuid());
+            Assert.NotEqual(Guid.Empty, selection.GetProperty("methodPolicyVersionId").GetGuid());
+            Assert.NotEqual(Guid.Empty, selection.GetProperty("factorVersionId").GetGuid());
+            Assert.Equal(ResidueScenario.DefaultMethod, selection.GetProperty("laboratoryMethod").GetString());
             Assert.False(selection.TryGetProperty("materialBasis", out _));
         }
         await SendAsync(s.Customer, HttpMethod.Post, Route(reportId, "confirm"), confirmation);
@@ -131,16 +134,30 @@ public sealed class ResidueReportReviewTests(ApiFactory factory) : IClassFixture
                 unit: mismatch == "wrong-unit" ? "ppb" : "mg/kg")], confirm: mismatch != "pending-report");
         var rule = Relative(f);
         if (mismatch == "wrong-method") rule["laboratory"]![0]!["analyticalMethod"] = "OTHER_METHOD";
-        await f.PublishRuleAsync(rule, adopt: false);
+        var packId = await f.PublishRuleAsync(rule, adopt: false);
         if (mismatch != "missing-adoption")
         {
-            var setting = f.SettingBody(rule["code"]!.GetValue<string>());
-            if (mismatch == "missing-override") setting["mode"] = "COMPANY_OVERRIDE";
-            if (mismatch == "adoption-after-source") setting["effectiveFrom"] = DateTimeOffset.UtcNow.AddSeconds(1);
+            var effectiveFrom = mismatch == "adoption-after-source"
+                ? DateTimeOffset.UtcNow.AddSeconds(1)
+                : DateTimeOffset.UtcNow.AddYears(-1);
             if (mismatch == "missing-override")
-                await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-policy-settings", setting, HttpStatusCode.BadRequest);
+                await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-pack-adoptions", new
+                {
+                    id = Guid.NewGuid(),
+                    companyId = s.OwnerId,
+                    packCode = rule["code"]!.GetValue<string>(),
+                    packVersionId = packId,
+                    versionNo = 1,
+                    overrideFactorVersionIds = new[] { Guid.NewGuid() },
+                    effectiveFrom,
+                    evidenceRef = ResidueScenario.Review,
+                    applicabilityStatement = ResidueScenario.Review,
+                    reviewedBy = "Synthetic reviewer",
+                    reviewAuthority = "Isolated integration test",
+                    reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+                }, HttpStatusCode.BadRequest);
             else
-                await f.PublishSettingAsync(setting);
+                await f.AdoptPackAsync(rule["code"]!.GetValue<string>(), packId, effectiveFrom);
         }
         if (mismatch == "ambiguous-profile")
         {
@@ -150,12 +167,12 @@ public sealed class ResidueReportReviewTests(ApiFactory factory) : IClassFixture
         Assert.NotEmpty(preview.GetProperty("rows")[0].GetProperty("reasons").EnumerateArray());
         var reasons = preview.GetProperty("rows")[0].GetProperty("reasons").EnumerateArray().Select(x => x.GetString()!).ToArray();
         if (mismatch == "wrong-method")
-            Assert.Contains("Method mismatch. Reported method: SYNTHETIC_METHOD. Eligible adopted profile methods: OTHER_METHOD", reasons);
+            Assert.Contains($"Method mismatch. Reported method: {ResidueScenario.DefaultMethod}. Eligible adopted pack methods: OTHER_METHOD", reasons);
         if (mismatch is "wrong-unit" or "missing-adoption" or "adoption-after-source")
         {
             Assert.DoesNotContain(reasons, reason => reason.StartsWith("Method mismatch.", StringComparison.Ordinal));
             if (mismatch is "missing-adoption" or "adoption-after-source")
-                Assert.Contains("No valid adopted profile for this source and substance", reasons);
+                Assert.Contains("No valid adopted policy pack for this source and substance", reasons);
         }
         if (mismatch != "pending-report")
             await RejectedAsync(s.Customer, HttpMethod.Post, Route(reportId, "confirm"), Confirmation(s, preview), HttpStatusCode.Conflict);
@@ -204,12 +221,12 @@ public sealed class ResidueReportReviewTests(ApiFactory factory) : IClassFixture
         var preview = await Preview(s, id);
         var rows = preview.GetProperty("rows").EnumerateArray().ToArray();
         var diagnostic = rows[0].GetProperty("reasons").EnumerateArray().Select(x => x.GetString()!).ToArray();
-        Assert.Contains("Method mismatch. Reported method: SYNTHETIC_METHOD. Eligible adopted profile methods: METHOD_A, METHOD_B", diagnostic);
+        Assert.Contains($"Method mismatch. Reported method: {ResidueScenario.DefaultMethod}. Eligible adopted pack methods: METHOD_A, METHOD_B", diagnostic);
         Assert.DoesNotContain("PRIVATE_METHOD", preview.GetRawText());
         Assert.DoesNotContain("OTHER_SUBSTANCE_METHOD", preview.GetRawText());
         foreach (var row in rows.Skip(1).Take(2))
             Assert.DoesNotContain(row.GetProperty("reasons").EnumerateArray(), x => x.GetString()!.StartsWith("Method mismatch.", StringComparison.Ordinal));
-        Assert.Contains("Method mismatch. Reported method: (not reported). Eligible adopted profile methods: METHOD_A, METHOD_B",
+        Assert.Contains("Method mismatch. Reported method: (not reported). Eligible adopted pack methods: METHOD_A, METHOD_B",
             rows[3].GetProperty("reasons").EnumerateArray().Select(x => x.GetString()));
         await RejectedAsync(s.Customer, HttpMethod.Post, Route(id, "confirm"), Confirmation(s, preview), HttpStatusCode.Conflict);
         Assert.Empty((await GetAsync(s.Customer, "/api/residue-report-selections")).GetProperty("items").EnumerateArray());

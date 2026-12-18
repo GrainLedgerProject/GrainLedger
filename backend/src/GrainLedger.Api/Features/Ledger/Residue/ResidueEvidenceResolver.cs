@@ -3,6 +3,18 @@ using GrainLedger.Api.Features.Catalogs;
 
 namespace GrainLedger.Api.Features.Ledger;
 
+public sealed record CompiledMethodPolicy(ResidueMethodPolicyVersion Policy, bool IsActive);
+
+public sealed record CompiledResiduePolicy(
+    string ProfileCode,
+    ResiduePackAdoptionVersion Adoption,
+    ResiduePackVersion Pack,
+    ResidueMassDefaultVersion? MassDefault,
+    ResidueSubstanceFactorVersion? SystemFactor,
+    ResidueSubstanceFactorVersion? OverrideFactor,
+    ResidueSubstanceFactorVersion PrimaryFactor,
+    IReadOnlyList<CompiledMethodPolicy> MethodPolicies);
+
 public static class ResidueEvidenceResolver
 {
     public static IReadOnlyList<ResidueSourceBound> Resolve(IReadOnlyList<ResidueNode> nodes,
@@ -66,37 +78,48 @@ public static class ResidueEvidenceResolver
             selection = normalization.Selection;
             var numeric = result.ResultKind == "NUMERIC";
             var kind = result.ResultKind switch { "BELOW_LIMIT" => "BELOW_LIMIT", "NOT_DETECTED" => "ND", _ => "UNSUPPORTED" };
-            if (selection.SchemaVersion != 2 || !selection.AsReceivedConfirmed || string.IsNullOrWhiteSpace(selection.ProfileCode)
-                || selection.ProfileRuleId is null || selection.ProfileSettingId is null || selection.LaboratoryMethod != result.Method)
-            { output.Add(Unknown(node.LotId, substance, "Missing reviewed as-received profile binding", [raw])); continue; }
-            var resolved = SelectPolicy(policy, source.CompanyId, source.ReceivedAt, node.CommodityId, substance, selection.ProfileCode);
-            var applicable = resolved.Rules;
-            var rule = applicable.Count == 1 ? applicable[0].Rule : null;
-            var laboratory = rule?.Laboratory.SingleOrDefault(x => x.AnalyticalMethod == result.Method);
-            var supported = laboratory is not null && (numeric ? laboratory.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
-                : kind == "BELOW_LIMIT" ? laboratory.BelowLimit : kind == "ND" && laboratory.NdThresholdKind is not null);
-            var componentKey = $"laboratory:{result.Method}:{result.ResultKind}";
+            if (selection.SchemaVersion != 3 || !selection.AsReceivedConfirmed || string.IsNullOrWhiteSpace(selection.PackCode)
+                || selection.PackVersionId is null || selection.PackAdoptionId is null
+                || selection.MethodPolicyVersionId is null || selection.FactorVersionId is null
+                || selection.ProfileCode != $"PACK:{selection.PackCode}:{substance}"
+                || selection.LaboratoryMethod != result.Method)
+            { output.Add(Unknown(node.LotId, substance, "Missing reviewed as-received pack binding", [raw])); continue; }
+
+            var reviewedPack = policy.Packs.SingleOrDefault(x => x.Id == selection.PackVersionId && x.Code == selection.PackCode && x.CommodityId == node.CommodityId);
+            var reviewedAdoption = policy.Adoptions.SingleOrDefault(x => x.Id == selection.PackAdoptionId && x.CompanyId == source.CompanyId && x.PackCode == selection.PackCode);
+            var reviewedFactor = policy.Factors.SingleOrDefault(x => x.Id == selection.FactorVersionId && x.CommodityId == node.CommodityId && x.SubstanceId == substance);
+            var resolved = SelectPolicy(policy, source.CompanyId, source.ReceivedAt, node.CommodityId, substance, selection.PackCode);
+            var compiled = resolved.Policies.Count == 1 ? resolved.Policies[0] : null;
+            var methodPolicy = compiled?.MethodPolicies.SingleOrDefault(x => x.Policy.MethodCode == result.Method);
+            var supported = methodPolicy is not null && methodPolicy.IsActive && (numeric
+                ? methodPolicy.Policy.NumericInterpretationKind is "NUMERIC_ABSOLUTE_UNCERTAINTY" or "NUMERIC_RELATIVE_UNCERTAINTY"
+                : kind == "BELOW_LIMIT" ? methodPolicy.Policy.BelowLimit
+                : kind == "ND" && methodPolicy.Policy.NdThresholdKind is not null);
             var provenance = new[] { new ResidueProvenance("DIRECT", node.LotId, result.ReportId, result.ResultId, SelectionId: selection.Id,
-                RuleId: applicable.Count == 1 ? applicable[0].Rule.Id : null, SourceId: source.SourceId,
+                RuleId: compiled?.Pack.Id, SourceId: source.SourceId,
                 AssociationId: result.AssociationId, ResultSetId: result.ResultSetId,
                 OriginalUnit: raw.Unit, CanonicalUnit: result.Unit, ConcentrationScale: raw.Unit == "mg/kg" ? "1" : "0.001",
                 OriginalNumericValue: raw.NumericValue, OriginalLod: raw.Lod, OriginalLoq: raw.Loq,
                 OriginalAbsoluteUncertainty: rawSelection.AbsoluteUncertainty, OriginalReportingThreshold: rawSelection.ReportingThreshold) };
             var references = new List<ResidueRuleReference> { new(selection.Id, 1, "REPORT_SELECTION", "Company-scoped reviewed evidence") };
-            var reviewedRule = policy.Rules.SingleOrDefault(x => x.Id == selection.ProfileRuleId && x.Code == selection.ProfileCode);
-            var reviewedSetting = policy.Settings.SingleOrDefault(x => x.Id == selection.ProfileSettingId && x.RuleCode == selection.ProfileCode);
-            if (reviewedRule is not null && reviewedSetting is not null)
-                references.Add(Reference(reviewedRule, reviewedSetting, componentKey));
-            references.AddRange(applicable.Select(x => Reference(x.Rule, x.Setting, componentKey)));
-            if (resolved.Reason is not null || applicable.Count != 1 || rule is null || !supported
-                || reviewedRule is null || reviewedSetting is null
-                || rule.ResidueDefinition != selection.ResidueDefinition || rule.Unit != result.Unit)
+            if (compiled is not null)
+            {
+                references.Add(PackReference(compiled));
+                references.Add(AdoptionReference(compiled));
+                references.Add(FactorMetadataReference(compiled));
+                if (methodPolicy is not null)
+                    references.Add(MethodPolicyReference(compiled, methodPolicy.Policy));
+            }
+            if (reviewedPack is null || reviewedAdoption is null || reviewedFactor is null
+                || resolved.Reason is not null || compiled is null || !supported
+                || compiled.PrimaryFactor.ResidueDefinition != selection.ResidueDefinition || compiled.PrimaryFactor.Unit != result.Unit)
             { output.Add(new(node.LotId, substance, null, null, result.Unit, null,
-                [resolved.Reason ?? "Missing compatible reviewed profile, laboratory method or result form"],
+                [resolved.Reason ?? "Missing compatible reviewed pack, analytical method policy or result form"],
                 provenance, references, selection.ResidueDefinition, selection.ProfileCode)); continue; }
+            var primary = compiled.PrimaryFactor;
             if (numeric && selection.AbsoluteUncertainty is null && !string.IsNullOrWhiteSpace(result.Uncertainty))
             {
-                output.Add(new(node.LotId, substance, null, null, rule.Unit, rule.DecimalPlaces,
+                output.Add(new(node.LotId, substance, null, null, primary.Unit, primary.DecimalPlaces,
                     ["Reported uncertainty requires explicit reviewed normalization"], provenance, references, selection.ResidueDefinition, selection.ProfileCode));
                 continue;
             }
@@ -111,15 +134,16 @@ public static class ResidueEvidenceResolver
                     ResidueRational uncertainty; string mode; string? percent = null;
                     if (selection.AbsoluteUncertainty is { } absolute)
                     {
-                        // Explicit reviewed normalization owns report uncertainty, never the smaller profile assumption.
+                        // Explicit reviewed normalization owns report uncertainty, never the smaller policy assumption.
                         if (string.IsNullOrWhiteSpace(result.Uncertainty)) throw new FormatException();
                         uncertainty = ResidueRational.Parse(absolute); mode = "NUMERIC_ABSOLUTE_UNCERTAINTY";
                     }
                     else
                     {
-                        if (laboratory!.NumericInterpretationKind != "NUMERIC_RELATIVE_UNCERTAINTY" || laboratory.RelativeUncertaintyPercent is null
-                            || value.CompareTo(zero) == 0 && !laboratory.RelativeUncertaintyAtZero) throw new FormatException();
-                        percent = laboratory.RelativeUncertaintyPercent;
+                        var lab = methodPolicy!.Policy;
+                        if (lab.NumericInterpretationKind != "NUMERIC_RELATIVE_UNCERTAINTY" || lab.RelativeUncertaintyPercent is null
+                            || value.CompareTo(zero) == 0 && !lab.RelativeUncertaintyAtZero) throw new FormatException();
+                        percent = lab.RelativeUncertaintyPercent;
                         var relative = ResidueRational.Parse(percent);
                         if (relative.CompareTo(zero) < 0) throw new FormatException();
                         uncertainty = value * relative / ResidueRational.Parse("100");
@@ -133,7 +157,8 @@ public static class ResidueEvidenceResolver
                 }
                 else
                 {
-                    var threshold = kind == "BELOW_LIMIT" ? result.NumericValue : laboratory!.NdThresholdKind switch
+                    var lab = methodPolicy!.Policy;
+                    var threshold = kind == "BELOW_LIMIT" ? result.NumericValue : lab.NdThresholdKind switch
                     { "REPORTING_THRESHOLD" => selection.ReportingThreshold, "LOD" => result.Lod, "LOQ" => result.Loq, _ => null };
                     if (threshold is null) throw new FormatException();
                     lower = zero; upper = ResidueRational.Parse(threshold);
@@ -141,28 +166,35 @@ public static class ResidueEvidenceResolver
                 }
                 // Preserve every terminating digit before downstream weighting; only final lot output rounds outward.
                 output.Add(new(node.LotId, substance, lower.ExactDecimal(), upper.ExactDecimal(),
-                    rule.Unit, rule.DecimalPlaces, [], provenance, references, selection.ResidueDefinition, selection.ProfileCode));
+                    primary.Unit, primary.DecimalPlaces, [], provenance, references, selection.ResidueDefinition, selection.ProfileCode));
             }
             catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException)
-            { output.Add(new(node.LotId, substance, null, null, rule.Unit, rule.DecimalPlaces,
+            { output.Add(new(node.LotId, substance, null, null, primary.Unit, primary.DecimalPlaces,
                 ["Missing or unsupported reviewed uncertainty/reporting threshold"], provenance, references, selection.ResidueDefinition, selection.ProfileCode)); }
 
             ResidueSourceBound GroupBound(ResidueSourceGroupVersion g)
             {
-                var bindings = g.ProfileBindings?.Where(x => x.SourceId == source.SourceId).ToArray() ?? [];
+                var bindings = g.PackBindings?.Where(x => x.SourceId == source.SourceId).ToArray() ?? [];
                 var binding = bindings.Length == 1 ? bindings[0] : null;
-                var groupPolicy = SelectPolicy(policy, source.CompanyId, source.ReceivedAt, node.CommodityId, substance, g.ProfileCode);
+                var reviewedPack = binding is null ? null : policy.Packs.SingleOrDefault(x => x.Id == binding.PackVersionId && x.Code == g.PackCode && x.CommodityId == node.CommodityId);
+                var reviewedAdoption = binding is null ? null : policy.Adoptions.SingleOrDefault(x => x.Id == binding.PackAdoptionId && x.CompanyId == source.CompanyId && x.PackCode == g.PackCode);
+                var reviewedFactor = binding is null ? null : policy.Factors.SingleOrDefault(x => x.Id == binding.FactorVersionId && x.CommodityId == node.CommodityId && x.SubstanceId == substance);
+                var groupPolicy = SelectPolicy(policy, source.CompanyId, source.ReceivedAt, node.CommodityId, substance, g.PackCode);
                 var groupReferences = new List<ResidueRuleReference> { new(g.Id, g.VersionNo, "SOURCE_GROUP", "Company-scoped reviewed evidence") };
-                var groupReviewedRule = policy.Rules.SingleOrDefault(x => x.Id == binding?.ProfileRuleId && x.Code == g.ProfileCode);
-                var groupReviewedSetting = policy.Settings.SingleOrDefault(x => x.Id == binding?.ProfileSettingId && x.RuleCode == g.ProfileCode);
-                if (groupReviewedRule is not null && groupReviewedSetting is not null) groupReferences.Add(Reference(groupReviewedRule, groupReviewedSetting));
-                groupReferences.AddRange(groupPolicy.Rules.Select(x => Reference(x.Rule, x.Setting)));
-                if (g.SchemaVersion != 2 || !g.AsReceivedConfirmed || string.IsNullOrWhiteSpace(g.ProfileCode) || binding is null
-                    || groupReviewedRule is null || groupReviewedSetting is null
-                    || groupPolicy.Reason is not null || groupPolicy.Rules.Count != 1
-                    || groupPolicy.Rules[0].Rule.ResidueDefinition != g.ResidueDefinition || groupPolicy.Rules[0].Rule.Unit != g.Unit)
+                foreach (var item in groupPolicy.Policies)
+                {
+                    groupReferences.Add(PackReference(item));
+                    groupReferences.Add(AdoptionReference(item));
+                    groupReferences.Add(FactorMetadataReference(item));
+                }
+                if (g.SchemaVersion != 3 || !g.AsReceivedConfirmed || string.IsNullOrWhiteSpace(g.PackCode)
+                    || g.ProfileCode != $"PACK:{g.PackCode}:{substance}" || binding is null
+                    || reviewedPack is null || reviewedAdoption is null || reviewedFactor is null
+                    || groupPolicy.Reason is not null || groupPolicy.Policies.Count != 1
+                    || groupPolicy.Policies[0].PrimaryFactor.ResidueDefinition != g.ResidueDefinition
+                    || groupPolicy.Policies[0].PrimaryFactor.Unit != g.Unit)
                     return new(node.LotId, substance, null, null, g.Unit, g.DecimalPlaces,
-                        [groupPolicy.Reason ?? "Missing compatible reviewed source-group profile binding"],
+                        [groupPolicy.Reason ?? "Missing compatible reviewed source-group pack binding"],
                         [new("SOURCE_GROUP", node.LotId, GroupVersionId: g.Id, SourceId: source.SourceId)], groupReferences, g.ResidueDefinition, g.ProfileCode);
                 return new(node.LotId, substance, g.Lower, g.Upper, g.Unit, g.DecimalPlaces, [],
                     [new("SOURCE_GROUP", node.LotId, GroupVersionId: g.Id, SourceId: source.SourceId)],
@@ -172,62 +204,204 @@ public static class ResidueEvidenceResolver
         return output;
     }
 
-    public static IReadOnlyList<ResidueFactor> Factors(IReadOnlyList<ResidueProfileVersion> profiles) => profiles
-        .SelectMany(x => x.Steps.Select(step => new ResidueFactor(x.SubstanceId, x.CommodityId, step.Process,
-            step.InputStage, step.OutputStage, x.Unit, step.FactorLower, step.FactorUpper,
-            x.DecimalPlaces, step.FactorSemantics == "STEP_CONCENTRATION" ? "STEP" : step.FactorSemantics == "CUMULATIVE_CONCENTRATION" ? "CUMULATIVE" : "UNSUPPORTED",
-            step.Conditions, Reference(x) with { ComponentKey = step.Id.ToString() }, x.ResidueDefinition, step.OutputFraction, step.HomogeneousMixing,
-            x.EffectiveFrom, x.EffectiveTo, x.SupersedesId, x.Code, step.Id, step.AnchorStage))).ToArray();
+    public static IReadOnlyList<ResidueFactor> CompileFactors(CompiledResiduePolicy policy)
+    {
+        var compiled = new List<ResidueFactor>();
+        var origin = policy.OverrideFactor is not null ? "COMPANY_OVERRIDE" : "SYSTEM_DEFAULT";
+        var primary = policy.PrimaryFactor;
+
+        // 1. Chemical steps (DRYING, MILLING): Company Override -> System Factor
+        var chemical = MergeSteps(
+            policy.OverrideFactor?.Steps.Select(s => (Step: s, Origin: "COMPANY_OVERRIDE", SourceId: policy.OverrideFactor.Id, SourceVersion: policy.OverrideFactor.VersionNo, Evidence: policy.OverrideFactor.EvidenceRef ?? policy.Pack.EvidenceRef, Key: $"override:{s.Id}")),
+            policy.SystemFactor?.Steps.Select(s => (Step: s, Origin: "SYSTEM_DEFAULT", SourceId: policy.SystemFactor.Id, SourceVersion: policy.SystemFactor.VersionNo, Evidence: policy.SystemFactor.EvidenceRef ?? policy.Pack.EvidenceRef, Key: $"factor:{s.Id}")));
+
+        foreach (var entry in chemical)
+            compiled.Add(ToFactor(entry, primary, policy, origin));
+
+        // 2. Mass-conservation steps: Company Override massOverrides -> System Factor massOverrides -> Pack massDefaults
+        var sysOrOverrideMass = MergeSteps(
+            policy.OverrideFactor?.MassOverrides.Select(s => (Step: s, Origin: "COMPANY_OVERRIDE", SourceId: policy.OverrideFactor.Id, SourceVersion: policy.OverrideFactor.VersionNo, Evidence: policy.OverrideFactor.EvidenceRef ?? policy.Pack.EvidenceRef, Key: $"override:{s.Id}")),
+            policy.SystemFactor?.MassOverrides.Select(s => (Step: s, Origin: "SYSTEM_DEFAULT", SourceId: policy.SystemFactor.Id, SourceVersion: policy.SystemFactor.VersionNo, Evidence: policy.SystemFactor.EvidenceRef ?? policy.Pack.EvidenceRef, Key: $"factor:{s.Id}")));
+
+        var allMass = MergeSteps(
+            sysOrOverrideMass,
+            policy.MassDefault?.Steps.Select(s => (Step: s, Origin: "SYSTEM_DEFAULT", SourceId: policy.MassDefault.Id, SourceVersion: policy.MassDefault.VersionNo, Evidence: policy.MassDefault.EvidenceRef ?? policy.Pack.EvidenceRef, Key: $"mass-default:{s.Id}")));
+
+        foreach (var entry in allMass)
+            compiled.Add(ToFactor(entry, primary, policy, origin));
+
+        return compiled;
+    }
+
+    private static IReadOnlyList<(ResidueProcessStep Step, string Origin, Guid SourceId, int SourceVersion, string Evidence, string Key)> MergeSteps(
+        IEnumerable<(ResidueProcessStep Step, string Origin, Guid SourceId, int SourceVersion, string Evidence, string Key)>? preferred,
+        IEnumerable<(ResidueProcessStep Step, string Origin, Guid SourceId, int SourceVersion, string Evidence, string Key)>? fallback)
+    {
+        var pref = preferred?.ToArray() ?? [];
+        var fall = fallback?.ToArray() ?? [];
+        if (pref.Length == 0) return fall;
+        if (fall.Length == 0) return pref;
+
+        var result = new List<(ResidueProcessStep Step, string Origin, Guid SourceId, int SourceVersion, string Evidence, string Key)>(pref);
+        foreach (var item in fall)
+        {
+            var overridden = pref.Any(p =>
+                p.Step.Process == item.Step.Process &&
+                p.Step.InputStage == item.Step.InputStage &&
+                p.Step.OutputStage == item.Step.OutputStage &&
+                p.Step.OutputFraction == item.Step.OutputFraction &&
+                (p.Step.Conditions == "UNCONDITIONAL" || item.Step.Conditions == "UNCONDITIONAL" || p.Step.Conditions == item.Step.Conditions));
+            if (!overridden) result.Add(item);
+        }
+        return result;
+    }
+
+    private static ResidueFactor ToFactor(
+        (ResidueProcessStep Step, string Origin, Guid SourceId, int SourceVersion, string Evidence, string Key) entry,
+        ResidueSubstanceFactorVersion primary, CompiledResiduePolicy policy, string adoptionOrigin)
+    {
+        var step = entry.Step;
+        return new ResidueFactor(
+            primary.SubstanceId,
+            primary.CommodityId,
+            step.Process,
+            step.InputStage,
+            step.OutputStage,
+            primary.Unit,
+            step.FactorLower,
+            step.FactorUpper,
+            primary.DecimalPlaces,
+            step.FactorSemantics == "STEP_CONCENTRATION" ? "STEP"
+                : step.FactorSemantics == "CUMULATIVE_CONCENTRATION" ? "CUMULATIVE" : "UNSUPPORTED",
+            step.Conditions,
+            new ResidueRuleReference(entry.SourceId, entry.SourceVersion,
+                entry.Key.StartsWith("mass-default:", StringComparison.Ordinal) ? "MASS_DEFAULT" : "SUBSTANCE_FACTOR",
+                entry.Evidence, entry.Origin, policy.Adoption.Id, policy.Adoption.VersionNo, policy.Pack.Code, entry.Key),
+            primary.ResidueDefinition,
+            step.OutputFraction,
+            step.HomogeneousMixing,
+            policy.Adoption.EffectiveFrom,
+            policy.Adoption.EffectiveTo,
+            policy.Adoption.SupersedesId,
+            policy.ProfileCode,
+            step.Id,
+            step.AnchorStage);
+    }
+
+    internal static ResidueRuleReference PackReference(CompiledResiduePolicy policy) =>
+        new(policy.Pack.Id, policy.Pack.VersionNo, "PACK", policy.Pack.EvidenceRef,
+            policy.OverrideFactor is not null ? "COMPANY_OVERRIDE" : "SYSTEM_DEFAULT",
+            policy.Adoption.Id, policy.Adoption.VersionNo, policy.Pack.Code, "pack");
+
+    internal static ResidueRuleReference AdoptionReference(CompiledResiduePolicy policy) =>
+        new(policy.Adoption.Id, policy.Adoption.VersionNo, "PACK_ADOPTION", policy.Adoption.EvidenceRef,
+            policy.OverrideFactor is not null ? "COMPANY_OVERRIDE" : "SYSTEM_DEFAULT",
+            policy.Adoption.Id, policy.Adoption.VersionNo, policy.Pack.Code, "adoption");
+
+    internal static ResidueRuleReference FactorMetadataReference(CompiledResiduePolicy policy) =>
+        new(policy.PrimaryFactor.Id, policy.PrimaryFactor.VersionNo, "SUBSTANCE_FACTOR",
+            policy.PrimaryFactor.EvidenceRef ?? policy.Pack.EvidenceRef,
+            policy.OverrideFactor is not null ? "COMPANY_OVERRIDE" : "SYSTEM_DEFAULT",
+            policy.Adoption.Id, policy.Adoption.VersionNo, policy.Pack.Code,
+            policy.OverrideFactor is not null ? "override" : "factor");
+
+    internal static ResidueRuleReference MethodPolicyReference(CompiledResiduePolicy policy, ResidueMethodPolicyVersion mp) =>
+        new(mp.Id, mp.VersionNo, "METHOD_POLICY", mp.EvidenceRef ?? policy.Pack.EvidenceRef,
+            "SYSTEM_DEFAULT", policy.Adoption.Id, policy.Adoption.VersionNo, policy.Pack.Code,
+            $"method-policy:{mp.MethodCode}");
 
     private static bool Effective(DateTimeOffset from, DateTimeOffset? to, DateTimeOffset at) => at >= from && (to is null || at < to);
+
     internal static ResidueReportSelection[] ActiveSelections(IReadOnlyList<ResidueReportSelection> history, DateTimeOffset at)
     {
         var active = history.Where(x => Effective(x.EffectiveFrom, x.EffectiveTo, at)).ToArray();
         var removed = Superseded(active.Select(x => x.Id), history.ToDictionary(x => x.Id, x => x.SupersedesId));
         return active.Where(x => !removed.Contains(x.Id)).ToArray();
     }
-    private static ResidueRuleReference Reference(ResidueProfileVersion rule) => new(rule.Id, rule.VersionNo, rule.Kind, rule.EvidenceRef, RuleCode: rule.Code);
 
-    internal static ResidueRuleReference Reference(ResidueProfileVersion rule, ResiduePolicySettingVersion setting, string? componentKey = null) =>
-        new(rule.Id, rule.VersionNo, rule.Kind, rule.EvidenceRef, setting.Mode, setting.Id, setting.VersionNo, rule.Code, componentKey);
-
-    internal static (IReadOnlyList<(ResidueProfileVersion Rule, ResiduePolicySettingVersion Setting)> Rules, string? Reason)
-        SelectPolicy(ResiduePolicySnapshot snapshot, Guid companyId, DateTimeOffset at, Guid commodityId, Guid substanceId, string? profileCode = null)
+    internal static (IReadOnlyList<CompiledResiduePolicy> Policies, string? Reason)
+        SelectPolicy(ResiduePolicySnapshot snapshot, Guid companyId, DateTimeOffset at, Guid commodityId, Guid substanceId, string? packOrProfileCode = null)
     {
-        var history = snapshot.Rules.Where(x => (x.CompanyId is null || x.CompanyId == companyId)
-            && x.SubstanceId == substanceId && x.CommodityId == commodityId && (profileCode is null || x.Code == profileCode)).ToArray();
-        var active = history.Where(x => Effective(x.EffectiveFrom, x.EffectiveTo, at)).ToArray();
-        var removed = Superseded(active.Select(x => x.Id), history.ToDictionary(x => x.Id, x => x.SupersedesId));
-        active = active.Where(x => !removed.Contains(x.Id)).ToArray();
-        var settings = snapshot.Settings.Where(x => x.CompanyId == companyId).ToArray();
-        var effectiveSettings = settings.Where(x => Effective(x.EffectiveFrom, x.EffectiveTo, at)).ToArray();
-        var removedSettings = Superseded(effectiveSettings.Select(x => x.Id), settings.ToDictionary(x => x.Id, x => x.SupersedesId));
-        effectiveSettings = effectiveSettings.Where(x => !removedSettings.Contains(x.Id)).ToArray();
-        var selected = new List<(ResidueProfileVersion Rule, ResiduePolicySettingVersion Setting)>();
-        string? reason = null;
-        foreach (var adoption in effectiveSettings.GroupBy(x => x.RuleCode, StringComparer.Ordinal))
+        string? filterPackCode = null;
+        if (!string.IsNullOrWhiteSpace(packOrProfileCode))
         {
-            // Returned inheritance ignores company-only applicability; intended overrides still block matching defaults.
-            var includesCompanyScope = adoption.Any(x => x.Mode != "SYSTEM_DEFAULT");
-            var applicable = active.Where(x => x.Code == adoption.Key && (x.CompanyId is null || includesCompanyScope)).ToArray();
-            if (applicable.Length == 0) continue;
-            var versions = adoption.ToArray();
+            const string prefix = "PACK:";
+            if (packOrProfileCode.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                var suffix = $":{substanceId}";
+                if (!packOrProfileCode.EndsWith(suffix, StringComparison.Ordinal))
+                    return ([], "Pack profile code does not match substance");
+                filterPackCode = packOrProfileCode[prefix.Length..^suffix.Length];
+            }
+            else filterPackCode = packOrProfileCode;
+        }
+
+        var adoptions = snapshot.Adoptions.Where(x => x.CompanyId == companyId &&
+            (filterPackCode is null || x.PackCode == filterPackCode)).ToArray();
+        var effectiveAdoptions = adoptions.Where(x => Effective(x.EffectiveFrom, x.EffectiveTo, at)).ToArray();
+        var removedAdoptions = Superseded(effectiveAdoptions.Select(x => x.Id), adoptions.ToDictionary(x => x.Id, x => x.SupersedesId));
+        effectiveAdoptions = effectiveAdoptions.Where(x => !removedAdoptions.Contains(x.Id)).ToArray();
+
+        var selected = new List<CompiledResiduePolicy>();
+        string? reason = null;
+        foreach (var group in effectiveAdoptions.GroupBy(x => x.PackCode, StringComparer.Ordinal))
+        {
+            var versions = group.ToArray();
             if (versions.Length != 1)
-            { reason = "Conflicting company policy settings"; continue; }
-            var setting = versions[0];
-            if (setting.Mode is not ("SYSTEM_DEFAULT" or "COMPANY_OVERRIDE"))
-            { reason = "Unsupported company policy setting"; continue; }
-            var scope = setting.Mode == "COMPANY_OVERRIDE" ? (Guid?)companyId : null;
-            var candidates = applicable.Where(x => x.CompanyId == scope).ToArray();
-            if (history.Any(x => x.Code == adoption.Key && x.CompanyId == scope && x.Retirement is not null))
-            { reason = "Adopted residue profile series is retired"; continue; }
-            if (candidates.Length == 0)
-            { reason = setting.Mode == "COMPANY_OVERRIDE" ? "Intended company override is missing or inapplicable" : "Adopted system profile is missing or inapplicable"; continue; }
-            selected.AddRange(candidates.Select(x => (x, setting)));
-            if (candidates.Length != 1) reason = "Conflicting rules at selected policy scope";
+            { reason = "Conflicting company pack adoptions"; continue; }
+            var adoption = versions[0];
+            var pack = snapshot.Packs.SingleOrDefault(x => x.Id == adoption.PackVersionId);
+            if (pack is null)
+            { reason = "Adopted policy pack is missing"; continue; }
+            if (pack.CommodityId != commodityId)
+            {
+                if (filterPackCode is not null) reason = "Adopted policy pack does not match commodity";
+                continue;
+            }
+            if (!Effective(pack.EffectiveFrom, pack.EffectiveTo, at))
+            { reason = "Adopted policy pack is outside its effective window"; continue; }
+
+            var systemFactor = snapshot.Factors.SingleOrDefault(x => x.CompanyId is null &&
+                pack.FactorVersionIds.Contains(x.Id) && x.SubstanceId == substanceId);
+            var overrideFactor = snapshot.Factors.SingleOrDefault(x => x.CompanyId == companyId &&
+                adoption.OverrideFactorVersionIds.Contains(x.Id) && x.SubstanceId == substanceId);
+
+            if (systemFactor is null && overrideFactor is null)
+                continue;
+
+            var systemEffective = systemFactor is not null && Effective(systemFactor.EffectiveFrom, systemFactor.EffectiveTo, at);
+            if (overrideFactor is not null && !Effective(overrideFactor.EffectiveFrom, overrideFactor.EffectiveTo, at))
+            { reason = "Company factor override is outside its effective window"; continue; }
+            if (overrideFactor is null && !systemEffective)
+            { reason = "System substance factor is outside its effective window"; continue; }
+            if (overrideFactor is not null && systemFactor is not null &&
+                overrideFactor.ResidueDefinition != systemFactor.ResidueDefinition)
+            { reason = "Company factor override residue definition conflicts with pack"; continue; }
+
+            var primary = overrideFactor ?? systemFactor!;
+            var massDefault = snapshot.MassDefaults.SingleOrDefault(x => x.Id == pack.MassDefaultVersionId);
+            if (massDefault is not null && !Effective(massDefault.EffectiveFrom, massDefault.EffectiveTo, at))
+                massDefault = null;
+
+            var methodPolicies = pack.MethodPolicyVersionIds
+                .Select(id => snapshot.MethodPolicies.SingleOrDefault(mp => mp.Id == id))
+                .Where(mp => mp is not null && Effective(mp.EffectiveFrom, mp.EffectiveTo, at))
+                .Select(mp => new CompiledMethodPolicy(mp!, snapshot.MethodActiveById.GetValueOrDefault(mp!.MethodId, false)))
+                .ToArray();
+
+            selected.Add(new CompiledResiduePolicy(
+                $"PACK:{pack.Code}:{substanceId}",
+                adoption,
+                pack,
+                massDefault,
+                systemEffective ? systemFactor : null,
+                overrideFactor,
+                primary,
+                methodPolicies));
         }
         return (selected, reason);
     }
+
     private static HashSet<Guid> Superseded(IEnumerable<Guid> applicable, IReadOnlyDictionary<Guid, Guid?> predecessors)
     {
         var removed = new HashSet<Guid>();
@@ -239,6 +413,7 @@ public static class ResidueEvidenceResolver
         }
         return removed;
     }
+
     private static ResidueSourceBound Unknown(Guid lot, Guid substance, string reason, IReadOnlyList<ResidueLabEvidence>? results = null) =>
         new(lot, substance, null, null, null, null, [reason],
             results?.Select(x => new ResidueProvenance("DIRECT", lot, x.ReportId, x.ResultId,

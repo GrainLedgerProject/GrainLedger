@@ -41,7 +41,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
         row["testLabel"] = "Correct label";
         row["originalResultText"] = "000.024000000001";
         row["numericValue"] = "000.024000000001";
-        row["method"] = "Correct method";
+        row["method"] = "HPLC-UV";
         row["uncertainty"] = "±0.000000000002";
         row["reference"] = "page 4, row 3";
         var revised = await SendAsync(s.Customer, HttpMethod.Put, $"/api/lab-reports/{id}", edit);
@@ -621,7 +621,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
             Assert.Equal("0.010000000001", rows[i].GetProperty("loq").GetString());
             Assert.Equal("±0.000000000001", rows[i].GetProperty("uncertainty").GetString());
             Assert.Equal("mg/kg", rows[i].GetProperty("unit").GetString());
-            Assert.Equal("Laboratory method A", rows[i].GetProperty("method").GetString());
+            Assert.Equal("LC-MS/MS", rows[i].GetProperty("method").GetString());
             Assert.Equal("page 2, row 1", rows[i].GetProperty("reference").GetString());
         }
         var secondRows = secondSet.GetProperty("results").EnumerateArray().ToArray();
@@ -997,7 +997,7 @@ public sealed class LabReportTests(ApiFactory factory) : IClassFixture<ApiFactor
     {
         testLabel = label, substanceId = (Guid?)null, originalResultText = text, resultKind = kind,
         numericValue = value, unit = "mg/kg", lod = "0.000000000001", loq = "0.010000000001",
-        method = "Laboratory method A", uncertainty = "±0.000000000001", reference = "page 2, row 1"
+        method = "LC-MS/MS", uncertainty = "±0.000000000001", reference = "page 2, row 1"
     };
 
     internal static object ResultSet(SampleIdentity? sample, object[]? results = null, string? statedCode = null) => new

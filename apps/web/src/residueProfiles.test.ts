@@ -1,32 +1,38 @@
 import { expect, it } from 'vitest';
-import { exactDuplicateCandidates, groupRuleSeries, inEffectiveWindow } from './residueProfiles';
-import type { Rule } from './ResidueRuleMaintenance';
+import {
+  defaultMassDefaultSteps,
+  formatFactorCell,
+  groupVersionSeries,
+  inEffectiveWindow,
+  parseFactorCellInput,
+} from './residueProfiles';
 
-const rule: Rule = {
-  id: 'original', code: 'RICE', versionNo: 1, companyId: null, kind: 'FLOW', schemaVersion: 2,
-  substanceId: 'substance', commodityId: 'commodity', residueDefinition: 'parent', unit: 'mg/kg', decimalPlaces: 3,
-  laboratory: [{ analyticalMethod: 'LC-MS/MS', numericInterpretationKind: 'NUMERIC_ABSOLUTE_UNCERTAINTY', relativeUncertaintyPercent: null, relativeUncertaintyAtZero: false, belowLimit: true, ndThresholdKind: 'LOD' }],
-  steps: [{ id: 'step-one', process: 'DRYING', inputStage: 'RAW_PADDY', outputStage: 'DRIED_PADDY', outputFraction: 'DRIED_PADDY', conditions: 'UNCONDITIONAL', factorLower: '1', factorUpper: '1', factorSemantics: 'STEP_CONCENTRATION', anchorStage: null, homogeneousMixing: false }],
-  asReceivedConfirmed: true, effectiveFrom: '2026-01-01T00:00:00Z', effectiveTo: null, supersedesId: null,
-  evidenceRef: 'study', applicabilityStatement: 'Reviewed exact applicability', reviewedBy: 'Scientist', reviewAuthority: 'QA', reviewedAt: '2026-01-01T00:00:00Z', publishedBy: 'publisher', publishedAt: '2026-01-01T00:00:00Z',
-};
-
-it('groups scoped series and keeps conflicting tips separate from linked history', () => {
-  const groups = groupRuleSeries([rule, { ...rule, id: 'head', versionNo: 2, supersedesId: rule.id }, { ...rule, id: 'conflict', versionNo: 3 },
-    { ...rule, id: 'company-one', companyId: 'one' }, { ...rule, id: 'company-two', companyId: 'two' }]);
-  expect(groups).toHaveLength(3);
-  expect(groups[0].tips.map(item => item.id)).toEqual(['conflict', 'head']);
-  expect(groups[0].history.map(item => item.id)).toEqual(['original']);
+it('groups version series and keeps conflicting tips separate from linked history', () => {
+  const items = [
+    { id: 'v1', code: 'PACK_A', versionNo: 1, supersedesId: null },
+    { id: 'v2', code: 'PACK_A', versionNo: 2, supersedesId: 'v1' },
+    { id: 'v3-conflict', code: 'PACK_A', versionNo: 3, supersedesId: null },
+    { id: 'other', code: 'PACK_B', versionNo: 1, supersedesId: null },
+  ];
+  const groups = groupVersionSeries(items, x => x.code);
+  expect(groups).toHaveLength(2);
+  expect(groups[0].tips.map(item => item.id)).toEqual(['v3-conflict', 'v2']);
+  expect(groups[0].history.map(item => item.id)).toEqual(['v1']);
 });
 
-it('compares complete profile values but ignores step identity when finding overlapping duplicates', () => {
-  const duplicate = { ...rule, id: 'candidate', code: 'SAME', steps: [{ ...rule.steps[0], id: 'another-id' }] };
-  expect(exactDuplicateCandidates([rule, duplicate])).toHaveLength(1);
-  expect(exactDuplicateCandidates([rule, { ...duplicate, steps: [{ ...duplicate.steps[0], factorUpper: '2' }] }])).toEqual([]);
-  expect(exactDuplicateCandidates([rule, { ...duplicate, laboratory: [{ ...rule.laboratory[0], analyticalMethod: 'OTHER' }] }])).toEqual([]);
-  expect(exactDuplicateCandidates([rule, { ...duplicate, companyId: 'one' }])).toEqual([]);
-  expect(exactDuplicateCandidates([rule, { ...duplicate, effectiveFrom: '2027-01-01T00:00:00Z' }].map(item => item.id === rule.id ? { ...item, effectiveTo: '2027-01-01T00:00:00Z' } : item))).toEqual([]);
-  expect(exactDuplicateCandidates([rule, { ...rule, id: 'next', versionNo: 2, supersedesId: rule.id }])).toEqual([]);
+it('parses scalar and interval factor inputs and formats cells', () => {
+  expect(parseFactorCellInput('0.5')).toEqual({ lower: '0.5', upper: '0.5' });
+  expect(parseFactorCellInput('[0.4, 0.6]')).toEqual({ lower: '0.4', upper: '0.6' });
+  expect(parseFactorCellInput('0.25..0.75')).toEqual({ lower: '0.25', upper: '0.75' });
+  expect(parseFactorCellInput('bad')).toBeNull();
+  expect(formatFactorCell({ factorLower: '0.5', factorUpper: '0.5' })).toBe('0.5');
+  expect(formatFactorCell({ factorLower: '0.4', factorUpper: '0.6' })).toBe('0.4..0.6');
+});
+
+it('builds unit mass-conservation steps for all mass operations', () => {
+  const steps = defaultMassDefaultSteps(true);
+  expect(steps.length).toBeGreaterThanOrEqual(10);
+  expect(steps.every(s => s.factorLower === '1' && s.factorUpper === '1' && s.homogeneousMixing)).toBe(true);
 });
 
 it('uses inclusive effective start and exclusive effective end', () => {

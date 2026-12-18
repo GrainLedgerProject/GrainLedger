@@ -24,13 +24,28 @@ public sealed class ResidueCutoverAcceptanceTests
             Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
     }
 
-    private static readonly (string Table, Func<Ids, Guid> Id)[] Tables =
+    private static readonly (string Table, Func<Ids, Guid> Id)[] PreservedTables =
     [
-        ("catalog_residue_rule_versions", x => x.Rule),
-        ("catalog_residue_policy_setting_versions", x => x.Setting),
         ("capture_residue_report_selections", x => x.Selection),
         ("capture_residue_source_group_versions", x => x.Group),
         ("ledger_residue_evaluations", x => x.Evaluation)
+    ];
+
+    private static readonly string[] DroppedLegacyTables =
+    [
+        "catalog_residue_rule_versions",
+        "catalog_residue_policy_setting_versions",
+        "catalog_residue_rule_retirements"
+    ];
+
+    private static readonly string[] NewPackTables =
+    [
+        "catalog_residue_mass_default_versions",
+        "catalog_analytical_methods",
+        "catalog_residue_method_policy_versions",
+        "catalog_residue_factor_versions",
+        "catalog_residue_pack_versions",
+        "catalog_residue_pack_adoptions"
     ];
 
     [Fact]
@@ -123,9 +138,9 @@ public sealed class ResidueCutoverAcceptanceTests
                     setup.Parameters.AddWithValue(value);
                 await setup.ExecuteNonQueryAsync();
             }
-            await SeedLegacyAsync(owner, ids);
+            await SeedBaselineLegacyAsync(owner, ids);
             await transaction.CommitAsync();
-            foreach (var (table, id) in Tables)
+            foreach (var (table, id) in PreservedTables)
             {
                 await using var row = new NpgsqlCommand($"SELECT to_jsonb(t)::text FROM grainledger.{table} t WHERE id=$1", owner);
                 row.Parameters.AddWithValue(id(ids));
@@ -137,7 +152,23 @@ public sealed class ResidueCutoverAcceptanceTests
         await LedgerDatabase.ConfigureRuntimeRoleAsync(ownerString, "grainledger_test_runtime");
         await using var ownerAfter = new NpgsqlConnection(ownerString); await ownerAfter.OpenAsync();
         await using var runtime = new NpgsqlConnection(runtimeString); await runtime.OpenAsync();
-        foreach (var (table, id) in Tables)
+        foreach (var dropped in DroppedLegacyTables)
+        {
+            await using var exists = new NpgsqlCommand($"SELECT to_regclass('grainledger.{dropped}') IS NULL", ownerAfter);
+            Assert.Equal(true, await exists.ExecuteScalarAsync());
+        }
+        foreach (var packTable in NewPackTables)
+        {
+            await using var exists = new NpgsqlCommand($"SELECT to_regclass('grainledger.{packTable}') IS NOT NULL", ownerAfter);
+            Assert.Equal(true, await exists.ExecuteScalarAsync());
+            foreach (var privilege in new[] { "INSERT", "UPDATE", "DELETE", "TRUNCATE" })
+            {
+                await using var check = new NpgsqlCommand("SELECT has_table_privilege(current_user,$1,$2)", runtime);
+                check.Parameters.AddWithValue("grainledger." + packTable); check.Parameters.AddWithValue(privilege);
+                Assert.Equal(false, await check.ExecuteScalarAsync());
+            }
+        }
+        foreach (var (table, id) in PreservedTables)
         {
             // The forward worker migration adds nullable orchestration references.
             // All original columns (including immutable request/snapshot JSON) must be identical.
@@ -184,15 +215,10 @@ public sealed class ResidueCutoverAcceptanceTests
         var newId = Guid.NewGuid();
         var request = JsonSerializer.Serialize(new { id = newId, substanceIds = new[] { ids.Substance } });
         var snapshotAt = DateTimeOffset.UtcNow;
-        var incompleteSnapshot = JsonSerializer.Serialize(new { id = newId, lotId = ids.Lot, companyId = ids.Company, snapshotAt, engineVersion = "residue-flow-as-received-3" });
-        var stale = await Assert.ThrowsAsync<PostgresException>(() => CallAsync(runtime,
-            "SELECT grainledger.ledger_residue_append($1,$2,$3,$4::jsonb,$5::jsonb)::text", ids.Actor, ids.Lot, newId, request, incompleteSnapshot));
-        Assert.Equal(PostgresErrorCodes.SerializationFailure, stale.SqlState);
         var snapshot = JsonSerializer.Serialize(new { id = newId, lotId = ids.Lot, companyId = ids.Company, snapshotAt,
-            engineVersion = "residue-flow-as-received-3", retiredProfileIds = Array.Empty<Guid>() });
+            engineVersion = "residue-flow-as-received-3" });
         var appended = await CallAsync(runtime, "SELECT grainledger.ledger_residue_append($1,$2,$3,$4::jsonb,$5::jsonb)::text", ids.Actor, ids.Lot, newId, request, snapshot);
-        using (var parsed = JsonDocument.Parse(appended!))
-            Assert.False(parsed.RootElement.TryGetProperty("retiredProfileIds", out _));
+        Assert.NotNull(appended);
         var replay = await CallAsync(runtime, "SELECT grainledger.ledger_residue_replay($1,$2,$3,$4::jsonb)::text", ids.Actor, ids.Lot, newId, request);
         Assert.Equal(appended, replay);
         Assert.Equal(appended, await CallAsync(runtime, "SELECT grainledger.ledger_residue_history($1,$2,$3)::text", ids.Actor, ids.Lot, newId));
@@ -218,9 +244,12 @@ public sealed class ResidueCutoverAcceptanceTests
         {
             await owner.OpenAsync(); await SeedLegacyAsync(owner, ids);
         }
+        using (var removedRules = await s.Customer.GetAsync("/api/residue-rules"))
+            Assert.Equal(HttpStatusCode.NotFound, removedRules.StatusCode);
+        using (var removedSettings = await s.Customer.GetAsync("/api/residue-policy-settings"))
+            Assert.Equal(HttpStatusCode.NotFound, removedSettings.StatusCode);
         foreach (var (path, id) in new[]
         {
-            ("residue-rules", ids.Rule), ("residue-policy-settings", ids.Setting),
             ("residue-report-selections", ids.Selection), ("residue-source-groups", ids.Group)
         })
         {
@@ -238,29 +267,44 @@ public sealed class ResidueCutoverAcceptanceTests
             Assert.Equal(HttpStatusCode.NotFound, detail.StatusCode);
         using (var replay = await s.Customer.PostAsJsonAsync($"/api/ledger/lots/{sample.LotId}/residue-evaluations", new { id = ids.Evaluation, substanceIds = new[] { f.SubstanceId } }))
             Assert.Equal(HttpStatusCode.Conflict, replay.StatusCode);
-        var malformed = f.RuleBody(); malformed["inputBasis"] = "DRY_WEIGHT";
-        using (var response = await s.Admin.PostAsJsonAsync("/api/residue-rules", malformed)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var legacy = f.RuleBody(); legacy["kind"] = "PROCESS"; legacy["schemaVersion"] = 1;
-        using (var response = await s.Admin.PostAsJsonAsync("/api/residue-rules", legacy)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var profileId = await f.PublishRuleAsync();
+        var malformedPack = new
+        {
+            id = Guid.NewGuid(),
+            code = $"LEGACY-{Guid.NewGuid():N}",
+            commodityId = s.CatalogCommodityId,
+            versionNo = 1,
+            massDefaultVersionId = Guid.NewGuid(),
+            methodPolicyVersionIds = Array.Empty<Guid>(),
+            factorVersionIds = Array.Empty<Guid>(),
+            inputBasis = "DRY_WEIGHT",
+            asReceivedConfirmed = true,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated test",
+            reviewedAt = DateTimeOffset.UtcNow
+        };
+        using (var response = await s.Admin.PostAsJsonAsync("/api/residue-packs", malformedPack)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var packId = await f.PublishRuleAsync();
         var selection = f.SelectionBody(sample, report); selection["materialBasis"] = "DRY_WEIGHT";
         using (var response = await s.Customer.PostAsJsonAsync("/api/residue-report-selections", selection)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        selection.Remove("materialBasis"); selection["schemaVersion"] = 1;
+        selection.Remove("materialBasis"); selection["schemaVersion"] = 2;
         using (var response = await s.Customer.PostAsJsonAsync("/api/residue-report-selections", selection)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var group = f.GroupBody([sample.SourceLotId], [report.GetProperty("resultSets")[0].GetProperty("results")[0].GetProperty("id").GetGuid()]);
         group["materialBasis"] = "DRY_WEIGHT";
         using (var response = await s.Customer.PostAsJsonAsync("/api/residue-source-groups", group)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        group.Remove("materialBasis"); group["schemaVersion"] = 1;
+        group.Remove("materialBasis"); group["schemaVersion"] = 2;
         using (var response = await s.Customer.PostAsJsonAsync("/api/residue-source-groups", group)) Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var selectionId = await f.SelectAsync(sample, report);
         ResidueScenario.Complete(ResidueScenario.ResultOf(await f.EvaluateAsync(sample.LotId), f.SubstanceId), 0.1m, 0.2m);
-        group["schemaVersion"] = 2;
+        group["schemaVersion"] = 3;
         await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-source-groups", group);
         await using var ownerAfter = new NpgsqlConnection(factory.OwnerConnectionString); await ownerAfter.OpenAsync();
         await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString); await runtime.OpenAsync();
         foreach (var (table, id, function, actor) in new[]
         {
-            ("catalog_residue_rule_versions", profileId, "catalog_publish_residue_rule", s.Accounts["admin"].User.Id),
+            ("catalog_residue_pack_versions", packId, "catalog_publish_residue_pack", s.Accounts["admin"].User.Id),
             ("capture_residue_report_selections", selectionId, "capture_publish_residue_selection", ids.Actor),
             ("capture_residue_source_group_versions", group["id"]!.GetValue<Guid>(), "capture_publish_residue_group", ids.Actor)
         })
@@ -271,8 +315,12 @@ public sealed class ResidueCutoverAcceptanceTests
             foreach (var mode in new[] { "legacy", "basis" })
             {
                 var invalid = original.DeepClone().AsObject();
-                if (mode == "legacy") invalid["SchemaVersion"] = 1;
-                else invalid[table == "catalog_residue_rule_versions" ? "InputBasis" : "MaterialBasis"] = "DRY_WEIGHT";
+                if (mode == "legacy")
+                {
+                    if (table == "catalog_residue_pack_versions") invalid["AsReceivedConfirmed"] = false;
+                    else invalid["SchemaVersion"] = 2;
+                }
+                else invalid["MaterialBasis"] = "DRY_WEIGHT";
                 var error = await Assert.ThrowsAsync<PostgresException>(() => CallAsync(runtime,
                     $"SELECT grainledger.{function}($1,$2::jsonb)::text", actor, invalid.ToJsonString()));
                 Assert.Equal("22023", error.SqlState);
@@ -280,7 +328,7 @@ public sealed class ResidueCutoverAcceptanceTests
         }
     }
 
-    private static async Task SeedLegacyAsync(NpgsqlConnection owner, Ids x)
+    private static async Task SeedBaselineLegacyAsync(NpgsqlConnection owner, Ids x)
     {
         foreach (var (sql, values) in new (string, Guid[])[]
         {
@@ -291,6 +339,28 @@ public sealed class ResidueCutoverAcceptanceTests
             ("""
              INSERT INTO grainledger.catalog_residue_policy_setting_versions VALUES($1,$2,'OLD-SERIES',1,now()-interval '1 year',NULL,$3,now()-interval '1 day','{"Marker":"OLD","Mode":"SYSTEM_DEFAULT"}')
              """, [x.Setting, x.Company, x.Actor]),
+            ("""
+             INSERT INTO grainledger.capture_residue_report_selections VALUES($1,$2,$3,$4,now()-interval '1 year',NULL,$5,now()-interval '1 day','{"Marker":"OLD","MaterialBasis":"DRY_WEIGHT"}')
+             """, [x.Selection, x.Company, x.Source, x.Substance, x.Actor]),
+            ("""
+             INSERT INTO grainledger.capture_residue_source_group_versions VALUES($1,$2,'OLD-GROUP',1,$3,ARRAY[$4],now()-interval '1 year',NULL,$5,now()-interval '1 day','{"Marker":"OLD","MaterialBasis":"DRY_WEIGHT"}')
+             """, [x.Group, x.Company, x.Substance, x.Source, x.Actor]),
+            ("""
+             INSERT INTO grainledger.ledger_residue_evaluations(id,lot_id,actor_id,request,snapshot) VALUES($1,$2,$3,'{}','{"engineVersion":"old-engine","basis":"DRY_WEIGHT"}')
+             """, [x.Evaluation, x.Lot, x.Actor])
+        })
+        {
+            await using var cmd = new NpgsqlCommand(sql, owner);
+            foreach (var value in values)
+                cmd.Parameters.AddWithValue(value);
+            await cmd.ExecuteNonQueryAsync();
+        }
+    }
+
+    private static async Task SeedLegacyAsync(NpgsqlConnection owner, Ids x)
+    {
+        foreach (var (sql, values) in new (string, Guid[])[]
+        {
             ("""
              INSERT INTO grainledger.capture_residue_report_selections VALUES($1,$2,$3,$4,now()-interval '1 year',NULL,$5,now()-interval '1 day','{"Marker":"OLD","MaterialBasis":"DRY_WEIGHT"}')
              """, [x.Selection, x.Company, x.Source, x.Substance, x.Actor]),

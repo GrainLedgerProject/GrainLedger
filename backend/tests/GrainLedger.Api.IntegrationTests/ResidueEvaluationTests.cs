@@ -165,12 +165,12 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
                 await connection.OpenAsync();
                 await using var command = new NpgsqlCommand("""
                     SELECT jsonb_build_object('dbNow',clock_timestamp(),'expectedCommodity',$4::uuid,
-                      'rules',(SELECT jsonb_agg(jsonb_build_object('id',id,'code',code,'commodity',commodity_id,
+                      'packs',(SELECT jsonb_agg(jsonb_build_object('id',id,'code',code,'commodity',commodity_id,
                         'publishedAt',published_at,'effectiveFrom',effective_from,'effectiveTo',effective_to))
-                        FROM grainledger.catalog_residue_rule_versions WHERE substance_id=$2),
-                      'settings',(SELECT jsonb_agg(jsonb_build_object('code',rule_code,'publishedAt',published_at,
-                        'effectiveFrom',effective_from,'effectiveTo',effective_to,'mode',payload->>'Mode'))
-                        FROM grainledger.catalog_residue_policy_setting_versions WHERE company_id=$1),
+                        FROM grainledger.catalog_residue_pack_versions WHERE commodity_id=$4),
+                      'adoptions',(SELECT jsonb_agg(jsonb_build_object('code',pack_code,'publishedAt',published_at,
+                        'effectiveFrom',effective_from,'effectiveTo',effective_to,'packVersionId',pack_version_id))
+                        FROM grainledger.catalog_residue_pack_adoptions WHERE company_id=$1),
                       'source',(SELECT jsonb_build_object('receivedAt',p.received_at,'commodity',coalesce(m.catalog_commodity_id,l.commodity_id))
                         FROM grainledger.capture_source_lots sl JOIN grainledger.capture_procurement_items i ON i.id=sl.procurement_item_id
                         JOIN grainledger.capture_procurements p ON p.id=i.procurement_id JOIN grainledger.ledger_lots l ON l.id=sl.lot_id
@@ -233,10 +233,16 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
             if (lot == aliquot)
             {
                 var references = result.GetProperty("rules").EnumerateArray()
-                    .Where(x => x.GetProperty("id").GetGuid() == profileId).ToArray();
-                Assert.Equal(6, references.Length);
+                    .Where(x => x.GetProperty("ruleCode").GetString() == f.ProfileCode).ToArray();
+                Assert.Contains(references, x => x.GetProperty("id").GetGuid() == profileId && x.GetProperty("kind").GetString() == "PACK");
+                var flowRefs = references.Where(x =>
+                    x.GetProperty("componentKey").GetString() is { } key &&
+                    (key.StartsWith("factor:", StringComparison.Ordinal) ||
+                     key.StartsWith("override:", StringComparison.Ordinal) ||
+                     key.StartsWith("mass-default:", StringComparison.Ordinal))).ToArray();
+                Assert.Equal(5, flowRefs.Length);
                 Assert.All(references, x => Assert.Equal(f.ProfileCode, x.GetProperty("ruleCode").GetString()));
-                Assert.Equal(6, references.Select(x => x.GetProperty("componentKey").GetString()).Distinct().Count());
+                Assert.Equal(5, flowRefs.Select(x => x.GetProperty("componentKey").GetString()).Distinct().Count());
             }
         }
         var finiteId = Guid.NewGuid();
@@ -537,14 +543,63 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var sample = await SampleAsync(s, await s.ReceiptAsync("100")); var (_, report) = await f.ReportAsync(sample);
-        var rule = f.RuleBody(); rule["reviewAuthority"] = "";
-        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", rule, HttpStatusCode.BadRequest);
+        await f.PublishRuleAsync(adopt: false);
+        var unreviewedPack = new
+        {
+            id = Guid.NewGuid(),
+            code = $"SYNTHETIC-{Guid.NewGuid():N}",
+            commodityId = s.CatalogCommodityId,
+            versionNo = 1,
+            massDefaultVersionId = f.MassDefaultId,
+            methodPolicyVersionIds = new[] { f.MethodPoliciesByCode[ResidueScenario.DefaultMethod].Id },
+            factorVersionIds = new[] { f.FactorId },
+            asReceivedConfirmed = true,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        };
+        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-packs", unreviewedPack, HttpStatusCode.BadRequest);
         var reversed = f.RuleBody();
         AddStep(reversed, "DRYING", "RAW_PADDY", "DRIED_PADDY",
             "100000000000000000000000.000000000000000002", "100000000000000000000000.000000000000000001");
-        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-rules", reversed, HttpStatusCode.BadRequest);
-        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-rules", f.RuleBody(), HttpStatusCode.Forbidden);
-        await f.PublishRuleAsync();
+        await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-substance-factors", new
+        {
+            id = Guid.NewGuid(),
+            companyId = (Guid?)null,
+            commodityId = s.CatalogCommodityId,
+            substanceId = f.SubstanceId,
+            versionNo = 2,
+            supersedesId = f.FactorId,
+            residueDefinition = "SYNTHETIC_ANALYTE",
+            unit = "mg/kg",
+            decimalPlaces = 12,
+            steps = reversed["steps"],
+            massOverrides = Array.Empty<object>(),
+            asReceivedConfirmed = true,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review
+        }, HttpStatusCode.BadRequest);
+        await RejectedAsync(s.Customer, HttpMethod.Post, "/api/residue-packs", new
+        {
+            id = Guid.NewGuid(),
+            code = $"SYNTHETIC-{Guid.NewGuid():N}",
+            commodityId = s.CatalogCommodityId,
+            versionNo = 1,
+            massDefaultVersionId = f.MassDefaultId,
+            methodPolicyVersionIds = new[] { f.MethodPoliciesByCode[ResidueScenario.DefaultMethod].Id },
+            factorVersionIds = new[] { f.FactorId },
+            asReceivedConfirmed = true,
+            effectiveFrom = DateTimeOffset.UtcNow.AddYears(-1),
+            evidenceRef = ResidueScenario.Review,
+            applicabilityStatement = ResidueScenario.Review,
+            reviewedBy = "Synthetic reviewer",
+            reviewAuthority = "Isolated integration test",
+            reviewedAt = DateTimeOffset.UtcNow.AddMinutes(-1)
+        }, HttpStatusCode.Forbidden);
+        await f.AdoptPackAsync(f.ProfileCode!, f.PackId!.Value);
         var selection = f.SelectionBody(sample, report);
         await RejectedAsync(s.Admin, HttpMethod.Post, "/api/residue-report-selections", selection, HttpStatusCode.Forbidden);
         await RejectedAsync(s.ForeignCustomer, HttpMethod.Post, "/api/residue-report-selections", selection, HttpStatusCode.Forbidden);
@@ -582,10 +637,11 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
         using var s = await CreateAsync(factory);
         var f = await ResidueScenario.CreateAsync(s);
         var sample = await SampleAsync(s, await s.ReceiptAsync("100")); var (_, report) = await f.ReportAsync(sample);
-        var rule = await f.PublishRuleAsync(); var selection = await f.SelectAsync(sample, report);
-        var ruleCode = (await GetAsync(s.Customer, $"/api/residue-rules/{rule}")).GetProperty("code").GetString();
-        var setting = (await GetAsync(s.Customer, "/api/residue-policy-settings")).GetProperty("items").EnumerateArray()
-            .Single(x => x.GetProperty("ruleCode").GetString() == ruleCode).GetProperty("id").GetGuid();
+        var pack = await f.PublishRuleAsync(); var selection = await f.SelectAsync(sample, report);
+        var adoption = f.AdoptionId!.Value;
+        var massDefault = f.MassDefaultId!.Value;
+        var factor = f.FactorId!.Value;
+        var methodPolicy = f.MethodPoliciesByCode[ResidueScenario.DefaultMethod].Id;
         var group = f.GroupBody([sample.SourceLotId], [report.GetProperty("resultSets")[0].GetProperty("results")[0].GetProperty("id").GetGuid()]);
         await SendAsync(s.Customer, HttpMethod.Post, "/api/residue-source-groups", group);
         var evaluation = await f.EvaluateAsync(sample.LotId); var evaluationId = evaluation.GetProperty("id").GetGuid();
@@ -593,8 +649,12 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
         await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString); await runtime.OpenAsync();
         foreach (var (table, id) in new[]
         {
-            ("grainledger.catalog_residue_rule_versions", rule), ("grainledger.capture_residue_report_selections", selection),
-            ("grainledger.catalog_residue_policy_setting_versions", setting),
+            ("grainledger.catalog_residue_mass_default_versions", massDefault),
+            ("grainledger.catalog_residue_method_policy_versions", methodPolicy),
+            ("grainledger.catalog_residue_factor_versions", factor),
+            ("grainledger.catalog_residue_pack_versions", pack),
+            ("grainledger.catalog_residue_pack_adoptions", adoption),
+            ("grainledger.capture_residue_report_selections", selection),
             ("grainledger.capture_residue_source_group_versions", group["id"]!.GetValue<Guid>()),
             ("grainledger.ledger_residue_evaluations", evaluationId)
         })

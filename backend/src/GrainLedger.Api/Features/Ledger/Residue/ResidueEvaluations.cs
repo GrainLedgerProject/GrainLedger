@@ -64,8 +64,6 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
         var snapshot = new ResidueEvaluation(request.Id, lotId, materialized.Nodes.Single(x => x.LotId == lotId).CompanyId,
             snapshotAt, null, ResidueCalculator.EngineVersion, results);
         var appendSnapshot = JsonSerializer.SerializeToNode(snapshot, Json)!.AsObject();
-        appendSnapshot["retiredProfileIds"] = JsonSerializer.SerializeToNode(materialized.Policies.Rules
-            .Where(x => x.Retirement is not null).Select(x => x.Retirement!.ProfileId).Distinct().ToArray(), Json);
         await using var persist = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, ct);
         string appended;
         try
@@ -237,14 +235,14 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
     {
         var sources = ResidueEvidenceResolver.Resolve(nodes, substances, evidence, policies, snapshotAt, requireSourceLab);
         return ResidueCalculator.Calculate(lotId, substances, nodes, sources,
-            ResidueEvidenceResolver.Factors(policies.Rules), policies, requireHomogeneousTargetStep);
+            [], policies, requireHomogeneousTargetStep);
     }
 
     public async Task<ResidueSourceBound> PreviewAsync(ResidueReportSelection request, CancellationToken ct)
     {
         if (request.Id == Guid.Empty || request.CompanyId == Guid.Empty || request.SourceId == Guid.Empty
             || request.SubstanceId == Guid.Empty || request.SelectedResultId == Guid.Empty
-            || request.SchemaVersion != 2 || string.IsNullOrWhiteSpace(request.ProfileCode) || string.IsNullOrWhiteSpace(request.ResidueDefinition)
+            || request.SchemaVersion != 3 || string.IsNullOrWhiteSpace(request.PackCode) || string.IsNullOrWhiteSpace(request.ResidueDefinition)
             || request.EffectiveTo is { } end && end <= request.EffectiveFrom
             || request.SupersededResultIds is null || request.SupersededResultIds.Length > 1000
             || request.SupersededResultIds.Contains(request.SelectedResultId)
@@ -290,11 +288,20 @@ public sealed partial class ResidueEvaluationService(NpgsqlDataSource dataSource
         var policies = await policyReader.ReadAsync(connection, tx, sourceNode.CompanyId, substances, snapshotAt, ct);
         var source = evidence.Sources.Single(x => x.SourceId == request.SourceId);
         var selectedPolicy = ResidueEvidenceResolver.SelectPolicy(policies, request.CompanyId, source.ReceivedAt,
-            sourceNode.CommodityId, request.SubstanceId, request.ProfileCode);
-        if (selectedPolicy.Reason is null && selectedPolicy.Rules.Count == 1)
+            sourceNode.CommodityId, request.SubstanceId, request.PackCode);
+        if (selectedPolicy.Reason is null && selectedPolicy.Policies.Count == 1)
         {
-            var binding = selectedPolicy.Rules[0];
-            request = request with { ProfileRuleId = binding.Rule.Id, ProfileSettingId = binding.Setting.Id, LaboratoryMethod = selected.Method };
+            var binding = selectedPolicy.Policies[0];
+            var mp = binding.MethodPolicies.FirstOrDefault(x => x.IsActive && x.Policy.MethodCode == selected.Method);
+            request = request with
+            {
+                PackVersionId = binding.Pack.Id,
+                PackAdoptionId = binding.Adoption.Id,
+                MethodPolicyVersionId = mp?.Policy.Id,
+                FactorVersionId = binding.PrimaryFactor.Id,
+                ProfileCode = binding.ProfileCode,
+                LaboratoryMethod = selected.Method
+            };
         }
         var proposed = evidence with { Selections = evidence.Selections.Append(request).ToArray() };
         var preview = ResidueEvidenceResolver.Resolve([sourceNode], substances, proposed, policies, snapshotAt).Single();
