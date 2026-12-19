@@ -16,6 +16,63 @@ public sealed class PreharvestReviewTests(ApiFactory factory) : IClassFixture<Ap
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     [Fact]
+    public async Task Mixed_product_is_one_application_with_two_substances_and_one_product_amount()
+    {
+        using var s = await LedgerScenario.CreateAsync(factory);
+        var marketId = Guid.NewGuid();
+        var first = Guid.NewGuid(); var second = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Markets.Add(new Market { Id = marketId, Code = $"TEST-{Guid.NewGuid():N}", Name = "Test destination" });
+            db.ActiveSubstances.AddRange(
+                new ActiveSubstance { Id = first, Code = $"TEST-{Guid.NewGuid():N}", Name = "Ingredient A" },
+                new ActiveSubstance { Id = second, Code = $"TEST-{Guid.NewGuid():N}", Name = "Ingredient B" });
+            await db.SaveChangesAsync();
+        }
+        var declarationId = Guid.NewGuid();
+        var response = await s.Purchaser.PostAsJsonAsync("/api/spray-declarations", new
+        {
+            deviceId = "mixed-product-test", clientOperationId = Guid.NewGuid(), capturedAt = DateTimeOffset.UtcNow,
+            payloadSchemaVersion = 2,
+            payload = new { entityId = declarationId, plotSeasonId = s.PlotSeasonId, appliedOn = "2026-12-08",
+                informationSource = "Farmer notebook", treatedAreaHa = "2",
+                items = new[] { new { productName = "Mixed product", substanceId = (Guid?)null,
+                    appliedAmount = "0.6", appliedUnit = "L", ingredients = new[] {
+                        new { substanceId = first, labelConcentration = "200", labelConcentrationUnit = "G/L" },
+                        new { substanceId = second, labelConcentration = "125", labelConcentrationUnit = "G/L" } } } } }
+        });
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var created = (await response.Content.ReadFromJsonAsync<SprayDeclarationResponse>(JsonOptions))!;
+        var product = Assert.Single(created.Items);
+        Assert.Equal("0.6", product.AppliedAmount);
+        Assert.Equal(2, product.Ingredients!.Count);
+        var readBack = await s.Purchaser.GetFromJsonAsync<SprayDeclarationResponse>($"/api/spray-declarations/{declarationId}", JsonOptions);
+        Assert.Equal("0.6", Assert.Single(readBack!.Items).AppliedAmount);
+        Assert.Equal(2, Assert.Single(readBack.Items).Ingredients!.Count);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            Assert.Equal(1, await db.SprayItems.CountAsync(x => x.DeclarationId == declarationId));
+            Assert.Equal(2, await db.SprayItemIngredients.CountAsync(x => x.SprayItemId == product.Id));
+        }
+        foreach (var substanceId in new[] { first, second })
+        {
+            var rule = await s.Customer.PostAsJsonAsync("/api/preharvest/use-rules", new {
+                marketId, substanceId, productName = "Mixed product", productUnit = "L",
+                maxAmountPerHa = 0.3m, minimumDaysBeforeHarvest = 10, decision = "ALLOWED",
+                sourceReference = "Reviewed test label", effectiveFrom = "2026-01-01", effectiveTo = "2026-12-31" });
+            Assert.Equal(HttpStatusCode.Created, rule.StatusCode);
+        }
+        var review = await s.Purchaser.PostAsJsonAsync("/api/preharvest/reviews", new {
+            plotSeasonId = s.PlotSeasonId, marketId, harvestOn = "2026-12-20",
+            harvestDateSource = "Farmer estimate", evidenceRef = "Test field notebook", reason = "Mixed product reviewed" });
+        Assert.Equal(HttpStatusCode.Created, review.StatusCode);
+        var result = (await review.Content.ReadFromJsonAsync<PreharvestReviewResponse>(JsonOptions))!;
+        Assert.Equal("ELIGIBLE_FOR_SAMPLING", result.Status);
+    }
+
+    [Fact]
     public async Task Farmer_no_spray_requires_purchasing_acceptance_before_sampling_eligibility()
     {
         using var s = await LedgerScenario.CreateAsync(factory);

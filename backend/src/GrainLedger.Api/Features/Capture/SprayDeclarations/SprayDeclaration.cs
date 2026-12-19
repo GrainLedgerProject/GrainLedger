@@ -27,3 +27,13 @@ public sealed class SprayItem
     public decimal? Rate { get; set; }
     public string? RateUnit { get; set; }
 }
+
+public sealed class SprayItemIngredient
+{
+    public Guid Id { get; set; }
+    public Guid CompanyId { get; set; }
+    public Guid SprayItemId { get; set; }
+    public Guid SubstanceId { get; set; }
+    public decimal? LabelConcentration { get; set; }
+    public string? LabelConcentrationUnit { get; set; }
+}

@@ -56,6 +56,7 @@ public static class CaptureModule
         endpoints.MapProcurementEndpoints();
         endpoints.MapProcurementCostEndpoints();
         endpoints.MapFarmerEndpoints();
+        endpoints.MapCropCalendarEndpoints();
         return endpoints;
     }
 

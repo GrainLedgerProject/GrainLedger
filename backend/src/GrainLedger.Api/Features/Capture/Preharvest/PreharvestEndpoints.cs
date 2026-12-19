@@ -187,6 +187,11 @@ public static class PreharvestEndpoints
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(714928352)", ct);
+        var farmerHarvest = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == actor.Value.CompanyId &&
+                x.PlotSeasonId == request.PlotSeasonId && x.Kind == "HARVEST_REPORTED")
+            .OrderByDescending(x => x.Revision).Select(x => (DateOnly?)x.Date).FirstOrDefaultAsync(ct);
+        if (farmerHarvest.HasValue && request.HarvestOn != farmerHarvest.Value)
+            return Problem(409, "FARMER_HARVEST_DATE_DIFFERS", "Use the Farmer-reported harvest date or resolve the declaration before screening.");
         var facts = await FactsAsync(db, actor.Value.CompanyId, request.PlotSeasonId, ct);
         var evaluation = await EvaluateAsync(db, actor.Value.CompanyId, request.MarketId,
             request.PlotSeasonId, request.HarvestOn, facts, ct);
@@ -216,8 +221,11 @@ public static class PreharvestEndpoints
             x.PlotSeasonId == plotSeasonId).Select(x => new { x.Id, x.AppliedOn, x.TreatedAreaHa }).ToArrayAsync(ct);
         var sprayIds = sprays.Select(x => x.Id).ToArray();
         var items = await db.SprayItems.AsNoTracking().Where(x => x.CompanyId == companyId &&
-            sprayIds.Contains(x.DeclarationId)).Select(x => new { x.DeclarationId, x.ProductName,
+            sprayIds.Contains(x.DeclarationId)).Select(x => new { x.Id, x.DeclarationId, x.ProductName,
                 x.SubstanceId, x.AppliedAmount, x.AppliedUnit }).ToArrayAsync(ct);
+        var itemIds = items.Select(x => x.Id).ToArray();
+        var ingredients = await db.SprayItemIngredients.AsNoTracking().Where(x => x.CompanyId == companyId &&
+            itemIds.Contains(x.SprayItemId)).Select(x => new { x.SprayItemId, x.SubstanceId }).ToArrayAsync(ct);
         var rules = await db.PreharvestUseRules.AsNoTracking().Where(x => x.CompanyId == companyId &&
             x.MarketId == marketId).OrderBy(x => x.Id).ToArrayAsync(ct);
         var ruleFingerprint = FingerprintRules(rules);
@@ -241,7 +249,13 @@ public static class PreharvestEndpoints
             });
             if (!acceptedNoSpray) findings.Add("No Purchasing-accepted Farmer declaration of no spraying.");
         }
-        foreach (var item in items)
+        var evaluatedItems = items.SelectMany(item =>
+        {
+            var ids = ingredients.Where(i => i.SprayItemId == item.Id).Select(i => (Guid?)i.SubstanceId).ToArray();
+            return (ids.Length > 0 ? ids : [item.SubstanceId]).Select(id => new {
+                item.DeclarationId, item.ProductName, SubstanceId = id, item.AppliedAmount, item.AppliedUnit });
+        });
+        foreach (var item in evaluatedItems)
         {
             var spray = sprays.Single(x => x.Id == item.DeclarationId);
             if (spray.AppliedOn > harvestOn) { conflict = true; findings.Add("Spray date follows planned harvest."); continue; }
@@ -300,6 +314,10 @@ public static class PreharvestEndpoints
                 sprayIds.Contains(x.DeclarationId)).OrderBy(x => x.DeclarationId).ThenBy(x => x.Id)
             .Select(x => new { x.Id, x.DeclarationId, x.ProductName, x.SubstanceId, x.AppliedAmount,
                 x.AppliedUnit, x.LabelConcentration, x.LabelConcentrationUnit }).ToArrayAsync(ct);
+        var itemIds = items.Select(x => x.Id).ToArray();
+        var ingredients = await db.SprayItemIngredients.AsNoTracking().Where(x => x.CompanyId == companyId &&
+                itemIds.Contains(x.SprayItemId)).OrderBy(x => x.SprayItemId).ThenBy(x => x.SubstanceId)
+            .Select(x => new { x.SprayItemId, x.SubstanceId, x.LabelConcentration, x.LabelConcentrationUnit }).ToArrayAsync(ct);
         var submissions = await (from submission in db.Set<FarmerSpraySubmission>().AsNoTracking()
             join assignment in db.Set<FarmerPlotSeasonAssignment>().AsNoTracking()
                 on submission.AssignmentId equals assignment.Id
@@ -308,10 +326,18 @@ public static class PreharvestEndpoints
             orderby submission.Id
             select new { submission.Id, submission.Status, submission.RevisionNo,
                 submission.UpdatedAt }).ToArrayAsync(ct);
-        var canonical = JsonSerializer.Serialize(new { sprays, items, submissions });
+        var farmerHarvest = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == companyId &&
+                x.PlotSeasonId == plotSeasonId && x.Kind == "HARVEST_REPORTED")
+            .OrderByDescending(x => x.Revision).Select(x => new { x.Date, x.Revision }).FirstOrDefaultAsync(ct);
+        // Keep existing review fingerprints stable when no mixed-product ingredients are present.
+        var canonical = farmerHarvest is null
+            ? ingredients.Length == 0 ? JsonSerializer.Serialize(new { sprays, items, submissions })
+                : JsonSerializer.Serialize(new { sprays, items, ingredients, submissions })
+            : ingredients.Length == 0 ? JsonSerializer.Serialize(new { sprays, items, submissions, farmerHarvest })
+                : JsonSerializer.Serialize(new { sprays, items, ingredients, submissions, farmerHarvest });
         var fingerprint = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonical)));
         var pending = submissions.Count(x => x.Status is "DRAFT" or "SUBMITTED" or "NEEDS_INFORMATION");
-        var incomplete = items.Count(x => x.SubstanceId is null || x.AppliedAmount is null ||
+        var incomplete = items.Count(x => x.SubstanceId is null && !ingredients.Any(i => i.SprayItemId == x.Id) || x.AppliedAmount is null ||
             x.AppliedUnit is null || sprays.First(s => s.Id == x.DeclarationId).TreatedAreaHa is null);
         return new PreharvestFacts(fingerprint, sprays.Length, pending, incomplete,
             sprays.Select(x => x.AppliedOn).ToArray());

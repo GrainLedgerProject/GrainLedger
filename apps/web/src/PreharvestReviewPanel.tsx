@@ -102,6 +102,7 @@ export function PreharvestReviewPanel({ plotSeasonId, selectedId, onSelect, show
   const [marketId, setMarketId] = useState('');
   const [harvestOn, setHarvestOn] = useState('');
   const [harvestDateSource, setHarvestDateSource] = useState('');
+  const [reportedHarvest, setReportedHarvest] = useState('');
   const [evidenceRef, setEvidenceRef] = useState('');
   const [reason, setReason] = useState('');
   const [open, setOpen] = useState(false);
@@ -110,6 +111,14 @@ export function PreharvestReviewPanel({ plotSeasonId, selectedId, onSelect, show
   useEffect(() => {
     if (!plotSeasonId) { setRows([]); return; }
     const controller = new AbortController(); setError(''); setRows([]);
+    setReportedHarvest(''); setHarvestOn(''); setHarvestDateSource('');
+    void api<{ milestones: { kind: string; date: string }[] }>(`/api/crop-calendar/plot-seasons/${encodeURIComponent(plotSeasonId)}`, { signal: controller.signal })
+      .then(calendar => {
+        const actual = calendar.milestones.find(item => item.kind === 'HARVEST_REPORTED');
+        const planned = calendar.milestones.find(item => item.kind === 'PLANNED_HARVEST');
+        if (actual) { setReportedHarvest(actual.date); setHarvestOn(actual.date); setHarvestDateSource('Farmer-reported actual harvest in crop calendar'); }
+        else if (planned) { setHarvestOn(planned.date); setHarvestDateSource('Farmer planned harvest in crop calendar'); }
+      }).catch(() => { /* Screening still works when the optional calendar cannot be loaded. */ });
     void Promise.all([
       api<{ items: PreharvestReview[] }>(`/api/preharvest/reviews?plotSeasonId=${encodeURIComponent(plotSeasonId)}`, { signal: controller.signal }),
       api<{ items: Market[] }>('/api/plot-seasons/market-options', { signal: controller.signal }),
@@ -119,7 +128,7 @@ export function PreharvestReviewPanel({ plotSeasonId, selectedId, onSelect, show
   }, [plotSeasonId]);
   async function save() {
     if (busy) return;
-    if (!marketId || !harvestOn || !harvestDateSource.trim() || !evidenceRef.trim() || !reason.trim()) { setError('Select a market and planned harvest date, then provide the date source, evidence and finding.'); return; }
+    if (!marketId || !harvestOn || !harvestDateSource.trim() || !evidenceRef.trim() || !reason.trim()) { setError('Select a market and harvest date, then provide the date source, evidence and finding.'); return; }
     setBusy(true); setError('');
     try {
       const row = await api<PreharvestReview>('/api/preharvest/reviews', { method: 'POST', body: JSON.stringify({
@@ -133,10 +142,11 @@ export function PreharvestReviewPanel({ plotSeasonId, selectedId, onSelect, show
   }
   return <div className="capture-item-row"><strong>Field screening before purchase</strong><p className="muted small">The system checks accepted Farmer declarations or recorded spraying against reviewed product and market use rules. Missing rules require review. This is not an MRL pass or a lab result.</p>
     {showSelection && <label>Preharvest review<select value={selectedId} onChange={e => onSelect(rows.find(x => x.id === e.target.value) ?? null)}><option value="">Select a favorable review</option>{rows.map(row => <option key={row.id} value={row.id} disabled={row.status !== 'ELIGIBLE_FOR_SAMPLING'}>{row.harvestOn} · {markets.find(x => x.id === row.marketId)?.name ?? row.marketId} · {row.status}</option>)}</select></label>}
-    {rows.length > 0 && <ul>{rows.slice(0, 3).map(row => <li key={row.id}>Planned harvest {row.harvestOn}: {row.status} · {row.sprayCount} spray declaration(s), {row.pendingFarmerSubmissionCount} pending Farmer submission(s). {row.recordedStatus && row.recordedStatus !== row.status && `Previously recorded as ${row.recordedStatus}; current rules require review. `}Source: {row.harvestDateSource ?? 'not recorded'}. Evidence: {row.evidenceRef}. {row.findings?.join(' ')}</li>)}</ul>}
+    {rows.length > 0 && <ul>{rows.slice(0, 3).map(row => <li key={row.id}>Screened harvest {row.harvestOn}: {row.status} · {row.sprayCount} spray declaration(s), {row.pendingFarmerSubmissionCount} pending Farmer submission(s). {row.recordedStatus && row.recordedStatus !== row.status && `Previously recorded as ${row.recordedStatus}; current rules require review. `}Source: {row.harvestDateSource ?? 'not recorded'}. Evidence: {row.evidenceRef}. {row.findings?.join(' ')}</li>)}</ul>}
     <button type="button" className="secondary" onClick={() => setOpen(value => !value)}>{open ? 'Close screening form' : 'Record a preharvest review'}</button>
-    {open && <div><div className="form-columns"><label>Intended destination market<select required value={marketId} onChange={e => setMarketId(e.target.value)}><option value="">Select market</option>{markets.map(m => <option key={m.id} value={m.id}>{m.name} ({m.code})</option>)}</select></label><label>Planned harvest date<input type="date" required value={harvestOn} onChange={e => setHarvestOn(e.target.value)} /></label></div>
-      <label>Source of planned harvest date<input required maxLength={500} value={harvestDateSource} onChange={e => setHarvestDateSource(e.target.value)} placeholder="Farmer estimate recorded by Purchasing, dated ..." /></label>
+    {open && <div><div className="form-columns"><label>Intended destination market<select required value={marketId} onChange={e => setMarketId(e.target.value)}><option value="">Select market</option>{markets.map(m => <option key={m.id} value={m.id}>{m.name} ({m.code})</option>)}</select></label><label>Harvest date for screening<input type="date" required value={harvestOn} onChange={e => setHarvestOn(e.target.value)} /></label></div>
+      {reportedHarvest && <p className="muted small">Farmer reported actual harvest on {reportedHarvest}. Screening must use this date until the Farmer corrects it.</p>}
+      <label>Source of harvest date<input required maxLength={500} value={harvestDateSource} onChange={e => setHarvestDateSource(e.target.value)} placeholder="Farmer calendar declaration or dated field estimate" /></label>
       <label>Evidence reference<input required maxLength={1000} value={evidenceRef} onChange={e => setEvidenceRef(e.target.value)} placeholder="Label version and buyer requirement reference" /></label>
       <label>Reason / finding<textarea required maxLength={2000} value={reason} onChange={e => setReason(e.target.value)} /></label>
       <button type="button" onClick={() => void save()} disabled={busy}>{busy ? 'Checking…' : 'Check and record screening'}</button>

@@ -8,9 +8,12 @@ import { FarmerInvitationAccept } from './FarmerCommands';
 const user: User = { id: 'farmer-1', email: 'farmer@example.test', displayName: 'Farmer A', phoneNumber: null, role: 'Farmer', organizationId: null, organizationName: null, isActive: true, permissions: ['farmer.self.read', 'farmer.submissions.write'] };
 beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
 const emptyOverview = { plots: [], procurements: [], page: 1, totalCount: 0, hasMore: false, purchaseSummary: { currency: 'VND', recordedValue: '0', pricedLines: 0, totalLines: 0, completeness: 'NOT_RECORDED' } };
+const emptyCalendar = { plotSeasonId: 'ps-1', plotCode: 'PLT-01', seasonName: 'Season', farmerCode: 'FRM-01',
+  status: 'NOT_STARTED', canRecordFarmerDates: true, canPlanProcurement: false, milestones: [], events: [], warnings: [] };
 it('shows assigned companies without exposing procurement costs or stock controls', async () => {
   vi.mocked(api).mockImplementation(async path => {
     if (String(path).startsWith('/api/farmer/me/overview')) return emptyOverview as never;
+    if (String(path).startsWith('/api/crop-calendar/plot-seasons/')) return emptyCalendar as never;
     if (path === '/api/farmer/me/assignments') return { items: [{ id: 'assignment-1', companyId: 'company-1', companyName: 'Exporter A', plotSeasonId: 'ps-1', code: 'PLT-01', name: 'Season', riceVariety: 'ST25', targetMarketId: 'market-1', targetMarketName: 'Vietnam', commitmentNote: 'Reported field record', startsOn: '2026-01-01', endsOn: '2027-01-01' }] } as never;
     return { items: [], hasMore: false } as never;
   });
@@ -20,13 +23,41 @@ it('shows assigned companies without exposing procurement costs or stock control
   expect(screen.getByText(/Commitment: Reported field record/)).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Recorded actual costs' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Ledger' })).not.toBeInTheDocument();
-  expect(vi.mocked(api).mock.calls.every(([p]) => String(p).startsWith('/api/farmer/me/'))).toBe(true);
+  expect(vi.mocked(api).mock.calls.every(([p]) => String(p).startsWith('/api/farmer/me/') || String(p).startsWith('/api/crop-calendar/plot-seasons/'))).toBe(true);
 });
 it('requires an assigned plot-season before saving a draft', async () => {
   vi.mocked(api).mockImplementation(async path => String(path).startsWith('/api/farmer/me/overview') ? emptyOverview as never : { items: [], hasMore: false } as never);
   render(<FarmerWorkspace user={user} onReload={() => {}} onLogout={() => {}} />);
   expect(await screen.findByText(/No active assignments available/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+});
+it('keeps one product amount when Farmer reports two substances in the product', async () => {
+  const first = '11111111-1111-4111-8111-111111111111';
+  const second = '22222222-2222-4222-8222-222222222222';
+  vi.mocked(api).mockImplementation(async path => {
+    if (String(path).startsWith('/api/farmer/me/overview')) return emptyOverview as never;
+    if (String(path).startsWith('/api/crop-calendar/plot-seasons/')) return emptyCalendar as never;
+    if (path === '/api/farmer/me/assignments') return { items: [{ id: 'assignment-1', companyId: 'company-1', companyName: 'Exporter A', plotSeasonId: 'ps-1', code: 'PLT-01', name: 'Season', riceVariety: 'ST25', targetMarketId: null, targetMarketName: null, commitmentNote: null, startsOn: '2026-01-01', endsOn: '2027-01-01' }] } as never;
+    if (path === '/api/farmer/me/substances') return { items: [{ id: first, code: 'A', name: 'Ingredient A' }, { id: second, code: 'B', name: 'Ingredient B' }] } as never;
+    if (path === '/api/farmer/me/spray-submissions') return { id: 'draft-1' } as never;
+    return { items: [], hasMore: false } as never;
+  });
+  render(<FarmerWorkspace user={user} onReload={() => {}} onLogout={() => {}} />);
+  const browser = userEvent.setup();
+  await browser.selectOptions(await screen.findByLabelText('Assigned plot-season'), 'assignment-1');
+  await browser.type(screen.getByLabelText('Treated area (ha)'), '2');
+  await browser.type(screen.getByLabelText('Product name'), 'Mixed product');
+  await browser.selectOptions(screen.getByLabelText('Active substance'), first);
+  await browser.type(screen.getByLabelText('Product amount applied'), '0.6');
+  await browser.click(screen.getByRole('button', { name: 'Add active substance to this product' }));
+  await browser.selectOptions(screen.getByLabelText('Additional active substance'), second);
+  await browser.click(screen.getByRole('button', { name: 'Save draft' }));
+  await screen.findByText(/Draft saved/);
+  const request = vi.mocked(api).mock.calls.find(([path]) => path === '/api/farmer/me/spray-submissions')?.[1];
+  const payload = JSON.parse(String(request?.body)).payload;
+  expect(payload.items).toHaveLength(1);
+  expect(payload.items[0]).toMatchObject({ productName: 'Mixed product', appliedAmount: '0.6', appliedUnit: 'L',
+    substanceId: null, ingredients: [{ substanceId: first }, { substanceId: second }] });
 });
 it('shows own plots and PRC value without calling it a payment', async () => {
   vi.mocked(api).mockImplementation(async path => {

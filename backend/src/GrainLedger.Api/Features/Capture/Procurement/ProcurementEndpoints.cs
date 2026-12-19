@@ -200,6 +200,20 @@ public static class ProcurementEndpoints
             return Problem(409, "SOURCE_RECORD_NOT_READY", "Every plot-season must belong to this farmer and company.");
         if (sources.Any(x => x.RiceVarietyId is null || x.RiceVariety is null))
             return Problem(409, "RICE_VARIETY_UNRESOLVED", "Assign a catalog rice variety to every plot-season before procurement.");
+        if (lines.Any(x => x.Input.HarvestedOn > DateOnly.FromDateTime(receivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime) ||
+            x.Input.HarvestedOn.HasValue && !sources.Any(source => source.Id == x.Input.PlotSeasonId &&
+                x.Input.HarvestedOn >= source.StartsOn && x.Input.HarvestedOn <= source.EndsOn)))
+            return Validation("payload.items.harvestedOn", "Harvest date must be within the crop season and no later than procurement.");
+        var reportedHarvests = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == companyId.Value &&
+                seasonIds.Contains(x.PlotSeasonId) && x.Kind == "HARVEST_REPORTED")
+            .OrderByDescending(x => x.Revision).ToArrayAsync(ct);
+        var latestReportedHarvests = reportedHarvests.GroupBy(x => x.PlotSeasonId)
+            .ToDictionary(x => x.Key, x => x.First().Date);
+        foreach (var line in lines)
+            if (latestReportedHarvests.TryGetValue(line.Input.PlotSeasonId, out var reported) &&
+                line.Input.HarvestedOn != reported)
+                return Problem(409, "FARMER_HARVEST_DATE_DIFFERS",
+                    "The PRC harvest date must match the Farmer-reported date. Resolve the field declaration before registering this receipt.");
         var policy = await db.PreharvestPolicies.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == companyId.Value, ct);
         if (policy?.RequireReviewForProcurement == true || lines.Any(x => x.Input.PreharvestReviewId.HasValue))
         {
@@ -565,8 +579,8 @@ public static class ProcurementEndpoints
             if (x.PlotSeasonId == Guid.Empty) errors[$"{path}.plotSeasonId"] = ["Plot-season ID is required."];
             if (x.PreharvestReviewId == Guid.Empty) errors[$"{path}.preharvestReviewId"] = ["Review ID must not be empty."];
             if (x.HarvestedOn == default(DateOnly)) errors[$"{path}.harvestedOn"] = ["Harvest date must be valid."];
-            if (x.PreharvestReviewId.HasValue != x.HarvestedOn.HasValue)
-                errors[$"{path}.preharvestReviewId"] = ["Review ID and harvest date must be supplied together."];
+            if (x.PreharvestReviewId.HasValue && !x.HarvestedOn.HasValue)
+                errors[$"{path}.harvestedOn"] = ["Harvest date is required when a preharvest review is selected."];
             if (x.LineNo <= 0 || !lineNos.Add(x.LineNo)) errors[$"{path}.lineNo"] = ["Positive unique line number is required."];
             var unit = x.MeasuredUnit?.Trim().ToUpperInvariant() ?? "";
             if (unit is not ("KG" or "G" or "T")) errors[$"{path}.measuredUnit"] = ["Use KG, G or T."];

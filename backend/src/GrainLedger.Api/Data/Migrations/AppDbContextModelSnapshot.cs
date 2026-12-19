@@ -180,6 +180,63 @@ namespace GrainLedger.Api.Data.Migrations
                     b.ToTable("capture_offline_operations", "grainledger");
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.CropMilestone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("EvidenceRef")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("evidence_ref");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PlotSeasonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plot_season_id");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlotSeasonId");
+
+                    b.HasIndex("CompanyId", "PlotSeasonId", "Kind", "Revision")
+                        .IsUnique()
+                        .HasDatabaseName("capture_ux_crop_milestones_revision");
+
+                    b.ToTable("capture_crop_milestones", "grainledger", t =>
+                        {
+                            t.HasCheckConstraint("capture_ck_crop_milestone_kind", "kind IN ('SOWN', 'PLANNED_HARVEST', 'HARVEST_REPORTED', 'PLANNED_PROCUREMENT')");
+                        });
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.CropSeason", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1925,6 +1982,49 @@ namespace GrainLedger.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.SprayItemIngredient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal?>("LabelConcentration")
+                        .HasPrecision(24, 12)
+                        .HasColumnType("numeric(24,12)")
+                        .HasColumnName("label_concentration");
+
+                    b.Property<string>("LabelConcentrationUnit")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("label_concentration_unit");
+
+                    b.Property<Guid>("SprayItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("spray_item_id");
+
+                    b.Property<Guid>("SubstanceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("substance_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubstanceId");
+
+                    b.HasIndex("CompanyId", "SprayItemId");
+
+                    b.HasIndex("SprayItemId", "SubstanceId")
+                        .IsUnique()
+                        .HasDatabaseName("capture_ux_spray_item_ingredients_item_substance");
+
+                    b.ToTable("capture_spray_item_ingredients", "grainledger");
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Catalogs.ActiveSubstance", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3155,6 +3255,15 @@ namespace GrainLedger.Api.Data.Migrations
                     b.ToTable("identity_users", "grainledger");
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.CropMilestone", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.PlotSeason", null)
+                        .WithMany()
+                        .HasForeignKey("PlotSeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.LabConfirmedAssociation", b =>
                 {
                     b.HasOne("GrainLedger.Api.Features.Capture.LabReportConfirmation", null)
@@ -3222,6 +3331,21 @@ namespace GrainLedger.Api.Data.Migrations
                     b.HasOne("GrainLedger.Api.Features.Capture.CaptureBusinessEvent", null)
                         .WithMany()
                         .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.SprayItemIngredient", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.SprayItem", null)
+                        .WithMany()
+                        .HasForeignKey("SprayItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GrainLedger.Api.Features.Catalogs.ActiveSubstance", null)
+                        .WithMany()
+                        .HasForeignKey("SubstanceId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

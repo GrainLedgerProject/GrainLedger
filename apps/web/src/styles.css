@@ -621,3 +621,14 @@ td { padding: 17px 12px; border-bottom: 1px solid #edf0e7; }
 .assessment-checklist input, .assessment-confirm input { width: auto; margin: 0; }
 .assessment-rule { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid #e5e9df; }
 .assessment-confirm { margin: 1rem 0; }
+.crop-calendar-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.crop-calendar-title > div:last-child { display: flex; align-items: center; gap: .75rem; }
+.crop-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .3rem; margin: 1rem 0; }
+.crop-calendar-weekday { text-align: center; padding: .4rem; }
+.crop-calendar-day { min-height: 5.5rem; border: 1px solid #d9e2db; border-radius: .4rem; padding: .35rem; overflow-wrap: anywhere; }
+.crop-calendar-day.empty { background: #f5f7f4; }
+.crop-calendar-event { display: block; margin-top: .25rem; padding: .15rem .3rem; background: #e2f2e8; color: #174e38; border-radius: .25rem; font-size: .75rem; }
+.crop-calendar-history ul { padding-left: 1.3rem; }
+.crop-calendar-history li { margin: .35rem 0; }
+.crop-calendar-form { border-top: 1px solid #d9e2db; padding-top: 1rem; }
+@media (max-width: 700px) { .crop-calendar-day { min-height: 3rem; font-size: .7rem; } .crop-calendar-event { font-size: .65rem; } }

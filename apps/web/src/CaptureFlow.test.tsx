@@ -95,6 +95,48 @@ describe('Capture journey', () => {
     expect(JSON.stringify(request)).not.toMatch(/rateUnit|"rate"/);
   });
 
+  it('sends one product amount with two active substances for a mixed product', async () => {
+    let saved: unknown = null;
+    const first = '11111111-1111-4111-8111-111111111111';
+    const second = '22222222-2222-4222-8222-222222222222';
+    fetchMock.mockImplementation(async (url, init) => {
+      if (url === '/api/auth/session') return json(staff);
+      if (url === '/api/auth/csrf') return json({ token: 'csrf' });
+      if (url === `/api/plot-seasons/${plotSeasonId}`) return json({ id: plotSeasonId, plotId, seasonId: 'season-1', riceVariety: 'ST25' });
+      if (url === `/api/plots/${plotId}`) return json({ id: plotId, farmerId, code: 'TR-001' });
+      if (String(url).startsWith('/api/crop-seasons?')) return json({ items: [], page: 1, pageSize: 100, hasMore: false });
+      if (String(url).startsWith('/api/active-substances?')) return json({ items: [{ id: first, code: 'A', name: 'Ingredient A' }, { id: second, code: 'B', name: 'Ingredient B' }], page: 1, pageSize: 100, hasMore: false });
+      if (String(url).startsWith('/api/spray-declarations?')) return json({ items: [], page: 1, pageSize: 10, hasMore: false });
+      if (url === '/api/spray-declarations') {
+        const request = JSON.parse(String(init?.body));
+        saved = { id: request.payload.entityId, ...request.payload, capturedAt: request.capturedAt, recordedAt: request.capturedAt };
+        return json(saved, 201);
+      }
+      if (String(url).startsWith('/api/spray-declarations/')) return json(saved);
+      return json({}, 404);
+    });
+    window.history.replaceState({}, '', `/capture/plot-seasons/${plotSeasonId}`);
+    render(<App />); const browser = userEvent.setup();
+    await browser.click(await screen.findByRole('button', { name: /Record application/ }));
+    await browser.type(screen.getByLabelText('Application date'), '2020-01-01');
+    await browser.type(screen.getByLabelText('Information source'), 'Farmer notebook');
+    await browser.type(screen.getByLabelText('Treated area (ha)'), '2');
+    await browser.type(screen.getByLabelText(/Product name/), 'Mixed product');
+    await browser.type(screen.getByLabelText('Amount applied'), '0.6');
+    await browser.selectOptions(screen.getByLabelText(/Active substance \(optional\)/), first);
+    await browser.type(screen.getByLabelText(/Active substance concentration on label/), '200');
+    await browser.click(screen.getByRole('button', { name: /Add active substance to this product/ }));
+    await browser.selectOptions(screen.getByLabelText('Additional active substance'), second);
+    await browser.type(screen.getByLabelText('Concentration on label'), '125');
+    await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
+    await screen.findByRole('heading', { name: 'Pesticide declaration' });
+    const post = fetchMock.mock.calls.find(([url]) => url === '/api/spray-declarations')!;
+    const payload = JSON.parse(String(post[1]?.body)).payload;
+    expect(payload.items).toHaveLength(1);
+    expect(payload.items[0]).toMatchObject({ productName: 'Mixed product', appliedAmount: '0.6', appliedUnit: 'L',
+      substanceId: null, ingredients: [{ substanceId: first, labelConcentration: '200' }, { substanceId: second, labelConcentration: '125' }] });
+  });
+
   it('shows the Ledger blocker without pretending a source registration was accepted', async () => {
     fetchMock.mockImplementation(async url => {
       if (url === '/api/auth/session') return json(staff);

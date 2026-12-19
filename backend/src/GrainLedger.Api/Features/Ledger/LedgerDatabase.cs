@@ -72,7 +72,7 @@ public static class LedgerDatabase
                 END LOOP;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
                     'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests',
-                    'capture_preharvest_reviews', 'capture_preharvest_use_rules']
+                    'capture_preharvest_reviews', 'capture_preharvest_use_rules', 'capture_crop_milestones']
                 LOOP
                     IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
                         EXECUTE format('GRANT SELECT, INSERT ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
@@ -99,6 +99,7 @@ public static class LedgerDatabase
                 grainledger."capture_samples",
                 grainledger."capture_source_lots",
                 grainledger."capture_spray_declarations",
+                grainledger."capture_spray_item_ingredients",
                 grainledger."capture_spray_items",
                 grainledger."catalog_active_substances",
                 grainledger."catalog_catalog_events",
@@ -301,6 +302,7 @@ public static class LedgerDatabase
               ('capture_business_events',true,true,true,true),
               ('capture_code_counters',true,true,true,true),
               ('capture_crop_seasons',true,true,true,true),
+              ('capture_crop_milestones',true,true,false,false),
               ('capture_farmers',true,true,true,true),
               ('capture_lab_confirmed_associations',true,true,true,true),
               ('capture_lab_report_confirmations',true,true,true,true),
@@ -319,6 +321,7 @@ public static class LedgerDatabase
               ('capture_samples',true,true,true,true),
               ('capture_source_lots',true,true,true,true),
               ('capture_spray_declarations',true,true,true,true),
+              ('capture_spray_item_ingredients',true,true,true,true),
               ('capture_spray_items',true,true,true,true),
               ('catalog_active_substances',true,true,true,true),
               ('catalog_blend_assessment_policies',true,false,false,false),

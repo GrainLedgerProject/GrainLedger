@@ -329,8 +329,24 @@ public static class FarmerEndpoints
             Require(Pair(item.LabelConcentration,item.LabelConcentrationUnit,["G/L","G/KG","MG/L","MG/KG","%"]),400,"LABEL_CONCENTRATION_INVALID","Provide a positive label concentration and its unit together.");
             Require(item.LabelConcentration is null || item.SubstanceId is not null,400,"SUBSTANCE_REQUIRED","Identify the active substance when recording its label concentration.");
             Require(item.LabelConcentrationUnit != "%" || !decimal.TryParse(item.LabelConcentration,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var percent) || percent<=100,400,"LABEL_CONCENTRATION_INVALID","A percentage cannot exceed 100.");
+            if (item.Ingredients is not null)
+            {
+                Require(Clean(item.ProductName) is not null && item.SubstanceId is null && item.LabelConcentration is null && item.LabelConcentrationUnit is null &&
+                    item.Ingredients.Count is > 0 and <= 20 && item.Ingredients.All(i => i is not null && i.SubstanceId != Guid.Empty) &&
+                    item.Ingredients.Select(i => i.SubstanceId).Distinct().Count() == item.Ingredients.Count,
+                    400,"SPRAY_INGREDIENTS_INVALID","Provide a named product and 1 to 20 distinct active substances.");
+                foreach (var ingredient in item.Ingredients)
+                {
+                    Require(Pair(ingredient.LabelConcentration,ingredient.LabelConcentrationUnit,["G/L","G/KG","MG/L","MG/KG","%"]),
+                        400,"LABEL_CONCENTRATION_INVALID","Each active substance needs a valid label concentration and unit when supplied.");
+                    Require(ingredient.LabelConcentrationUnit != "%" || !decimal.TryParse(ingredient.LabelConcentration,NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out var ingredientPercent) || ingredientPercent<=100,
+                        400,"LABEL_CONCENTRATION_INVALID","A percentage cannot exceed 100.");
+                }
+            }
         }
-        var ids=payload.Items.Where(x=>x.SubstanceId.HasValue).Select(x=>x.SubstanceId!.Value).Distinct().ToArray();
+        var ids=payload.Items.SelectMany(x=>x.Ingredients is null
+            ? x.SubstanceId.HasValue ? [x.SubstanceId.Value] : Array.Empty<Guid>()
+            : x.Ingredients.Select(i=>i.SubstanceId)).Distinct().ToArray();
         Require(await db.ActiveSubstances.CountAsync(x=>ids.Contains(x.Id),ct)==ids.Length,400,"SUBSTANCE_NOT_FOUND","A substance is not available in the catalog.");
     }
     private static bool Positive(string? value,int scale,decimal maximum)=>
@@ -403,7 +419,7 @@ public static class FarmerEndpoints
     {
         if(input.NoSpraysConfirmed) return db.SprayDeclarations.Where(x=>false);
         var substances=input.Items.Where(x=>x.SubstanceId.HasValue).Select(x=>x.SubstanceId!.Value).Distinct().ToArray();
-        var products=input.Items.Where(x=>!x.SubstanceId.HasValue).Select(x=>Clean(x.ProductName)?.ToLowerInvariant()).OfType<string>().Distinct().ToArray();
+        var products=input.Items.Select(x=>Clean(x.ProductName)?.ToLowerInvariant()).OfType<string>().Distinct().ToArray();
         var matchingIds=db.SprayItems.Where(x=>x.CompanyId==companyId &&
             (x.SubstanceId.HasValue && substances.Contains(x.SubstanceId.Value) || x.ProductName!=null && products.Contains(x.ProductName.ToLower())))
             .Select(x=>x.DeclarationId);
@@ -459,11 +475,16 @@ public static class FarmerEndpoints
                     TreatedAreaHa=input.TreatedAreaHa is null?null:decimal.Parse(input.TreatedAreaHa,CultureInfo.InvariantCulture)};
                 var items=input.Items.Select(x=>new SprayItem{Id=Guid.NewGuid(),CompanyId=s.CompanyId,DeclarationId=header.Id,ProductName=Clean(x.ProductName),SubstanceId=x.SubstanceId,
                     AppliedAmount=x.AppliedAmount is null?null:decimal.Parse(x.AppliedAmount,CultureInfo.InvariantCulture),AppliedUnit=Clean(x.AppliedUnit)?.ToUpperInvariant(),
-                    LabelConcentration=x.LabelConcentration is null?null:decimal.Parse(x.LabelConcentration,CultureInfo.InvariantCulture),LabelConcentrationUnit=Clean(x.LabelConcentrationUnit)?.ToUpperInvariant()}).OrderBy(x=>x.Id).ToArray();
-                db.Add(header);db.AddRange(items);
+                    LabelConcentration=x.LabelConcentration is null?null:decimal.Parse(x.LabelConcentration,CultureInfo.InvariantCulture),LabelConcentrationUnit=Clean(x.LabelConcentrationUnit)?.ToUpperInvariant()}).ToArray();
+                var ingredients=input.Items.Zip(items).SelectMany(pair=>pair.First.Ingredients?.Select(i=>new SprayItemIngredient{
+                    Id=Guid.NewGuid(),CompanyId=s.CompanyId,SprayItemId=pair.Second.Id,SubstanceId=i.SubstanceId,
+                    LabelConcentration=i.LabelConcentration is null?null:decimal.Parse(i.LabelConcentration,CultureInfo.InvariantCulture),
+                    LabelConcentrationUnit=Clean(i.LabelConcentrationUnit)?.ToUpperInvariant()})??[]).ToArray();
+                db.Add(header);db.AddRange(items);db.AddRange(ingredients);
                 db.BusinessEvents.Add(new CaptureBusinessEvent{Id=Guid.NewGuid(),CompanyId=s.CompanyId,ActorId=a.Id,EventType="SPRAY_DECLARATION_RECORDED",OccurredAt=now,RecordedAt=now,CorrelationId=req.ClientOperationId,
                     Payload=JsonSerializer.Serialize(new{schemaVersion=2,sprayDeclarationId=header.Id,header.PlotSeasonId,appliedOn=input.AppliedOn,informationSource="Farmer self-declaration (received, not laboratory verification)",evidenceRef=header.EvidenceRef,
-                        treatedAreaHa=input.TreatedAreaHa,items=items.Select(x=>new SprayItemResponse(x.Id,x.ProductName,x.SubstanceId,x.AppliedAmount?.ToString(CultureInfo.InvariantCulture),x.AppliedUnit,x.LabelConcentration?.ToString(CultureInfo.InvariantCulture),x.LabelConcentrationUnit)),farmerUserId=s.FarmerUserId,reviewedBy=a.Id,submissionId=s.Id,revisionNo=s.RevisionNo},Json)});
+                        treatedAreaHa=input.TreatedAreaHa,items=items.Select(x=>new SprayItemResponse(x.Id,x.ProductName,x.SubstanceId,x.AppliedAmount?.ToString(CultureInfo.InvariantCulture),x.AppliedUnit,x.LabelConcentration?.ToString(CultureInfo.InvariantCulture),x.LabelConcentrationUnit,
+                            ingredients.Where(i=>i.SprayItemId==x.Id).Select(i=>new SprayIngredientInput(i.SubstanceId,i.LabelConcentration?.ToString(CultureInfo.InvariantCulture),i.LabelConcentrationUnit)).ToArray())),farmerUserId=s.FarmerUserId,reviewedBy=a.Id,submissionId=s.Id,revisionNo=s.RevisionNo},Json)});
                 // Persist the official declaration before updating the submission FK; still inside WriteAsync transaction.
                 await db.SaveChangesAsync(ct);
                 declarationId=header.Id;
