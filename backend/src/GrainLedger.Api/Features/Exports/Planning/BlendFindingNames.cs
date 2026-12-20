@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using GrainLedger.Api.Data;
 using Microsoft.EntityFrameworkCore;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -10,7 +11,7 @@ public static partial class ExportModule
     private static async Task<JsonElement> BlendFindingsWithNamesAsync(
         IReadOnlyList<BlendAssessmentFinding> findings, AppDbContext db, CancellationToken ct)
     {
-        var rows = JsonSerializer.SerializeToNode(findings, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsArray();
+        var rows = JsonSerializer.SerializeToNode(findings, JsonDefaults.Web)!.AsArray();
         await AddBlendFindingNamesAsync(rows, db, ct);
         return JsonSerializer.SerializeToElement(rows);
     }

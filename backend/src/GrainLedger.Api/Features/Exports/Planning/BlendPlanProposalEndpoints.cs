@@ -4,7 +4,9 @@ using GrainLedger.Api.Features.Identity;
 using GrainLedger.Api.Features.Ledger;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -30,7 +32,8 @@ public static partial class ExportModule
         if (!await access.HasPermissionAsync(Permissions.ResidueEvaluate, ct)) return Results.Forbid();
         if (request.OperationId == Guid.Empty || request.PreviewReference == Guid.Empty)
             return Invalid(new() { ["request"] = ["Provide an operation ID and preview reference."] });
-        if (!await ProposalReadyAsync(db, ct))
+        if (!await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+                .CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct))
             return Problem(503, "PROPOSAL_SCHEMA_NOT_READY", "Apply the reviewed Export proposal migration.");
         var hash = ExportRules.Hash("propose-blend-plan:" + id, request);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -68,7 +71,7 @@ public static partial class ExportModule
         if (recomputed is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
             recomputed is not IValueHttpResult { Value: { } value }) return recomputed;
         using var document = JsonDocument.Parse(JsonSerializer.Serialize(value,
-            new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+            JsonDefaults.Web));
         var data = document.RootElement;
         if (data.GetProperty("outcome").GetString() != "PASS" ||
             data.GetProperty("assessmentStatus").GetString() != "PASS" ||
@@ -110,7 +113,8 @@ public static partial class ExportModule
     {
         var scope = await ScopeAsync(http, db, access, Permissions.ExportOrdersRead, ct);
         if (scope is null) return Results.Forbid();
-        if (!await ProposalReadyAsync(db, ct))
+        if (!await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+                .CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct))
             return Problem(503, "PROPOSAL_SCHEMA_NOT_READY", "Apply the reviewed Export proposal migration.");
         var proposal = await db.BlendPlanProposals.AsNoTracking().SingleOrDefaultAsync(x =>
             x.PlanId == id && x.CompanyId == scope.Value.Company, ct);
@@ -156,7 +160,7 @@ public static partial class ExportModule
             else
             {
                 using var document = JsonDocument.Parse(JsonSerializer.Serialize(value,
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+                    JsonDefaults.Web));
                 var data = document.RootElement;
                 if (data.GetProperty("outcome").GetString() != "PASS" ||
                     data.GetProperty("assessmentStatus").GetString() != "PASS" ||

@@ -141,8 +141,8 @@ internal static class AssessedMilpSearch
                     }
                     catch (OverflowException) { continue; }
                 }
-                var run = BlendMilpSolver.Solve(candidates, group.InputKg, rows, priority, (int)remainingMs,
-                    massCosts, ratios, directStock: !blend);
+                var run = await BlendMilpSolver.SolveAsync(candidates, group.InputKg, rows, priority, (int)remainingMs,
+                    massCosts, ratios, directStock: !blend, ct: ct);
                 BlendAssessmentResult? assessment = null;
                 if (run.Quantities is { } quantities)
                 {

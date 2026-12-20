@@ -32,61 +32,189 @@ namespace GrainLedger.Api.IntegrationTests;
 public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private static readonly HashSet<int> ReservedHostPorts = [];
-    private readonly int? _hostPort;
-    private readonly IContainer _postgres;
+    private static readonly SemaphoreSlim SharedClusterInitLock = new(1, 1);
+    private static readonly SemaphoreSlim TemplateCloneLock = new(1, 1);
+    private static SharedPostgresCluster? _sharedCluster;
+
+    private int? _hostPort;
+    private IContainer? _postgres;
+    private string? _databaseName;
+    private bool _usesSharedCluster;
 
     public FakeEmailSender Email { get; } = new();
 
-    public ApiFactory()
-    {
-        _hostPort = string.Equals(Environment.GetEnvironmentVariable("GRAINLEDGER_TEST_HOST_NETWORK"), "true", StringComparison.OrdinalIgnoreCase)
-            ? ReserveHostPort()
-            : null;
-
-        if (_hostPort is int port)
-        {
-            _postgres = new ContainerBuilder("postgres:17-alpine")
-                .WithEnvironment("POSTGRES_DB", "grainledger_tests")
-                .WithEnvironment("POSTGRES_USER", "postgres")
-                .WithEnvironment("POSTGRES_PASSWORD", "postgres")
-                .WithCommand("-c", "listen_addresses=127.0.0.1", "-p", port.ToString())
-                .WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted(
-                    "pg_isready", "-h", "127.0.0.1", "-p", port.ToString(), "-U", "postgres", "-d", "grainledger_tests"))
-                .WithCreateParameterModifier(parameters => (parameters.HostConfig ?? throw new InvalidOperationException("Container host configuration unavailable")).NetworkMode = "host")
-                .Build();
-        }
-
-        else
-        {
-            _postgres = new PostgreSqlBuilder("postgres:17-alpine")
-                .WithDatabase("grainledger_tests").WithUsername("postgres").WithPassword("postgres").Build();
-        }
-    }
-
+    public bool IsolatedContainer { get; init; }
     public string RuntimeConnectionString { get; private set; } = "";
-    public string OwnerConnectionString
-    {
-        get
-        {
-            if (_hostPort is not int port)
-                return ((PostgreSqlContainer)_postgres).GetConnectionString();
-
-            var connectionString = new NpgsqlConnectionStringBuilder
-            {
-                Host = "127.0.0.1",
-                Port = port,
-                Database = "grainledger_tests",
-                Username = "postgres",
-                Password = "postgres"
-            };
-            return connectionString.ConnectionString;
-        }
-    }
+    public string OwnerConnectionString { get; private set; } = "";
     public bool BrowserCookies { get; init; }
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     public string? MigrationTarget { get; init; }
     public bool EnableResidueWorker { get; init; }
     public Action<IServiceCollection>? ConfigureTestServices { get; init; }
+
+    private static (IContainer Container, int? HostPort) BuildPostgresContainer(int maxConnections)
+    {
+        var hostNetwork = string.Equals(Environment.GetEnvironmentVariable("GRAINLEDGER_TEST_HOST_NETWORK"), "true", StringComparison.OrdinalIgnoreCase);
+        var hostPort = hostNetwork ? ReserveHostPort() : (int?)null;
+
+        if (hostPort is int port)
+        {
+            var container = new ContainerBuilder("postgres:17-alpine")
+                .WithEnvironment("POSTGRES_DB", "grainledger_tests")
+                .WithEnvironment("POSTGRES_USER", "postgres")
+                .WithEnvironment("POSTGRES_PASSWORD", "postgres")
+                .WithCommand("-c", "listen_addresses=127.0.0.1", "-p", port.ToString(), "-c", $"max_connections={maxConnections}")
+                .WithWaitStrategy(Wait.ForUnixContainer().UntilCommandIsCompleted(
+                    "pg_isready", "-h", "127.0.0.1", "-p", port.ToString(), "-U", "postgres", "-d", "grainledger_tests"))
+                .WithCreateParameterModifier(parameters => (parameters.HostConfig ?? throw new InvalidOperationException("Container host configuration unavailable")).NetworkMode = "host")
+                .Build();
+            return (container, hostPort);
+        }
+
+        var pg = new PostgreSqlBuilder("postgres:17-alpine")
+            .WithDatabase("grainledger_tests")
+            .WithUsername("postgres")
+            .WithPassword("postgres")
+            .WithCommand("-c", $"max_connections={maxConnections}")
+            .Build();
+        return (pg, null);
+    }
+
+    private static string BuildOwnerConnectionString(IContainer container, int? hostPort, string database, int maxPoolSize = 15)
+    {
+        var baseConn = hostPort is int port
+            ? new NpgsqlConnectionStringBuilder
+            {
+                Host = "127.0.0.1",
+                Port = port,
+                Database = database,
+                Username = "postgres",
+                Password = "postgres"
+            }
+            : new NpgsqlConnectionStringBuilder(((PostgreSqlContainer)container).GetConnectionString())
+            {
+                Database = database
+            };
+        baseConn.MaxPoolSize = maxPoolSize;
+        return baseConn.ConnectionString;
+    }
+
+    private static async Task<SharedPostgresCluster> GetOrCreateSharedClusterAsync()
+    {
+        if (_sharedCluster is not null) return _sharedCluster;
+        await SharedClusterInitLock.WaitAsync();
+        try
+        {
+            if (_sharedCluster is not null) return _sharedCluster;
+            var (container, hostPort) = BuildPostgresContainer(maxConnections: 300);
+            await container.StartAsync();
+
+            var adminConnStr = BuildOwnerConnectionString(container, hostPort, "grainledger_tests", maxPoolSize: 5);
+            var templateConnStr = BuildOwnerConnectionString(container, hostPort, "grainledger_template", maxPoolSize: 5);
+            await using (var admin = new NpgsqlConnection(adminConnStr))
+            {
+                await admin.OpenAsync();
+                await using (var roleCmd = new NpgsqlCommand("CREATE ROLE grainledger_test_runtime LOGIN PASSWORD 'test-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT", admin))
+                    await roleCmd.ExecuteNonQueryAsync();
+                await using (var dbCmd = new NpgsqlCommand("CREATE DATABASE grainledger_template", admin))
+                    await dbCmd.ExecuteNonQueryAsync();
+            }
+
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseNpgsql(templateConnStr, npgsql => npgsql.MigrationsAssembly("GrainLedger.Api")
+                    .MigrationsHistoryTable("__EFMigrationsHistory", "grainledger"))
+                .Options;
+            await using (var db = new AppDbContext(options))
+                await db.Database.MigrateAsync();
+
+            await LedgerDatabase.ConfigureRuntimeRoleAsync(templateConnStr, "grainledger_test_runtime");
+            await using (var templateConn = new NpgsqlConnection(templateConnStr))
+                NpgsqlConnection.ClearPool(templateConn);
+
+            await using (var admin = new NpgsqlConnection(adminConnStr))
+            {
+                await admin.OpenAsync();
+                await using var terminate = new NpgsqlCommand(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'grainledger_template' AND pid <> pg_backend_pid()", admin);
+                await terminate.ExecuteNonQueryAsync();
+            }
+
+            var cluster = new SharedPostgresCluster(container, hostPort, adminConnStr);
+            AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+            {
+                try { cluster.DisposeSync(); } catch { /* Testcontainers Ryuk also cleans up */ }
+            };
+            _sharedCluster = cluster;
+            return cluster;
+        }
+        finally
+        {
+            SharedClusterInitLock.Release();
+        }
+    }
+
+    private sealed class SharedPostgresCluster(IContainer container, int? hostPort, string adminConnectionString)
+    {
+        public string BuildConnectionString(string database, string? username = null, string? password = null)
+        {
+            var builder = new NpgsqlConnectionStringBuilder(BuildOwnerConnectionString(container, hostPort, database, maxPoolSize: 15));
+            if (username is not null) builder.Username = username;
+            if (password is not null) builder.Password = password;
+            return builder.ConnectionString;
+        }
+
+        public async Task CloneTemplateDatabaseAsync(string databaseName)
+        {
+            await TemplateCloneLock.WaitAsync();
+            try
+            {
+                await using var admin = new NpgsqlConnection(adminConnectionString);
+                await admin.OpenAsync();
+                await using var terminate = new NpgsqlCommand(
+                    "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'grainledger_template' AND pid <> pg_backend_pid()", admin);
+                await terminate.ExecuteNonQueryAsync();
+                await using var create = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\" TEMPLATE grainledger_template", admin);
+                await create.ExecuteNonQueryAsync();
+            }
+            finally
+            {
+                TemplateCloneLock.Release();
+            }
+        }
+
+        public async Task CreateEmptyDatabaseAsync(string databaseName)
+        {
+            await using var admin = new NpgsqlConnection(adminConnectionString);
+            await admin.OpenAsync();
+            await using var create = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", admin);
+            await create.ExecuteNonQueryAsync();
+        }
+
+        public async Task DropDatabaseAsync(string databaseName)
+        {
+            try
+            {
+                await using var admin = new NpgsqlConnection(adminConnectionString);
+                await admin.OpenAsync();
+                await using var drop = new NpgsqlCommand($"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE)", admin);
+                await drop.ExecuteNonQueryAsync();
+            }
+            catch
+            {
+                // Best-effort cleanup; container is disposed at process exit.
+            }
+        }
+
+        public void DisposeSync()
+        {
+            container.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            if (hostPort is int port)
+            {
+                lock (ReservedHostPorts)
+                    ReservedHostPorts.Remove(port);
+            }
+        }
+    }
 
     private static int ReserveHostPort()
     {
@@ -150,22 +278,50 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _postgres.StartAsync();
-        var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseNpgsql(OwnerConnectionString, npgsql => npgsql.MigrationsAssembly("GrainLedger.Api")
-                .MigrationsHistoryTable("__EFMigrationsHistory", "grainledger"))
-            .Options;
-        await using (var db = new AppDbContext(options))
+        if (IsolatedContainer)
         {
-            if (MigrationTarget is null) await db.Database.MigrateAsync();
-            else await Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db).MigrateAsync(MigrationTarget);
+            (_postgres, _hostPort) = BuildPostgresContainer(maxConnections: 100);
+            await _postgres.StartAsync();
+            OwnerConnectionString = BuildOwnerConnectionString(_postgres, _hostPort, "grainledger_tests", maxPoolSize: 20);
+            var options = new DbContextOptionsBuilder<AppDbContext>()
+                .UseNpgsql(OwnerConnectionString, npgsql => npgsql.MigrationsAssembly("GrainLedger.Api")
+                    .MigrationsHistoryTable("__EFMigrationsHistory", "grainledger"))
+                .Options;
+            await using (var db = new AppDbContext(options))
+            {
+                if (MigrationTarget is null) await db.Database.MigrateAsync();
+                else await Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db).MigrateAsync(MigrationTarget);
+            }
+            await using var owner = new NpgsqlConnection(OwnerConnectionString);
+            await owner.OpenAsync();
+            await using (var command = new NpgsqlCommand("CREATE ROLE grainledger_test_runtime LOGIN PASSWORD 'test-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT", owner))
+                await command.ExecuteNonQueryAsync();
+            await LedgerDatabase.ConfigureRuntimeRoleAsync(OwnerConnectionString, "grainledger_test_runtime");
+            RuntimeConnectionString = new NpgsqlConnectionStringBuilder(OwnerConnectionString) { Username = "grainledger_test_runtime", Password = "test-runtime" }.ConnectionString;
         }
-        await using var owner = new NpgsqlConnection(OwnerConnectionString);
-        await owner.OpenAsync();
-        await using (var command = new NpgsqlCommand("CREATE ROLE grainledger_test_runtime LOGIN PASSWORD 'test-runtime' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT", owner))
-            await command.ExecuteNonQueryAsync();
-        await LedgerDatabase.ConfigureRuntimeRoleAsync(OwnerConnectionString, "grainledger_test_runtime");
-        RuntimeConnectionString = new NpgsqlConnectionStringBuilder(OwnerConnectionString) { Username = "grainledger_test_runtime", Password = "test-runtime" }.ConnectionString;
+        else
+        {
+            _usesSharedCluster = true;
+            var cluster = await GetOrCreateSharedClusterAsync();
+            _databaseName = $"gl_t_{Guid.NewGuid():N}";
+            OwnerConnectionString = cluster.BuildConnectionString(_databaseName);
+            RuntimeConnectionString = cluster.BuildConnectionString(_databaseName, "grainledger_test_runtime", "test-runtime");
+            if (MigrationTarget is null)
+            {
+                await cluster.CloneTemplateDatabaseAsync(_databaseName);
+            }
+            else
+            {
+                await cluster.CreateEmptyDatabaseAsync(_databaseName);
+                var options = new DbContextOptionsBuilder<AppDbContext>()
+                    .UseNpgsql(OwnerConnectionString, npgsql => npgsql.MigrationsAssembly("GrainLedger.Api")
+                        .MigrationsHistoryTable("__EFMigrationsHistory", "grainledger"))
+                    .Options;
+                await using (var db = new AppDbContext(options))
+                    await Microsoft.EntityFrameworkCore.Infrastructure.AccessorExtensions.GetService<Microsoft.EntityFrameworkCore.Migrations.IMigrator>(db).MigrateAsync(MigrationTarget);
+                await LedgerDatabase.ConfigureRuntimeRoleAsync(OwnerConnectionString, "grainledger_test_runtime");
+            }
+        }
         _ = Services;
         await LedgerDatabase.ValidateRuntimeAsync(RuntimeConnectionString);
     }
@@ -178,16 +334,35 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         }
         finally
         {
-            try
+            if (_usesSharedCluster)
             {
-                await _postgres.DisposeAsync();
-            }
-            finally
-            {
-                if (_hostPort is int port)
+                if (!string.IsNullOrEmpty(OwnerConnectionString))
                 {
-                    lock (ReservedHostPorts)
-                        ReservedHostPorts.Remove(port);
+                    await using var owner = new NpgsqlConnection(OwnerConnectionString);
+                    NpgsqlConnection.ClearPool(owner);
+                }
+                if (!string.IsNullOrEmpty(RuntimeConnectionString))
+                {
+                    await using var runtime = new NpgsqlConnection(RuntimeConnectionString);
+                    NpgsqlConnection.ClearPool(runtime);
+                }
+                if (_sharedCluster is not null && _databaseName is not null)
+                    await _sharedCluster.DropDatabaseAsync(_databaseName);
+            }
+            else
+            {
+                try
+                {
+                    if (_postgres is not null)
+                        await _postgres.DisposeAsync();
+                }
+                finally
+                {
+                    if (_hostPort is int port)
+                    {
+                        lock (ReservedHostPorts)
+                            ReservedHostPorts.Remove(port);
+                    }
                 }
             }
         }

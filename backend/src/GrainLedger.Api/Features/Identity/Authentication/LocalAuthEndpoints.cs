@@ -51,6 +51,11 @@ public static partial class IdentityEndpoints
             CodeHash = "pending", CreatedAt = now, LastSentAt = now, ExpiresAt = now.AddMinutes(10)
         };
         attempt.CodeHash = auth.HashSecret("verify-email", attempt.Id.ToString("N"), otp);
+        if (await db.RegistrationAttempts.AsNoTracking().AnyAsync(x => x.NormalizedEmail == normalized && x.LastSentAt > now.AddSeconds(-60), ct))
+            return Results.Problem(statusCode: 429, title: "Wait before requesting another code.");
+        if (await db.Users.AsNoTracking().AnyAsync(x => x.Provider == "local" && x.NormalizedEmail == normalized, ct))
+            return Results.Conflict(new { title = "A local account already exists for this email." });
+        await emailSender.SendVerificationCodeAsync(email, displayName, otp, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({normalized}))", ct);
         if (await db.RegistrationAttempts.AnyAsync(x => x.NormalizedEmail == normalized && x.LastSentAt > now.AddSeconds(-60), ct))
@@ -61,7 +66,7 @@ public static partial class IdentityEndpoints
             .ExecuteUpdateAsync(x => x.SetProperty(a => a.InvalidatedAt, now), ct);
         db.RegistrationAttempts.Add(attempt);
         db.AuditEvents.Add(IdentityHelpers.Audit(http, "auth.registration_started", null, null, new { registrationId = attempt.Id, email }));
-        await db.SaveChangesAsync(ct); await emailSender.SendVerificationCodeAsync(email, displayName, otp, ct); await tx.CommitAsync(ct);
+        await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
         return Results.Accepted(value: new RegistrationPendingDto(attempt.Id, email, 600));
     }
 
@@ -98,15 +103,20 @@ public static partial class IdentityEndpoints
         if (!auth.JwtConfigured || !emailSender.IsConfigured) return Unavailable("Local registration is not configured.");
         if (!IsEmail(request.Email ?? "") || request.RegistrationId == Guid.Empty) return InvalidCode();
         var normalized = LocalAuthService.NormalizeEmail(request.Email ?? ""); var now = clock.GetUtcNow();
+        var preview = await db.RegistrationAttempts.AsNoTracking().SingleOrDefaultAsync(x => x.Id == request.RegistrationId, ct);
+        if (preview is null || preview.NormalizedEmail != normalized || preview.InvalidatedAt != null || preview.ConsumedAt != null) return InvalidCode();
+        if (preview.LastSentAt.AddSeconds(60) > now) return Results.Problem(statusCode: 429, title: "Wait before requesting another code.");
+        var otp = LocalAuthService.GenerateOtp(); var codeHash = auth.HashSecret("verify-email", preview.Id.ToString("N"), otp);
+        await emailSender.SendVerificationCodeAsync(preview.Email, preview.DisplayName, otp, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({normalized}))", ct);
         var attempt = await db.RegistrationAttempts.FromSqlInterpolated($"SELECT * FROM grainledger.identity_registration_attempts WHERE \"Id\" = {request.RegistrationId} FOR UPDATE").SingleOrDefaultAsync(ct);
         if (attempt is null || attempt.NormalizedEmail != normalized || attempt.InvalidatedAt != null || attempt.ConsumedAt != null) return InvalidCode();
         if (attempt.LastSentAt.AddSeconds(60) > now) return Results.Problem(statusCode: 429, title: "Wait before requesting another code.");
-        var otp = LocalAuthService.GenerateOtp(); attempt.CodeHash = auth.HashSecret("verify-email", attempt.Id.ToString("N"), otp);
+        attempt.CodeHash = codeHash;
         attempt.FailedAttempts = 0; attempt.LastSentAt = now; attempt.ExpiresAt = now.AddMinutes(10);
         db.AuditEvents.Add(IdentityHelpers.Audit(http, "auth.email_verification_resent", null, null, new { registrationId = attempt.Id }));
-        await db.SaveChangesAsync(ct); await emailSender.SendVerificationCodeAsync(attempt.Email, attempt.DisplayName, otp, ct); await tx.CommitAsync(ct);
+        await db.SaveChangesAsync(ct); await tx.CommitAsync(ct);
         return Results.Accepted(value: new RegistrationPendingDto(attempt.Id, attempt.Email, 600));
     }
 
@@ -183,6 +193,14 @@ public static partial class IdentityEndpoints
         if (!auth.JwtConfigured || !emailSender.IsConfigured) return Unavailable("Password recovery is not configured.");
         if (!IsEmail(request.Email ?? "")) return Results.Accepted();
         var normalized = LocalAuthService.NormalizeEmail(request.Email ?? ""); var now = clock.GetUtcNow();
+        var previewUser = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Provider == "local" && x.NormalizedEmail == normalized && x.PasswordHash != null, ct);
+        if (previewUser is null) return Results.Accepted();
+        if (await db.PasswordResetCodes.AsNoTracking().AnyAsync(x => x.UserId == previewUser.Id && x.ConsumedAt == null && x.LastSentAt > now.AddSeconds(-60), ct))
+            return Results.Accepted();
+        var otp = LocalAuthService.GenerateOtp();
+        var code = new PasswordResetCode { UserId = previewUser.Id, CodeHash = "pending", CreatedAt = now, LastSentAt = now, ExpiresAt = now.AddMinutes(10) };
+        code.CodeHash = auth.HashSecret("reset-password", code.Id.ToString("N"), otp);
+        await emailSender.SendPasswordResetCodeAsync(previewUser.Email, previewUser.DisplayName, otp, ct);
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock(hashtext({normalized}))", ct);
         var user = await db.Users.SingleOrDefaultAsync(x => x.Provider == "local" && x.NormalizedEmail == normalized && x.PasswordHash != null, ct);
@@ -190,10 +208,9 @@ public static partial class IdentityEndpoints
         var recent = await db.PasswordResetCodes.AnyAsync(x => x.UserId == user.Id && x.ConsumedAt == null && x.LastSentAt > now.AddSeconds(-60), ct);
         if (recent) { await tx.CommitAsync(ct); return Results.Accepted(); }
         await db.PasswordResetCodes.Where(x => x.UserId == user.Id && x.ConsumedAt == null).ExecuteUpdateAsync(x => x.SetProperty(c => c.ConsumedAt, now), ct);
-        var otp = LocalAuthService.GenerateOtp(); var code = new PasswordResetCode { User = user, CodeHash = "pending", CreatedAt = now, LastSentAt = now, ExpiresAt = now.AddMinutes(10) };
-        code.CodeHash = auth.HashSecret("reset-password", code.Id.ToString("N"), otp); db.PasswordResetCodes.Add(code);
+        code.User = user; db.PasswordResetCodes.Add(code);
         db.AuditEvents.Add(IdentityHelpers.Audit(http, "auth.password_reset_requested", user.Id, user.Id, new { }));
-        await db.SaveChangesAsync(ct); await emailSender.SendPasswordResetCodeAsync(user.Email, user.DisplayName, otp, ct); await tx.CommitAsync(ct); return Results.Accepted();
+        await db.SaveChangesAsync(ct); await tx.CommitAsync(ct); return Results.Accepted();
     }
 
     private static async Task<IResult> ResetPasswordAsync(ResetPasswordRequest request, HttpContext http, AppDbContext db, LocalAuthService auth, TimeProvider clock, CancellationToken ct)

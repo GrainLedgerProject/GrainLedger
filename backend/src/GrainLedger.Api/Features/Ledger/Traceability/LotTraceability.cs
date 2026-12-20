@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Ledger;
 
@@ -104,12 +105,12 @@ public static class LotTraceability
                     metadata.TryGetValue(id, out var source);
                     return (JsonNode)new JsonObject { ["lotId"] = id, ["lotCode"] = codes.GetValueOrDefault(id),
                         ["status"] = source is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
-                        ["provenance"] = JsonSerializer.SerializeToNode(source, new JsonSerializerOptions(JsonSerializerDefaults.Web)) };
+                        ["provenance"] = JsonSerializer.SerializeToNode(source, JsonDefaults.Web) };
                 }).ToArray());
             }
             else result["sources"] = new JsonArray();
             if (origin is not null)
-                result["labOrigin"] = JsonSerializer.SerializeToNode(origin, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                result["labOrigin"] = JsonSerializer.SerializeToNode(origin, JsonDefaults.Web);
             if (request.Direction == "forward")
             {
                 await using var installed = new NpgsqlCommand("SELECT to_regprocedure('grainledger.ledger_container_targets(uuid,uuid,uuid[])') IS NOT NULL", connection, transaction);

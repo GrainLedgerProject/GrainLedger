@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -75,7 +76,7 @@ public static partial class ExportModule
                 selection, remaining, recheckSavedSelection: true);
             if (reassessed is not IStatusCodeHttpResult { StatusCode: StatusCodes.Status200OK } ||
                 reassessed is not IValueHttpResult { Value: { } value }) return new(null, reassessed);
-            var result = JsonSerializer.SerializeToElement(value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+            var result = JsonSerializer.SerializeToElement(value, JsonDefaults.Web);
             if (result.GetProperty("assessmentStatus").GetString() != "PASS" ||
                 result.GetProperty("dependencyRevision").GetString() != saved.Value.DependencyRevision)
                 return new(null, Problem(409, "PLAN_PROPOSAL_STALE", "Approval evidence or stock eligibility has changed."));

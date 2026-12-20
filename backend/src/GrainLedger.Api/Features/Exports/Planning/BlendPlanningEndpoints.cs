@@ -6,15 +6,18 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using GrainLedger.Api.Configuration;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GrainLedger.Api.Features.Exports;
 
 public static partial class ExportModule
 {
-    private sealed class PlanningReadyFilter(AppDbContext db) : IEndpointFilter
+    private sealed class PlanningReadyFilter(AppDbContext db, ExportReadinessCache cache) : IEndpointFilter
     {
         public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next) =>
-            await PlanningReadyAsync(db, context.HttpContext.RequestAborted)
+            await cache.CheckAsync("planning", ct => PlanningReadyAsync(db, ct), context.HttpContext.RequestAborted)
                 ? await next(context)
                 : Problem(503, "PLANNING_SCHEMA_NOT_READY", "Blend plan storage is not deployed yet.");
     }
@@ -139,7 +142,8 @@ public static partial class ExportModule
         var commodityCode = await db.Commodities.AsNoTracking().Where(x => x.Id == order.CommodityId)
             .Select(x => x.Code).SingleAsync(ct);
         var allowedProducts = ExportTargetProducts.ForCommodity(commodityCode);
-        var ready = await PlanningReadyAsync(db, ct);
+        var readinessCache = http.RequestServices.GetRequiredService<ExportReadinessCache>();
+        var ready = await readinessCache.CheckAsync("planning", token => PlanningReadyAsync(db, token), ct);
         var candidateReady = await db.Database.SqlQueryRaw<bool>("""
             SELECT COALESCE(has_function_privilege(current_user,
                 to_regprocedure('grainledger.ledger_planning_candidates(uuid,uuid,uuid)'), 'EXECUTE'), false) AS "Value"
@@ -159,7 +163,7 @@ public static partial class ExportModule
             """).SingleAsync(ct);
         if (!qualityReady) dependencies.Add(new("QUALITY_EVIDENCE_NOT_READY",
             "Apply the reviewed finished-lot quality observation migration and restricted runtime grant."));
-        if (!await ProposalReadyAsync(db, ct)) dependencies.Add(new("PROPOSAL_STORAGE_NOT_READY",
+        if (!await readinessCache.CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct)) dependencies.Add(new("PROPOSAL_STORAGE_NOT_READY",
             "Apply the reviewed Export proposal migration and runtime grants."));
         return Results.Ok(new BlendPlanningContextDto(id, order.Version, container.Version, ready,
             ready && allowedProducts.Count > 0 && container.Status != "CLOSED" &&
@@ -224,7 +228,7 @@ public static partial class ExportModule
                 containerVersion = container.Version, targetMassKg = ExportRules.Text(planTarget), containerTargetMassKg = ExportRules.Text(container.TargetMassKg),
                 targetProductIdentity = request.TargetProductIdentity,
                 specificationId = spec.Id, specificationVersion = spec.VersionNo, limits = limits.Select(ToDto).ToArray()
-            }, new JsonSerializerOptions(JsonSerializerDefaults.Web))
+            }, JsonDefaults.Web)
         };
         db.BlendPlanDrafts.Add(plan);
         await db.SaveChangesAsync(ct);
@@ -265,7 +269,8 @@ public static partial class ExportModule
         var rows = await query.OrderByDescending(x => x.VersionNo).Skip((page - 1) * size).Take(size).ToListAsync(ct);
         var canWrite = await access.HasPermissionAsync(Permissions.BlendPropose, ct);
         var rowIds = rows.Select(x => x.Id).ToArray();
-        var proposedIds = await ProposalReadyAsync(db, ct)
+        var proposedIds = await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+            .CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct)
             ? (await db.BlendPlanProposals.AsNoTracking().Where(x => x.CompanyId == scope.Value.Company &&
                 rowIds.Contains(x.PlanId)).Select(x => x.PlanId).ToArrayAsync(ct)).ToHashSet()
             : new HashSet<Guid>();
@@ -285,7 +290,8 @@ public static partial class ExportModule
         var container = await db.Containers.AsNoTracking().SingleAsync(x => x.Id == plan.ContainerId, ct);
         var order = await db.Orders.AsNoTracking().SingleAsync(x => x.Id == plan.OrderId, ct);
         SetEtag(http, plan.Version);
-        var proposed = await ProposalReadyAsync(db, ct) && await db.BlendPlanProposals.AsNoTracking()
+        var proposed = await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+            .CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct) && await db.BlendPlanProposals.AsNoTracking()
             .AnyAsync(x => x.PlanId == id && x.CompanyId == scope.Value.Company, ct);
         return Results.Ok(PlanDto(plan, await access.HasPermissionAsync(Permissions.BlendPropose, ct),
             DemandIsCurrent(plan, order, container), proposed, !DemandContentIsCurrent(plan, order, container)));
@@ -307,7 +313,8 @@ public static partial class ExportModule
         if (plan is null) return Results.NotFound();
         if (!Matches(http, plan.Version)) return Problem(412, "PLAN_VERSION_STALE", "Reload the plan before cancelling.");
         if (plan.Status != "DRAFT") return Problem(409, "PLAN_NOT_DRAFT", "Only an active draft can be cancelled.");
-        if (await ProposalReadyAsync(db, ct) && await db.BlendPlanProposals.AnyAsync(x =>
+        if (await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+                .CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct) && await db.BlendPlanProposals.AnyAsync(x =>
             x.PlanId == id && x.CompanyId == scope.Value.Company, ct))
             return Problem(409, "PLAN_ALREADY_PROPOSED", "A proposed plan cannot be cancelled as a draft.");
         plan.Status = "CANCELLED"; plan.Version++; plan.CancelledBy = scope.Value.Actor; plan.CancelledAt = clock.GetUtcNow();

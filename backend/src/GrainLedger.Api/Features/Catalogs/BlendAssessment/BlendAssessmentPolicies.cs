@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Catalogs;
 
@@ -60,7 +61,7 @@ public sealed class BlendAssessmentPolicyRead(AppDbContext db)
                     reader.GetFieldValue<DateTimeOffset>(6), reader.GetFieldValue<Guid[]>(7),
                 reader.GetDecimal(8).ToString("0.############", CultureInfo.InvariantCulture), reader.GetString(9),
                 JsonSerializer.Deserialize<PublishedQualityPropagationRule[]>(reader.GetString(10),
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [],
+                    JsonDefaults.Web) ?? [],
                 reader.GetString(11), reader.GetString(12), reader.GetString(13),
                 reader.GetFieldValue<DateTimeOffset>(14), reader.GetGuid(15),
                 reader.GetFieldValue<DateTimeOffset>(16));
@@ -163,7 +164,7 @@ public static class BlendAssessmentPolicyEndpoints
                     mrlMarginFraction = margin.ToString("0.############", CultureInfo.InvariantCulture),
                     request.ResidueBasis, qualityRules, request.EvidenceReference,
                     request.ReviewedBy, request.ReviewAuthority, request.ReviewedAt
-                }, new JsonSerializerOptions(JsonSerializerDefaults.Web)) });
+                }, JsonDefaults.Web) });
             await command.ExecuteScalarAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Created($"/api/blend-assessment-policies/{request.Id}",

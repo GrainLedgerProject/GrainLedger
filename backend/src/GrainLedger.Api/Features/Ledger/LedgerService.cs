@@ -24,14 +24,15 @@ public sealed class LedgerException(int statusCode, string message) : Exception(
     public int StatusCode { get; } = statusCode;
 }
 
-public sealed partial class LedgerService(NpgsqlDataSource dataSource, IHttpContextAccessor accessor, AppDbContext identity, ICurrentAccess access)
+public sealed partial class LedgerService(NpgsqlDataSource dataSource, IHttpContextAccessor accessor, ICurrentAccess access)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     public async Task<Guid> ActorAsync(CancellationToken ct = default)
     {
-        if (accessor.HttpContext?.User.Identity?.IsAuthenticated != true || !Guid.TryParse(accessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) || !await identity.Users.AsNoTracking().AnyAsync(x => x.Id == id && x.IsActive && x.Role != null, ct))
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor is null || actor.Role is null)
             throw new LedgerException(403, "Active persisted actor required");
-        return id;
+        return actor.Id;
     }
     private async Task<NpgsqlConnection> OpenAsync(CancellationToken ct)
     {
@@ -184,12 +185,19 @@ public sealed partial class LedgerService(NpgsqlDataSource dataSource, IHttpCont
     {
         var actor = await ActorAsync(ct);
         await using var connection = await OpenAsync(ct);
-        await using var command = new NpgsqlCommand("SELECT owner_id,facility_id,file_name,content_type,content,sha256 FROM grainledger.ledger_evidence WHERE id=$1", connection);
+        await using var command = new NpgsqlCommand("""
+            SELECT file_name, content_type, content, sha256
+            FROM grainledger.ledger_evidence
+            WHERE id = $2
+              AND (grainledger.ledger_own($1, owner_id)
+                OR grainledger.ledger_role($1) = 'Administrator'
+                OR grainledger.ledger_role($1) = 'MillManager' AND grainledger.ledger_assigned($1, facility_id)
+                OR actor_id = $1 AND grainledger.ledger_assigned($1, facility_id))
+            """, connection);
+        command.Parameters.AddWithValue(actor);
         command.Parameters.AddWithValue(id);
         await using var reader = await command.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) throw new LedgerException(403, "Evidence access denied");
-        var owner = reader.GetGuid(0); var facility = reader.GetGuid(1);
-        if (!await CanAccessEvidenceAsync(id, owner, facility, ct)) throw new LedgerException(403, "Evidence access denied");
-        return new LedgerEvidence(id, reader.GetString(2), reader.GetString(3), reader.GetFieldValue<byte[]>(4), reader.GetString(5));
+        return new LedgerEvidence(id, reader.GetString(0), reader.GetString(1), reader.GetFieldValue<byte[]>(2), reader.GetString(3));
     }
 }

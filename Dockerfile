@@ -10,8 +10,10 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY global.json ./
+COPY backend/src/GrainLedger.Api/GrainLedger.Api.csproj backend/src/GrainLedger.Api/GrainLedger.Api.csproj
+RUN dotnet restore backend/src/GrainLedger.Api/GrainLedger.Api.csproj
 COPY backend/src backend/src
-RUN dotnet publish backend/src/GrainLedger.Api -c Release -o /out
+RUN dotnet publish backend/src/GrainLedger.Api -c Release --no-restore -o /out
 COPY --from=web /src/apps/web/dist /out/wwwroot
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

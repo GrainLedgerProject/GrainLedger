@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Globalization;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Ledger;
 
@@ -52,7 +53,7 @@ public sealed partial class LedgerService
         { throw new LedgerException(403, "Planning yield access denied"); }
         if (value is null or DBNull) return null;
         var rule = JsonSerializer.Deserialize<PlanningYieldRule>((string)value,
-            new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            JsonDefaults.Web)!;
         return rule with { OutputFraction = decimal.Parse(rule.OutputFraction,
             CultureInfo.InvariantCulture).ToString("0.############", CultureInfo.InvariantCulture) };
     }

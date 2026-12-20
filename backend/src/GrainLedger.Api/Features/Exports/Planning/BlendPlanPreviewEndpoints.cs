@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -261,7 +262,7 @@ public static partial class ExportModule
                 return Problem(409, "PLAN_RATIO_STALE", "Calculate a new adjustable plan.");
 
             ratioRange = JsonSerializer.Deserialize<AssessedMilpSearch.RatioRange>(rangeElement,
-                new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                JsonDefaults.Web);
             if (ratioRange is null ||
                 !ExportRules.TryMass(adjustment.FirstQuantityKg, "KG", out var firstKg) ||
                 !ExportRules.TryMass(ratioRange.MinimumKg, "KG", out var minimum) ||
@@ -414,7 +415,7 @@ public static partial class ExportModule
                 ActorId = scope.Value.Actor,
                 RequestJson = JsonSerializer.Serialize(request),
                 SnapshotJson = JsonSerializer.Serialize(snapshotResponse,
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)),
+                    JsonDefaults.Web),
                 Fingerprint = ExportRules.Hash("blend-plan-preview", snapshotResponse),
                 CreatedAt = now, ExpiresAt = now.AddMinutes(10)
             };

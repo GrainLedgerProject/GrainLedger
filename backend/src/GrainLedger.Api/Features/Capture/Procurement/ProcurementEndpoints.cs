@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Capture;
 
@@ -451,7 +452,7 @@ public static class ProcurementEndpoints
         var ev = await db.BusinessEvents.AsNoTracking().SingleOrDefaultAsync(x => x.Id == header.EventId && x.CompanyId == companyId, ct);
         if (ev is null) return Problem(500, "PROCUREMENT_EVENT_MISSING", "The procurement history is incomplete.");
         using var json = JsonDocument.Parse(ev.Payload);
-        var result = json.RootElement.GetProperty("result").Deserialize<ProcurementResponse>(new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var result = json.RootElement.GetProperty("result").Deserialize<ProcurementResponse>(JsonDefaults.Web);
         if (result is null) return Problem(500, "PROCUREMENT_EVENT_INVALID", "The procurement history is incomplete.");
         var state = await ledger.GetReceivingStateAsync(id, ct);
         if (state is null && result.Status == "PENDING_ARRIVAL") return LedgerUnavailable();
@@ -501,7 +502,7 @@ public static class ProcurementEndpoints
             select new { ItemId = item.Id, Header = new { h.Id, h.Code, h.FarmerId, h.ReceivedAt, h.CollectionSiteId }, ev.Payload }).SingleAsync(ct);
         var header = history.Header;
         using var json = JsonDocument.Parse(history.Payload);
-        var snapshot = json.RootElement.GetProperty("result").Deserialize<ProcurementResponse>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        var snapshot = json.RootElement.GetProperty("result").Deserialize<ProcurementResponse>(JsonDefaults.Web)!;
         var line = snapshot.Items.Single(x => x.Id == history.ItemId);
         try
         {
