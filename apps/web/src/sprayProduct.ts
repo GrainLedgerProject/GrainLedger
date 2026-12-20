@@ -6,6 +6,19 @@ export type ProductDraft = IngredientDraft & {
   additionalIngredients: IngredientDraft[];
 };
 
+export type CatalogPesticideProduct = { id: string; marketId: string; name: string; status: string;
+  ingredients: { substanceId: string; substanceName: string; concentration: number; concentrationUnit: string }[];
+  uses: { targetPest: string; maxAmountPerHa: number; productUnit: string; phiDays: number | null; phiSimulated: boolean }[] };
+
+export function productFromCatalog(product: CatalogPesticideProduct): ProductDraft {
+  const [first, ...rest] = product.ingredients;
+  return { productName: product.name, appliedAmount: '', appliedUnit: product.uses[0]?.productUnit ?? 'L',
+    substanceId: first?.substanceId ?? '', labelConcentration: first ? String(first.concentration) : '',
+    labelConcentrationUnit: first?.concentrationUnit ?? 'G/L',
+    additionalIngredients: rest.map(i => ({ substanceId: i.substanceId,
+      labelConcentration: String(i.concentration), labelConcentrationUnit: i.concentrationUnit })) };
+}
+
 export type SprayItemPayload = {
   productName: string | null;
   substanceId: string | null;

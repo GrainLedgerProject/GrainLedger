@@ -1098,6 +1098,154 @@ namespace GrainLedger.Api.Data.Migrations
                     b.ToTable("capture_lab_result_sets", "grainledger");
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("category");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_archived");
+
+                    b.Property<Guid>("MarketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("market_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<Guid>("RecordedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recorded_by");
+
+                    b.Property<string>("SourceReference")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("source_reference");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MarketId");
+
+                    b.HasIndex("CompanyId", "MarketId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("capture_pesticide_products", "grainledger");
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProductIngredient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("Concentration")
+                        .HasPrecision(20, 6)
+                        .HasColumnType("numeric(20,6)")
+                        .HasColumnName("concentration");
+
+                    b.Property<string>("ConcentrationUnit")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("concentration_unit");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<Guid>("SubstanceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("substance_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubstanceId");
+
+                    b.HasIndex("ProductId", "SubstanceId")
+                        .IsUnique();
+
+                    b.ToTable("capture_pesticide_product_ingredients", "grainledger");
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProductUse", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<decimal>("MaxAmountPerHa")
+                        .HasPrecision(20, 6)
+                        .HasColumnType("numeric(20,6)")
+                        .HasColumnName("max_amount_per_ha");
+
+                    b.Property<int?>("PhiDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("phi_days");
+
+                    b.Property<bool>("PhiSimulated")
+                        .HasColumnType("boolean")
+                        .HasColumnName("phi_simulated");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<string>("ProductUnit")
+                        .IsRequired()
+                        .HasMaxLength(4)
+                        .HasColumnType("character varying(4)")
+                        .HasColumnName("product_unit");
+
+                    b.Property<string>("TargetPest")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("target_pest");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "TargetPest")
+                        .IsUnique();
+
+                    b.ToTable("capture_pesticide_product_uses", "grainledger");
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.Plot", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3302,6 +3450,39 @@ namespace GrainLedger.Api.Data.Migrations
                         .WithMany()
                         .HasForeignKey("ReportId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProduct", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Catalogs.Market", null)
+                        .WithMany()
+                        .HasForeignKey("MarketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProductIngredient", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.PesticideProduct", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GrainLedger.Api.Features.Catalogs.ActiveSubstance", null)
+                        .WithMany()
+                        .HasForeignKey("SubstanceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.PesticideProductUse", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.PesticideProduct", null)
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

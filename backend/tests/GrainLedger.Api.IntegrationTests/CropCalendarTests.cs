@@ -14,6 +14,54 @@ namespace GrainLedger.Api.IntegrationTests;
 public sealed class CropCalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
+    public async Task Calendar_shows_recorded_product_amount_area_and_demo_phi()
+    {
+        using var scenario = await LedgerScenario.CreateAsync(factory);
+        var marketId = Guid.NewGuid(); var substanceId = Guid.NewGuid();
+        var productId = Guid.NewGuid(); var sprayId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Markets.Add(new Market { Id = marketId, Code = $"CAL-{Guid.NewGuid():N}", Name = "Vietnam demo" });
+            db.ActiveSubstances.Add(new ActiveSubstance { Id = substanceId, Code = $"CAL-{Guid.NewGuid():N}", Name = "Fenobucarb" });
+            (await db.PlotSeasons.SingleAsync(x => x.Id == scenario.PlotSeasonId)).TargetMarketId = marketId;
+            await db.SaveChangesAsync();
+            db.PesticideProducts.Add(new PesticideProduct { Id = productId, CompanyId = scenario.OwnerId,
+                MarketId = marketId, Name = "Abasa 755EC", Category = "INSECTICIDE", SourceReference = "SIMULATED label",
+                RecordedBy = scenario.Accounts["purchaser"].User.Id, RecordedAt = DateTimeOffset.UtcNow });
+            db.PesticideProductUses.Add(new PesticideProductUse { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                ProductId = productId, TargetPest = "Demo pest", MaxAmountPerHa = 1m, ProductUnit = "L",
+                PhiDays = 14, PhiSimulated = true });
+            db.SprayDeclarations.Add(new SprayDeclaration { Id = sprayId, CompanyId = scenario.OwnerId,
+                PlotSeasonId = scenario.PlotSeasonId, AppliedOn = new DateOnly(2026, 12, 10),
+                TreatedAreaHa = 1m, RecordedBy = scenario.Accounts["purchaser"].User.Id,
+                RecordedAt = DateTimeOffset.UtcNow });
+            db.SprayItems.Add(new SprayItem { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                DeclarationId = sprayId, ProductName = "Abasa 755EC", SubstanceId = substanceId,
+                AppliedAmount = 0.5m, AppliedUnit = "L" });
+            db.CropMilestones.Add(new CropMilestone { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                PlotSeasonId = scenario.PlotSeasonId, Kind = "PLANNED_HARVEST", Revision = 1,
+                Date = new DateOnly(2026, 12, 15), RecordedBy = scenario.Accounts["purchaser"].User.Id,
+                RecordedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        var calendar = await scenario.Purchaser.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}");
+        var spray = Assert.Single(calendar.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "SPRAY");
+        Assert.Contains("Abasa 755EC · 0.5 L · PHI 14 ngày (demo)", spray.GetProperty("label").GetString());
+        Assert.Equal(1m, spray.GetProperty("treatedAreaHa").GetDecimal());
+        var product = Assert.Single(spray.GetProperty("sprayProducts").EnumerateArray());
+        Assert.Equal(0.5m, product.GetProperty("appliedAmount").GetDecimal());
+        Assert.Equal(14, product.GetProperty("phiDays").GetInt32());
+        Assert.True(product.GetProperty("phiSimulated").GetBoolean());
+        Assert.Equal("2026-12-24", product.GetProperty("earliestHarvestOn").GetString());
+        Assert.Equal("Fenobucarb", Assert.Single(product.GetProperty("activeSubstances").EnumerateArray()).GetString());
+        Assert.Contains(calendar.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "PHI_END" &&
+            x.GetProperty("date").GetString() == "2026-12-24");
+        Assert.Contains(calendar.GetProperty("warnings").EnumerateArray(), x =>
+            x.GetString()!.Contains("15/12/2026") && x.GetString()!.Contains("24/12/2026"));
+    }
+
+    [Fact]
     public async Task Farmer_reports_crop_dates_and_purchasing_plans_procurement_for_the_same_plot_season()
     {
         using var scenario = await LedgerScenario.CreateAsync(factory);
@@ -83,6 +131,11 @@ public sealed class CropCalendarTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Equal(4, calendar.GetProperty("milestones").GetArrayLength());
         Assert.Contains(calendar.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "PROCUREMENT");
         Assert.Contains(calendar.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "HARVEST_ON_PRC");
+        var overview = await scenario.Purchaser.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/crop-calendar/overview?from=2026-12-01&to=2026-12-31");
+        Assert.Contains(overview.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("status").GetString() == "PURCHASED");
+        Assert.Equal(HttpStatusCode.Forbidden, (await farmerClient.GetAsync("/api/crop-calendar/overview")).StatusCode);
         using var check = factory.Services.CreateScope();
         var dbCheck = check.ServiceProvider.GetRequiredService<AppDbContext>();
         Assert.Equal(4, await dbCheck.CropMilestones.CountAsync(x => x.PlotSeasonId == scenario.PlotSeasonId));

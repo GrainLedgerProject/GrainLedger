@@ -16,20 +16,13 @@ it('sends an invitation for the farmer whose record is open', async () => {
   expect(JSON.parse(String(request?.body)).payload).toMatchObject({ farmerId: 'farmer-1' });
   expect(screen.queryByLabelText('Registered farmer')).not.toBeInTheDocument();
 });
-it('requires choosing an existing declaration and a reason before linking a possible duplicate', async () => {
-  const submission = { id: 's1', companyId: 'company-1', assignmentId: 'a', status: 'SUBMITTED', version: 3, revisionNo: 1, payload: '{"appliedOn":"2026-12-01","items":[{"productName":"Product A"}]}', officialDeclarationId: null };
+it('shows recorded Farmer declarations without a staff review step', async () => {
+  const submission = { id: 's1', companyId: 'company-1', assignmentId: 'a', status: 'RECORDED', version: 1, revisionNo: 1, payload: '{"appliedOn":"2026-12-01","items":[{"productName":"Product A"}]}', officialDeclarationId: 'spray-1' };
   vi.mocked(api).mockImplementation(async path => {
-    if (path === '/api/farmer-spray-reviews/s1') return { submission, candidates: [{ id: 'existing', appliedOn: '2026-12-01', evidenceRef: 'Notebook' }], reviews: [], corrections: [] } as never;
     if (String(path).startsWith('/api/farmer-spray-reviews?')) return { items: [submission], hasMore: false } as never;
     return { items: [] } as never;
   });
   render(<FarmerStaff user={user} farmerId="farmer-1" farmerName="Farmer A" farmerEmail="farmer@example.test" />);
-  const browser = userEvent.setup();
-  await browser.click(await screen.findByRole('button', { name: 'Review declaration' }));
-  expect(await screen.findByText(/Other declarations exist/)).toBeInTheDocument();
-  expect(screen.getByLabelText('Decision')).toHaveValue('LINK_EXISTING');
-  expect(screen.getByRole('button', { name: 'Record decision' })).toBeDisabled();
-  await browser.selectOptions(screen.getByLabelText('Existing declaration'), 'existing');
-  await browser.type(screen.getByLabelText('Review reason'), 'The same notebook entry');
-  expect(screen.getByRole('button', { name: 'Record decision' })).toBeEnabled();
+  expect(await screen.findByText(/2026-12-01 · Product A · Recorded/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Review declaration' })).not.toBeInTheDocument();
 });

@@ -230,6 +230,7 @@ public static class ProcurementEndpoints
                     line.Input.HarvestedOn is not { } harvestedOn ||
                     !reviews.TryGetValue(reviewId, out var review) ||
                     review.PlotSeasonId != line.Input.PlotSeasonId ||
+                    !sources.Any(x => x.Id == line.Input.PlotSeasonId && x.TargetMarketId == review.MarketId) ||
                     review.Status != "ELIGIBLE_FOR_SAMPLING" ||
                     review.ReviewedAt > capturedAt ||
                     !sources.Any(x => x.Id == line.Input.PlotSeasonId &&

@@ -78,8 +78,8 @@ describe('Capture journey', () => {
     await browser.type(screen.getByLabelText('Amount applied'), '0.5');
     await browser.selectOptions(screen.getByLabelText('Amount unit'), 'KG');
     expect(screen.getByLabelText('Concentration unit')).toHaveValue('G/KG');
-    await browser.selectOptions(screen.getByLabelText(/Active substance \(optional\)/), substanceId);
-    await browser.type(screen.getByLabelText(/Active substance concentration on label/), '200');
+    await browser.selectOptions(screen.getByLabelText('Active substance'), substanceId);
+    await browser.type(screen.getByLabelText('Concentration on label'), '200');
     await browser.selectOptions(screen.getByLabelText('Amount unit'), 'L');
     expect(screen.getByLabelText('Concentration unit')).toHaveValue('G/KG');
     expect(screen.getByRole('note')).toHaveTextContent(/product density is needed/);
@@ -123,11 +123,11 @@ describe('Capture journey', () => {
     await browser.type(screen.getByLabelText('Treated area (ha)'), '2');
     await browser.type(screen.getByLabelText(/Product name/), 'Mixed product');
     await browser.type(screen.getByLabelText('Amount applied'), '0.6');
-    await browser.selectOptions(screen.getByLabelText(/Active substance \(optional\)/), first);
-    await browser.type(screen.getByLabelText(/Active substance concentration on label/), '200');
-    await browser.click(screen.getByRole('button', { name: /Add active substance to this product/ }));
-    await browser.selectOptions(screen.getByLabelText('Additional active substance'), second);
-    await browser.type(screen.getByLabelText('Concentration on label'), '125');
+    await browser.selectOptions(screen.getByLabelText('Active substance'), first);
+    await browser.type(screen.getByLabelText('Concentration on label'), '200');
+    await browser.click(screen.getByRole('button', { name: /Add active substance/ }));
+    await browser.selectOptions(screen.getAllByLabelText('Active substance')[1], second);
+    await browser.type(screen.getAllByLabelText('Concentration on label')[1], '125');
     await browser.click(screen.getByRole('button', { name: 'Save declaration' }));
     await screen.findByRole('heading', { name: 'Pesticide declaration' });
     const post = fetchMock.mock.calls.find(([url]) => url === '/api/spray-declarations')!;

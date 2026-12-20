@@ -56,6 +56,7 @@ internal static class CaptureModel
         FarmerPersistence.Configure(modelBuilder);
         PreharvestModel.Configure(modelBuilder);
         CropCalendarModel.Configure(modelBuilder);
+        PesticideProductModel.Configure(modelBuilder);
         modelBuilder.Entity<CaptureCodeCounter>(b =>
         {
             b.ToTable("capture_code_counters");

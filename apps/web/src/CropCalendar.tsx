@@ -3,7 +3,10 @@ import { api, errorMessage } from './api';
 
 type MilestoneKind = 'SOWN' | 'PLANNED_HARVEST' | 'HARVEST_REPORTED' | 'PLANNED_PROCUREMENT';
 type Milestone = { kind: MilestoneKind; date: string; revision: number; evidenceRef: string | null; recordedAt: string };
-type CalendarEvent = { kind: string; date: string; label: string; source: string; reference: string | null };
+type CalendarSprayProduct = { name: string; appliedAmount: number | null; appliedUnit: string | null;
+  activeSubstances: string[]; phiDays: number | null; phiSimulated: boolean; earliestHarvestOn: string | null; phiNote: string };
+type CalendarEvent = { kind: string; date: string; label: string; source: string; reference: string | null;
+  treatedAreaHa?: number | null; sprayProducts?: CalendarSprayProduct[] | null };
 type CalendarData = { plotSeasonId: string; plotCode: string; seasonName: string; farmerCode: string; status: string;
   canRecordFarmerDates: boolean; canPlanProcurement: boolean; milestones: Milestone[]; events: CalendarEvent[]; warnings: string[] };
 const labels: Record<MilestoneKind, string> = {
@@ -64,11 +67,21 @@ export function CropCalendar({ plotSeasonId }: { plotSeasonId: string }) {
       {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(day => <strong key={day} className="crop-calendar-weekday">{day}</strong>)}
       {cells.map((day, index) => <div key={index} className={`crop-calendar-day${day ? '' : ' empty'}`} role="gridcell">
         {day && <><strong>{Number(day.slice(-2))}</strong>{eventsByDate.get(day)?.map((item, n) =>
-          <span key={`${item.kind}-${n}`} className="crop-calendar-event" title={`${item.source}${item.reference ? ` · ${item.reference}` : ''}`}>{item.label}</span>)}</>}
+          <span key={`${item.kind}-${n}`} className={`crop-calendar-event${item.kind === 'PHI_END' ? ' phi-end' : ''}`} title={`${item.source}${item.reference ? ` · ${item.reference}` : ''}`}>{item.label}</span>)}</>}
       </div>)}</div>
       {data.warnings.map((warning, index) => <p key={index} className="notice error" role="alert">{warning}</p>)}
       <div className="crop-calendar-history"><h3>Các mốc của thửa–vụ</h3>{data.events.length ? <ul>{data.events.map((item, index) =>
-        <li key={`${item.kind}-${item.date}-${index}`}><strong>{item.date}</strong> · {item.label} <span className="muted">({item.source}{item.reference ? ` · ${item.reference}` : ''})</span></li>)}</ul> : <p>Chưa có mốc nào.</p>}</div>
+        <li key={`${item.kind}-${item.date}-${index}`}><strong>{item.date}</strong> · {item.label} <span className="muted">({item.source}{item.reference ? ` · ${item.reference}` : ''})</span>
+          {item.kind === 'SPRAY' && <div className="crop-calendar-spray-detail">
+            <div>Diện tích đã phun: {item.treatedAreaHa == null ? 'chưa ghi' : `${item.treatedAreaHa} ha`}</div>
+            {item.sprayProducts?.map((product, productIndex) => <div key={productIndex}>
+              <strong>{product.name}</strong> · Lượng thuốc: {product.appliedAmount == null ? 'chưa ghi' : `${product.appliedAmount} ${product.appliedUnit ?? ''}`}
+              {product.activeSubstances.length > 0 && <> · Hoạt chất: {product.activeSubstances.join(', ')}</>}
+              <div>PHI tham khảo: {product.phiDays == null ? 'chưa có' : `${product.phiDays} ngày${product.phiSimulated ? ' (demo)' : ''}`}
+                {product.earliestHarvestOn && ` · Mốc hết PHI: ${product.earliestHarvestOn}`}. {product.phiNote}</div>
+            </div>)}
+          </div>}
+        </li>)}</ul> : <p>Chưa có mốc nào.</p>}</div>
       {allowed.length > 0 && <form onSubmit={save} className="crop-calendar-form"><h3>Ghi nhận mốc mới hoặc điều chỉnh</h3>
         <p className="muted">Điều chỉnh tạo một phiên bản mới; lịch giữ lại bản ghi cũ để truy vết. Ngày Farmer báo thu hoạch chưa thay thế ngày Purchasing ghi trên PRC.</p>
         <div className="form-columns"><label>Mốc<select value={chosenKind} onChange={event => { setKind(event.target.value as MilestoneKind); setDate(''); }} disabled={busy}>

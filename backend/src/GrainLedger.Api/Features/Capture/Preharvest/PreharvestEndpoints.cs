@@ -12,6 +12,7 @@ namespace GrainLedger.Api.Features.Capture;
 
 public sealed record PreharvestReviewRequest(Guid PlotSeasonId, Guid MarketId, DateOnly HarvestOn,
     string? EvidenceRef, string? Reason, string? HarvestDateSource);
+public sealed record PreharvestQuickCheckRequest(Guid PlotSeasonId);
 public sealed record PreharvestReviewResponse(Guid Id, Guid PlotSeasonId, Guid MarketId, DateOnly HarvestOn,
     string Status, string RecordedStatus, int SprayCount, int PendingFarmerSubmissionCount, string EvidenceRef, string Reason,
     DateTimeOffset ReviewedAt, Guid ReviewedBy, int IncompleteSprayItemCount, bool NoSpraysConfirmed,
@@ -37,6 +38,7 @@ public static class PreharvestEndpoints
         group.MapPut("/policy", PutPolicyAsync);
         group.MapGet("/reviews", ListAsync);
         group.MapPost("/reviews", CreateAsync);
+        group.MapPost("/quick-check", QuickCheckAsync);
         group.MapGet("/use-rules", ListRulesAsync);
         group.MapPost("/use-rules", AddRuleAsync);
         return endpoints;
@@ -144,6 +146,9 @@ public static class PreharvestEndpoints
             .Take(50).ToArrayAsync(ct);
         if (rows.Length == 0) return Results.Ok(new { items = Array.Empty<PreharvestReviewResponse>() });
         var facts = await FactsAsync(db, actor.Value.CompanyId, plotSeasonId.Value, ct);
+        var currentMarketId = await db.PlotSeasons.AsNoTracking()
+            .Where(x => x.CompanyId == actor.Value.CompanyId && x.Id == plotSeasonId.Value)
+            .Select(x => x.TargetMarketId).SingleOrDefaultAsync(ct);
         var marketIds = rows.Select(x => x.MarketId).Distinct().ToArray();
         var rules = await db.PreharvestUseRules.AsNoTracking().Where(x => x.CompanyId == actor.Value.CompanyId &&
             marketIds.Contains(x.MarketId)).ToArrayAsync(ct);
@@ -153,7 +158,7 @@ public static class PreharvestEndpoints
         {
             using var doc = JsonDocument.Parse(row.Snapshot);
             var snapshot = doc.RootElement;
-            var stale = row.SprayFingerprint != facts.Fingerprint ||
+            var stale = row.MarketId != currentMarketId || row.SprayFingerprint != facts.Fingerprint ||
                 !snapshot.TryGetProperty("RuleFingerprint", out var saved) ||
                 saved.GetString() != fingerprints[row.MarketId];
             return ToResponse(row, stale);
@@ -212,6 +217,33 @@ public static class PreharvestEndpoints
         return Results.Created($"/api/preharvest/reviews?plotSeasonId={row.PlotSeasonId}", ToResponse(row));
     }
 
+    private static async Task<IResult> QuickCheckAsync(PreharvestQuickCheckRequest request, ClaimsPrincipal principal,
+        ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var actor = await ActorAsync(principal, access, db, ct);
+        if (actor is null || actor.Value.Role is not (Roles.CustomerManager or Roles.PurchasingStaff)) return Results.Forbid();
+        var plotSeason = await db.PlotSeasons.AsNoTracking()
+            .Where(x => x.CompanyId == actor.Value.CompanyId && x.Id == request.PlotSeasonId)
+            .Select(x => new { x.TargetMarketId }).SingleOrDefaultAsync(ct);
+        if (plotSeason is null) return Problem(404, "PLOT_SEASON_NOT_FOUND", "Plot-season not found.");
+        if (plotSeason.TargetMarketId is null)
+            return Results.Ok(new { status = ReviewRequired, findings = new[] { "Set a target market on this plot-season before purchase screening." } });
+
+        var milestones = await db.CropMilestones.AsNoTracking()
+            .Where(x => x.CompanyId == actor.Value.CompanyId && x.PlotSeasonId == request.PlotSeasonId &&
+                (x.Kind == "HARVEST_REPORTED" || x.Kind == "PLANNED_HARVEST"))
+            .ToArrayAsync(ct);
+        var harvest = milestones.Where(x => x.Kind == "HARVEST_REPORTED").OrderByDescending(x => x.Revision).FirstOrDefault()
+            ?? milestones.Where(x => x.Kind == "PLANNED_HARVEST").OrderByDescending(x => x.Revision).FirstOrDefault();
+        if (harvest is null)
+            return Results.Ok(new { status = ReviewRequired, findings = new[] { "Record a planned or actual harvest date in the crop calendar before purchase screening." } });
+
+        var source = harvest.Kind == "HARVEST_REPORTED" ? "Farmer-reported harvest in crop calendar" : "Farmer-planned harvest in crop calendar";
+        return await CreateAsync(new PreharvestReviewRequest(request.PlotSeasonId, plotSeason.TargetMarketId.Value,
+            harvest.Date, "System lookup: Farmer declarations, crop calendar and market use rules",
+            "Automatic purchase screening from recorded source data", source), principal, access, db, clock, ct);
+    }
+
     internal sealed record Evaluation(string Status, string[] Findings, string RuleFingerprint, bool NoSpraysConfirmed);
 
     internal static async Task<Evaluation> EvaluateAsync(AppDbContext db, Guid companyId, Guid marketId,
@@ -231,7 +263,7 @@ public static class PreharvestEndpoints
         var ruleFingerprint = FingerprintRules(rules);
         var findings = new List<string>();
         var conflict = false;
-        if (facts.PendingFarmerSubmissionCount > 0) findings.Add("Farmer submission still awaits review.");
+        if (facts.PendingFarmerSubmissionCount > 0) findings.Add("An older Farmer declaration has not been recorded yet.");
         if (sprays.Any(x => !items.Any(item => item.DeclarationId == x.Id)))
             findings.Add("A spray declaration has no product items.");
         var acceptedNoSpray = false;
@@ -240,14 +272,14 @@ public static class PreharvestEndpoints
             var submissions = await (from s in db.Set<FarmerSpraySubmission>().AsNoTracking()
                 join a in db.Set<FarmerPlotSeasonAssignment>().AsNoTracking() on s.AssignmentId equals a.Id
                 where s.CompanyId == companyId && a.CompanyId == companyId &&
-                    a.PlotSeasonId == plotSeasonId && s.Status == "ACCEPTED" && s.OfficialDeclarationId == null
+                    a.PlotSeasonId == plotSeasonId && (s.Status == "RECORDED" || s.Status == "ACCEPTED") && s.OfficialDeclarationId == null
                 select s.Payload).ToArrayAsync(ct);
             acceptedNoSpray = submissions.Any(payload =>
             {
                 using var doc = JsonDocument.Parse(payload);
                 return doc.RootElement.TryGetProperty("noSpraysConfirmed", out var value) && value.GetBoolean();
             });
-            if (!acceptedNoSpray) findings.Add("No Purchasing-accepted Farmer declaration of no spraying.");
+            if (!acceptedNoSpray) findings.Add("No Farmer declaration of no spraying has been recorded.");
         }
         var evaluatedItems = items.SelectMany(item =>
         {
@@ -362,7 +394,7 @@ public static class PreharvestEndpoints
             row.ReviewedAt, row.ReviewedBy,
             facts.TryGetProperty("IncompleteSprayItemCount", out var incomplete) ? incomplete.GetInt32() : 0,
             facts.TryGetProperty("NoSpraysConfirmed", out var noSprays) && noSprays.GetBoolean(),
-            stale ? ["Spray history or reviewed market rules changed; record a new screening review."] :
+            stale ? ["Spray history, target market or reviewed market rules changed; record a new screening review."] :
             facts.TryGetProperty("Findings", out var findings) ? findings.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() :
                 ["Historical review lacks verified screening inputs."],
             facts.TryGetProperty("HarvestDateSource", out var source) ? source.GetString() : null);

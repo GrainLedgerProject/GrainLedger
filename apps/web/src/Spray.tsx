@@ -2,7 +2,8 @@ import { SprayMarketReference } from './CaptureMarketContext';
 import { useEffect, useState, type FormEvent } from 'react';
 import { api, errorMessage } from './api';
 import { newRequest, pendingRequest, submitCapture, wasRejected, type Envelope } from './captureWrite';
-import { blankProduct, ingredientDraft, invalidIngredientSelection, productFromPayload, productToPayload, type ProductDraft, type SprayItemPayload } from './sprayProduct';
+import { blankProduct, invalidIngredientSelection, productFromPayload, productToPayload, type CatalogPesticideProduct, type ProductDraft, type SprayItemPayload } from './sprayProduct';
+import { SprayProductCard } from './SprayProductCard';
 
 type SprayItem = SprayItemPayload & { id?: string };
 type Spray = { id: string; plotSeasonId: string; appliedOn: string; informationSource: string; evidenceRef: string | null; treatedAreaHa?: string | null; capturedAt: string; recordedAt: string; items: SprayItem[] };
@@ -26,15 +27,6 @@ export function SprayDeclarations({ onOpen, onOpenPlotSeason, initialPage = 1, o
 }
 
 function vietnamToday() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
-
-function defaultConcentrationUnit(amountUnit: string) { return amountUnit === 'L' || amountUnit === 'ML' ? 'G/L' : 'G/KG'; }
-function concentrationUnitNote(amountUnit: string, concentrationUnit: string) {
-  if (concentrationUnit === '%') return 'A label percentage does not state whether it is by mass or volume. Keep the label value as reported; no active-substance amount is calculated.';
-  const amountByVolume = amountUnit === 'L' || amountUnit === 'ML';
-  const concentrationByVolume = concentrationUnit === 'G/L' || concentrationUnit === 'MG/L';
-  return amountByVolume === concentrationByVolume ? null
-    : 'The product amount and label concentration use different bases (volume and mass). Keep both as reported; product density is needed to convert them.';
-}
 
 export function SpraySection({ plotSeasonId, canCreate, userId, companyId, onOpen }: { plotSeasonId: string; canCreate: boolean; userId: string; companyId: string; onOpen: (id: string) => void }) {
   const [page, setPage] = useState(1);
@@ -74,6 +66,7 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
   const [treatedAreaHa, setTreatedAreaHa] = useState(pending?.payload.treatedAreaHa ?? '');
   const [items, setItems] = useState<ProductDraft[]>(pending?.payload.items.map(productFromPayload) ?? [blankProduct()]);
   const [substances, setSubstances] = useState<Substance[]>([]);
+  const [catalogProducts, setCatalogProducts] = useState<CatalogPesticideProduct[]>([]);
   const [catalogError, setCatalogError] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -91,10 +84,12 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
     })().then(value => { if (active) setSubstances(value); }).catch(cause => { if (active) setCatalogError(errorMessage(cause)); });
     return () => { active = false; controller.abort(); };
   }, []);
-  function editItem(index: number, patch: Partial<(typeof items)[number]>) { setItems(rows => rows.map((row, i) => i === index ? { ...row, ...patch } : row)); }
-  function editIngredient(index: number, ingredientIndex: number, patch: Partial<ProductDraft['additionalIngredients'][number]>) {
-    setItems(rows => rows.map((row, i) => i === index ? { ...row, additionalIngredients: row.additionalIngredients.map((ingredient, n) => n === ingredientIndex ? { ...ingredient, ...patch } : ingredient) } : row));
-  }
+  useEffect(() => {
+    const controller = new AbortController();
+    void api<{ items: CatalogPesticideProduct[] }>(`/api/pesticide-products?companyId=${encodeURIComponent(companyId)}`, { signal: controller.signal })
+      .then(result => setCatalogProducts(result.items)).catch(() => { /* Manual declaration remains available. */ });
+    return () => controller.abort();
+  }, [companyId]);
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -127,18 +122,8 @@ function SprayCreate({ plotSeasonId, userId, companyId, onCancel, onCreated }: {
       <h3 className="capture-form-subheading">Declared products or substances</h3>
       <p className="muted small">Record the quantity of product actually used, not the volume of diluted spray mixture. Copy the concentration unit exactly from the product label.</p>
       {catalogError && <p className="muted small">Active-substance catalog unavailable. You can still enter a product name.</p>}
-      {items.map((item, index) => <div className="capture-item-row" key={index}><div className="form-columns"><label>Product name <span className="optional">(or substance)</span><input value={item.productName} onChange={e => editItem(index, { productName: e.target.value })} disabled={busy || !!pending} /></label><label>Active substance <span className="optional">(optional)</span><select value={item.substanceId} onChange={e => editItem(index, { substanceId: e.target.value })} disabled={busy || !!pending}><option value="">Not specified</option>{substances.map(s => <option value={s.id} key={s.id}>{s.name}</option>)}</select></label></div><div className="form-columns"><label>Amount applied<input type="number" min="0.000000000001" step="any" value={item.appliedAmount} onChange={e => editItem(index, { appliedAmount: e.target.value })} required disabled={busy || !!pending} placeholder="0.5" /></label><label>Amount unit<select value={item.appliedUnit} onChange={e => editItem(index, { appliedUnit: e.target.value, ...(!item.labelConcentration ? { labelConcentrationUnit: defaultConcentrationUnit(e.target.value) } : {}) })} disabled={busy || !!pending}><option value="L">L (litres of product)</option><option value="ML">mL (millilitres of product)</option><option value="KG">kg (kilograms of product)</option><option value="G">g (grams of product)</option></select></label></div><div className="form-columns"><label>Active substance concentration on label <span className="optional">(optional)</span><input type="number" min="0.000000000001" step="any" value={item.labelConcentration} onChange={e => editItem(index, { labelConcentration: e.target.value })} disabled={busy || !!pending} placeholder="250" /></label><label>Concentration unit<select value={item.labelConcentrationUnit} onChange={e => editItem(index, { labelConcentrationUnit: e.target.value })} disabled={busy || !!pending}><option value="G/L">g/L (grams per litre of product)</option><option value="G/KG">g/kg (grams per kilogram of product)</option><option value="MG/L">mg/L (milligrams per litre of product)</option><option value="MG/KG">mg/kg (milligrams per kilogram of product)</option><option value="%">% (basis as printed on label)</option></select></label></div>{item.labelConcentration && concentrationUnitNote(item.appliedUnit, item.labelConcentrationUnit) && <p className="muted small" role="note">{concentrationUnitNote(item.appliedUnit, item.labelConcentrationUnit)}</p>}{items.length > 1 && !pending && <button className="text-button" type="button" onClick={() => setItems(rows => rows.filter((_, i) => i !== index))}>Remove item</button>}</div>)}
-      {items.map((item, index) => <div className="capture-item-row" key={`ingredients-${index}`}>
-        <strong>Active substances in {item.productName || `product ${index + 1}`}</strong>
-        <p className="muted small">Add another active substance only when it is listed in the same commercial product. Enter the product amount once above.</p>
-        {item.additionalIngredients.map((ingredient, ingredientIndex) => <div className="form-columns" key={ingredientIndex}>
-          <label>Additional active substance<select value={ingredient.substanceId} disabled={busy || !!pending} onChange={e => editIngredient(index, ingredientIndex, { substanceId: e.target.value })}><option value="">Select a substance</option>{substances.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-          <label>Concentration on label<input type="number" min="0.000000000001" step="any" value={ingredient.labelConcentration} disabled={busy || !!pending} onChange={e => editIngredient(index, ingredientIndex, { labelConcentration: e.target.value })} /></label>
-          <label>Concentration unit<select value={ingredient.labelConcentrationUnit} disabled={busy || !!pending} onChange={e => editIngredient(index, ingredientIndex, { labelConcentrationUnit: e.target.value })}><option value="G/L">g/L</option><option value="G/KG">g/kg</option><option value="MG/L">mg/L</option><option value="MG/KG">mg/kg</option><option value="%">%</option></select></label>
-          {!pending && <button type="button" className="text-button" onClick={() => editItem(index, { additionalIngredients: item.additionalIngredients.filter((_, n) => n !== ingredientIndex) })}>Remove substance</button>}
-        </div>)}
-        {!pending && <button type="button" className="secondary" disabled={busy || item.additionalIngredients.length >= 19} onClick={() => editItem(index, { additionalIngredients: [...item.additionalIngredients, ingredientDraft(defaultConcentrationUnit(item.appliedUnit))] })}>+ Add active substance to this product</button>}
-      </div>)}
+      {catalogProducts.length > 0 && <p className="muted small">Demo product references copy the listed ingredients into the form. Check the label before using any dose or PHI.</p>}
+      {items.map((item, index) => <SprayProductCard key={index} item={item} index={index} substances={substances} catalogProducts={catalogProducts} disabled={busy || !!pending} amountLabel="Amount applied" onChange={next => setItems(rows => rows.map((row, n) => n === index ? next : row))} onRemove={items.length > 1 ? () => setItems(rows => rows.filter((_, n) => n !== index)) : undefined} />)}
       {!pending && <button className="secondary" type="button" onClick={() => setItems(rows => [...rows, blankProduct()])}>+ Add product</button>}
       {pending && !busy && <div className="notice pending">The outcome is uncertain. Retry sends the exact same request.</div>}
       {error && <div className="notice error" role="alert">{error}</div>}

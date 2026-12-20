@@ -25,11 +25,25 @@ it('shows assigned companies without exposing procurement costs or stock control
   expect(screen.queryByRole('button', { name: 'Ledger' })).not.toBeInTheDocument();
   expect(vi.mocked(api).mock.calls.every(([p]) => String(p).startsWith('/api/farmer/me/') || String(p).startsWith('/api/crop-calendar/plot-seasons/'))).toBe(true);
 });
-it('requires an assigned plot-season before saving a draft', async () => {
+it('identifies the plot and crop season on each pesticide declaration', async () => {
+  vi.mocked(api).mockImplementation(async path => {
+    if (String(path).startsWith('/api/farmer/me/overview')) return emptyOverview as never;
+    if (String(path).startsWith('/api/crop-calendar/plot-seasons/')) return emptyCalendar as never;
+    if (path === '/api/farmer/me/assignments') return { items: [{ id: 'assignment-1', companyId: 'company-1', companyName: 'Exporter A', plotSeasonId: 'ps-1', code: 'PLT-019-02', name: 'Winter 2026', riceVariety: 'ST25', targetMarketId: null, targetMarketName: null, commitmentNote: null, startsOn: '2026-01-01', endsOn: '2027-01-01' }] } as never;
+    if (String(path).startsWith('/api/farmer/me/spray-submissions')) return { items: [{ id: 'spray-1', companyId: 'company-1', assignmentId: 'assignment-1', status: 'RECORDED', version: 1, revisionNo: 1, officialDeclarationId: 'declaration-1', payload: JSON.stringify({ assignmentId: 'assignment-1', appliedOn: '2026-12-10', evidenceRef: null, items: [{ productName: 'Abasa 755EC', appliedAmount: '0.5', appliedUnit: 'L' }] }) }], hasMore: false } as never;
+    return { items: [], hasMore: false } as never;
+  });
+  render(<FarmerWorkspace user={user} onReload={() => {}} onLogout={() => {}} />);
+  const history = await screen.findByRole('heading', { name: 'My declaration history' });
+  const table = history.parentElement!.querySelector('table')!;
+  expect(table).toHaveTextContent('PLT-019-02 · Winter 2026 · Exporter A');
+  expect(table).toHaveTextContent('Abasa 755EC');
+});
+it('requires an assigned plot-season before recording a declaration', async () => {
   vi.mocked(api).mockImplementation(async path => String(path).startsWith('/api/farmer/me/overview') ? emptyOverview as never : { items: [], hasMore: false } as never);
   render(<FarmerWorkspace user={user} onReload={() => {}} onLogout={() => {}} />);
   expect(await screen.findByText(/No active assignments available/)).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Save draft' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Record declaration' })).toBeDisabled();
 });
 it('keeps one product amount when Farmer reports two substances in the product', async () => {
   const first = '11111111-1111-4111-8111-111111111111';
@@ -39,7 +53,7 @@ it('keeps one product amount when Farmer reports two substances in the product',
     if (String(path).startsWith('/api/crop-calendar/plot-seasons/')) return emptyCalendar as never;
     if (path === '/api/farmer/me/assignments') return { items: [{ id: 'assignment-1', companyId: 'company-1', companyName: 'Exporter A', plotSeasonId: 'ps-1', code: 'PLT-01', name: 'Season', riceVariety: 'ST25', targetMarketId: null, targetMarketName: null, commitmentNote: null, startsOn: '2026-01-01', endsOn: '2027-01-01' }] } as never;
     if (path === '/api/farmer/me/substances') return { items: [{ id: first, code: 'A', name: 'Ingredient A' }, { id: second, code: 'B', name: 'Ingredient B' }] } as never;
-    if (path === '/api/farmer/me/spray-submissions') return { id: 'draft-1' } as never;
+    if (path === '/api/farmer/me/spray-records') return { id: 'record-1', status: 'RECORDED' } as never;
     return { items: [], hasMore: false } as never;
   });
   render(<FarmerWorkspace user={user} onReload={() => {}} onLogout={() => {}} />);
@@ -49,11 +63,11 @@ it('keeps one product amount when Farmer reports two substances in the product',
   await browser.type(screen.getByLabelText('Product name'), 'Mixed product');
   await browser.selectOptions(screen.getByLabelText('Active substance'), first);
   await browser.type(screen.getByLabelText('Product amount applied'), '0.6');
-  await browser.click(screen.getByRole('button', { name: 'Add active substance to this product' }));
-  await browser.selectOptions(screen.getByLabelText('Additional active substance'), second);
-  await browser.click(screen.getByRole('button', { name: 'Save draft' }));
-  await screen.findByText(/Draft saved/);
-  const request = vi.mocked(api).mock.calls.find(([path]) => path === '/api/farmer/me/spray-submissions')?.[1];
+  await browser.click(screen.getByRole('button', { name: '+ Add active substance' }));
+  await browser.selectOptions(screen.getAllByLabelText('Active substance')[1], second);
+  await browser.click(screen.getByRole('button', { name: 'Record declaration' }));
+  await screen.findByText(/Declaration recorded/);
+  const request = vi.mocked(api).mock.calls.find(([path]) => path === '/api/farmer/me/spray-records')?.[1];
   const payload = JSON.parse(String(request?.body)).payload;
   expect(payload.items).toHaveLength(1);
   expect(payload.items[0]).toMatchObject({ productName: 'Mixed product', appliedAmount: '0.6', appliedUnit: 'L',

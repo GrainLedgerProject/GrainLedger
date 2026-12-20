@@ -61,6 +61,41 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
     private static object Input(Guid assignment,string product="Farmer's notebook")=>new{assignmentId=assignment,appliedOn="2026-01-01",evidenceRef="NOTE-01",items=new[]{new{productName=product,substanceId=(Guid?)null}}};
 
     [Fact]
+    public async Task Farmer_records_spray_without_staff_review_and_retry_does_not_duplicate_it()
+    {
+        var s=await Setup();
+        var command=Command(new{assignmentId=s.AssignmentId,appliedOn="2026-01-01",evidenceRef="FIELD-01",treatedAreaHa="1",
+            items=new[]{new{productName="Demo product",substanceId=(Guid?)null,appliedAmount="0.5",appliedUnit="L"}}});
+        var recorded=await Post(s.Farmer,"/api/farmer/me/spray-records",command);
+        var retried=await Post(s.Farmer,"/api/farmer/me/spray-records",command);
+        Assert.Equal("RECORDED",recorded.GetProperty("status").GetString());
+        Assert.Equal(recorded.GetProperty("id").GetGuid(),retried.GetProperty("id").GetGuid());
+        var officialId=recorded.GetProperty("officialDeclarationId").GetGuid();
+        using var scope=factory.Services.CreateScope();var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(1,await db.SprayDeclarations.CountAsync(x=>x.Id==officialId&&x.PlotSeasonId==s.PlotSeasonId&&x.RecordedBy==s.FarmerUser.Id));
+        Assert.Equal(1,await db.SprayItems.CountAsync(x=>x.DeclarationId==officialId));
+        Assert.Equal(1,await db.Set<FarmerSprayRevision>().CountAsync(x=>x.SubmissionId==recorded.GetProperty("id").GetGuid()));
+        Assert.Equal(HttpStatusCode.Conflict,(await s.Farmer.PostAsJsonAsync("/api/farmer/me/spray-records",
+            Command(new{assignmentId=s.AssignmentId,appliedOn="2026-01-02",evidenceRef="NO-SPRAY",noSpraysConfirmed=true,items=Array.Empty<object>()}))).StatusCode);
+    }
+    [Fact]
+    public async Task Farmer_can_record_no_spray_or_finish_an_older_draft_without_review()
+    {
+        var noSpray=await Setup();
+        var recorded=await Post(noSpray.Farmer,"/api/farmer/me/spray-records",Command(new{
+            assignmentId=noSpray.AssignmentId,appliedOn="2026-01-01",evidenceRef="SIGNED-NOTE",
+            noSpraysConfirmed=true,items=Array.Empty<object>()}));
+        Assert.Equal("RECORDED",recorded.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null,recorded.GetProperty("officialDeclarationId").ValueKind);
+
+        var old=await Setup();
+        var draft=await Post(old.Farmer,"/api/farmer/me/spray-submissions",Command(Input(old.AssignmentId)));
+        var finished=await Post(old.Farmer,$"/api/farmer/me/spray-submissions/{draft.GetProperty("id").GetGuid()}/record",Command(new{},1));
+        Assert.Equal("RECORDED",finished.GetProperty("status").GetString());
+        Assert.NotEqual(JsonValueKind.Null,finished.GetProperty("officialDeclarationId").ValueKind);
+    }
+
+    [Fact]
     public async Task Owned_plot_seasons_are_assigned_on_acceptance_and_when_created_later()
     {
         var s = await Setup();

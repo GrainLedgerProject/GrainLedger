@@ -64,10 +64,16 @@ public static class LedgerDatabase
             BEGIN
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_records', 'capture_farmer_access_links',
                     'capture_farmer_access_invitations', 'capture_farmer_plot_season_assignments', 'capture_farmer_spray_submissions',
-                    'capture_preharvest_policies']
+                    'capture_preharvest_policies', 'capture_pesticide_products']
                 LOOP
                     IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
                         EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
+                    END IF;
+                END LOOP;
+                FOREACH item IN ARRAY ARRAY['capture_pesticide_product_ingredients', 'capture_pesticide_product_uses']
+                LOOP
+                    IF to_regclass(format('grainledger.%I', item)) IS NOT NULL THEN
+                        EXECUTE format('GRANT SELECT, INSERT, DELETE ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
                     END IF;
                 END LOOP;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
@@ -303,6 +309,9 @@ public static class LedgerDatabase
               ('capture_code_counters',true,true,true,true),
               ('capture_crop_seasons',true,true,true,true),
               ('capture_crop_milestones',true,true,false,false),
+              ('capture_pesticide_products',true,true,true,false),
+              ('capture_pesticide_product_ingredients',true,true,false,true),
+              ('capture_pesticide_product_uses',true,true,false,true),
               ('capture_farmers',true,true,true,true),
               ('capture_lab_confirmed_associations',true,true,true,true),
               ('capture_lab_report_confirmations',true,true,true,true),
