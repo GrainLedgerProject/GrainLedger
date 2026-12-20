@@ -68,6 +68,7 @@ Set only features you intend to use. Key names below correspond to `.env.example
 | `Authentication__Jwt__Issuer`, `Authentication__Jwt__Audience` | JWT issuer and audience; defaults shown in `.env.example` are `GrainLedger` and `GrainLedger.Api` |
 | `Mail__FromAddress`, `Mail__FromName` | Approved sender address and display name |
 | `Mail__Smtp__Host`, `Mail__Smtp__Port`, `Mail__Smtp__Username`, `Mail__Smtp__Password`, `Mail__Smtp__UseStartTls` | SMTP provider connection; port 587 commonly uses STARTTLS, port 465 commonly uses implicit TLS (`UseStartTls=false`) |
+| `FarmerInvitations__WebBaseUrl` | Public web origin used in emailed Farmer invitation links; set to the deployed frontend URL in production |
 | `DevelopmentSeed__Password` | Shared password for explicit Development seed accounts; never configure/use for Production |
 | `ReverseProxy__KnownProxies__0` | Trusted reverse proxy IP; add indexed entries for additional trusted proxies |
 | `DataProtection__KeysPath` | Persistent protected ASP.NET DataProtection key directory |

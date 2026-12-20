@@ -15,9 +15,12 @@ using Npgsql;
 namespace GrainLedger.Api.Features.Capture;
 
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record SprayIngredientInput(Guid SubstanceId, string? LabelConcentration = null, string? LabelConcentrationUnit = null);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 public sealed record SprayItemInput(string? ProductName, Guid? SubstanceId,
     string? AppliedAmount = null, string? AppliedUnit = null,
-    string? LabelConcentration = null, string? LabelConcentrationUnit = null);
+    string? LabelConcentration = null, string? LabelConcentrationUnit = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<SprayIngredientInput>? Ingredients = null);
 public sealed record SprayDeclarationInput(Guid EntityId, Guid PlotSeasonId, DateOnly AppliedOn,
     string? InformationSource, string? EvidenceRef, IReadOnlyList<SprayItemInput?>? Items,
     string? TreatedAreaHa = null);
@@ -25,7 +28,8 @@ public sealed record RecordSprayDeclarationRequest(string? DeviceId, Guid Client
     DateTimeOffset CapturedAt, int PayloadSchemaVersion, SprayDeclarationInput? Payload);
 public sealed record SprayItemResponse(Guid Id, string? ProductName, Guid? SubstanceId,
     string? AppliedAmount = null, string? AppliedUnit = null,
-    string? LabelConcentration = null, string? LabelConcentrationUnit = null);
+    string? LabelConcentration = null, string? LabelConcentrationUnit = null,
+    IReadOnlyList<SprayIngredientInput>? Ingredients = null);
 public sealed record SprayDeclarationResponse(Guid Id, Guid PlotSeasonId, DateOnly AppliedOn,
     string InformationSource, string? EvidenceRef, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
     Guid RecordedBy, IReadOnlyList<SprayItemResponse> Items, string? TreatedAreaHa = null);
@@ -69,13 +73,20 @@ public static class SprayDeclarationEndpoints
         var treatedAreaHa = NormalizeDecimal(payload.TreatedAreaHa);
         var inputs = payload.Items!.Select(x => new SprayItemInput(Clean(x!.ProductName), x.SubstanceId,
             NormalizeDecimal(x.AppliedAmount), Clean(x.AppliedUnit)?.ToUpperInvariant(),
-            NormalizeDecimal(x.LabelConcentration), Clean(x.LabelConcentrationUnit)?.ToUpperInvariant())).ToArray();
+            NormalizeDecimal(x.LabelConcentration), Clean(x.LabelConcentrationUnit)?.ToUpperInvariant(),
+            x.Ingredients?.Select(i => new SprayIngredientInput(i.SubstanceId,
+                NormalizeDecimal(i.LabelConcentration), Clean(i.LabelConcentrationUnit)?.ToUpperInvariant())).ToArray())).ToArray();
         var legacyShape = treatedAreaHa is null && inputs.All(x => x.AppliedAmount is null &&
-            x.AppliedUnit is null && x.LabelConcentration is null && x.LabelConcentrationUnit is null);
+            x.AppliedUnit is null && x.LabelConcentration is null && x.LabelConcentrationUnit is null && x.Ingredients is null);
         var canonical = legacyShape
             ? JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
                 capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef,
                 items = inputs.Select(x => new { x.ProductName, x.SubstanceId }).ToArray() })
+            : inputs.All(x => x.Ingredients is null)
+            ? JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
+                capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef,
+                treatedAreaHa, items = inputs.Select(x => new { x.ProductName, x.SubstanceId, x.AppliedAmount,
+                    x.AppliedUnit, x.LabelConcentration, x.LabelConcentrationUnit }).ToArray() })
             : JsonSerializer.Serialize(new { operationType = EventType, request.PayloadSchemaVersion,
                 capturedAt, payload.EntityId, payload.PlotSeasonId, appliedOn, informationSource, evidenceRef,
                 treatedAreaHa, items = inputs });
@@ -105,7 +116,9 @@ public static class SprayDeclarationEndpoints
         if (await db.SprayDeclarations.AsNoTracking().AnyAsync(x => x.Id == payload.EntityId, ct))
             return Problem(409, "ENTITY_ALREADY_EXISTS", "The spray declaration ID already exists.");
 
-        var substanceIds = inputs.Where(x => x.SubstanceId.HasValue).Select(x => x.SubstanceId!.Value).Distinct().ToArray();
+        var substanceIds = inputs.SelectMany(x => x.Ingredients is null
+            ? x.SubstanceId.HasValue ? [x.SubstanceId.Value] : Array.Empty<Guid>()
+            : x.Ingredients.Select(i => i.SubstanceId)).Distinct().ToArray();
         var knownSubstances = await db.Database
             .SqlQuery<Guid>($"SELECT id AS \"Value\" FROM grainledger.catalog_active_substances WHERE id=ANY({substanceIds})")
             .ToListAsync(ct);
@@ -122,11 +135,16 @@ public static class SprayDeclarationEndpoints
             AppliedAmount = x.AppliedAmount is null ? null : decimal.Parse(x.AppliedAmount, CultureInfo.InvariantCulture),
             AppliedUnit = x.AppliedUnit,
             LabelConcentration = x.LabelConcentration is null ? null : decimal.Parse(x.LabelConcentration, CultureInfo.InvariantCulture),
-            LabelConcentrationUnit = x.LabelConcentrationUnit })
-            .OrderBy(x => x.Id).ToArray();
-        var itemResponses = items.Select(x => new SprayItemResponse(x.Id, x.ProductName, x.SubstanceId,
+            LabelConcentrationUnit = x.LabelConcentrationUnit }).ToArray();
+        var ingredients = inputs.Zip(items).SelectMany(pair => pair.First.Ingredients?.Select(i => new SprayItemIngredient {
+            Id = Guid.NewGuid(), CompanyId = companyId.Value, SprayItemId = pair.Second.Id, SubstanceId = i.SubstanceId,
+            LabelConcentration = i.LabelConcentration is null ? null : decimal.Parse(i.LabelConcentration, CultureInfo.InvariantCulture),
+            LabelConcentrationUnit = i.LabelConcentrationUnit }) ?? []).ToArray();
+        var itemResponses = items.OrderBy(x => x.Id).Select(x => new SprayItemResponse(x.Id, x.ProductName, x.SubstanceId,
             FormatDecimal(x.AppliedAmount), x.AppliedUnit,
-            FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit)).ToArray();
+            FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit,
+            ingredients.Where(i => i.SprayItemId == x.Id).Select(i => new SprayIngredientInput(i.SubstanceId,
+                FormatDecimal(i.LabelConcentration), i.LabelConcentrationUnit)).ToArray())).ToArray();
         var result = new SprayDeclarationResponse(header.Id, header.PlotSeasonId, header.AppliedOn,
             informationSource, header.EvidenceRef, capturedAt, now, actorId, itemResponses, treatedAreaHa);
         var businessEvent = new CaptureBusinessEvent { CompanyId = companyId, ActorId = actorId,
@@ -137,6 +155,7 @@ public static class SprayDeclarationEndpoints
                 items = itemResponses }) };
         db.SprayDeclarations.Add(header);
         db.SprayItems.AddRange(items);
+        db.SprayItemIngredients.AddRange(ingredients);
         db.BusinessEvents.Add(businessEvent);
         db.OfflineOperations.Add(new CaptureOperation { CompanyId = companyId.Value, SubmittedBy = actorId,
             DeviceId = deviceId, ClientOperationId = request.ClientOperationId, PayloadHash = hash,
@@ -209,9 +228,14 @@ public static class SprayDeclarationEndpoints
         var storedItems = await db.SprayItems.AsNoTracking().Where(x =>
             x.CompanyId == companyId.Value && x.DeclarationId == header.Id)
             .OrderBy(x => x.Id).ToListAsync(ct);
+        var itemIds = storedItems.Select(x => x.Id).ToArray();
+        var storedIngredients = await db.SprayItemIngredients.AsNoTracking().Where(x => x.CompanyId == companyId.Value &&
+            itemIds.Contains(x.SprayItemId)).OrderBy(x => x.Id).ToListAsync(ct);
         var items = storedItems.Select(x => new SprayItemResponse(x.Id, x.ProductName,
                 x.SubstanceId, FormatDecimal(x.AppliedAmount), x.AppliedUnit,
-                FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit)).ToArray();
+                FormatDecimal(x.LabelConcentration), x.LabelConcentrationUnit,
+                storedIngredients.Where(i => i.SprayItemId == x.Id).Select(i => new SprayIngredientInput(i.SubstanceId,
+                    FormatDecimal(i.LabelConcentration), i.LabelConcentrationUnit)).ToArray())).ToArray();
         return Results.Ok(new SprayDeclarationResponse(header.Id, header.PlotSeasonId, header.AppliedOn,
             source.GetString()!, header.EvidenceRef, businessEvent.OccurredAt, header.RecordedAt,
             header.RecordedBy, items, FormatDecimal(header.TreatedAreaHa)));
@@ -247,6 +271,26 @@ public static class SprayDeclarationEndpoints
             if (item is null) { errors[$"payload.items[{i}]"] = ["Spray item is required."]; continue; }
             if (Clean(item.ProductName) is null && item.SubstanceId is null)
                 errors[$"payload.items[{i}].productName"] = ["Provide a product name or an active substance."];
+            if (item.Ingredients is not null)
+            {
+                if (Clean(item.ProductName) is null || item.SubstanceId is not null || item.LabelConcentration is not null ||
+                    item.LabelConcentrationUnit is not null || item.Ingredients.Count is < 1 or > 20 ||
+                    item.Ingredients.Any(x => x is null || x.SubstanceId == Guid.Empty) ||
+                    item.Ingredients.Select(x => x.SubstanceId).Distinct().Count() != item.Ingredients.Count)
+                    errors[$"payload.items[{i}].ingredients"] = ["A product with multiple ingredients needs a name, 1 to 20 distinct substances, and no legacy substance fields."];
+                else
+                {
+                    foreach (var ingredient in item.Ingredients)
+                    {
+                        if (!ValidPair(ingredient.LabelConcentration, ingredient.LabelConcentrationUnit, 12, 999999999999m,
+                            ["G/L", "G/KG", "MG/L", "MG/KG", "%"]) ||
+                            Clean(ingredient.LabelConcentrationUnit) == "%" &&
+                            decimal.TryParse(ingredient.LabelConcentration, NumberStyles.AllowDecimalPoint,
+                                CultureInfo.InvariantCulture, out var ingredientPercentage) && ingredientPercentage > 100)
+                            errors[$"payload.items[{i}].ingredients"] = ["Each ingredient needs a valid label concentration and unit when supplied."];
+                    }
+                }
+            }
             if (item.SubstanceId == Guid.Empty)
                 errors[$"payload.items[{i}].substanceId"] = ["Active substance ID must not be empty."];
             if (!ValidPair(item.AppliedAmount, item.AppliedUnit, 12, 999999999999m, ["L", "ML", "KG", "G"]))

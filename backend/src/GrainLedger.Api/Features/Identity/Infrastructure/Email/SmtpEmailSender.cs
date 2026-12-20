@@ -16,6 +16,10 @@ public sealed class SmtpEmailSender(IConfiguration configuration) : IEmailSender
     public Task SendPasswordResetCodeAsync(string email, string displayName, string code, CancellationToken cancellationToken) =>
         SendAsync(email, displayName, "Reset your GrainLedger password", $"Your GrainLedger password reset code is {code}. It expires in 10 minutes.", cancellationToken);
 
+    public Task SendFarmerInvitationAsync(string email, string displayName, string invitationUrl, CancellationToken cancellationToken) =>
+        SendAsync(email, displayName, "Your GrainLedger Farmer invitation",
+            $"Hello {displayName},\n\nYou have been invited to access your Farmer records in GrainLedger. Open this link, sign in or create an account with this email address, then accept the invitation:\n\n{invitationUrl}\n\nThis link expires in 7 days. If you did not expect this invitation, you can ignore this email.", cancellationToken);
+
     private async Task SendAsync(string email, string displayName, string subject, string text, CancellationToken cancellationToken)
     {
         if (!IsConfigured) throw new InvalidOperationException("Email delivery is not configured.");

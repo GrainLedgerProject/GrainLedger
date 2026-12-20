@@ -55,6 +55,8 @@ internal static class CaptureModel
         ProcurementCostsModel.Configure(modelBuilder);
         FarmerPersistence.Configure(modelBuilder);
         PreharvestModel.Configure(modelBuilder);
+        CropCalendarModel.Configure(modelBuilder);
+        PesticideProductModel.Configure(modelBuilder);
         modelBuilder.Entity<CaptureCodeCounter>(b =>
         {
             b.ToTable("capture_code_counters");
@@ -182,6 +184,21 @@ internal static class CaptureModel
             b.HasIndex(x => new { x.CompanyId, x.Id }).IsUnique().HasDatabaseName("capture_ux_spray_items_company_id");
             b.HasIndex(x => x.DeclarationId);
             b.HasIndex(x => x.SubstanceId);
+        });
+        modelBuilder.Entity<SprayItemIngredient>(b =>
+        {
+            b.ToTable("capture_spray_item_ingredients");
+            b.HasKey(x => x.Id);
+            b.Property(x => x.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
+            b.Property(x => x.CompanyId).HasColumnName("company_id");
+            b.Property(x => x.SprayItemId).HasColumnName("spray_item_id");
+            b.Property(x => x.SubstanceId).HasColumnName("substance_id");
+            b.Property(x => x.LabelConcentration).HasColumnName("label_concentration").HasPrecision(24, 12);
+            b.Property(x => x.LabelConcentrationUnit).HasColumnName("label_concentration_unit").HasMaxLength(20);
+            b.HasOne<SprayItem>().WithMany().HasForeignKey(x => x.SprayItemId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne<GrainLedger.Api.Features.Catalogs.ActiveSubstance>().WithMany().HasForeignKey(x => x.SubstanceId).OnDelete(DeleteBehavior.Restrict);
+            b.HasIndex(x => new { x.SprayItemId, x.SubstanceId }).IsUnique().HasDatabaseName("capture_ux_spray_item_ingredients_item_substance");
+            b.HasIndex(x => new { x.CompanyId, x.SprayItemId });
         });
         modelBuilder.Entity<Procurement>(b =>
         {

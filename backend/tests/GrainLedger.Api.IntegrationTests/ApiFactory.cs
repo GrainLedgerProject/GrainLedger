@@ -121,6 +121,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             ["Authentication:Jwt:Audience"] = "GrainLedger.Api",
             ["Mail:Smtp:Host"] = "fake",
             ["Mail:FromAddress"] = "no-reply@example.com",
+            ["FarmerInvitations:WebBaseUrl"] = "https://farmer.example.test",
             ["Bootstrap:AdminEmail"] = "admin@example.com"
         }));
         builder.ConfigureServices(services =>
@@ -241,14 +242,18 @@ public sealed class FakeEmailSender : IEmailSender
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _verification = new(StringComparer.OrdinalIgnoreCase);
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _reset = new(StringComparer.OrdinalIgnoreCase);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _invitations = new(StringComparer.OrdinalIgnoreCase);
     public bool IsConfigured => true;
     public bool FailDelivery { get; set; }
     public Task SendVerificationCodeAsync(string email, string displayName, string code, CancellationToken cancellationToken)
     { if (FailDelivery) throw new EmailDeliveryException(); _verification[email] = code; return Task.CompletedTask; }
     public Task SendPasswordResetCodeAsync(string email, string displayName, string code, CancellationToken cancellationToken)
     { if (FailDelivery) throw new EmailDeliveryException(); _reset[email] = code; return Task.CompletedTask; }
+    public Task SendFarmerInvitationAsync(string email, string displayName, string invitationUrl, CancellationToken cancellationToken)
+    { if (FailDelivery) throw new EmailDeliveryException(); _invitations[email] = invitationUrl; return Task.CompletedTask; }
     public string VerificationCode(string email) => _verification[email];
     public string ResetCode(string email) => _reset[email];
+    public string InvitationUrl(string email) => _invitations[email];
 }
 
 internal sealed class FakeGoogleBackchannelHandler : HttpMessageHandler

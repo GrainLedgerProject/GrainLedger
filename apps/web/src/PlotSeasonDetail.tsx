@@ -5,6 +5,7 @@ import { SpraySection } from './Spray';
 import { RiceVarietyInput } from './RiceVarietyInput';
 import { MarketFields, type MarketContext } from './CaptureMarketContext';
 import { PreharvestReviewHistory, PreharvestReviewPanel } from './PreharvestReviewPanel';
+import { CropCalendar } from './CropCalendar';
 
 type PlotSeason = MarketContext & { id: string; plotId: string; seasonId: string; riceVariety: string; riceVarietyId?: string | null; riceVarietyCode?: string | null; version?: number; canEdit?: boolean; canDelete?: boolean; canAssignRiceVariety?: boolean };
 type Plot = { id: string; code: string; farmerId: string };
@@ -82,6 +83,7 @@ export function PlotSeasonDetail({ id, onBack, onOpenSpray, canCreate, userId, c
       </div>
     </section>}
     {record && <PreharvestReviewHistory plotSeasonId={record.id} />}
+    {record && <CropCalendar plotSeasonId={record.id} />}
     {record && canCreate && <section className="panel"><PreharvestReviewPanel plotSeasonId={record.id} selectedId="" onSelect={() => {}} showSelection={false} /></section>}
     {record && <SpraySection plotSeasonId={record.id} canCreate={canCreate} userId={userId} companyId={companyId} onOpen={onOpenSpray} />}
     {record && editOpen && <div className="farmer-modal-backdrop"><section className="farmer-modal" role="dialog" aria-modal="true" aria-label="Edit plot season"><div className="farmer-modal-heading"><h2>{record.canEdit ? 'Edit plot season' : 'Assign rice variety'}</h2><button className="farmer-modal-close" type="button" disabled={busy} aria-label="Close" onClick={() => setEditOpen(false)}>×</button></div><form onSubmit={save}><label>Crop season<select value={editSeasonId} onChange={event => setEditSeasonId(event.target.value)} required disabled={busy || !record.canEdit}><option value="">Select a season</option>{seasons.map(item => <option key={item.id} value={item.id}>{item.name} ({item.startsOn} – {item.endsOn})</option>)}{editSeasonId && !seasons.some(item => item.id === editSeasonId) && <option value={editSeasonId}>Current season</option>}</select></label><RiceVarietyInput value={editVariety} onChange={setEditVariety} disabled={busy} />{record.canEdit && <MarketFields marketId={editMarket} note={editNote} onMarket={setEditMarket} onNote={setEditNote} disabled={busy} />}{actionError && <div className="notice error" role="alert">{actionError}</div>}<div className="admin-form-actions"><button className="secondary" type="button" disabled={busy} onClick={() => setEditOpen(false)}>Cancel</button><button disabled={busy || !editSeasonId || !editVariety.trim()}>{busy ? 'Saving…' : 'Save changes'}</button></div></form></section></div>}
