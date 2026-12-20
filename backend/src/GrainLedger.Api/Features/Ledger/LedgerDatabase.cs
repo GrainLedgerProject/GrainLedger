@@ -76,6 +76,9 @@ public static class LedgerDatabase
                         EXECUTE format('GRANT SELECT, INSERT, DELETE ON TABLE grainledger.%I TO %I', item, current_setting('grainledger.runtime_role'));
                     END IF;
                 END LOOP;
+                IF to_regclass('grainledger.capture_spray_item_ingredients') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE grainledger.capture_spray_item_ingredients TO %I', current_setting('grainledger.runtime_role'));
+                END IF;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
                     'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests',
                     'capture_preharvest_reviews', 'capture_preharvest_use_rules', 'capture_crop_milestones']
@@ -105,7 +108,6 @@ public static class LedgerDatabase
                 grainledger."capture_samples",
                 grainledger."capture_source_lots",
                 grainledger."capture_spray_declarations",
-                grainledger."capture_spray_item_ingredients",
                 grainledger."capture_spray_items",
                 grainledger."catalog_active_substances",
                 grainledger."catalog_catalog_events",
@@ -308,10 +310,6 @@ public static class LedgerDatabase
               ('capture_business_events',true,true,true,true),
               ('capture_code_counters',true,true,true,true),
               ('capture_crop_seasons',true,true,true,true),
-              ('capture_crop_milestones',true,true,false,false),
-              ('capture_pesticide_products',true,true,true,false),
-              ('capture_pesticide_product_ingredients',true,true,false,true),
-              ('capture_pesticide_product_uses',true,true,false,true),
               ('capture_farmers',true,true,true,true),
               ('capture_lab_confirmed_associations',true,true,true,true),
               ('capture_lab_report_confirmations',true,true,true,true),
@@ -330,7 +328,6 @@ public static class LedgerDatabase
               ('capture_samples',true,true,true,true),
               ('capture_source_lots',true,true,true,true),
               ('capture_spray_declarations',true,true,true,true),
-              ('capture_spray_item_ingredients',true,true,true,true),
               ('capture_spray_items',true,true,true,true),
               ('catalog_active_substances',true,true,true,true),
               ('catalog_blend_assessment_policies',true,false,false,false),
@@ -401,6 +398,11 @@ public static class LedgerDatabase
               ('ledger_receiving_threshold_overrides',false,false,false,false),
               ('ledger_residue_evaluations',false,false,false,false)
             ), optional_table(name,can_select,can_insert,can_update,can_delete) AS (VALUES
+              ('capture_crop_milestones',true,true,false,false),
+              ('capture_spray_item_ingredients',true,true,true,true),
+              ('capture_pesticide_products',true,true,true,false),
+              ('capture_pesticide_product_ingredients',true,true,false,true),
+              ('capture_pesticide_product_uses',true,true,false,true),
               ('capture_procurement_cost_records',true,true,true,false),
               ('capture_procurement_cost_revisions',true,true,false,false),
               ('capture_farmer_access_links',true,true,true,false),
