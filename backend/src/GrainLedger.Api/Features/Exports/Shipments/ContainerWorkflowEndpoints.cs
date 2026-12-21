@@ -1,7 +1,6 @@
 using System.Data;
 using System.Globalization;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using GrainLedger.Api.Features.Catalogs;
@@ -144,13 +143,30 @@ public static partial class ExportModule
             if (action != "notice-read" && !await access.HasPermissionAsync(permission, ct)) return Results.Forbid();
             var actor = await ledger.ActorAsync(ct);
             if (action != "notice-read" && !await db.Users.AsNoTracking().AnyAsync(x => x.Id == actor && x.IsActive && x.Role == role, ct)) return Results.Forbid();
-            await WorkflowSqlAsync(actor, id, "detail", EmptyContainerPayload, null, db, ct);
+            var workflow = await WorkflowSqlAsync(actor, id, "detail", EmptyContainerPayload, null, db, ct);
             var company = await db.Containers.AsNoTracking().Where(x => x.Id == id).Select(x => x.CompanyId).SingleAsync(ct);
             await LockAsync(db, company, ct);
             JsonElement? documentBasis = null;
             if (request is ContainerPackingListRequest packing)
             {
-                payload = await GeneratePackingListAsync(actor, id, packing, db, ct);
+                var existing = workflow.GetProperty("documents").EnumerateArray()
+                    .FirstOrDefault(document => document.GetProperty("id").GetGuid() == packing.OperationId);
+                if (existing.ValueKind != JsonValueKind.Undefined)
+                {
+                    if (existing.GetProperty("actorId").GetGuid() != actor ||
+                        existing.GetProperty("origin").GetString() != "GENERATED" ||
+                        existing.GetProperty("documentType").GetString() != PackingListDocumentType)
+                        return Problem(409, "CONTAINER_CONFLICT", "Operation ID already belongs to a different document request.");
+
+                    // Replay uses the original bytes even after a template or reference label changes.
+                    var file = await WorkflowSqlAsync(actor, id, "document-file",
+                        JsonSerializer.SerializeToElement(new { id = packing.OperationId }), null, db, ct);
+                    payload = PackingListPayload(packing, file.GetProperty("filename").GetString()!,
+                        file.GetProperty("contentType").GetString()!, Convert.FromBase64String(file.GetProperty("content").GetString()!),
+                        existing.GetProperty("reason").GetString()!, file.GetProperty("sha256").GetString()!);
+                }
+                else
+                    payload = await GeneratePackingListAsync(actor, id, packing, db, ct);
                 documentBasis = JsonSerializer.SerializeToElement(new { documentOrigin = "GENERATED" }, ContainerJson);
             }
             var replayPayload = System.Text.Json.Nodes.JsonNode.Parse(payload.GetRawText())!.AsObject(); replayPayload["replayAction"] = action;
@@ -181,54 +197,6 @@ public static partial class ExportModule
         }
         catch (PostgresException ex) { return ContainerDatabaseError(ex); }
         catch (LedgerException ex) { return Problem(ex.StatusCode, "WORKFLOW_BLOCKED", ex.Message); }
-    }
-
-    private static async Task<JsonElement> GeneratePackingListAsync(Guid actor, Guid id, ContainerPackingListRequest request,
-        AppDbContext db, CancellationToken ct)
-    {
-        var dossier = await ReadExecutionAsync(actor, id, "dossier", db, ct);
-        var detail = await ReadExecutionAsync(actor, id, "detail", db, ct);
-        var orderId = dossier.GetProperty("orderId").GetGuid();
-        var order = await db.Orders.AsNoTracking().Where(o => o.Id == orderId)
-            .Select(o => new { o.Code, o.CommodityId }).SingleAsync(ct);
-        var commodityCode = await db.Commodities.AsNoTracking().Where(c => c.Id == order.CommodityId)
-            .Select(c => c.Code).SingleAsync(ct);
-        var lotCodes = detail.GetProperty("loads").EnumerateArray().SelectMany(l => l.GetProperty("lines").EnumerateArray())
-            .Select(l => (Id: l.GetProperty("lotId").GetGuid(), Code: l.GetProperty("lotCode").GetString()!))
-            .Distinct().ToDictionary(l => l.Id, l => l.Code);
-        var lines = dossier.GetProperty("lines").EnumerateArray().GroupBy(l => l.GetProperty("lot_id").GetGuid())
-            .Select(l => (Code: lotCodes[l.Key], Kg: l.Sum(row => row.GetProperty("quantity_kg").GetDecimal())))
-            .OrderBy(l => l.Code, StringComparer.Ordinal).ToArray();
-        var container = detail.GetProperty("code").GetString()!;
-        var rows = string.Concat(lines.Select(l => $"<tr><td>{Encode(l.Code)}</td><td>{MassText(l.Kg)}</td></tr>"));
-        const string style = "body{font:15px system-ui;margin:2cm}table{width:100%;border-collapse:collapse}th,td{border:1px solid #333;padding:.4em;text-align:left}";
-        var html = $"""
-            <!doctype html>
-            <html lang="en"><meta charset="utf-8"><title>Packing List {Encode(container)}</title>
-            <style>{style}</style>
-            <h1>Packing List</h1>
-            <dl>
-              <dt>Export order</dt><dd>{Encode(order.Code)}</dd>
-              <dt>Commodity code</dt><dd>{Encode(commodityCode)}</dd>
-              <dt>Shipment record</dt><dd>{Encode(container)}</dd>
-              <dt>Container number</dt><dd>{Encode(dossier.GetProperty("containerNumber").GetString()!)}</dd>
-              <dt>Seal number</dt><dd>{Encode(dossier.GetProperty("sealNumber").GetString()!)}</dd>
-              <dt>Closed at</dt><dd>{dossier.GetProperty("closedAt").GetDateTimeOffset().ToUniversalTime():u}</dd>
-            </dl>
-            <table><thead><tr><th>Loaded lot</th><th>Net weight (kg)</th></tr></thead>
-            <tbody>{rows}</tbody><tfoot><tr><th>Total net weight (kg)</th><td>{MassText(lines.Sum(l => l.Kg))}</td></tr></tfoot></table>
-            </html>
-            """;
-        var bytes = Encoding.UTF8.GetBytes(html);
-        return JsonSerializer.SerializeToElement(new
-        {
-            request.OperationId, request.Version, documentType = "PACKING_LIST", filename = $"Packing-List-{container}.html",
-            contentType = "text/html; charset=utf-8", content = Convert.ToBase64String(bytes),
-            reason = "Generated from the committed closure dossier", sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes))
-        }, ContainerJson);
-
-        static string Encode(string text) => System.Net.WebUtility.HtmlEncode(text);
-        static string MassText(decimal kg) => kg.ToString("0.000000", CultureInfo.InvariantCulture);
     }
 
     private static async Task<JsonElement> AssessWorkflowReviewAsync(Guid actor, Guid containerId, Guid proposalId, string scope, AppDbContext db,
