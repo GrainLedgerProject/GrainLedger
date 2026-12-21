@@ -322,12 +322,17 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Contains($"<dd>{WebUtility.HtmlEncode(dossier.GetProperty("sealNumber").GetString())}</dd>", content);
         var closedAt = dossier.GetProperty("closedAt").GetDateTimeOffset().ToUniversalTime();
         Assert.Contains($"<dd>{closedAt.ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)}</dd>", content);
-        Assert.Contains($"<dd>{WebUtility.HtmlEncode(commodity.Code)}</dd>", content);
+        Assert.DoesNotContain("<h2>Commodity</h2>", content);
+        Assert.DoesNotContain("Commodity code", content);
         var row = $"""<tr><td class="mass">10</td><td class="unit">kg</td><td>{WebUtility.HtmlEncode(commodity.Name)}</td><td>{WebUtility.HtmlEncode(lotCode)}</td></tr>""";
         Assert.Equal(2, content.Split(row).Length);
         Assert.Contains("""<td class="mass">10</td><td class="unit">kg</td><th scope="row" colspan="2">Total net weight</th>""", content);
         Assert.DoesNotContain("Gross weight", content, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("Signature", content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("""<p class="declaration"><strong>I declare that all the information contained in this packing list is true and correct.</strong></p>""", content);
+        Assert.Contains("""<p class="representative"><strong>Authorized representative (full name)</strong><span class="signature-line"></span></p>""", content);
+        Assert.Contains("""<p><strong>Signature</strong><span class="signature-line"></span></p>""", content);
+        Assert.Contains("""<p><strong>Title</strong><span class="signature-line"></span></p>""", content);
+        Assert.Contains("""<p><strong>Date signed</strong><span class="signature-line"></span></p>""", content);
         Assert.DoesNotContain(f.SourceId.ToString(), content);
 
         exporter.Name = "Renamed exporter";

@@ -29,7 +29,7 @@ public static partial class ExportModule
             {
                 OrderCode = order.Code, order.ShippingFrom, order.ShippingTo,
                 ExporterName = exporter.Name, MarketName = market.Name,
-                CommodityName = commodity.Name, CommodityCode = commodity.Code
+                CommodityName = commodity.Name
             }).SingleAsync(ct);
 
         var lotCodes = detail.GetProperty("loads").EnumerateArray().SelectMany(load => load.GetProperty("lines").EnumerateArray())
@@ -110,9 +110,16 @@ public static partial class ExportModule
                 .mass { text-align: right; }
                 .unit { text-align: center; }
                 tfoot th, tfoot td { background: #e7e7e7; border-top: 1pt solid #262626; font-weight: 700; }
-                tr, .notes { break-inside: avoid; }
+                tr, .notes, .approval { break-inside: avoid; }
                 .notes { padding: 8pt; font-size: 8.5pt; }
                 .notes h3 { margin-bottom: 2pt; font-size: 8.5pt; text-transform: uppercase; }
+                .approval { border-top: 0.7pt solid #262626; }
+                .declaration, .representative { border-bottom: 0.7pt solid #262626; }
+                .declaration { padding: 7pt 8pt; }
+                .representative { display: flex; gap: 8pt; align-items: baseline; padding: 9pt 8pt; }
+                .signature-fields { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 12pt; padding: 11pt 8pt 12pt; }
+                .signature-fields p { display: flex; gap: 5pt; align-items: baseline; }
+                .signature-line { flex: 1; min-width: 25pt; height: 14pt; border-bottom: 0.6pt solid #333; }
               </style>
             </head>
             <body>
@@ -149,13 +156,6 @@ public static partial class ExportModule
                         <dt>Container closed (UTC)</dt><dd>{{closedAt.ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture)}}</dd>
                       </dl>
                     </section>
-                    <section>
-                      <h2>Commodity</h2>
-                      <dl>
-                        <dt>Commodity name</dt><dd>{{commodityName}}</dd>
-                        <dt>Commodity code</dt><dd>{{WebUtility.HtmlEncode(shipment.CommodityCode)}}</dd>
-                      </dl>
-                    </section>
                   </div>
                 </div>
                 <section class="goods" aria-labelledby="goods-title">
@@ -170,6 +170,15 @@ public static partial class ExportModule
                 <section class="notes">
                   <h3>Document basis</h3>
                   <p>Goods and net weights are taken from the load manifest recorded at container closure.</p>
+                </section>
+                <section class="approval" aria-label="Exporter declaration and signature">
+                  <p class="declaration"><strong>I declare that all the information contained in this packing list is true and correct.</strong></p>
+                  <p class="representative"><strong>Authorized representative (full name)</strong><span class="signature-line"></span></p>
+                  <div class="signature-fields">
+                    <p><strong>Signature</strong><span class="signature-line"></span></p>
+                    <p><strong>Title</strong><span class="signature-line"></span></p>
+                    <p><strong>Date signed</strong><span class="signature-line"></span></p>
+                  </div>
                 </section>
               </main>
             </body>
