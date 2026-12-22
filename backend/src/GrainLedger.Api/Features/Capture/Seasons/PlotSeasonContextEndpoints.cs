@@ -41,7 +41,7 @@ public static class PlotSeasonContextEndpoints
         ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         if (!await CanReadAsync(principal, access, db, ct)) return Results.Forbid();
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         var plotSeason = await db.PlotSeasons.AsNoTracking()
             .Where(x => x.CompanyId == companyId && x.Id == id)
             .Select(x => new { x.TargetMarketId, x.CommitmentNote }).SingleOrDefaultAsync(ct);
@@ -81,7 +81,7 @@ public static class PlotSeasonContextEndpoints
     private static async Task<bool> CanReadAsync(ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await access.HasPermissionAsync("farms.read", ct) && !await access.HasPermissionAsync("farms.write", ct)) return false;
-        var company = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var company = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         return company is not null && await access.CanAccessOrganizationAsync(company.Value, ct);
     }
 }

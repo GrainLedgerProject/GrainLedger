@@ -769,6 +769,6 @@ public sealed class ResidueEvaluationTests(ApiFactory factory) : IClassFixture<A
             if ((bool)(await command.ExecuteScalarAsync())!) return;
             await Task.Delay(25);
         }
-        Assert.True(false, "Residue replay did not block on the locked evaluation table.");
+        Assert.Fail("Residue replay did not block on the locked evaluation table.");
     }
 }

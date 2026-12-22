@@ -504,8 +504,10 @@ public sealed class ReceivingThresholdTests(ApiFactory factory) : IClassFixture<
     [InlineData("receiving_threshold_overrides", "percentage")]
     public async Task Runtime_validation_rejects_inherited_column_only_threshold_reads(string table, string column)
     {
+        await using var isolated = new ApiFactory { IsolatedContainer = true };
+        await isolated.InitializeAsync();
         var group = "threshold_column_" + Guid.NewGuid().ToString("N");
-        await using var owner = new NpgsqlConnection(factory.OwnerConnectionString); await owner.OpenAsync();
+        await using var owner = new NpgsqlConnection(isolated.OwnerConnectionString); await owner.OpenAsync();
         await using (var create = new NpgsqlCommand($"CREATE ROLE {group} NOLOGIN", owner))
             await create.ExecuteNonQueryAsync();
         try
@@ -514,8 +516,8 @@ public sealed class ReceivingThresholdTests(ApiFactory factory) : IClassFixture<
                 await grant.ExecuteNonQueryAsync();
             await using (var effective = new NpgsqlCommand($"SELECT has_column_privilege('grainledger_test_runtime','grainledger.ledger_{table}','{column}','SELECT') AND NOT has_table_privilege('grainledger_test_runtime','grainledger.ledger_{table}','SELECT')", owner))
                 Assert.Equal(true, await effective.ExecuteScalarAsync());
-            await Assert.ThrowsAsync<InvalidOperationException>(() => LedgerDatabase.ValidateRuntimeAsync(factory.RuntimeConnectionString));
-            await Assert.ThrowsAsync<InvalidOperationException>(() => LedgerDatabase.ConfigureRuntimeRoleAsync(factory.OwnerConnectionString, "grainledger_test_runtime"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => LedgerDatabase.ValidateRuntimeAsync(isolated.RuntimeConnectionString));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => LedgerDatabase.ConfigureRuntimeRoleAsync(isolated.OwnerConnectionString, "grainledger_test_runtime"));
         }
         finally
         {

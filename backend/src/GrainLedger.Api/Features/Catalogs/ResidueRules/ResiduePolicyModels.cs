@@ -317,7 +317,7 @@ public static class ResidueReview
     };
 
     internal static async Task<(bool Allowed, Guid? CompanyId)> ReadScopeAsync(HttpContext http,
-        NpgsqlConnection connection, NpgsqlTransaction transaction, CancellationToken ct)
+        NpgsqlConnection connection, NpgsqlTransaction? transaction, CancellationToken ct)
     {
         if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var actor)) return (false, null);
         await using var command = new NpgsqlCommand("""

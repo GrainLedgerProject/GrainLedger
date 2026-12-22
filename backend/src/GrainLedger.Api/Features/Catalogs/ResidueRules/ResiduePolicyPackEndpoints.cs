@@ -74,12 +74,10 @@ public static class ResiduePolicyPackEndpoints
     // -------------------------------------------------------------------------
     // Method Policies (Layer 2b)
     // -------------------------------------------------------------------------
-    private static async Task<IResult> ListMethodPoliciesAsync(HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListMethodPoliciesAsync(HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
         Guid? methodId = null;
         if (http.Request.Query.TryGetValue("methodId", out var raw) && raw.Count == 1 && !string.IsNullOrWhiteSpace(raw[0]))
@@ -87,18 +85,16 @@ public static class ResiduePolicyPackEndpoints
             if (!Guid.TryParse(raw[0], out var parsed)) return Results.BadRequest();
             methodId = parsed;
         }
-        var items = await ReadMethodPoliciesAsync(connection, transaction, methodId, ct);
+        var items = await ReadMethodPoliciesAsync(connection, null, methodId, ct);
         return Results.Ok(new { items });
     }
 
-    private static async Task<IResult> GetMethodPolicyAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetMethodPolicyAsync(Guid id, HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
-        var item = (await ReadMethodPoliciesAsync(connection, transaction, null, ct)).SingleOrDefault(x => x.Id == id);
+        var item = await ReadMethodPolicyByIdAsync(connection, null, id, ct);
         return item is null ? Results.NotFound() : Results.Ok(item);
     }
 
@@ -147,12 +143,10 @@ public static class ResiduePolicyPackEndpoints
     // -------------------------------------------------------------------------
     // Mass-Conservation Defaults (Layer 1)
     // -------------------------------------------------------------------------
-    private static async Task<IResult> ListMassDefaultsAsync(HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListMassDefaultsAsync(HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
         Guid? commodityId = null;
         if (http.Request.Query.TryGetValue("commodityId", out var raw) && raw.Count == 1 && !string.IsNullOrWhiteSpace(raw[0]))
@@ -160,18 +154,16 @@ public static class ResiduePolicyPackEndpoints
             if (!Guid.TryParse(raw[0], out var parsed)) return Results.BadRequest();
             commodityId = parsed;
         }
-        var items = await ReadMassDefaultsAsync(connection, transaction, commodityId, ct);
+        var items = await ReadMassDefaultsAsync(connection, null, commodityId, ct);
         return Results.Ok(new { items });
     }
 
-    private static async Task<IResult> GetMassDefaultAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetMassDefaultAsync(Guid id, HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
-        var item = (await ReadMassDefaultsAsync(connection, transaction, null, ct)).SingleOrDefault(x => x.Id == id);
+        var item = await ReadMassDefaultByIdAsync(connection, null, id, ct);
         return item is null ? Results.NotFound() : Results.Ok(item);
     }
 
@@ -213,12 +205,10 @@ public static class ResiduePolicyPackEndpoints
     // -------------------------------------------------------------------------
     // Substance Processing Factors (Layer 3: System & Company Override)
     // -------------------------------------------------------------------------
-    private static async Task<IResult> ListSubstanceFactorsAsync(HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListSubstanceFactorsAsync(HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
         Guid? commodityId = null, substanceId = null;
         if (http.Request.Query.TryGetValue("commodityId", out var rawC) && rawC.Count == 1 && !string.IsNullOrWhiteSpace(rawC[0]))
@@ -231,20 +221,16 @@ public static class ResiduePolicyPackEndpoints
             if (!Guid.TryParse(rawS[0], out var parsed)) return Results.BadRequest();
             substanceId = parsed;
         }
-        var items = (await ReadFactorsAsync(connection, transaction, scope.CompanyId, ct))
-            .Where(x => (commodityId is null || x.CommodityId == commodityId) && (substanceId is null || x.SubstanceId == substanceId))
-            .ToArray();
+        var items = await ReadFactorsAsync(connection, null, scope.CompanyId, ct, commodityId, substanceId);
         return Results.Ok(new { items });
     }
 
-    private static async Task<IResult> GetSubstanceFactorAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetSubstanceFactorAsync(Guid id, HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
-        var item = (await ReadFactorsAsync(connection, transaction, scope.CompanyId, ct)).SingleOrDefault(x => x.Id == id);
+        var item = await ReadFactorByIdAsync(connection, null, id, scope.CompanyId, ct);
         return item is null ? Results.NotFound() : Results.Ok(item);
     }
 
@@ -306,12 +292,10 @@ public static class ResiduePolicyPackEndpoints
     // -------------------------------------------------------------------------
     // Commodity Policy Packs (Layer 4a)
     // -------------------------------------------------------------------------
-    private static async Task<IResult> ListPacksAsync(HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListPacksAsync(HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
 
         Guid? commodityId = null;
@@ -323,21 +307,16 @@ public static class ResiduePolicyPackEndpoints
         var codeFilter = http.Request.Query.TryGetValue("code", out var rawCode) && rawCode.Count == 1 && !string.IsNullOrWhiteSpace(rawCode[0])
             ? rawCode[0]!.Trim() : null;
 
-        var items = (await ReadPackDetailsAsync(connection, transaction, ct))
-            .Where(x => (commodityId is null || x.CommodityId == commodityId) &&
-                        (codeFilter is null || string.Equals(x.Code, codeFilter, StringComparison.Ordinal)))
-            .ToArray();
+        var items = await ReadPackDetailsAsync(connection, null, ct, commodityId, codeFilter);
         return Results.Ok(new { items });
     }
 
-    private static async Task<IResult> GetPackAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetPackAsync(Guid id, HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed) return Results.Forbid();
-        var item = (await ReadPackDetailsAsync(connection, transaction, ct)).SingleOrDefault(x => x.Id == id);
+        var item = await ReadPackDetailByIdAsync(connection, null, id, ct);
         return item is null ? Results.NotFound() : Results.Ok(item);
     }
 
@@ -402,25 +381,21 @@ public static class ResiduePolicyPackEndpoints
     // -------------------------------------------------------------------------
     // Company Pack Adoptions (Layer 4b)
     // -------------------------------------------------------------------------
-    private static async Task<IResult> ListAdoptionsAsync(HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListAdoptionsAsync(HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed || scope.CompanyId is null) return Results.Forbid();
-        var items = await ReadAdoptionDetailsAsync(connection, transaction, scope.CompanyId.Value, ct);
+        var items = await ReadAdoptionDetailsAsync(connection, null, scope.CompanyId.Value, ct);
         return Results.Ok(new { items });
     }
 
-    private static async Task<IResult> GetAdoptionAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetAdoptionAsync(Guid id, HttpContext http, NpgsqlDataSource dataSource, CancellationToken ct)
     {
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
-        var transaction = (NpgsqlTransaction)tx.GetDbTransaction();
-        var scope = await ResidueReview.ReadScopeAsync(http, connection, transaction, ct);
+        await using var connection = await dataSource.OpenConnectionAsync(ct);
+        var scope = await ResidueReview.ReadScopeAsync(http, connection, null, ct);
         if (!scope.Allowed || scope.CompanyId is null) return Results.Forbid();
-        var item = (await ReadAdoptionDetailsAsync(connection, transaction, scope.CompanyId.Value, ct)).SingleOrDefault(x => x.Id == id);
+        var item = await ReadAdoptionDetailByIdAsync(connection, null, scope.CompanyId.Value, id, ct);
         return item is null ? Results.NotFound() : Results.Ok(item);
     }
 
@@ -543,71 +518,146 @@ public static class ResiduePolicyPackEndpoints
         extensions: new Dictionary<string, object?> { ["code"] = "RESIDUE_PUBLICATION_CONFLICT" });
 
     private static async Task<List<ResidueMethodPolicyVersion>> ReadMethodPoliciesAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, Guid? methodId, CancellationToken ct)
+        NpgsqlTransaction? tx, Guid? methodId, CancellationToken ct, Guid[]? ids = null)
     {
         await using var cmd = new NpgsqlCommand("""
             SELECT payload::text FROM grainledger.catalog_residue_method_policy_versions
             WHERE ($1::uuid IS NULL OR method_id = $1)
+              AND ($2::uuid[] IS NULL OR id = ANY($2))
             ORDER BY method_id, version_no
             """, connection, tx);
         cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)methodId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = (object?)ids ?? DBNull.Value });
         var list = new List<ResidueMethodPolicyVersion>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) list.Add(JsonSerializer.Deserialize<ResidueMethodPolicyVersion>(reader.GetString(0))!);
         return list;
     }
 
+    private static async Task<ResidueMethodPolicyVersion?> ReadMethodPolicyByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid id, CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("SELECT payload::text FROM grainledger.catalog_residue_method_policy_versions WHERE id = $1", connection, tx);
+        cmd.Parameters.AddWithValue(id);
+        var payload = await cmd.ExecuteScalarAsync(ct) as string;
+        return payload is null ? null : JsonSerializer.Deserialize<ResidueMethodPolicyVersion>(payload);
+    }
+
     private static async Task<List<ResidueMassDefaultVersion>> ReadMassDefaultsAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, Guid? commodityId, CancellationToken ct)
+        NpgsqlTransaction? tx, Guid? commodityId, CancellationToken ct, Guid[]? ids = null)
     {
         await using var cmd = new NpgsqlCommand("""
             SELECT payload::text FROM grainledger.catalog_residue_mass_default_versions
             WHERE ($1::uuid IS NULL OR commodity_id = $1)
+              AND ($2::uuid[] IS NULL OR id = ANY($2))
             ORDER BY commodity_id, version_no
             """, connection, tx);
         cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)commodityId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = (object?)ids ?? DBNull.Value });
         var list = new List<ResidueMassDefaultVersion>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) list.Add(JsonSerializer.Deserialize<ResidueMassDefaultVersion>(reader.GetString(0))!);
         return list;
     }
 
+    private static async Task<ResidueMassDefaultVersion?> ReadMassDefaultByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid id, CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("SELECT payload::text FROM grainledger.catalog_residue_mass_default_versions WHERE id = $1", connection, tx);
+        cmd.Parameters.AddWithValue(id);
+        var payload = await cmd.ExecuteScalarAsync(ct) as string;
+        return payload is null ? null : JsonSerializer.Deserialize<ResidueMassDefaultVersion>(payload);
+    }
+
     private static async Task<List<ResidueSubstanceFactorVersion>> ReadFactorsAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, Guid? companyId, CancellationToken ct)
+        NpgsqlTransaction? tx, Guid? companyId, CancellationToken ct, Guid? commodityId = null, Guid? substanceId = null, Guid[]? ids = null)
     {
         await using var cmd = new NpgsqlCommand("""
             SELECT payload::text FROM grainledger.catalog_residue_factor_versions
-            WHERE company_id IS NULL OR company_id = $1
+            WHERE (company_id IS NULL OR company_id = $1)
+              AND ($2::uuid IS NULL OR commodity_id = $2)
+              AND ($3::uuid IS NULL OR substance_id = $3)
+              AND ($4::uuid[] IS NULL OR id = ANY($4))
             ORDER BY commodity_id, substance_id, company_id NULLS FIRST, version_no
             """, connection, tx);
         cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)companyId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)commodityId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)substanceId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = (object?)ids ?? DBNull.Value });
         var list = new List<ResidueSubstanceFactorVersion>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) list.Add(JsonSerializer.Deserialize<ResidueSubstanceFactorVersion>(reader.GetString(0))!);
         return list;
     }
 
+    private static async Task<ResidueSubstanceFactorVersion?> ReadFactorByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid id, Guid? companyId, CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("""
+            SELECT payload::text FROM grainledger.catalog_residue_factor_versions
+            WHERE id = $1 AND (company_id IS NULL OR company_id = $2)
+            """, connection, tx);
+        cmd.Parameters.AddWithValue(id);
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)companyId ?? DBNull.Value });
+        var payload = await cmd.ExecuteScalarAsync(ct) as string;
+        return payload is null ? null : JsonSerializer.Deserialize<ResidueSubstanceFactorVersion>(payload);
+    }
+
     private static async Task<List<ResiduePackVersion>> ReadPacksAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, CancellationToken ct)
+        NpgsqlTransaction? tx, CancellationToken ct, Guid? commodityId = null, string? code = null)
     {
         await using var cmd = new NpgsqlCommand("""
             SELECT payload::text FROM grainledger.catalog_residue_pack_versions
+            WHERE ($1::uuid IS NULL OR commodity_id = $1)
+              AND ($2::text IS NULL OR code = $2)
             ORDER BY code, version_no
             """, connection, tx);
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = (object?)commodityId ?? DBNull.Value });
+        cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)code ?? DBNull.Value });
         var list = new List<ResiduePackVersion>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct)) list.Add(JsonSerializer.Deserialize<ResiduePackVersion>(reader.GetString(0))!);
         return list;
     }
 
-    private static async Task<List<ResiduePackDetail>> ReadPackDetailsAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, CancellationToken ct)
+    private static async Task<ResiduePackVersion?> ReadPackByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid id, CancellationToken ct)
     {
-        var packs = await ReadPacksAsync(connection, tx, ct);
+        await using var cmd = new NpgsqlCommand("SELECT payload::text FROM grainledger.catalog_residue_pack_versions WHERE id = $1", connection, tx);
+        cmd.Parameters.AddWithValue(id);
+        var payload = await cmd.ExecuteScalarAsync(ct) as string;
+        return payload is null ? null : JsonSerializer.Deserialize<ResiduePackVersion>(payload);
+    }
+
+    private static async Task<List<ResiduePackDetail>> ReadPackDetailsAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, CancellationToken ct, Guid? commodityId = null, string? code = null)
+    {
+        var packs = await ReadPacksAsync(connection, tx, ct, commodityId, code);
+        return await HydratePackDetailsAsync(connection, tx, packs, ct);
+    }
+
+    private static async Task<ResiduePackDetail?> ReadPackDetailByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid id, CancellationToken ct)
+    {
+        var pack = await ReadPackByIdAsync(connection, tx, id, ct);
+        if (pack is null) return null;
+        return (await HydratePackDetailsAsync(connection, tx, [pack], ct)).Single();
+    }
+
+    private static async Task<List<ResiduePackDetail>> HydratePackDetailsAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, List<ResiduePackVersion> packs, CancellationToken ct)
+    {
         if (packs.Count == 0) return [];
-        var massDefaults = await ReadMassDefaultsAsync(connection, tx, null, ct);
-        var methodPolicies = (await ReadMethodPoliciesAsync(connection, tx, null, ct)).ToDictionary(x => x.Id);
-        var systemFactors = (await ReadFactorsAsync(connection, tx, null, ct)).Where(x => x.CompanyId is null).ToDictionary(x => x.Id);
+        var massIds = packs.Select(p => p.MassDefaultVersionId).Distinct().ToArray();
+        var methodPolicyIds = packs.SelectMany(p => p.MethodPolicyVersionIds).Distinct().ToArray();
+        var factorIds = packs.SelectMany(p => p.FactorVersionIds).Distinct().ToArray();
+        var massDefaults = massIds.Length == 0 ? [] : await ReadMassDefaultsAsync(connection, tx, null, ct, massIds);
+        var methodPolicies = methodPolicyIds.Length == 0
+            ? new Dictionary<Guid, ResidueMethodPolicyVersion>()
+            : (await ReadMethodPoliciesAsync(connection, tx, null, ct, methodPolicyIds)).ToDictionary(x => x.Id);
+        var systemFactors = factorIds.Length == 0
+            ? new Dictionary<Guid, ResidueSubstanceFactorVersion>()
+            : (await ReadFactorsAsync(connection, tx, null, ct, ids: factorIds)).Where(x => x.CompanyId is null).ToDictionary(x => x.Id);
         return packs.Select(p => BuildPackDetail(p, massDefaults, methodPolicies, systemFactors)).ToList();
     }
 
@@ -625,7 +675,7 @@ public static class ResiduePolicyPackEndpoints
             pack.FactorVersionIds.Where(systemFactors.ContainsKey).Select(id => systemFactors[id]).ToArray());
 
     private static async Task<List<ResiduePackAdoptionVersion>> ReadAdoptionsAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, Guid companyId, CancellationToken ct)
+        NpgsqlTransaction? tx, Guid companyId, CancellationToken ct)
     {
         await using var cmd = new NpgsqlCommand("""
             SELECT payload::text FROM grainledger.catalog_residue_pack_adoptions
@@ -639,14 +689,52 @@ public static class ResiduePolicyPackEndpoints
         return list;
     }
 
+    private static async Task<ResiduePackAdoptionVersion?> ReadAdoptionByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid companyId, Guid id, CancellationToken ct)
+    {
+        await using var cmd = new NpgsqlCommand("""
+            SELECT payload::text FROM grainledger.catalog_residue_pack_adoptions
+            WHERE id = $1 AND company_id = $2
+            """, connection, tx);
+        cmd.Parameters.AddWithValue(id);
+        cmd.Parameters.AddWithValue(companyId);
+        var payload = await cmd.ExecuteScalarAsync(ct) as string;
+        return payload is null ? null : JsonSerializer.Deserialize<ResiduePackAdoptionVersion>(payload);
+    }
+
     private static async Task<List<ResiduePackAdoptionDetail>> ReadAdoptionDetailsAsync(NpgsqlConnection connection,
-        NpgsqlTransaction tx, Guid companyId, CancellationToken ct)
+        NpgsqlTransaction? tx, Guid companyId, CancellationToken ct)
     {
         var adoptions = await ReadAdoptionsAsync(connection, tx, companyId, ct);
+        return await HydrateAdoptionDetailsAsync(connection, tx, companyId, adoptions, ct);
+    }
+
+    private static async Task<ResiduePackAdoptionDetail?> ReadAdoptionDetailByIdAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid companyId, Guid id, CancellationToken ct)
+    {
+        var adoption = await ReadAdoptionByIdAsync(connection, tx, companyId, id, ct);
+        if (adoption is null) return null;
+        return (await HydrateAdoptionDetailsAsync(connection, tx, companyId, [adoption], ct)).Single();
+    }
+
+    private static async Task<List<ResiduePackAdoptionDetail>> HydrateAdoptionDetailsAsync(NpgsqlConnection connection,
+        NpgsqlTransaction? tx, Guid companyId, List<ResiduePackAdoptionVersion> adoptions, CancellationToken ct)
+    {
         if (adoptions.Count == 0) return [];
-        var packs = (await ReadPackDetailsAsync(connection, tx, ct)).ToDictionary(x => x.Id);
-        var companyFactors = (await ReadFactorsAsync(connection, tx, companyId, ct))
-            .Where(x => x.CompanyId == companyId).ToDictionary(x => x.Id);
+        var packIds = adoptions.Select(a => a.PackVersionId).Distinct().ToArray();
+        var overrideIds = adoptions.SelectMany(a => a.OverrideFactorVersionIds).Distinct().ToArray();
+        var packList = new List<ResiduePackVersion>();
+        await using (var cmd = new NpgsqlCommand("SELECT payload::text FROM grainledger.catalog_residue_pack_versions WHERE id = ANY($1)", connection, tx))
+        {
+            cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = packIds });
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct)) packList.Add(JsonSerializer.Deserialize<ResiduePackVersion>(reader.GetString(0))!);
+        }
+        var packs = (await HydratePackDetailsAsync(connection, tx, packList, ct)).ToDictionary(x => x.Id);
+        var companyFactors = overrideIds.Length == 0
+            ? new Dictionary<Guid, ResidueSubstanceFactorVersion>()
+            : (await ReadFactorsAsync(connection, tx, companyId, ct, ids: overrideIds))
+                .Where(x => x.CompanyId == companyId).ToDictionary(x => x.Id);
         return adoptions.Select(a => BuildAdoptionDetail(a, packs.GetValueOrDefault(a.PackVersionId), companyFactors)).ToList();
     }
 

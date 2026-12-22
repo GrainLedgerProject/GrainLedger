@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Catalogs;
 
@@ -60,7 +61,7 @@ public sealed class BlendAssessmentPolicyRead(AppDbContext db)
                     reader.GetFieldValue<DateTimeOffset>(6), reader.GetFieldValue<Guid[]>(7),
                 reader.GetDecimal(8).ToString("0.############", CultureInfo.InvariantCulture), reader.GetString(9),
                 JsonSerializer.Deserialize<PublishedQualityPropagationRule[]>(reader.GetString(10),
-                    new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [],
+                    JsonDefaults.Web) ?? [],
                 reader.GetString(11), reader.GetString(12), reader.GetString(13),
                 reader.GetFieldValue<DateTimeOffset>(14), reader.GetGuid(15),
                 reader.GetFieldValue<DateTimeOffset>(16));
@@ -85,10 +86,10 @@ public static class BlendAssessmentPolicyEndpoints
     }
 
     private static async Task<IResult> ApplicableAsync(Guid marketId, Guid commodityId,
-        DateTimeOffset? at, HttpContext http, AppDbContext identity,
+        DateTimeOffset? at, HttpContext http, ICurrentAccess access, AppDbContext identity,
         BlendAssessmentPolicyRead reader, CancellationToken ct)
     {
-        var scope = await ScopeAsync(http, identity, ct);
+        var scope = await ScopeAsync(access, ct);
         if (scope is null) return Results.Forbid();
         if (marketId == Guid.Empty || commodityId == Guid.Empty)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Choose a market and commodity."] });
@@ -104,7 +105,7 @@ public static class BlendAssessmentPolicyEndpoints
         HttpContext http, ICurrentAccess access,
         AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var scope = await ScopeAsync(http, db, ct);
+        var scope = await ScopeAsync(access, ct);
         if (scope is null || scope.Value.Role != Roles.CustomerManager ||
             !await access.HasPermissionAsync(Permissions.BlendAssessmentPolicyManage, ct))
             return Results.Forbid();
@@ -163,7 +164,7 @@ public static class BlendAssessmentPolicyEndpoints
                     mrlMarginFraction = margin.ToString("0.############", CultureInfo.InvariantCulture),
                     request.ResidueBasis, qualityRules, request.EvidenceReference,
                     request.ReviewedBy, request.ReviewAuthority, request.ReviewedAt
-                }, new JsonSerializerOptions(JsonSerializerDefaults.Web)) });
+                }, JsonDefaults.Web) });
             await command.ExecuteScalarAsync(ct);
             await tx.CommitAsync(ct);
             return Results.Created($"/api/blend-assessment-policies/{request.Id}",
@@ -182,14 +183,12 @@ public static class BlendAssessmentPolicyEndpoints
         { return Results.Problem(statusCode: 503, title: "Blend assessment policy schema or runtime grant is not ready."); }
     }
 
-    private static async Task<(Guid Actor, Guid Company, string Role)?> ScopeAsync(HttpContext http,
-        AppDbContext db, CancellationToken ct)
+    private static async Task<(Guid Actor, Guid Company, string Role)?> ScopeAsync(ICurrentAccess access,
+        CancellationToken ct)
     {
-        if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var actor)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == actor && x.IsActive, ct);
-        if (user?.OrganizationId is not Guid company || user.Organization?.Kind != OrganizationKind.Customer ||
-            user.Role is not (Roles.CustomerManager or Roles.ExportStaff)) return null;
-        return (actor, company, user.Role);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.OrganizationId is not Guid company || actor.OrganizationKind != OrganizationKind.Customer ||
+            actor.Role is not (Roles.CustomerManager or Roles.ExportStaff)) return null;
+        return (actor.Id, company, actor.Role);
     }
 }

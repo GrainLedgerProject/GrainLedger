@@ -15,7 +15,7 @@ public sealed class RuntimeRoleMembershipTests
     [InlineData("inherited", true)]
     public async Task Settable_roles_cannot_bypass_protected_privileges(string path, bool helper)
     {
-        var factory = new ApiFactory();
+        var factory = new ApiFactory { IsolatedContainer = true };
         try
         {
             await factory.InitializeAsync();
@@ -70,7 +70,7 @@ public sealed class RuntimeRoleMembershipTests
     [InlineData("admin_multihop")]
     public async Task Admin_option_can_enable_set_role_and_is_rejected(string path)
     {
-        var factory = new ApiFactory();
+        var factory = new ApiFactory { IsolatedContainer = true };
         try
         {
             await factory.InitializeAsync();
@@ -124,7 +124,7 @@ public sealed class RuntimeRoleMembershipTests
     [Fact]
     public async Task Startup_role_cannot_hide_unsafe_session_identity()
     {
-        var factory = new ApiFactory();
+        var factory = new ApiFactory { IsolatedContainer = true };
         try
         {
             await factory.InitializeAsync();
@@ -169,7 +169,7 @@ public sealed class RuntimeRoleMembershipTests
     [Fact]
     public async Task Inaccessible_privileges_and_safe_settable_role_do_not_cause_rejection()
     {
-        var factory = new ApiFactory();
+        var factory = new ApiFactory { IsolatedContainer = true };
         try
         {
             await factory.InitializeAsync();

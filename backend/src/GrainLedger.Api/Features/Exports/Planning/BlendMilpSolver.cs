@@ -13,9 +13,30 @@ internal static class BlendMilpSolver
     internal sealed record Run(string Status, int Variables, int Constraints, long ElapsedMs,
         double? Objective, double? BestBound, long? Nodes, decimal[]? Quantities);
 
+    private static readonly SemaphoreSlim SolveConcurrency =
+        new(Math.Max(1, Environment.ProcessorCount), Math.Max(1, Environment.ProcessorCount));
+
+    internal static async Task<Run> SolveAsync(IReadOnlyList<PlanningCandidate> candidates, decimal inputKg,
+        IReadOnlyList<Row> rows, BlendPlanningObjective priority, int timeLimitMs,
+        decimal[]? massCosts = null, IReadOnlyList<decimal[]>? residueRatios = null, bool directStock = false,
+        CancellationToken ct = default)
+    {
+        await SolveConcurrency.WaitAsync(ct);
+        try
+        {
+            return await Task.Run(() => Solve(candidates, inputKg, rows, priority, timeLimitMs,
+                massCosts, residueRatios, directStock, ct), ct);
+        }
+        finally
+        {
+            SolveConcurrency.Release();
+        }
+    }
+
     internal static Run Solve(IReadOnlyList<PlanningCandidate> candidates, decimal inputKg,
         IReadOnlyList<Row> rows, BlendPlanningObjective priority, int timeLimitMs,
-        decimal[]? massCosts = null, IReadOnlyList<decimal[]>? residueRatios = null, bool directStock = false)
+        decimal[]? massCosts = null, IReadOnlyList<decimal[]>? residueRatios = null, bool directStock = false,
+        CancellationToken ct = default)
     {
         var elapsed = Stopwatch.StartNew();
         if (inputKg <= 0 || decimal.Truncate(inputKg) != inputKg)
@@ -82,7 +103,11 @@ internal static class BlendMilpSolver
                 }
         }
         objective.SetMinimization();
-        var status = solver.Solve();
+        ct.ThrowIfCancellationRequested();
+        Solver.ResultStatus status;
+        using (ct.Register(() => solver.InterruptSolve()))
+            status = solver.Solve();
+        ct.ThrowIfCancellationRequested();
         var hasSolution = status is Solver.ResultStatus.OPTIMAL or Solver.ResultStatus.FEASIBLE;
         var raw = hasSolution ? x.Select(v => v.SolutionValue()).ToArray() : null;
         var quantities = raw is null ? null : Normalize(raw, caps, inputKg);

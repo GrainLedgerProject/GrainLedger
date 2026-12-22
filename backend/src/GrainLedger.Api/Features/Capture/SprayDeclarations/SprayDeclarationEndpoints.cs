@@ -58,7 +58,7 @@ public static class SprayDeclarationEndpoints
         ICurrentAccess access, AppDbContext db,
         TimeProvider clock, CancellationToken ct)
     {
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var errors = Validate(request);
         if (errors.Count > 0) return Results.ValidationProblem(errors);
@@ -188,7 +188,7 @@ public static class SprayDeclarationEndpoints
     private static async Task<IResult> ListAsync(HttpContext http, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         if (!TryQuery(http, out var plotSeasonId, out var page, out var pageSize))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Invalid filter or pagination value."] });
@@ -210,7 +210,7 @@ public static class SprayDeclarationEndpoints
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var header = await db.SprayDeclarations.AsNoTracking().SingleOrDefaultAsync(x =>
             x.CompanyId == companyId.Value && x.Id == id, ct);

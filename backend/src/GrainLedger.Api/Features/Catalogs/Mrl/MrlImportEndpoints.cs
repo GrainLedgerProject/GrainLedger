@@ -16,9 +16,9 @@ public sealed record ImportMrlVersionRequest(
 
 public static class MrlImportEndpoints
 {
-    public static async Task<IResult> ImportAsync(ImportMrlVersionRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    public static async Task<IResult> ImportAsync(ImportMrlVersionRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveAdministratorAsync(http.User, db, ct);
+        var actorId = await GetActiveAdministratorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
 
         var errors = new Dictionary<string, string[]>();
@@ -127,16 +127,13 @@ public static class MrlImportEndpoints
         return Results.Created($"/api/mrl-versions/{version.Id}", ToResponse(version));
     }
 
-    private static async Task<Guid?> GetActiveAdministratorAsync(ClaimsPrincipal principal,
-        AppDbContext db, CancellationToken ct)
+    private static async Task<Guid?> GetActiveAdministratorAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        if (user?.Role is null || !Roles.All.TryGetValue(user.Role, out var role) ||
-            user.Organization?.Kind != role.OrganizationKind ||
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is null || !Roles.All.TryGetValue(actor.Role, out var role) ||
+            actor.OrganizationKind != role.OrganizationKind ||
             !role.Permissions.Contains("platform.configure")) return null;
-        return id;
+        return actor.Id;
     }
 
     private static MrlVersionResponse ToResponse(MrlVersion x) => new(

@@ -31,9 +31,9 @@ public static class ActiveSubstanceEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> CreateAsync(CreateActiveSubstanceRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> CreateAsync(CreateActiveSubstanceRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var errors = new Dictionary<string, string[]>();
         var code = request.Code?.Trim().ToUpperInvariant();
@@ -63,9 +63,9 @@ public static class ActiveSubstanceEndpoints
     }
 
     private static async Task<IResult> ListAsync(string? q, string? page, string? pageSize,
-        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+        ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (await GetActiveActorAsync(principal, db, ct) is null) return Results.Forbid();
+        if (await GetActiveActorAsync(access, ct) is null) return Results.Forbid();
         if (!TryPage(page, pageSize, out var currentPage, out var size) || q?.Length > 100)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Invalid search or pagination value."] });
         var query = db.ActiveSubstances.AsNoTracking();
@@ -80,18 +80,18 @@ public static class ActiveSubstanceEndpoints
             currentPage, size, rows.Count > size));
     }
 
-    private static async Task<IResult> GetAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (await GetActiveActorAsync(http.User, db, ct) is null) return Results.Forbid();
+        if (await GetActiveActorAsync(access, ct) is null) return Results.Forbid();
         var substance = await db.ActiveSubstances.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (substance is null) return Problem(404, "ACTIVE_SUBSTANCE_NOT_FOUND", "Active substance not found.");
         SetEtag(http, substance.Version);
         return Results.Ok(ToResponse(substance));
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, UpdateActiveSubstanceRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> UpdateAsync(Guid id, UpdateActiveSubstanceRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         if (string.IsNullOrWhiteSpace(request.Name))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["name"] = ["Name is required."] });
@@ -125,9 +125,9 @@ public static class ActiveSubstanceEndpoints
         return Results.Ok(ToResponse(substance));
     }
 
-    private static async Task<IResult> DeleteAsync(Guid id, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> DeleteAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the ETag from GET in the If-Match header.");
@@ -155,14 +155,12 @@ public static class ActiveSubstanceEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<Guid?> GetActiveActorAsync(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    private static async Task<Guid?> GetActiveActorAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        if (user?.Role is null || !Roles.All.TryGetValue(user.Role, out var role) ||
-            user.Organization?.Kind != role.OrganizationKind) return null;
-        return id;
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is null || !Roles.All.TryGetValue(actor.Role, out var role) ||
+            actor.OrganizationKind != role.OrganizationKind) return null;
+        return actor.Id;
     }
 
     private static bool TryPage(string? page, string? pageSize, out int currentPage, out int size)

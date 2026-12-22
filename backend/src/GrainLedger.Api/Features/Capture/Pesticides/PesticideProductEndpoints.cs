@@ -153,10 +153,9 @@ public static class PesticideProductEndpoints
     private static async Task<(Guid CompanyId, string Role)?> ReadCompanyAsync(Guid? requestedCompany,
         ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Where(x => x.Id == id && x.IsActive)
-            .Select(x => new { x.Role, x.OrganizationId }).SingleOrDefaultAsync(ct);
+        var user = await access.GetActiveActorAsync(ct);
         if (user is null) return null;
+        var id = user.Id;
         if (user.Role == Roles.Farmer && user.OrganizationId is null && requestedCompany.HasValue)
         {
             var allowed = await db.Set<FarmerAccessLink>().AsNoTracking().AnyAsync(x => x.UserId == id &&

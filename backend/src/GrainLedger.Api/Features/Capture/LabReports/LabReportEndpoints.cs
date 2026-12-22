@@ -451,7 +451,9 @@ public static class LabReportEndpoints
                 x.RelationshipReason, x.LaboratoryConclusion, x.StatedStandard, x.FileName, x.ContentType, x.FileSize, x.Sha256, x.RecordedBy, x.CapturedAt, x.RecordedAt }).ToDictionaryAsync(x => x.Id, ct);
         var sets = await db.LabResultSets.AsNoTracking().Where(x => x.CompanyId == company && ids.Contains(x.ReportId)).OrderBy(x => x.Position).ToListAsync(ct);
         var setIds = sets.Select(x => x.Id).ToArray();
-        var rows = await db.LabResults.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).OrderBy(x => x.Position).ToListAsync(ct);
+        var rows = setIds.Length == 0
+            ? []
+            : await db.LabResults.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).OrderBy(x => x.Position).ToListAsync(ct);
         var confirmations = await db.LabReportConfirmations.AsNoTracking().Where(x => x.CompanyId == company && ids.Contains(x.ReportId)).ToDictionaryAsync(x => x.ReportId, ct);
         var retirements = await db.LabReportRetirements.AsNoTracking().Where(x => x.CompanyId == company && ids.Contains(x.ReportId)).ToDictionaryAsync(x => x.ReportId, ct);
         var replacementIds = retirements.Values.Select(x => x.ReplacementReportId).OfType<Guid>().Distinct().ToArray();
@@ -459,12 +461,18 @@ public static class LabReportEndpoints
             ? new Dictionary<Guid, string>()
             : await db.LabReports.AsNoTracking().Where(x => x.CompanyId == company && replacementIds.Contains(x.Id))
                 .ToDictionaryAsync(x => x.Id, x => x.ReportNumber, ct);
-        var associations = await db.LabConfirmedAssociations.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).ToDictionaryAsync(x => x.ResultSetId, ct);
+        var associations = setIds.Length == 0
+            ? new Dictionary<Guid, LabConfirmedAssociation>()
+            : await db.LabConfirmedAssociations.AsNoTracking().Where(x => x.CompanyId == company && setIds.Contains(x.ResultSetId)).ToDictionaryAsync(x => x.ResultSetId, ct);
         var sampleIds = sets.Where(x => x.SampleId != null).Select(x => x.SampleId!.Value).Concat(associations.Values.Select(x => x.SampleId)).Distinct().ToArray();
-        var samples = await db.Samples.AsNoTracking().Where(x => x.CompanyId == company && sampleIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
-        var sourceCodes = await SampleSourceLotCodes.ReadAsync(db, company,
-            associations.Values.Select(x => samples.GetValueOrDefault(x.SampleId)?.SourceLotId)
-                .OfType<Guid>().Distinct().ToArray(), ct);
+        var samples = sampleIds.Length == 0
+            ? new Dictionary<Guid, Sample>()
+            : await db.Samples.AsNoTracking().Where(x => x.CompanyId == company && sampleIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, ct);
+        var sourceLotIds = associations.Values.Select(x => samples.GetValueOrDefault(x.SampleId)?.SourceLotId)
+            .OfType<Guid>().Distinct().ToArray();
+        var sourceCodes = sourceLotIds.Length == 0
+            ? new Dictionary<Guid, string>()
+            : await SampleSourceLotCodes.ReadAsync(db, company, sourceLotIds, ct);
         var related = await db.LabReports.AsNoTracking().Where(x => x.CompanyId == company && x.RelatedReportId != null && ids.Contains(x.RelatedReportId.Value) &&
             !db.LabReportRetirements.Any(r => r.CompanyId == company && r.ReportId == x.Id))
             .Select(x => new { ParentId = x.RelatedReportId!.Value, x.Id, x.ReportKind, x.RelationshipReason }).ToListAsync(ct);
@@ -473,23 +481,37 @@ public static class LabReportEndpoints
             ? new Dictionary<Guid, string>()
             : (await db.Database.SqlQuery<SubstanceCodeRow>($"SELECT id AS \"Id\", code AS \"Code\" FROM grainledger.catalog_active_substances WHERE id = ANY({mappedIds})").ToListAsync(ct))
                 .ToDictionary(x => x.Id, x => x.Code);
-        var vnLimits = await db.Database.SqlQueryRaw<VnMrlLimitRow>(
+        var needsVnAssessment = confirmations.Count > 0 && mappedIds.Length > 0;
+        var vnLimits = !needsVnAssessment
+            ? []
+            : await db.Database.SqlQuery<VnMrlLimitRow>(
+                $"""
+                SELECT DISTINCT ON (l.substance_id, c.code)
+                    l.substance_id AS "SubstanceId",
+                    s.code AS "SubstanceCode",
+                    c.code AS "CommodityCode",
+                    l.limit_value AS "LimitValue",
+                    l.unit AS "Unit"
+                FROM grainledger.catalog_mrl_limits l
+                JOIN grainledger.catalog_mrl_versions v ON v.id = l.mrl_version_id
+                JOIN grainledger.catalog_markets m ON m.id = v.market_id
+                JOIN grainledger.catalog_commodities c ON c.id = v.commodity_id
+                JOIN grainledger.catalog_active_substances s ON s.id = l.substance_id
+                WHERE UPPER(m.code) = 'VN' AND v.status = 'PUBLISHED' AND NOT c.is_archived
+                  AND l.substance_id = ANY({mappedIds})
+                ORDER BY l.substance_id, c.code, v.version_no DESC
+                """).ToListAsync(ct);
+        var hasPublishedVnTable = needsVnAssessment && (vnLimits.Count > 0 || await db.Database.SqlQueryRaw<bool>(
             """
-            SELECT DISTINCT ON (l.substance_id, c.code)
-                l.substance_id AS "SubstanceId",
-                s.code AS "SubstanceCode",
-                c.code AS "CommodityCode",
-                l.limit_value AS "LimitValue",
-                l.unit AS "Unit"
-            FROM grainledger.catalog_mrl_limits l
-            JOIN grainledger.catalog_mrl_versions v ON v.id = l.mrl_version_id
-            JOIN grainledger.catalog_markets m ON m.id = v.market_id
-            JOIN grainledger.catalog_commodities c ON c.id = v.commodity_id
-            JOIN grainledger.catalog_active_substances s ON s.id = l.substance_id
-            WHERE UPPER(m.code) = 'VN' AND v.status = 'PUBLISHED' AND NOT c.is_archived
-            ORDER BY l.substance_id, c.code, v.version_no DESC
-            """).ToListAsync(ct);
-        var hasPublishedVnTable = vnLimits.Count > 0;
+            SELECT EXISTS(
+                SELECT 1
+                FROM grainledger.catalog_mrl_limits l
+                JOIN grainledger.catalog_mrl_versions v ON v.id = l.mrl_version_id
+                JOIN grainledger.catalog_markets m ON m.id = v.market_id
+                JOIN grainledger.catalog_commodities c ON c.id = v.commodity_id
+                WHERE UPPER(m.code) = 'VN' AND v.status = 'PUBLISHED' AND NOT c.is_archived
+            ) AS "Value"
+            """).SingleAsync(ct));
         var vnLimitsBySubstance = vnLimits.ToLookup(x => x.SubstanceId);
         var rowLookup = rows.ToLookup(x => x.ResultSetId);
         var setLookup = sets.ToLookup(x => x.ReportId);
@@ -643,7 +665,7 @@ public static class LabReportEndpoints
     { if (string.IsNullOrWhiteSpace(value) || value.Length > max) errors["payload." + field] = [$"Required; maximum {max} characters."]; }
     private static async Task<Guid?> CompanyAsync(ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var company = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var company = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         return company is not null && await access.CanAccessOrganizationAsync(company.Value, ct) ? company : null;
     }
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) => await access.HasPermissionAsync("lab.read", ct) || await access.HasPermissionAsync("lab.write", ct);

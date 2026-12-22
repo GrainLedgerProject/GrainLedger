@@ -7,6 +7,7 @@ using GrainLedger.Api.Features.Identity;
 using GrainLedger.Api.Features.Ledger;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace GrainLedger.Api.Features.Exports;
 
@@ -425,7 +426,8 @@ public static partial class ExportModule
         BlendPlanDraft? plan = null;
         if (planId is not null)
         {
-            if (!await PlanningReadyAsync(db, ct))
+            if (!await http.RequestServices.GetRequiredService<ExportReadinessCache>()
+                    .CheckAsync("planning", token => PlanningReadyAsync(db, token), ct))
                 return Problem(503, "PLANNING_SCHEMA_NOT_READY", "Blend plan storage is not deployed yet.");
             plan = await db.BlendPlanDrafts.AsNoTracking().SingleOrDefaultAsync(x =>
                 x.Id == planId && x.ContainerId == id && x.CompanyId == scope.Value.Company, ct);

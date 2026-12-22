@@ -11,16 +11,17 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore.Storage;
 using Npgsql;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Exports;
 
 public static partial class ExportModule
 {
-    private sealed class ReadyFilter(AppDbContext db) : IEndpointFilter
+    private sealed class ReadyFilter(AppDbContext db, ExportReadinessCache cache) : IEndpointFilter
     {
         public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            if (!await ReadyAsync(db, context.HttpContext.RequestAborted))
+            if (!await cache.CheckAsync("export", ct => ReadyAsync(db, ct), context.HttpContext.RequestAborted))
                 return Problem(503, "EXPORT_SCHEMA_NOT_READY", "Export order storage is not deployed yet.");
             return await next(context);
         }
@@ -44,6 +45,7 @@ public static partial class ExportModule
 
     public static IServiceCollection AddExportsModule(this IServiceCollection services)
     {
+        services.AddSingleton<ExportReadinessCache>();
         return services;
     }
 
@@ -82,13 +84,12 @@ public static partial class ExportModule
     private static async Task<(Guid Actor, Guid Company)?> ScopeAsync(HttpContext http,
         AppDbContext identity, ICurrentAccess access, string permission, CancellationToken ct)
     {
-        if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var actor) ||
-            !await access.HasPermissionAsync(permission, ct)) return null;
-        var user = await identity.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == actor && x.IsActive, ct);
-        if (user?.OrganizationId is not Guid company || user.Organization?.Kind != OrganizationKind.Customer ||
-            user.Role is not (Roles.ExportStaff or Roles.CustomerManager)) return null;
-        return (actor, company);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor is null || actor.Role is not (Roles.ExportStaff or Roles.CustomerManager) ||
+            !Roles.All.TryGetValue(actor.Role, out var definition) || !definition.Permissions.Contains(permission) ||
+            actor.OrganizationId is not Guid company || actor.OrganizationKind != OrganizationKind.Customer)
+            return null;
+        return (actor.Id, company);
     }
 
     private static IResult Invalid(Dictionary<string, string[]> errors) => Results.ValidationProblem(errors);
@@ -115,7 +116,7 @@ public static partial class ExportModule
     private static async Task StoreResultAsync<T>(AppDbContext db, ExportOperation operation,
         T response, int status, int version, CancellationToken ct)
     {
-        operation.ResponseJson = JsonSerializer.Serialize(response, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        operation.ResponseJson = JsonSerializer.Serialize(response, JsonDefaults.Web);
         operation.ResponseStatus = status;
         operation.ResponseVersion = version;
         db.Operations.Add(operation);

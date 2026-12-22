@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using System.Globalization;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Ledger;
 
@@ -52,8 +53,54 @@ public sealed partial class LedgerService
         { throw new LedgerException(403, "Planning yield access denied"); }
         if (value is null or DBNull) return null;
         var rule = JsonSerializer.Deserialize<PlanningYieldRule>((string)value,
-            new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            JsonDefaults.Web)!;
         return rule with { OutputFraction = decimal.Parse(rule.OutputFraction,
             CultureInfo.InvariantCulture).ToString("0.############", CultureInfo.InvariantCulture) };
+    }
+
+    public async Task<Dictionary<Guid, PlanningYieldRule?>> ReadPlanningYieldRulesAsync(Guid ownerId,
+        Guid facilityId, IReadOnlyList<Guid> compatibilityPolicyIds, DateTimeOffset? at,
+        CancellationToken ct = default)
+    {
+        if (compatibilityPolicyIds.Count == 0) return [];
+        if (ownerId == Guid.Empty || facilityId == Guid.Empty || compatibilityPolicyIds.Any(x => x == Guid.Empty))
+            throw new LedgerException(400, "Owner, facility and compatibility policy are required");
+        var ids = compatibilityPolicyIds.Distinct().ToArray();
+        var actor = await ActorAsync(ct);
+        await using var connection = await OpenAsync(ct);
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT cid, grainledger.ledger_planning_yield_rule($1,$2,$3,cid,COALESCE($5,statement_timestamp()))::text
+            FROM unnest($4::uuid[]) AS cid
+            """,
+            connection);
+        command.Parameters.AddWithValue(actor);
+        command.Parameters.AddWithValue(ownerId);
+        command.Parameters.AddWithValue(facilityId);
+        command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = ids });
+        command.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz,
+            Value = at?.ToUniversalTime() ?? (object)DBNull.Value });
+        var result = new Dictionary<Guid, PlanningYieldRule?>(ids.Length);
+        try
+        {
+            await using var reader = await command.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                var cid = reader.GetGuid(0);
+                if (reader.IsDBNull(1))
+                {
+                    result[cid] = null;
+                    continue;
+                }
+                var rule = JsonSerializer.Deserialize<PlanningYieldRule>(reader.GetString(1), JsonDefaults.Web)!;
+                result[cid] = rule with { OutputFraction = decimal.Parse(rule.OutputFraction,
+                    CultureInfo.InvariantCulture).ToString("0.############", CultureInfo.InvariantCulture) };
+            }
+        }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedFunction)
+        { throw new LedgerException(503, "Planning yield rule schema or grant is not ready"); }
+        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InsufficientPrivilege)
+        { throw new LedgerException(403, "Planning yield access denied"); }
+        return result;
     }
 }

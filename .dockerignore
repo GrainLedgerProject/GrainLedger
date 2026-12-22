@@ -5,3 +5,12 @@
 **/dist
 .env
 **/.env
+tools
+docs
+backend/tests
+artifacts
+.idea
+.codegraph
+apps/web/grainledger
+apps/web/.vitest
+**/*.log

@@ -118,7 +118,7 @@ public sealed class ProcurementCostTests(ApiFactory factory) : IClassFixture<Api
         var path = $"/api/procurements/{procurement}/costs";
         var request = Cost(Guid.NewGuid(), item, "PURCHASE", "1");
         var results = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => s.Purchaser.PostAsJsonAsync(path, request)));
-        Assert.Single(results.Where(x => x.StatusCode == HttpStatusCode.Created));
+        Assert.Single(results, x => x.StatusCode == HttpStatusCode.Created);
         Assert.Equal(3, results.Count(x => x.StatusCode == HttpStatusCode.OK));
         var cost = (await results[0].Content.ReadFromJsonAsync<ProcurementCostResponse>())!;
         var summary = (await s.Purchaser.GetFromJsonAsync<ProcurementCostsResponse>(path))!;
@@ -142,7 +142,7 @@ public sealed class ProcurementCostTests(ApiFactory factory) : IClassFixture<Api
         var path = $"/api/procurements/{procurement}/costs";
         var results = await Task.WhenAll(Enumerable.Range(0, 3).Select(_ =>
             s.Purchaser.PostAsJsonAsync(path, Cost(Guid.NewGuid(), item, "PURCHASE", "1"))));
-        Assert.Single(results.Where(x => x.StatusCode == HttpStatusCode.Created));
+        Assert.Single(results, x => x.StatusCode == HttpStatusCode.Created);
         Assert.Equal(2, results.Count(x => x.StatusCode == HttpStatusCode.Conflict));
         using var max = await s.Purchaser.PostAsJsonAsync(path, Cost(Guid.NewGuid(), null, "TRANSPORT", amount: "99999999999999999998"));
         Assert.Equal(HttpStatusCode.Created, max.StatusCode);

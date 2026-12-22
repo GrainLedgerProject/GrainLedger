@@ -48,7 +48,7 @@ public static class PlotSeasonEndpoints
     private static async Task<IResult> RegisterAsync(RegisterPlotSeasonRequest request, ClaimsPrincipal principal,
         ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var errors = Validate(request);
         if (errors.Count > 0) return Results.ValidationProblem(errors);
@@ -156,7 +156,7 @@ public static class PlotSeasonEndpoints
         AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var term = search ?? q;
         if (plotId == Guid.Empty || seasonId == Guid.Empty || page is < 1 || pageSize is < 1 or > 100 || term?.Length > 100)
@@ -209,7 +209,7 @@ public static class PlotSeasonEndpoints
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var row = await (from item in db.PlotSeasons.AsNoTracking()
             where item.CompanyId == companyId.Value && item.Id == id
@@ -234,7 +234,7 @@ public static class PlotSeasonEndpoints
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["request"] = ["Invalid plot-season values or version."] });
         var contextErrors = ValidateContextUpdate(request, out var requestedMarketId, out var requestedNote);
         if (contextErrors.Count > 0) return Results.ValidationProblem(contextErrors);
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var actorId = GetUserId(principal);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
@@ -305,7 +305,7 @@ public static class PlotSeasonEndpoints
         AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         if (request.Version < 1) return Results.ValidationProblem(new Dictionary<string, string[]> { ["version"] = ["Version must be positive."] });
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         var actorId = GetUserId(principal);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);

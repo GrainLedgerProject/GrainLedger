@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
 using NpgsqlTypes;
+using GrainLedger.Api.Configuration;
 
 namespace GrainLedger.Api.Features.Ledger;
 
@@ -104,12 +105,12 @@ public static class LotTraceability
                     metadata.TryGetValue(id, out var source);
                     return (JsonNode)new JsonObject { ["lotId"] = id, ["lotCode"] = codes.GetValueOrDefault(id),
                         ["status"] = source is null ? "LEGACY_SOURCE_UNAVAILABLE" : "RECORDED",
-                        ["provenance"] = JsonSerializer.SerializeToNode(source, new JsonSerializerOptions(JsonSerializerDefaults.Web)) };
+                        ["provenance"] = JsonSerializer.SerializeToNode(source, JsonDefaults.Web) };
                 }).ToArray());
             }
             else result["sources"] = new JsonArray();
             if (origin is not null)
-                result["labOrigin"] = JsonSerializer.SerializeToNode(origin, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+                result["labOrigin"] = JsonSerializer.SerializeToNode(origin, JsonDefaults.Web);
             if (request.Direction == "forward")
             {
                 await using var installed = new NpgsqlCommand("SELECT to_regprocedure('grainledger.ledger_container_targets(uuid,uuid,uuid[])') IS NOT NULL", connection, transaction);
@@ -137,7 +138,7 @@ public static class LotTraceability
             authorize.Parameters.AddWithValue(actor); authorize.Parameters.AddWithValue(result["ownerId"]!.GetValue<Guid>());
             authorize.Parameters.AddWithValue(result["sourceContributionsVisible"]!.GetValue<bool>());
             if (!Equals(await authorize.ExecuteScalarAsync(ct), true)) return Results.Forbid();
-            if (labRequest is not null && await lab.ReadAsync(connection, transaction, actor, labRequest.ReportId, labRequest.ResultId, ct) is null)
+            if (labRequest is not null && await lab.ReadAsync(authorizationConnection, null, actor, labRequest.ReportId, labRequest.ResultId, ct) is null)
                 return Results.Forbid();
             await transaction.CommitAsync(ct);
             return Results.Ok(result);

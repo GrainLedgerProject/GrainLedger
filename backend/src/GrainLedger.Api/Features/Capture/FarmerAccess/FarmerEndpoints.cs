@@ -72,13 +72,24 @@ public static class FarmerEndpoints
     private static string Hash(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
+    private static bool InvalidEnvelope<T>(FarmerCommand<T> req, TimeProvider clock) =>
+        req.ClientOperationId == Guid.Empty || string.IsNullOrWhiteSpace(req.DeviceId) || req.DeviceId.Trim().Length > 100 ||
+        req.CapturedAt == default || req.CapturedAt > clock.GetUtcNow().AddMinutes(5) || req.Payload is null;
+
+    private static IResult ReplayPriorOperation(CaptureOperation prior, Actor actor, string hash)
+    {
+        if (prior.SubmittedBy != actor.Id) return Results.Forbid();
+        if (prior.PayloadHash != hash) return Problem(409, "OPERATION_CONFLICT", "The operation ID was used with different content.");
+        return prior.Status == "APPLIED" && prior.ResultPayload is not null
+            ? Results.Ok(JsonSerializer.Deserialize<JsonElement>(prior.ResultPayload))
+            : Problem(409, "OPERATION_NOT_APPLIED", "The operation has no accepted result.");
+    }
+
     // Caller selects company only through a scoped persisted object, never from a Farmer request field.
     private static async Task<IResult> WriteAsync<T>(Guid company, string operation, FarmerCommand<T> req,
-        Actor actor, AppDbContext db, TimeProvider clock, Func<DateTimeOffset, Task<object>> mutation, CancellationToken ct,
-        Func<Task>? beforeCommit = null)
+        Actor actor, AppDbContext db, TimeProvider clock, Func<DateTimeOffset, Task<object>> mutation, CancellationToken ct)
     {
-        if (req.ClientOperationId == Guid.Empty || string.IsNullOrWhiteSpace(req.DeviceId) || req.DeviceId.Trim().Length > 100 ||
-            req.CapturedAt == default || req.CapturedAt > clock.GetUtcNow().AddMinutes(5) || req.Payload is null)
+        if (InvalidEnvelope(req, clock))
             return Problem(400, "FARMER_REQUEST_INVALID", "Operation ID, device, capture time and payload are required.");
         var canonical = JsonSerializer.Serialize(new { operation, actor.Id, req.CapturedAt, req.ExpectedVersion, req.Payload }, Json);
         var hash = Hash(canonical); var device = req.DeviceId.Trim();
@@ -87,14 +98,7 @@ public static class FarmerEndpoints
         var current = await db.Users.AsNoTracking().SingleOrDefaultAsync(x => x.Id == actor.Id && x.IsActive, ct);
         if (current is null || current.Role != actor.Role || current.OrganizationId != actor.CompanyId) return Results.Forbid();
         var prior = await db.OfflineOperations.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == company && x.DeviceId == device && x.ClientOperationId == req.ClientOperationId, ct);
-        if (prior is not null)
-        {
-            if (prior.SubmittedBy != actor.Id) return Results.Forbid();
-            if (prior.PayloadHash != hash) return Problem(409, "OPERATION_CONFLICT", "The operation ID was used with different content.");
-            return prior.Status == "APPLIED" && prior.ResultPayload is not null
-                ? Results.Ok(JsonSerializer.Deserialize<JsonElement>(prior.ResultPayload))
-                : Problem(409, "OPERATION_NOT_APPLIED", "The operation has no accepted result.");
-        }
+        if (prior is not null) return ReplayPriorOperation(prior, actor, hash);
         try
         {
             var now = clock.GetUtcNow(); var result = await mutation(now);
@@ -111,7 +115,6 @@ public static class FarmerEndpoints
                 Status = "APPLIED", AppliedEventId = e.Id,
                 ResultPayload = resultJson });
             await db.SaveChangesAsync(ct);
-            if (beforeCommit is not null) await beforeCommit();
             await tx.CommitAsync(ct); return Results.Ok(result);
         }
         catch (Rejected ex) { return Problem(ex.Status, ex.Code, ex.Message); }
@@ -142,26 +145,55 @@ public static class FarmerEndpoints
         if (!Uri.TryCreate(webBaseUrl, UriKind.Absolute, out var webUri) || webUri.Scheme is not ("http" or "https") ||
             webUri.UserInfo.Length > 0 || webUri.Query.Length > 0 || webUri.Fragment.Length > 0)
             return Problem(503, "INVITATION_URL_NOT_CONFIGURED", "Farmer invitation web URL is not configured.");
-        string? invitationEmail = null, invitationName = null, invitationUrl = null;
-        return await WriteAsync(a!.CompanyId!.Value, "FARMER_INVITED", req, a, db, clock, async now =>
+        if (InvalidEnvelope(req, clock))
+            return Problem(400, "FARMER_REQUEST_INVALID", "Operation ID, device, capture time and payload are required.");
+
+        var company = a!.CompanyId!.Value;
+        var device = req.DeviceId.Trim();
+        var canonical = JsonSerializer.Serialize(new { operation = "FARMER_INVITED", a.Id, req.CapturedAt, req.ExpectedVersion, req.Payload }, Json);
+        var hash = Hash(canonical);
+        var prior = await db.OfflineOperations.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.CompanyId == company && x.DeviceId == device && x.ClientOperationId == req.ClientOperationId, ct);
+        if (prior is not null) return ReplayPriorOperation(prior, a, hash);
+
+        if (req.Payload.FarmerId == Guid.Empty)
+            return Problem(400, "INVITATION_INVALID", "A farmer is required.");
+        var previewFarmer = await db.Farmers.AsNoTracking()
+            .SingleOrDefaultAsync(x => x.Id == req.Payload.FarmerId && x.CompanyId == company, ct);
+        if (previewFarmer is null)
+            return Problem(404, "FARMER_NOT_FOUND", "Farmer not found.");
+        var previewEmail = Clean(previewFarmer.Email ?? req.Payload.Email);
+        if (previewEmail is not { Length: <= 320 } || !System.Net.Mail.MailAddress.TryCreate(previewEmail, out _) ||
+            (previewFarmer.Email is not null && req.Payload.Email is not null &&
+             !string.Equals(previewEmail, req.Payload.Email.Trim(), StringComparison.OrdinalIgnoreCase)))
+            return Problem(400, "INVITATION_INVALID", "Save the farmer's email before inviting; it must match the recorded address.");
+
+        var normalizedEmail = previewEmail.ToLowerInvariant();
+        var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+        var tokenHash = Hash(token);
+        var invitation = Uri.EscapeDataString(JsonSerializer.Serialize(new { token, email = normalizedEmail, name = previewFarmer.Name }, Json));
+        var invitationUrl = $"{webBaseUrl!.TrimEnd('/')}/#farmer-invite={invitation}";
+
+        // Send SMTP outside any DB transaction or advisory lock so slow mail never stalls stock/capture writes.
+        await emailSender.SendFarmerInvitationAsync(normalizedEmail, previewFarmer.Name, invitationUrl, ct);
+
+        return await WriteAsync(company, "FARMER_INVITED", req, a, db, clock, async now =>
         {
             Require(req.Payload.FarmerId != Guid.Empty, 400, "INVITATION_INVALID", "A farmer is required.");
-            var farmer = await db.Farmers.AsNoTracking().SingleOrDefaultAsync(x => x.Id == req.Payload.FarmerId && x.CompanyId == a.CompanyId, ct);
+            var farmer = await db.Farmers.AsNoTracking().SingleOrDefaultAsync(x => x.Id == req.Payload.FarmerId && x.CompanyId == company, ct);
             Require(farmer is not null, 404, "FARMER_NOT_FOUND", "Farmer not found.");
             var email = Clean(farmer!.Email ?? req.Payload.Email);
             Require(email is { Length: <= 320 } && System.Net.Mail.MailAddress.TryCreate(email, out _) &&
                 (farmer.Email is null || req.Payload.Email is null || string.Equals(email, req.Payload.Email.Trim(), StringComparison.OrdinalIgnoreCase)),
                 400, "INVITATION_INVALID", "Save the farmer's email before inviting; it must match the recorded address.");
-            var token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
-            var invite = new FarmerAccessInvitation { Id = Guid.NewGuid(), CompanyId = a.CompanyId.Value,
-                FarmerId = req.Payload.FarmerId, Email = email!.ToLowerInvariant(), TokenHash = Hash(token),
+            Require(string.Equals(email!.ToLowerInvariant(), normalizedEmail, StringComparison.Ordinal),
+                409, "INVITATION_EMAIL_CHANGED", "The farmer's email changed while sending the invitation. Retry to send to the updated address.");
+            var invite = new FarmerAccessInvitation { Id = Guid.NewGuid(), CompanyId = company,
+                FarmerId = req.Payload.FarmerId, Email = normalizedEmail, TokenHash = tokenHash,
                 InvitedBy = a.Id, CreatedAt = now, ExpiresAt = now.AddDays(7) };
             db.Add(invite);
-            var invitation = Uri.EscapeDataString(JsonSerializer.Serialize(new { token, email = invite.Email, name = farmer.Name }, Json));
-            invitationEmail = invite.Email; invitationName = farmer.Name;
-            invitationUrl = $"{webBaseUrl!.TrimEnd('/')}/#farmer-invite={invitation}";
             return new { invite.Id, invite.CompanyId, invite.FarmerId, invite.Email, invite.ExpiresAt, emailSent = true };
-        }, ct, () => emailSender.SendFarmerInvitationAsync(invitationEmail!, invitationName!, invitationUrl!, ct));
+        }, ct);
     }
     private static async Task<IResult> InvitationsAsync(Guid? farmerId,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
     {

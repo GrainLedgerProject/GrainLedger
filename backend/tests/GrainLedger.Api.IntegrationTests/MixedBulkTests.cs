@@ -1207,8 +1207,10 @@ public sealed class MixedBulkTests(ApiFactory factory) : IClassFixture<ApiFactor
     [Fact]
     public async Task Runtime_validation_rejects_inherited_mixed_bulk_column_and_helper_privileges()
     {
+        await using var isolated = new ApiFactory { IsolatedContainer = true };
+        await isolated.InitializeAsync();
         var group = "mixed_bulk_column_" + Guid.NewGuid().ToString("N");
-        await using var owner = new NpgsqlConnection(factory.OwnerConnectionString);
+        await using var owner = new NpgsqlConnection(isolated.OwnerConnectionString);
         await owner.OpenAsync();
         await using (var create = new NpgsqlCommand($"CREATE ROLE {group} NOLOGIN", owner))
             await create.ExecuteNonQueryAsync();
@@ -1227,9 +1229,9 @@ public sealed class MixedBulkTests(ApiFactory factory) : IClassFixture<ApiFactor
                 """, owner))
                 Assert.Equal(true, await effective.ExecuteScalarAsync());
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                LedgerDatabase.ValidateRuntimeAsync(factory.RuntimeConnectionString));
+                LedgerDatabase.ValidateRuntimeAsync(isolated.RuntimeConnectionString));
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
-                LedgerDatabase.ConfigureRuntimeRoleAsync(factory.OwnerConnectionString, "grainledger_test_runtime"));
+                LedgerDatabase.ConfigureRuntimeRoleAsync(isolated.OwnerConnectionString, "grainledger_test_runtime"));
         }
         finally
         {

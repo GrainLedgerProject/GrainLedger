@@ -30,9 +30,9 @@ public static class MeasurementUnitEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> CreateAsync(CreateMeasurementUnitRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> CreateAsync(CreateMeasurementUnitRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var code = request.Code?.Trim().ToUpperInvariant();
         var name = request.Name?.Trim();
@@ -65,14 +65,14 @@ public static class MeasurementUnitEndpoints
     }
 
     private static async Task<IResult> ListAsync(string? q, string? page, string? pageSize, string? sortBy, string? sortDirection,
-        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+        ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(principal, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         if (!TryPage(page, pageSize, out var currentPage, out var size) || q?.Length > 100 ||
             sortBy is not (null or "code" or "name") || sortDirection is not (null or "asc" or "desc"))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Invalid search, sort, or pagination value."] });
-        var canConfigure = await CanConfigureAsync(actorId.Value, db, ct);
+        var canConfigure = await access.HasPermissionAsync("platform.configure", ct);
         var query = db.MeasurementUnits.AsNoTracking();
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -92,19 +92,19 @@ public static class MeasurementUnitEndpoints
             currentPage, size, totalCount, currentPage * (long)size < totalCount));
     }
 
-    private static async Task<IResult> GetAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var unit = await db.MeasurementUnits.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (unit is null) return Problem(404, "MEASUREMENT_UNIT_NOT_FOUND", "Measurement unit not found.");
         SetEtag(http, unit.Version);
-        return Results.Ok(ToResponse(unit, actorId.Value, await CanConfigureAsync(actorId.Value, db, ct)));
+        return Results.Ok(ToResponse(unit, actorId.Value, await access.HasPermissionAsync("platform.configure", ct)));
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, UpdateMeasurementUnitRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> UpdateAsync(Guid id, UpdateMeasurementUnitRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var immutableErrors = new Dictionary<string, string[]>();
         if (request.Code is not null) immutableErrors["code"] = ["Code cannot be changed after creation."];
@@ -152,9 +152,9 @@ public static class MeasurementUnitEndpoints
     }
 
     private static async Task<IResult> DeleteAsync(Guid id, HttpContext http,
-        AppDbContext db, TimeProvider clock, CancellationToken ct)
+        ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the ETag from GET in the If-Match header.");
@@ -186,20 +186,14 @@ public static class MeasurementUnitEndpoints
     private static Task<bool> IsUnitInUseAsync(AppDbContext db, string code, CancellationToken ct) =>
         db.Database.SqlQuery<bool>($"SELECT EXISTS (SELECT 1 FROM grainledger.capture_procurement_items WHERE measured_unit = {code}) OR EXISTS (SELECT 1 FROM grainledger.ledger_arrival_measurements WHERE measured_unit = {code}) OR EXISTS (SELECT 1 FROM grainledger.capture_spray_items WHERE rate_unit = {code}) OR EXISTS (SELECT 1 FROM grainledger.catalog_mrl_limits WHERE upper(unit) = upper({code})) AS \"Value\"").SingleAsync(ct);
 
-    private static async Task<bool> CanConfigureAsync(Guid actorId, AppDbContext db, CancellationToken ct)
-    {
-        var role = await db.Users.AsNoTracking().Where(x => x.Id == actorId && x.IsActive).Select(x => x.Role).SingleOrDefaultAsync(ct);
-        return role is not null && Roles.All.TryGetValue(role, out var definition) && definition.Permissions.Contains("platform.configure");
-    }
 
-    private static async Task<Guid?> GetActiveActorAsync(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+
+    private static async Task<Guid?> GetActiveActorAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        if (user?.Role is null || !Roles.All.TryGetValue(user.Role, out var role) ||
-            user.Organization?.Kind != role.OrganizationKind) return null;
-        return id;
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is null || !Roles.All.TryGetValue(actor.Role, out var role) ||
+            actor.OrganizationKind != role.OrganizationKind) return null;
+        return actor.Id;
     }
 
     private static bool TryPage(string? page, string? pageSize, out int currentPage, out int size)

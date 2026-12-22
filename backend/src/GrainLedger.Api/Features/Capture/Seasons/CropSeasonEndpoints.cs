@@ -33,10 +33,11 @@ public static class CropSeasonEndpoints
     }
 
     private static async Task<IResult> CreateAsync(CreateCropSeasonRequest request,
-        ClaimsPrincipal principal, AppDbContext db, TimeProvider clock, CancellationToken ct)
+        ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId) ||
-            !await db.Users.AsNoTracking().AnyAsync(x => x.Id == actorId && x.IsActive, ct)) return Results.Forbid();
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor is null) return Results.Forbid();
+        var actorId = actor.Id;
         var errors = new Dictionary<string, string[]>();
         if (request.CompanyId == Guid.Empty) errors["companyId"] = ["Customer company ID is required."];
         if (string.IsNullOrWhiteSpace(request.Name)) errors["name"] = ["Season name is required."];
@@ -99,7 +100,7 @@ public static class CropSeasonEndpoints
         else
         {
             if (!await access.HasPermissionAsync("farms.read", ct) && !await access.HasPermissionAsync("farms.write", ct)) return Results.Forbid();
-            var ownCompanyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+            var ownCompanyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
             if (ownCompanyId is null || !await access.CanAccessOrganizationAsync(ownCompanyId.Value, ct)) return Results.Forbid();
             if (requestedCompanyId is not null && requestedCompanyId != ownCompanyId) return Results.Forbid();
             targetCompanyId = ownCompanyId.Value;
@@ -142,9 +143,9 @@ public static class CropSeasonEndpoints
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal,
         ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId) ||
-            !await db.Users.AsNoTracking().AnyAsync(x => x.Id == actorId && x.IsActive, ct))
-            return Results.Forbid();
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor is null) return Results.Forbid();
+        var actorId = actor.Id;
         var canConfigure = await access.HasPermissionAsync("platform.configure", ct);
         if (!canConfigure && !await access.HasPermissionAsync("farms.read", ct) &&
             !await access.HasPermissionAsync("farms.write", ct)) return Results.Forbid();
@@ -155,7 +156,7 @@ public static class CropSeasonEndpoints
             return Problem(404, "CUSTOMER_COMPANY_NOT_FOUND", "Customer company not found.");
         if (!canConfigure)
         {
-            var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+            var companyId = await CaptureActor.GetCustomerCompanyAsync(access, ct);
             if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct))
                 return Results.Forbid();
             if (companyId != season.CompanyId) return Problem(404, "CROP_SEASON_NOT_FOUND", "Crop season not found.");
@@ -296,11 +297,9 @@ public static class CropSeasonEndpoints
 }
 internal static class CaptureActor
 {
-    public static async Task<Guid?> GetCustomerCompanyAsync(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    public static async Task<Guid?> GetCustomerCompanyAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == userId && x.IsActive, ct);
-        return user?.Organization?.Kind == OrganizationKind.Customer ? user.OrganizationId : null;
+        var actor = await access.GetActiveActorAsync(ct);
+        return actor?.OrganizationKind == OrganizationKind.Customer ? actor.OrganizationId : null;
     }
 }
