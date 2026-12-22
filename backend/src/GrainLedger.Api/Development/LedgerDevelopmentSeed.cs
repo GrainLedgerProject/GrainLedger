@@ -44,7 +44,7 @@ internal static class LedgerDevelopmentSeed
             if (user is null) continue;
             var kind = Roles.All[role].OrganizationKind;
             if (!user.IsActive || user.Role != role || user.Organization?.Kind != kind ||
-                kind == OrganizationKind.Customer && user.Organization.Name != CustomerName ||
+                kind == OrganizationKind.Customer && user.Organization?.Name != CustomerName ||
                 user.LockoutEnd > DateTimeOffset.UtcNow || user.PasswordHash is null ||
                 hasher.VerifyHashedPassword(user, user.PasswordHash, password!) == PasswordVerificationResult.Failed)
                 throw new InvalidOperationException($"Existing development seed account {email} is incompatible with --seed-setup or --seed-ledger (password, role, organization, active or lockout state). Account left unchanged.");
