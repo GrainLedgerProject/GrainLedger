@@ -143,12 +143,10 @@ public static class CaptureDuplicateEndpoints
     private static async Task<Guid?> GetCompanyAsync(ClaimsPrincipal principal, ICurrentAccess access,
         AppDbContext db, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == userId && x.IsActive, ct);
-        if (user?.OrganizationId is not { } companyId ||
-            user.Organization?.Kind != OrganizationKind.Customer ||
-            !await access.CanAccessOrganizationAsync(companyId, ct)) return null;
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.OrganizationId is not { } companyId ||
+            actor.OrganizationKind != OrganizationKind.Customer ||
+            actor.Role is null || !Roles.All.ContainsKey(actor.Role)) return null;
         return companyId;
     }
 }

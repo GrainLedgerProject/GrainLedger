@@ -86,12 +86,11 @@ public static class PreharvestEndpoints
     private static async Task<(Guid CompanyId, Guid ActorId, string Role)?> ActorAsync(
         ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var companyId = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
-        if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return null;
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId)) return null;
-        var role = await db.Users.AsNoTracking().Where(x => x.Id == actorId && x.OrganizationId == companyId && x.IsActive)
-            .Select(x => x.Role).SingleOrDefaultAsync(ct);
-        return role is null ? null : (companyId.Value, actorId, role);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor is null || actor.OrganizationId is not { } companyId ||
+            actor.OrganizationKind != OrganizationKind.Customer ||
+            actor.Role is null || !Roles.All.ContainsKey(actor.Role)) return null;
+        return (companyId, actor.Id, actor.Role);
     }
 
     private static async Task<IResult> GetPolicyAsync(ClaimsPrincipal principal, ICurrentAccess access,

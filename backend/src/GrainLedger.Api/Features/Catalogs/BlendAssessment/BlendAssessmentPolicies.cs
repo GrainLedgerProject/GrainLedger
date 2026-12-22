@@ -86,10 +86,10 @@ public static class BlendAssessmentPolicyEndpoints
     }
 
     private static async Task<IResult> ApplicableAsync(Guid marketId, Guid commodityId,
-        DateTimeOffset? at, HttpContext http, AppDbContext identity,
+        DateTimeOffset? at, HttpContext http, ICurrentAccess access, AppDbContext identity,
         BlendAssessmentPolicyRead reader, CancellationToken ct)
     {
-        var scope = await ScopeAsync(http, identity, ct);
+        var scope = await ScopeAsync(access, ct);
         if (scope is null) return Results.Forbid();
         if (marketId == Guid.Empty || commodityId == Guid.Empty)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Choose a market and commodity."] });
@@ -105,7 +105,7 @@ public static class BlendAssessmentPolicyEndpoints
         HttpContext http, ICurrentAccess access,
         AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var scope = await ScopeAsync(http, db, ct);
+        var scope = await ScopeAsync(access, ct);
         if (scope is null || scope.Value.Role != Roles.CustomerManager ||
             !await access.HasPermissionAsync(Permissions.BlendAssessmentPolicyManage, ct))
             return Results.Forbid();
@@ -183,14 +183,12 @@ public static class BlendAssessmentPolicyEndpoints
         { return Results.Problem(statusCode: 503, title: "Blend assessment policy schema or runtime grant is not ready."); }
     }
 
-    private static async Task<(Guid Actor, Guid Company, string Role)?> ScopeAsync(HttpContext http,
-        AppDbContext db, CancellationToken ct)
+    private static async Task<(Guid Actor, Guid Company, string Role)?> ScopeAsync(ICurrentAccess access,
+        CancellationToken ct)
     {
-        if (!Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var actor)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == actor && x.IsActive, ct);
-        if (user?.OrganizationId is not Guid company || user.Organization?.Kind != OrganizationKind.Customer ||
-            user.Role is not (Roles.CustomerManager or Roles.ExportStaff)) return null;
-        return (actor, company, user.Role);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.OrganizationId is not Guid company || actor.OrganizationKind != OrganizationKind.Customer ||
+            actor.Role is not (Roles.CustomerManager or Roles.ExportStaff)) return null;
+        return (actor.Id, company, actor.Role);
     }
 }

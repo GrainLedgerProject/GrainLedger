@@ -618,7 +618,7 @@ public static class ProcurementEndpoints
     private static async Task<Guid?> CompanyAsync(ClaimsPrincipal principal, ICurrentAccess access,
         AppDbContext identityDb, CancellationToken ct)
     {
-        var id = await CaptureActor.GetCustomerCompanyAsync(principal, identityDb, ct);
+        var id = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         return id is not null && await access.CanAccessOrganizationAsync(id.Value, ct) ? id : null;
     }
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) =>

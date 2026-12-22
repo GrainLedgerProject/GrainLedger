@@ -7,7 +7,7 @@ public sealed record ConfirmedLabTraceOrigin(Guid OwnerId, Guid LotId, Guid Repo
 // no report bytes, source master data or EF entities leave Capture.
 public sealed class ConfirmedLabTraceReader
 {
-    public async Task<ConfirmedLabTraceOrigin?> ReadAsync(NpgsqlConnection connection, NpgsqlTransaction transaction,
+    public async Task<ConfirmedLabTraceOrigin?> ReadAsync(NpgsqlConnection connection, NpgsqlTransaction? transaction,
         Guid actorId, Guid reportId, Guid resultId, CancellationToken ct)
     {
         await using var command = new NpgsqlCommand("""

@@ -105,15 +105,17 @@ public static partial class ExportModule
         if (request.Objective == "MIN_MOISTURE" && !limits.Any(limit =>
             limit.AttributeId == request.MoistureAttributeId && limit.Unit == "%"))
             return Invalid(new() { ["moistureAttributeId"] = ["Select the moisture percentage attribute from the order specification."] });
-        var yieldByCompatibility = new Dictionary<Guid, PlanningYieldRule?>();
-        foreach (var compatibility in snapshot.Compatibilities.Value.EnumerateArray())
+        var compatibilityIds = snapshot.Compatibilities.Value.EnumerateArray()
+            .Select(x => x.GetProperty("id").GetGuid()).Distinct().ToArray();
+        Dictionary<Guid, PlanningYieldRule?> yieldByCompatibility;
+        try
         {
-            var compatibilityId = compatibility.GetProperty("id").GetGuid();
-            try { yieldByCompatibility[compatibilityId] = await ledger.ReadPlanningYieldRuleAsync(
-                scope.Value.Company, request.FacilityId, compatibilityId,
-                snapshot.ObservedAt, ct); }
-            catch (LedgerException ex) when (ex.StatusCode == 503)
-            { yieldByCompatibility[compatibilityId] = null; }
+            yieldByCompatibility = await ledger.ReadPlanningYieldRulesAsync(
+                scope.Value.Company, request.FacilityId, compatibilityIds, snapshot.ObservedAt, ct);
+        }
+        catch (LedgerException ex) when (ex.StatusCode == 503)
+        {
+            yieldByCompatibility = compatibilityIds.ToDictionary(x => x, _ => (PlanningYieldRule?)null);
         }
         decimal? InputTarget(Guid compatibilityId)
         {

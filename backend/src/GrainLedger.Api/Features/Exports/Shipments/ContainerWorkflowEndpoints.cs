@@ -143,12 +143,13 @@ public static partial class ExportModule
             if (action != "notice-read" && !await access.HasPermissionAsync(permission, ct)) return Results.Forbid();
             var actor = await ledger.ActorAsync(ct);
             if (action != "notice-read" && !await db.Users.AsNoTracking().AnyAsync(x => x.Id == actor && x.IsActive && x.Role == role, ct)) return Results.Forbid();
-            var workflow = await WorkflowSqlAsync(actor, id, "detail", EmptyContainerPayload, null, db, ct);
-            var company = await db.Containers.AsNoTracking().Where(x => x.Id == id).Select(x => x.CompanyId).SingleAsync(ct);
-            await LockAsync(db, company, ct);
+            var company = await db.Containers.AsNoTracking().Where(x => x.Id == id).Select(x => (Guid?)x.CompanyId).SingleOrDefaultAsync(ct);
+            if (company is null) return Results.Forbid();
+            await LockAsync(db, company.Value, ct);
             JsonElement? documentBasis = null;
             if (request is ContainerPackingListRequest packing)
             {
+                var workflow = await WorkflowSqlAsync(actor, id, "detail", EmptyContainerPayload, null, db, ct);
                 var existing = workflow.GetProperty("documents").EnumerateArray()
                     .FirstOrDefault(document => document.GetProperty("id").GetGuid() == packing.OperationId);
                 if (existing.ValueKind != JsonValueKind.Undefined)
@@ -159,10 +160,11 @@ public static partial class ExportModule
                         return Problem(409, "CONTAINER_CONFLICT", "Operation ID already belongs to a different document request.");
 
                     // Replay uses the original bytes even after a template or reference label changes.
+                    // PostgreSQL encode(..., 'base64') wraps lines at 76 chars; strip '\n' to match Convert.ToBase64String without decoding.
                     var file = await WorkflowSqlAsync(actor, id, "document-file",
                         JsonSerializer.SerializeToElement(new { id = packing.OperationId }), null, db, ct);
                     payload = PackingListPayload(packing, file.GetProperty("filename").GetString()!,
-                        file.GetProperty("contentType").GetString()!, Convert.FromBase64String(file.GetProperty("content").GetString()!),
+                        file.GetProperty("contentType").GetString()!, file.GetProperty("content").GetString()!.Replace("\n", "", StringComparison.Ordinal),
                         existing.GetProperty("reason").GetString()!, file.GetProperty("sha256").GetString()!);
                 }
                 else
@@ -257,11 +259,11 @@ public static partial class ExportModule
         Guid? compatibility, AppDbContext db, LedgerService ledger, ResidueEvaluationService residue, ApplicableMrlRead mrlReader, BlendAssessmentPolicyRead policyReader, CancellationToken ct,
         IReadOnlyDictionary<Guid, Guid>? lotFacilities = null, Func<DateTimeOffset, Task<JsonElement>>? handoffQuality = null)
     {
-        var varietySpecification = await db.Specifications.AsNoTracking().SingleAsync(x => x.OrderId == order.Id && x.VersionNo == order.CurrentSpecificationVersion, ct);
+        var specification = await db.Specifications.AsNoTracking().SingleAsync(x => x.OrderId == order.Id && x.VersionNo == order.CurrentSpecificationVersion, ct);
         var identities = await ledger.ReadPlanningLotVarietiesAsync(selected.Where(x => x.QuantityKg > 0).Select(x => x.LotId).Distinct().ToArray(), ct);
         foreach (var identity in identities)
         {
-            var reason = RiceVarietyEligibility.Reason(varietySpecification.RequiredRiceVarietyId, identity.RiceVarietyId, identity.VarietyStatus, identity.ProductIdentity);
+            var reason = RiceVarietyEligibility.Reason(specification.RequiredRiceVarietyId, identity.RiceVarietyId, identity.VarietyStatus, identity.ProductIdentity);
             if (reason is not null) return IncompleteWorkflowAssessment(reason);
         }
         var policy = await policyReader.ResolveAsync(order.CompanyId, order.MarketId, order.CommodityId, null, ct);
@@ -302,7 +304,6 @@ public static partial class ExportModule
                 mode == "BLEND_INPUT_STOCK" ? ParseKg(ParseKg(q.MeasuredValue).ToString("0.############", CultureInfo.InvariantCulture)) : ParseKg(q.MeasuredValue), q.Unit, q.Id, q.VersionNo)));
         }
         var observations = observationsList.OrderBy(x => x.LotId).ThenBy(x => x.AttributeId).ToArray();
-        var specification = await db.Specifications.AsNoTracking().SingleAsync(x => x.OrderId == order.Id && x.VersionNo == order.CurrentSpecificationVersion, ct);
         var limits = await db.Limits.AsNoTracking().Where(x => x.SpecificationId == specification.Id).ToArrayAsync(ct);
         var ruleDefinition = new BlendAssessmentRule(policy.Id, policy.VersionNo, policy.MarketId, policy.CommodityId, policy.RequiredSubstanceIds, ParseKg(policy.MrlMarginFraction), policy.ResidueBasis, policy.EvidenceReference);
         var qualityRules = policy.QualityRules.Select(q => new BlendQualityRule(policy.Id, policy.VersionNo, q.AttributeId, q.Unit, q.Calculation, policy.EvidenceReference)).ToArray();

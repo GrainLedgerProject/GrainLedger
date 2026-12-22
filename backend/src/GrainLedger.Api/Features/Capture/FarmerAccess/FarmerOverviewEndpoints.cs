@@ -10,7 +10,7 @@ public static class FarmerOverviewEndpoints
 {
     private sealed record Receipt(Guid Id, Guid CompanyId, string Code, DateTimeOffset ReceivedAt, string Status, string CompanyName);
 
-    public static async Task<IResult> GetAsync(int? page, int? pageSize, ClaimsPrincipal principal, AppDbContext db,
+    public static async Task<IResult> GetAsync(int? page, int? pageSize, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db,
         ProcurementLedgerPort ledger, CancellationToken ct)
     {
         var pg = page ?? 1;
@@ -18,8 +18,7 @@ public static class FarmerOverviewEndpoints
         if (pg < 1 || size < 1 || size > 100 || pg > 100000)
             return Results.Problem(statusCode: 400, title: "Invalid pagination.");
 
-        var user = await db.Users.AsNoTracking().Where(x => x.Id == principal.RequiredUserId() && x.IsActive)
-            .Select(x => new { x.Role, x.OrganizationId }).SingleOrDefaultAsync(ct);
+        var user = await access.GetActiveActorAsync(ct);
         if (user is null || user.Role != Roles.Farmer || user.OrganizationId is not null) return Results.Forbid();
 
         var links = db.Set<FarmerAccessLink>().AsNoTracking()

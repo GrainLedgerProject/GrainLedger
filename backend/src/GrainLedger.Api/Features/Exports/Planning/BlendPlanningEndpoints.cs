@@ -131,6 +131,8 @@ public static partial class ExportModule
         }
     }
 
+    private sealed record PlanningFunctionReadiness(bool CandidateReady, bool CompatibilityReady, bool QualityReady);
+
     private static async Task<IResult> PlanningContextAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db,
         CancellationToken ct)
     {
@@ -144,23 +146,28 @@ public static partial class ExportModule
         var allowedProducts = ExportTargetProducts.ForCommodity(commodityCode);
         var readinessCache = http.RequestServices.GetRequiredService<ExportReadinessCache>();
         var ready = await readinessCache.CheckAsync("planning", token => PlanningReadyAsync(db, token), ct);
-        var candidateReady = await db.Database.SqlQueryRaw<bool>("""
-            SELECT COALESCE(has_function_privilege(current_user,
-                to_regprocedure('grainledger.ledger_planning_candidates(uuid,uuid,uuid)'), 'EXECUTE'), false) AS "Value"
-            """).SingleAsync(ct);
-        var compatibilityReady = await db.Database.SqlQueryRaw<bool>("""
-            SELECT COALESCE(has_function_privilege(current_user,
-                to_regprocedure('grainledger.ledger_planning_compatibilities(uuid,uuid,uuid)'), 'EXECUTE'), false) AS "Value"
-            """).SingleAsync(ct);
+        PlanningFunctionReadiness? fnReadiness = null;
+        var allFunctionsReady = await readinessCache.CheckAsync("planning-functions", async token =>
+        {
+            fnReadiness = await db.Database.SqlQueryRaw<PlanningFunctionReadiness>("""
+                SELECT
+                    COALESCE(has_function_privilege(current_user,
+                        to_regprocedure('grainledger.ledger_planning_candidates(uuid,uuid,uuid)'), 'EXECUTE'), false) AS "CandidateReady",
+                    COALESCE(has_function_privilege(current_user,
+                        to_regprocedure('grainledger.ledger_planning_compatibilities(uuid,uuid,uuid)'), 'EXECUTE'), false) AS "CompatibilityReady",
+                    COALESCE(has_function_privilege(current_user,
+                        to_regprocedure('grainledger.ledger_planning_quality_observations(uuid,uuid,uuid,uuid[],timestamptz)'), 'EXECUTE'), false) AS "QualityReady"
+                """).SingleAsync(token);
+            return fnReadiness.CandidateReady && fnReadiness.CompatibilityReady && fnReadiness.QualityReady;
+        }, ct);
+        var candidateReady = allFunctionsReady || fnReadiness!.CandidateReady;
+        var compatibilityReady = allFunctionsReady || fnReadiness!.CompatibilityReady;
+        var qualityReady = allFunctionsReady || fnReadiness!.QualityReady;
         var dependencies = new List<PlanningDependency>();
         if (!candidateReady) dependencies.Add(new("CANDIDATE_READ_NOT_READY",
             "Apply the reviewed Ledger candidate migration and restricted runtime grant."));
         if (!compatibilityReady) dependencies.Add(new("COMPATIBILITY_READ_NOT_READY",
             "Apply the reviewed Ledger compatibility migration and restricted runtime grant."));
-        var qualityReady = await db.Database.SqlQueryRaw<bool>("""
-            SELECT COALESCE(has_function_privilege(current_user,
-                to_regprocedure('grainledger.ledger_planning_quality_observations(uuid,uuid,uuid,uuid[],timestamptz)'), 'EXECUTE'), false) AS "Value"
-            """).SingleAsync(ct);
         if (!qualityReady) dependencies.Add(new("QUALITY_EVIDENCE_NOT_READY",
             "Apply the reviewed finished-lot quality observation migration and restricted runtime grant."));
         if (!await readinessCache.CheckAsync("proposal", token => ProposalReadyAsync(db, token), ct)) dependencies.Add(new("PROPOSAL_STORAGE_NOT_READY",

@@ -193,9 +193,13 @@ public static partial class ExportModule
     }
 
     private static JsonElement PackingListPayload(ContainerPackingListRequest request, string filename, string contentType,
-        byte[] bytes, string reason, string sha256) => JsonSerializer.SerializeToElement(new
+        byte[] bytes, string reason, string sha256) =>
+        PackingListPayload(request, filename, contentType, Convert.ToBase64String(bytes), reason, sha256);
+
+    private static JsonElement PackingListPayload(ContainerPackingListRequest request, string filename, string contentType,
+        string base64Content, string reason, string sha256) => JsonSerializer.SerializeToElement(new
         {
             request.OperationId, request.Version, documentType = PackingListDocumentType, filename, contentType,
-            content = Convert.ToBase64String(bytes), reason, sha256
+            content = base64Content, reason, sha256
         }, ContainerJson);
 }

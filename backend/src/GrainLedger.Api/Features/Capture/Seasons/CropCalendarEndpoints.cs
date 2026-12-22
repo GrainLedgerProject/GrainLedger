@@ -36,11 +36,9 @@ public static class CropCalendarEndpoints
         int? page, int? pageSize, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db,
         TimeProvider clock, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId)) return Results.Forbid();
-        var user = await db.Users.AsNoTracking().Where(x => x.Id == actorId && x.IsActive)
-            .Select(x => new { x.Role, x.OrganizationId }).SingleOrDefaultAsync(ct);
+        var user = await access.GetActiveActorAsync(ct);
         if (user?.Role is not (Roles.PurchasingStaff or Roles.CustomerManager) ||
-            user.OrganizationId is not { } companyId || !await access.CanAccessOrganizationAsync(companyId, ct))
+            user.OrganizationId is not { } companyId)
             return Results.Forbid();
         var today = DateOnly.FromDateTime(clock.GetUtcNow().ToOffset(TimeSpan.FromHours(7)).DateTime);
         var start = from ?? new DateOnly(today.Year, today.Month, 1);
@@ -262,10 +260,9 @@ public static class CropCalendarEndpoints
         string SeasonName, string FarmerCode, DateOnly SeasonStartsOn, DateOnly SeasonEndsOn)?> ScopeAsync(Guid plotSeasonId, ClaimsPrincipal principal,
         ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var actorId)) return null;
-        var user = await db.Users.AsNoTracking().Where(x => x.Id == actorId && x.IsActive)
-            .Select(x => new { x.Role, x.OrganizationId }).SingleOrDefaultAsync(ct);
+        var user = await access.GetActiveActorAsync(ct);
         if (user is null) return null;
+        var actorId = user.Id;
         var source = await (from ps in db.PlotSeasons.AsNoTracking()
             join plot in db.Plots.AsNoTracking() on new { ps.CompanyId, Id = ps.PlotId } equals new { plot.CompanyId, plot.Id }
             join season in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId } equals new { season.CompanyId, season.Id }

@@ -29,9 +29,9 @@ public static class QualityAttributeEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> CreateAsync(CreateQualityAttributeRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> CreateAsync(CreateQualityAttributeRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var code = request.Code?.Trim().ToUpperInvariant();
         var name = request.Name?.Trim();
@@ -64,9 +64,9 @@ public static class QualityAttributeEndpoints
     }
 
     private static async Task<IResult> ListAsync(string? q, string? page, string? pageSize,
-        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+        ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (await GetActiveActorAsync(principal, db, ct) is null) return Results.Forbid();
+        if (await GetActiveActorAsync(access, ct) is null) return Results.Forbid();
         if (!TryPage(page, pageSize, out var currentPage, out var size) || q?.Length > 100)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Invalid search or pagination value."] });
         var query = db.QualityAttributes.AsNoTracking();
@@ -81,18 +81,18 @@ public static class QualityAttributeEndpoints
             currentPage, size, rows.Count > size));
     }
 
-    private static async Task<IResult> GetAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        if (await GetActiveActorAsync(http.User, db, ct) is null) return Results.Forbid();
+        if (await GetActiveActorAsync(access, ct) is null) return Results.Forbid();
         var attribute = await db.QualityAttributes.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
         if (attribute is null) return Problem(404, "QUALITY_ATTRIBUTE_NOT_FOUND", "Quality attribute not found.");
         SetEtag(http, attribute.Version);
         return Results.Ok(ToResponse(attribute));
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, UpdateQualityAttributeRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> UpdateAsync(Guid id, UpdateQualityAttributeRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actorId = await GetActiveActorAsync(http.User, db, ct);
+        var actorId = await GetActiveActorAsync(access, ct);
         if (actorId is null) return Results.Forbid();
         var immutableErrors = new Dictionary<string, string[]>();
         if (request.Code is not null) immutableErrors["code"] = ["Code cannot be changed after creation."];
@@ -130,14 +130,12 @@ public static class QualityAttributeEndpoints
         return Results.Ok(ToResponse(attribute));
     }
 
-    private static async Task<Guid?> GetActiveActorAsync(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    private static async Task<Guid?> GetActiveActorAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        if (user?.Role is null || !Roles.All.TryGetValue(user.Role, out var role) ||
-            user.Organization?.Kind != role.OrganizationKind) return null;
-        return id;
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is null || !Roles.All.TryGetValue(actor.Role, out var role) ||
+            actor.OrganizationKind != role.OrganizationKind) return null;
+        return actor.Id;
     }
 
     private static bool TryPage(string? page, string? pageSize, out int currentPage, out int size)

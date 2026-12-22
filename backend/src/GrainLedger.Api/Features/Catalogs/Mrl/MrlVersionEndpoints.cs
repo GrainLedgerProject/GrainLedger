@@ -49,9 +49,9 @@ public static class MrlVersionEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> PublishAsync(Guid id, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> PublishAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the MRL version ETag in the If-Match header.");
@@ -149,10 +149,10 @@ public static class MrlVersionEndpoints
         return Results.Ok(ToResponse(version));
     }
 
-    private static async Task<IResult> ResolveAsync(HttpContext http, AppDbContext identityDb,
+    private static async Task<IResult> ResolveAsync(HttpContext http, ICurrentAccess access, AppDbContext identityDb,
         ApplicableMrlRead applicable, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, identityDb, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         if (!actor.Value.Role.Permissions.Contains("platform.configure") &&
             !actor.Value.Role.Permissions.Contains("mrl.read")) return Results.Forbid();
@@ -206,9 +206,9 @@ public static class MrlVersionEndpoints
             trimmed[^3] == ':' && char.IsDigit(trimmed[^2]) && char.IsDigit(trimmed[^1]);
     }
 
-    private static async Task<IResult> DeleteLimitAsync(Guid id, Guid substanceId, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> DeleteLimitAsync(Guid id, Guid substanceId, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the MRL version ETag in the If-Match header.");
@@ -256,9 +256,9 @@ public static class MrlVersionEndpoints
 
     private static async Task<IResult> UpsertLimitAsync(Guid id, Guid substanceId,
         UpsertMrlLimitRequest request, HttpContext http,
-        AppDbContext db, TimeProvider clock, CancellationToken ct)
+        ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the MRL version ETag in the If-Match header.");
@@ -344,9 +344,9 @@ public static class MrlVersionEndpoints
             : Results.Ok(response);
     }
 
-    private static async Task<IResult> ListLimitsAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> ListLimitsAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         var canConfigure = actor.Value.Role.Permissions.Contains("platform.configure");
         if (!canConfigure && !actor.Value.Role.Permissions.Contains("mrl.read")) return Results.Forbid();
@@ -394,9 +394,9 @@ public static class MrlVersionEndpoints
         }
     }
 
-    private static async Task<IResult> UpdateAsync(Guid id, JsonElement patch, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> UpdateAsync(Guid id, JsonElement patch, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         if (!http.Request.Headers.ContainsKey("If-Match"))
             return Problem(428, "IF_MATCH_REQUIRED", "Send the ETag from GET in the If-Match header.");
@@ -490,9 +490,9 @@ public static class MrlVersionEndpoints
     }
 
     private static async Task<IResult> ListAsync(HttpContext http,
-        AppDbContext db, CancellationToken ct)
+        ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         var canConfigure = actor.Value.Role.Permissions.Contains("platform.configure");
         if (!canConfigure && !actor.Value.Role.Permissions.Contains("mrl.read")) return Results.Forbid();
@@ -544,9 +544,9 @@ public static class MrlVersionEndpoints
         }
     }
 
-    private static async Task<IResult> GetAsync(Guid id, HttpContext http, AppDbContext db, CancellationToken ct)
+    private static async Task<IResult> GetAsync(Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         var canConfigure = actor.Value.Role.Permissions.Contains("platform.configure");
         if (!canConfigure && !actor.Value.Role.Permissions.Contains("mrl.read")) return Results.Forbid();
@@ -558,9 +558,9 @@ public static class MrlVersionEndpoints
         return Results.Ok(ToResponse(version));
     }
 
-    private static async Task<IResult> CreateAsync(CreateMrlVersionRequest request, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    private static async Task<IResult> CreateAsync(CreateMrlVersionRequest request, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActiveActorAsync(http.User, db, ct);
+        var actor = await GetActiveActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
 
         var errors = new Dictionary<string, string[]>();
@@ -621,14 +621,12 @@ public static class MrlVersionEndpoints
     }
 
     private static async Task<(Guid Id, Roles.Definition Role)?> GetActiveActorAsync(
-        ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+        ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var id)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == id && x.IsActive, ct);
-        if (user?.Role is null || !Roles.All.TryGetValue(user.Role, out var role) ||
-            user.Organization?.Kind != role.OrganizationKind) return null;
-        return (id, role);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is null || !Roles.All.TryGetValue(actor.Role, out var role) ||
+            actor.OrganizationKind != role.OrganizationKind) return null;
+        return (actor.Id, role);
     }
 
     private static MrlVersionResponse ToResponse(MrlVersion x) => new(

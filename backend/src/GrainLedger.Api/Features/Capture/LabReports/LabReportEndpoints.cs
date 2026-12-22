@@ -665,7 +665,7 @@ public static class LabReportEndpoints
     { if (string.IsNullOrWhiteSpace(value) || value.Length > max) errors["payload." + field] = [$"Required; maximum {max} characters."]; }
     private static async Task<Guid?> CompanyAsync(ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
-        var company = await CaptureActor.GetCustomerCompanyAsync(principal, db, ct);
+        var company = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         return company is not null && await access.CanAccessOrganizationAsync(company.Value, ct) ? company : null;
     }
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) => await access.HasPermissionAsync("lab.read", ct) || await access.HasPermissionAsync("lab.write", ct);

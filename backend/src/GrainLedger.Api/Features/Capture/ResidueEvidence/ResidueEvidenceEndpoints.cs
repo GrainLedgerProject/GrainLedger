@@ -23,16 +23,16 @@ public static class ResidueEvidenceEndpoints
             .WithTags("Reviewed source residue fallback");
         groups.MapPost("", PublishGroupAsync).RequireAuthorization("residue.evidence.manage");
         groups.MapGet("", ListGroupsAsync);
-        groups.MapGet("/{id:guid}", (Guid id, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-            ListAsync<ResidueSourceGroupVersion>(http, db, clock, "residue_source_group_versions", ct, id));
+        groups.MapGet("/{id:guid}", (Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
+            ListAsync<ResidueSourceGroupVersion>(http, access, db, clock, "residue_source_group_versions", ct, id));
         var selections = endpoints.MapGroup("/api/residue-report-selections").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Reviewed residue evidence selection");
         selections.MapPost("", PublishSelectionAsync).RequireAuthorization("residue.evidence.manage");
-        selections.MapGet("", (HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-            ListSelectionsAsync(http, db, clock, ct));
-        selections.MapGet("/{id:guid}", (Guid id, HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-            ListSelectionsAsync(http, db, clock, ct, id));
+        selections.MapGet("", (HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
+            ListSelectionsAsync(http, access, db, clock, ct));
+        selections.MapGet("/{id:guid}", (Guid id, HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
+            ListSelectionsAsync(http, access, db, clock, ct, id));
         return endpoints;
     }
 
@@ -271,14 +271,14 @@ public static class ResidueEvidenceEndpoints
              confirmation.ReportId == set.ReportId && confirmation.IdentityChecked && confirmation.TranscriptionChecked
          select new ConfirmedResult(result.Id, sample.SourceLotId)).ToListAsync(ct);
 
-    private static Task<IResult> ListGroupsAsync(HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
-        ListAsync<ResidueSourceGroupVersion>(http, db, clock, "residue_source_group_versions", ct);
-    private static Task<IResult> ListSelectionsAsync(HttpContext http, AppDbContext db, TimeProvider clock, CancellationToken ct, Guid? resourceId = null) =>
-        ListAsync<ResidueReportSelection>(http, db, clock, "residue_report_selections", ct, resourceId);
-    private static async Task<IResult> ListAsync<T>(HttpContext http, AppDbContext db,
+    private static Task<IResult> ListGroupsAsync(HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct) =>
+        ListAsync<ResidueSourceGroupVersion>(http, access, db, clock, "residue_source_group_versions", ct);
+    private static Task<IResult> ListSelectionsAsync(HttpContext http, ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct, Guid? resourceId = null) =>
+        ListAsync<ResidueReportSelection>(http, access, db, clock, "residue_report_selections", ct, resourceId);
+    private static async Task<IResult> ListAsync<T>(HttpContext http, ICurrentAccess access, AppDbContext db,
         TimeProvider clock, string table, CancellationToken ct, Guid? resourceId = null) where T : class
     {
-        var company = await CaptureActor.GetCustomerCompanyAsync(http.User, db, ct);
+        var company = await CaptureActor.GetCustomerCompanyAsync(access, ct);
         if (company is null || !Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var actor)) return Results.Forbid();
         if (http.Request.Query.TryGetValue("companyId", out var raw) && (raw.Count != 1 || !Guid.TryParse(raw[0], out var requested) || requested != company))
             return Results.Forbid();

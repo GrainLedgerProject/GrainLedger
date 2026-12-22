@@ -138,7 +138,7 @@ public static class LotTraceability
             authorize.Parameters.AddWithValue(actor); authorize.Parameters.AddWithValue(result["ownerId"]!.GetValue<Guid>());
             authorize.Parameters.AddWithValue(result["sourceContributionsVisible"]!.GetValue<bool>());
             if (!Equals(await authorize.ExecuteScalarAsync(ct), true)) return Results.Forbid();
-            if (labRequest is not null && await lab.ReadAsync(connection, transaction, actor, labRequest.ReportId, labRequest.ResultId, ct) is null)
+            if (labRequest is not null && await lab.ReadAsync(authorizationConnection, null, actor, labRequest.ReportId, labRequest.ResultId, ct) is null)
                 return Results.Forbid();
             await transaction.CommitAsync(ct);
             return Results.Ok(result);

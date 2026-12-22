@@ -64,7 +64,7 @@ public static class CaptureModule
     private static async Task<IResult> RegisterAsync(RegisterFarmerRequest request, ClaimsPrincipal principal,
         ICurrentAccess access, AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
-        var actor = await GetActorAsync(principal, db, ct);
+        var actor = await GetActorAsync(access, ct);
         if (actor is null) return Results.Forbid();
         var companyId = actor.Value.CompanyId;
         if (!await access.CanAccessOrganizationAsync(companyId, ct)) return Results.Forbid();
@@ -149,7 +149,7 @@ public static class CaptureModule
         string? sortBy, string? sortDirection, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var actor = await GetActorAsync(principal, db, ct);
+        var actor = await GetActorAsync(access, ct);
         if (actor is null || !await access.CanAccessOrganizationAsync(actor.Value.CompanyId, ct)) return Results.Forbid();
         var term = search ?? q;
         if (page is < 1 || pageSize is < 1 or > 100 || term?.Length > 100)
@@ -195,7 +195,7 @@ public static class CaptureModule
     private static async Task<IResult> GetAsync(Guid id, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db, CancellationToken ct)
     {
         if (!await CanReadAsync(access, ct)) return Results.Forbid();
-        var actor = await GetActorAsync(principal, db, ct);
+        var actor = await GetActorAsync(access, ct);
         if (actor is null || !await access.CanAccessOrganizationAsync(actor.Value.CompanyId, ct)) return Results.Forbid();
         var farmer = await db.Farmers.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == actor.Value.CompanyId && x.Id == id, ct);
         if (farmer is null) return Problem(404, "FARMER_NOT_FOUND", "Farmer not found.");
@@ -214,7 +214,7 @@ public static class CaptureModule
             (request.Code is not null && (string.IsNullOrWhiteSpace(request.Code) || request.Code.Trim().Length > 40)) ||
             string.IsNullOrWhiteSpace(request.Name) || !ValidEmail(request.Email))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["request"] = ["Invalid farmer values or version."] });
-        var actor = await GetActorAsync(principal, db, ct);
+        var actor = await GetActorAsync(access, ct);
         if (actor is null || !await access.CanAccessOrganizationAsync(actor.Value.CompanyId, ct)) return Results.Forbid();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(714928352)", ct);
@@ -267,7 +267,7 @@ public static class CaptureModule
         AppDbContext db, TimeProvider clock, CancellationToken ct)
     {
         if (request.Version < 1) return Results.ValidationProblem(new Dictionary<string, string[]> { ["version"] = ["Version must be positive."] });
-        var actor = await GetActorAsync(principal, db, ct);
+        var actor = await GetActorAsync(access, ct);
         if (actor is null || !await access.CanAccessOrganizationAsync(actor.Value.CompanyId, ct)) return Results.Forbid();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(714928352)", ct);
@@ -319,13 +319,11 @@ public static class CaptureModule
     private static async Task<bool> CanReadAsync(ICurrentAccess access, CancellationToken ct) =>
         await access.HasPermissionAsync("farms.read", ct) || await access.HasPermissionAsync("farms.write", ct);
 
-    private static async Task<(Guid UserId, Guid CompanyId)?> GetActorAsync(ClaimsPrincipal principal, AppDbContext db, CancellationToken ct)
+    private static async Task<(Guid UserId, Guid CompanyId)?> GetActorAsync(ICurrentAccess access, CancellationToken ct)
     {
-        if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return null;
-        var user = await db.Users.AsNoTracking().Include(x => x.Organization)
-            .SingleOrDefaultAsync(x => x.Id == userId && x.IsActive, ct);
-        if (user?.OrganizationId is not { } companyId || user.Organization?.Kind != OrganizationKind.Customer) return null;
-        return (userId, companyId);
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.OrganizationId is not { } companyId || actor.OrganizationKind != OrganizationKind.Customer) return null;
+        return (actor.Id, companyId);
     }
 
     private static Dictionary<string, string[]> Validate(RegisterFarmerRequest request)
