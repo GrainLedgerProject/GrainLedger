@@ -157,7 +157,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         public string BuildConnectionString(string database, string? username = null, string? password = null)
         {
-            var builder = new NpgsqlConnectionStringBuilder(BuildOwnerConnectionString(container, hostPort, database, maxPoolSize: 15));
+            var builder = new NpgsqlConnectionStringBuilder(BuildOwnerConnectionString(container, hostPort, database, maxPoolSize: 25));
             if (username is not null) builder.Username = username;
             if (password is not null) builder.Password = password;
             return builder.ConnectionString;

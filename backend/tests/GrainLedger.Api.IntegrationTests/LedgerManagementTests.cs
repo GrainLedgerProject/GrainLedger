@@ -837,6 +837,88 @@ public sealed class LedgerManagementTests(ApiFactory factory) : IClassFixture<Ap
         await command.ExecuteNonQueryAsync();
     }
 
+    [Fact]
+    public async Task Location_capacity_rejects_nonpositive_and_invalid_values_and_persists_positive_capacity()
+    {
+        using var s = await CreateAsync(factory, policies: false);
+
+        object[] invalidPayloads =
+        [
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad -1 alias", kind = "SILO", capacity = -1 },
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad -1", kind = "SILO", capacityKg = -1 },
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad zero", kind = "SILO", capacityKg = 0 },
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad text", kind = "SILO", capacityKg = "invalid" },
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad bool", kind = "SILO", capacityKg = true },
+            new { id = Guid.NewGuid(), facilityId = s.FacilityId, name = "Bad conflict", kind = "SILO", capacity = 100, capacityKg = 200 },
+        ];
+        var beforeCount = Convert.ToInt64(await OwnerScalarAsync("SELECT count(*) FROM grainledger.ledger_locations WHERE facility_id=$1", s.FacilityId));
+        foreach (var bad in invalidPayloads)
+            await RejectedAsync(s.Admin, HttpMethod.Post, "/api/ledger/locations", bad, HttpStatusCode.BadRequest);
+        Assert.Equal(beforeCount, Convert.ToInt64(await OwnerScalarAsync("SELECT count(*) FROM grainledger.ledger_locations WHERE facility_id=$1", s.FacilityId)));
+
+        // Valid positive capacities (via alias `capacity` and canonical `capacityKg` string)
+        var aliasId = Guid.NewGuid();
+        var aliasBody = new { id = aliasId, facilityId = s.FacilityId, name = "Silo 5000", kind = "SILO", capacity = 5000 };
+        var createdAlias = await SendAsync(s.Admin, HttpMethod.Post, "/api/ledger/locations", aliasBody);
+        Assert.Equal(5000m, createdAlias.GetProperty("capacityKg").GetDecimal());
+        var replayedAlias = await SendAsync(s.Admin, HttpMethod.Post, "/api/ledger/locations", aliasBody);
+        Assert.Equal(5000m, replayedAlias.GetProperty("capacityKg").GetDecimal());
+
+        var canonicalId = Guid.NewGuid();
+        var createdCanonical = await SendAsync(s.Admin, HttpMethod.Post, "/api/ledger/locations",
+            new { id = canonicalId, facilityId = s.FacilityId, name = "Silo 2500.5", kind = "SILO", capacityKg = "2500.5" });
+        Assert.Equal(2500.5m, createdCanonical.GetProperty("capacityKg").GetDecimal());
+
+        // Returned in /setup and /lookups
+        foreach (var endpoint in new[] { "/api/ledger/setup", "/api/ledger/lookups" })
+        {
+            var data = await GetAsync(s.Admin, endpoint);
+            var locs = data.GetProperty("locations").EnumerateArray().ToArray();
+            Assert.Equal(5000m, locs.Single(x => x.GetProperty("id").GetGuid() == aliasId).GetProperty("capacityKg").GetDecimal());
+            Assert.Equal(2500.5m, locs.Single(x => x.GetProperty("id").GetGuid() == canonicalId).GetProperty("capacityKg").GetDecimal());
+        }
+
+        // Update valid positive capacity, reject invalid leaving previous value intact, name-only preserves capacity
+        var version = createdAlias.GetProperty("version").GetString();
+        var updated = await SendAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{aliasId}",
+            new { name = "Silo 7500", capacityKg = 7500, version });
+        Assert.Equal(7500m, updated.GetProperty("capacityKg").GetDecimal());
+        version = updated.GetProperty("version").GetString();
+
+        var renamedOnly = await SendAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{aliasId}",
+            new { name = "Silo 7500 renamed", version });
+        Assert.Equal(7500m, renamedOnly.GetProperty("capacityKg").GetDecimal());
+        version = renamedOnly.GetProperty("version").GetString();
+
+        await RejectedAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{aliasId}",
+            new { name = "Should fail", capacityKg = -5, version }, HttpStatusCode.BadRequest);
+        await RejectedAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{aliasId}",
+            new { name = "Should fail zero", capacityKg = 0, version }, HttpStatusCode.BadRequest);
+        Assert.Equal(7500m, Convert.ToDecimal(await OwnerScalarAsync("SELECT capacity_kg FROM grainledger.ledger_locations WHERE id=$1", aliasId)));
+
+        // Setting null clears capacity cleanly
+        var cleared = await SendAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{aliasId}",
+            new { name = "Silo unlimited", capacityKg = (decimal?)null, version });
+        Assert.Equal(JsonValueKind.Null, cleared.GetProperty("capacityKg").ValueKind);
+
+        // Cannot set capacity below current on-hand stock
+        await s.ReceiptAsync("10");
+        var stockLoc = await SetupRowAsync(s, "locations", s.LocationId);
+        await RejectedAsync(s.Admin, HttpMethod.Put, $"/api/ledger/locations/{s.LocationId}",
+            new { name = "Too small", capacityKg = 5, version = stockLoc.GetProperty("version").GetString() }, HttpStatusCode.Conflict);
+
+        // Inner renamed helpers are not executable by runtime role
+        await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString);
+        await runtime.OpenAsync();
+        foreach (var helper in new[] { "ledger_command_before_location_capacity", "ledger_read_before_location_capacity" })
+        {
+            await using var cmd = new NpgsqlCommand($"SELECT grainledger.{helper}($1,'setup','{{}}'::jsonb)", runtime);
+            cmd.Parameters.AddWithValue(s.Accounts["admin"].User.Id);
+            var ex = await Assert.ThrowsAsync<PostgresException>(() => cmd.ExecuteNonQueryAsync());
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, ex.SqlState);
+        }
+    }
+
     private async Task DirectAsync(Guid actor, string action, object payload)
     {
         await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString);
