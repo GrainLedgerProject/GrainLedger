@@ -104,9 +104,13 @@ public sealed class LocationCapacity : Migration
 
                 IF has_cap THEN
                     IF action = 'locations_update' AND parsed_cap IS NOT NULL THEN
-                        SELECT coalesce(sum(quantity_kg), 0) INTO on_hand
-                        FROM grainledger.ledger_positions
-                        WHERE ledger_positions.location_id = v_location_id AND quantity_kg > 0;
+                        SELECT coalesce(sum(pos.quantity_kg), 0) INTO on_hand
+                        FROM grainledger.ledger_positions pos
+                        JOIN grainledger.ledger_locations lc ON lc.id = pos.location_id
+                        LEFT JOIN grainledger.ledger_mixed_bulk_pools pool ON pool.location_id = lc.id
+                        WHERE pos.location_id = v_location_id
+                          AND pos.quantity_kg > 0
+                          AND (NOT lc.mixed_bulk OR pool.lot_id = pos.lot_id);
                         IF on_hand > parsed_cap THEN
                             RAISE EXCEPTION 'Location capacity cannot be less than current on-hand stock' USING ERRCODE='23514';
                         END IF;
