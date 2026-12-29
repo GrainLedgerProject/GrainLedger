@@ -61,6 +61,7 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
     public async Task Partial_loading_stales_and_releases_only_unspent_quota_then_new_review_continues_to_immutable_close()
     {
         using var f = await ContainerExecutionScenario.CreateAsync(factory);
+        var firstVersion = await Version(f);
         await Load(f, new ActualLoadLine(f.LotId, f.LoadingLocationId, "4"));
         await Quality(f, f.LotId, 2, "13.1");
         var stale = await f.Detail(); Assert.Equal("INCOMPLETE", stale.GetProperty("readiness").GetProperty("assessmentStatus").GetString());
@@ -72,7 +73,9 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(reviewed.GetRawText(), (await SendAsync(f.Stock.Customer, HttpMethod.Post, Route(f) + "/reviews", request)).GetRawText());
         Assert.Equal(HttpStatusCode.Conflict, (await f.Stock.Customer.PostAsJsonAsync(Route(f) + "/reviews", request with { Reason = "Different payload" })).StatusCode);
         Assert.Equal(6m, await Scalar("SELECT grainledger.ledger_container_outstanding($1,$2,$3)", f.ProposalId, f.LotId, f.LoadingLocationId));
+        var secondVersion = await Version(f);
         await Load(f, new ActualLoadLine(f.LotId, f.LoadingLocationId, "6")); await Close(f);
+        await AssertExecutionHistoryAsync(f, firstVersion, request, secondVersion);
         var dossier = await GetAsync(f.Stock.Customer, f.Route + "/dossier"); Assert.Equal(2, dossier.GetProperty("loads").GetArrayLength());
         Assert.Equal(0m, Quantity(await f.Stock.LotAsync(f.LotId)));
         Assert.Equal(1m, await Scalar("SELECT count(*) FROM grainledger.ledger_container_scope_reviews WHERE container_id=$1 AND decision='STALE'", f.ContainerId));
@@ -678,5 +681,56 @@ public sealed class ContainerWorkflowTests(ApiFactory factory) : IClassFixture<A
         Assert.Equal(expectedCode, Assert.Single(graph.GetProperty("sources").EnumerateArray()).GetProperty("lotCode").GetString());
         // The valid original source/approval was not changed to manufacture this missing-data case.
         Assert.Equal(10m, Quantity(await f.Stock.LotAsync(f.LotId))); Assert.Equal(0m, await Scalar("SELECT count(*) FROM grainledger.ledger_container_loads WHERE container_id=$1", f.ContainerId));
+    }
+
+    private async Task AssertExecutionHistoryAsync(ContainerExecutionScenario f, int firstVersion,
+        ContainerScopeReviewRequest review, int secondVersion)
+    {
+        const string snapshot = """
+            SELECT jsonb_agg(to_jsonb(e) ORDER BY (details->'request'->>'version')::int)::text
+            FROM grainledger.ledger_container_execution_events e
+            WHERE container_id=$1 AND kind IN ('LOAD','REVIEW')
+            """;
+        await using var owner = new NpgsqlConnection(factory.OwnerConnectionString);
+        await owner.OpenAsync();
+        await using var read = new NpgsqlCommand(snapshot, owner);
+        read.Parameters.AddWithValue(f.ContainerId);
+        var before = Assert.IsType<string>(await read.ExecuteScalarAsync());
+        using var document = JsonDocument.Parse(before);
+        var events = document.RootElement.EnumerateArray().ToArray();
+        Assert.Equal(3, events.Length);
+        var expected = new[]
+        {
+            ("LOAD", f.ActorId, firstVersion),
+            ("REVIEW", f.Stock.Accounts["customer"].User.Id, review.Version),
+            ("LOAD", f.ActorId, secondVersion)
+        };
+        for (var i = 0; i < events.Length; i++)
+        {
+            var (kind, actor, version) = expected[i];
+            var row = events[i];
+            Assert.Equal(kind, row.GetProperty("kind").GetString());
+            Assert.Equal(actor, row.GetProperty("actor_id").GetGuid());
+            Assert.Equal(f.ContainerId, row.GetProperty("container_id").GetGuid());
+            Assert.NotEqual(default, row.GetProperty("recorded_at").GetDateTimeOffset());
+            var details = row.GetProperty("details");
+            Assert.Equal(version, details.GetProperty("request").GetProperty("version").GetInt32());
+            if (kind == "REVIEW") Assert.Equal(review.OperationId, details.GetProperty("operationId").GetGuid());
+        }
+
+        await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString);
+        await runtime.OpenAsync();
+        foreach (var sql in new[]
+        {
+            "UPDATE grainledger.ledger_container_execution_events SET details='{}'::jsonb WHERE container_id=$1",
+            "DELETE FROM grainledger.ledger_container_execution_events WHERE container_id=$1"
+        })
+        {
+            await using var write = new NpgsqlCommand(sql, runtime);
+            write.Parameters.AddWithValue(f.ContainerId);
+            var error = await Assert.ThrowsAsync<PostgresException>(() => write.ExecuteNonQueryAsync());
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
+        }
+        Assert.Equal(before, await read.ExecuteScalarAsync());
     }
 }

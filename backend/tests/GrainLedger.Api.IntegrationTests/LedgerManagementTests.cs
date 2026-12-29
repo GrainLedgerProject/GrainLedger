@@ -942,9 +942,9 @@ public sealed class LedgerManagementTests(ApiFactory factory) : IClassFixture<Ap
 
         const string snapshot = """
             SELECT (SELECT to_jsonb(e)::text FROM grainledger.ledger_events e
-                    WHERE operation_id=$1 AND kind='VARIANCE_CONFIRMATION')
+                    WHERE operation_id=$1 AND kind='VARIANCE_CONFIRMATION' AND details->>'version'=$2)
             """;
-        var before = Assert.IsType<string>(await OwnerScalarAsync(snapshot, id));
+        var before = Assert.IsType<string>(await OwnerScalarAsync(snapshot, id, version!));
         using var document = JsonDocument.Parse(before);
         var audit = document.RootElement;
         Assert.Equal(id, audit.GetProperty("operation_id").GetGuid());
@@ -953,7 +953,16 @@ public sealed class LedgerManagementTests(ApiFactory factory) : IClassFixture<Ap
         Assert.Equal(version, audit.GetProperty("details").GetProperty("version").GetString());
 
         await s.UpdateDraftAsync(id, s.OperationBody(id, "DRYING", [(source, "100")], [("DRIED_PADDY", "98")]));
-        Assert.NotEqual(version, (await GetAsync(s.Operator, $"/api/ledger/operations/{id}")).GetProperty("version").GetString());
+        var nextVersion = (await GetAsync(s.Operator, $"/api/ledger/operations/{id}")).GetProperty("version").GetString();
+        Assert.NotEqual(version, nextVersion);
+        await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm",
+            new { version = nextVersion, evidenceId = s.EvidenceId });
+        using var next = JsonDocument.Parse(Assert.IsType<string>(await OwnerScalarAsync(snapshot, id, nextVersion!)));
+        Assert.NotEqual(audit.GetProperty("id").GetGuid(), next.RootElement.GetProperty("id").GetGuid());
+        Assert.Equal(s.Accounts["manager"].User.Id, next.RootElement.GetProperty("actor_id").GetGuid());
+        Assert.True(next.RootElement.GetProperty("occurred_at").GetDateTimeOffset() >= audit.GetProperty("occurred_at").GetDateTimeOffset());
+        Assert.Equal(2L, await OwnerScalarAsync(
+            "SELECT count(*) FROM grainledger.ledger_events WHERE operation_id=$1 AND kind='VARIANCE_CONFIRMATION'", id));
         await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString);
         await runtime.OpenAsync();
         foreach (var sql in new[]
@@ -967,6 +976,6 @@ public sealed class LedgerManagementTests(ApiFactory factory) : IClassFixture<Ap
             var error = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
             Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
         }
-        Assert.Equal(before, await OwnerScalarAsync(snapshot, id));
+        Assert.Equal(before, await OwnerScalarAsync(snapshot, id, version!));
     }
 }
