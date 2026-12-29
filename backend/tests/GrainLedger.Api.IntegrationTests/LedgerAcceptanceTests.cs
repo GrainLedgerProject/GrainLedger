@@ -94,13 +94,18 @@ public sealed class LedgerAcceptanceTests(ApiFactory factory) : IClassFixture<Ap
         var a = await s.DraftAsync("DRYING", [(source, "80")], [("DRIED_PADDY", "80")]);
         var b = await s.DraftAsync("DRYING", [(source, "80")], [("DRIED_PADDY", "80")]);
         var responses = await Task.WhenAll(RawAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{a.GetProperty("id").GetGuid()}/commit", new { }), RawAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{b.GetProperty("id").GetGuid()}/commit", new { }));
-        Assert.Single(responses, r => r.IsSuccessStatusCode);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
         Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
-        var winning = responses[0].IsSuccessStatusCode ? a : b;
+        var winning = responses[0].StatusCode == HttpStatusCode.OK ? a : b;
         foreach (var response in responses) response.Dispose();
         await s.CommitAsync(winning); await s.CommitAsync(winning);
         Assert.Equal(20m, Quantity(await s.LotAsync(source)));
         Assert.Equal(80m, Quantity(await s.LotAsync(Output(winning))));
+        Assert.Equal(2L, await ScalarAsync<long>("""
+            SELECT count(*) FROM grainledger.ledger_postings p
+            JOIN grainledger.ledger_events e ON e.id = p.event_id
+            WHERE e.operation_id = @id
+            """, winning.GetProperty("id").GetGuid()));
         await AssertProjectionAsync();
     }
 
@@ -189,7 +194,7 @@ public sealed class LedgerAcceptanceTests(ApiFactory factory) : IClassFixture<Ap
         var source = Lots(await s.ReceiptAsync("100"))[0];
         var op = await s.DraftAsync("DRYING", [(source, "100")], [("DRIED_PADDY", output)]);
         var id = op.GetProperty("id").GetGuid();
-        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { });
+        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { }, HttpStatusCode.Conflict);
         await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version = op.GetProperty("version").GetString(), evidenceId = s.EvidenceId, reason = "Synthetic boundary confirmation", confirmedBy = s.Accounts["manager"].User.Id }, HttpStatusCode.Forbidden);
         await RejectedAsync(s.Admin, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version = op.GetProperty("version").GetString(), evidenceId = s.EvidenceId, reason = "Admin not business authority" }, HttpStatusCode.Forbidden);
         await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version = op.GetProperty("version").GetString(), evidenceId = s.EvidenceId, reason = "SYNTHETIC TEST ONLY variance" });
@@ -210,12 +215,12 @@ public sealed class LedgerAcceptanceTests(ApiFactory factory) : IClassFixture<Ap
         var id = op.GetProperty("id").GetGuid(); var version = op.GetProperty("version").GetString();
         await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version, evidenceId = s.EvidenceId, reason = "Synthetic review" });
         await s.UpdateDraftAsync(id, s.OperationBody(id, "DRYING", [(source, "100")], [("DRIED_PADDY", "99.5")]));
-        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { });
-        await RejectedAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version, evidenceId = s.EvidenceId, reason = "Stale review" });
+        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { }, HttpStatusCode.Conflict);
+        await RejectedAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version, evidenceId = s.EvidenceId, reason = "Stale review" }, HttpStatusCode.Conflict);
         await s.UpdateDraftAsync(id, s.OperationBody(id, "DRYING", [(source, "100")], [("DRIED_PADDY", "98.999999")]));
         var edited = await GetAsync(s.Operator, $"/api/ledger/operations/{id}");
         await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version = edited.GetProperty("version").GetString(), evidenceId = s.EvidenceId, reason = "Synthetic outside boundary" });
-        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { });
+        await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { }, HttpStatusCode.Conflict);
         Assert.Equal(100m, Quantity(await s.LotAsync(source)));
     }
 
@@ -645,5 +650,35 @@ public sealed class LedgerAcceptanceTests(ApiFactory factory) : IClassFixture<Ap
         await using (var command = new NpgsqlCommand(create, owner)) await command.ExecuteNonQueryAsync();
         try { await action(); }
         finally { await using var command = new NpgsqlCommand("DROP TRIGGER test_posting_failure ON grainledger.ledger_postings; DROP FUNCTION grainledger.ledger_test_posting_failure();", owner); await command.ExecuteNonQueryAsync(); }
+    }
+
+    [Theory]
+    [InlineData("100", true)]
+    [InlineData("101", false)]
+    public async Task Zero_tolerance_drying_posts_balanced_mass_only(string loss, bool balanced)
+    {
+        using var s = await CreateAsync(factory);
+        var source = Lots(await s.ReceiptAsync("1000"))[0];
+        var draft = await s.DraftAsync("DRYING", [(source, "1000")], [("DRIED_PADDY", "900")], loss);
+        var id = draft.GetProperty("id").GetGuid();
+        if (balanced)
+        {
+            var committed = await s.CommitAsync(draft);
+            Assert.Equal(100m, Decimal(committed.GetProperty("declaredLossKg")));
+            Assert.Equal(0m, Decimal(committed.GetProperty("varianceKg")));
+            Assert.Equal(0m, Quantity(await s.LotAsync(source)));
+            Assert.Equal(900m, Quantity(await s.LotAsync(Output(committed))));
+        }
+        else
+        {
+            await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/operations/{id}/commit", new { }, HttpStatusCode.Conflict);
+            Assert.Equal(1000m, Quantity(await s.LotAsync(source)));
+            Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM grainledger.ledger_lots WHERE operation_id=@id", id));
+        }
+        Assert.Equal(balanced ? 2L : 0L, await ScalarAsync<long>("""
+            SELECT count(*) FROM grainledger.ledger_postings p
+            JOIN grainledger.ledger_events e ON e.id = p.event_id WHERE e.operation_id=@id
+            """, id));
+        await AssertProjectionAsync();
     }
 }

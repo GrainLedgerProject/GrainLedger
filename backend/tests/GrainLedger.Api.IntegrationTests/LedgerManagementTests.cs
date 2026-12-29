@@ -929,4 +929,44 @@ public sealed class LedgerManagementTests(ApiFactory factory) : IClassFixture<Ap
         command.Parameters.AddWithValue(JsonSerializer.Serialize(payload));
         await command.ExecuteNonQueryAsync();
     }
+
+    [Fact]
+    public async Task Variance_confirmation_retains_actor_target_version_and_time_after_edit_and_denied_mutations()
+    {
+        using var s = await CreateAsync(factory, policies: false);
+        var source = Lots(await s.ReceiptAsync("100"))[0];
+        var draft = await s.DraftAsync("DRYING", [(source, "100")], [("DRIED_PADDY", "99")]);
+        var id = draft.GetProperty("id").GetGuid();
+        var version = draft.GetProperty("version").GetString();
+        await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/operations/{id}/confirm", new { version, evidenceId = s.EvidenceId });
+
+        const string snapshot = """
+            SELECT (SELECT to_jsonb(e)::text FROM grainledger.ledger_events e
+                    WHERE operation_id=$1 AND kind='VARIANCE_CONFIRMATION')
+            """;
+        var before = Assert.IsType<string>(await OwnerScalarAsync(snapshot, id));
+        using var document = JsonDocument.Parse(before);
+        var audit = document.RootElement;
+        Assert.Equal(id, audit.GetProperty("operation_id").GetGuid());
+        Assert.Equal(s.Accounts["manager"].User.Id, audit.GetProperty("actor_id").GetGuid());
+        Assert.NotEqual(default, audit.GetProperty("occurred_at").GetDateTimeOffset());
+        Assert.Equal(version, audit.GetProperty("details").GetProperty("version").GetString());
+
+        await s.UpdateDraftAsync(id, s.OperationBody(id, "DRYING", [(source, "100")], [("DRIED_PADDY", "98")]));
+        Assert.NotEqual(version, (await GetAsync(s.Operator, $"/api/ledger/operations/{id}")).GetProperty("version").GetString());
+        await using var runtime = new NpgsqlConnection(factory.RuntimeConnectionString);
+        await runtime.OpenAsync();
+        foreach (var sql in new[]
+        {
+            "UPDATE grainledger.ledger_events SET details='{}'::jsonb WHERE id=$1",
+            "DELETE FROM grainledger.ledger_events WHERE id=$1"
+        })
+        {
+            await using var command = new NpgsqlCommand(sql, runtime);
+            command.Parameters.AddWithValue(audit.GetProperty("id").GetGuid());
+            var error = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
+            Assert.Equal(PostgresErrorCodes.InsufficientPrivilege, error.SqlState);
+        }
+        Assert.Equal(before, await OwnerScalarAsync(snapshot, id));
+    }
 }

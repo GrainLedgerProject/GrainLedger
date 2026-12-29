@@ -46,6 +46,18 @@ public sealed class ReceivingTests(ApiFactory factory) : IClassFixture<ApiFactor
         var replay = await SendAsync(s.Operator, HttpMethod.Post, route, body);
         Assert.Equal(accepted.GetRawText(), replay.GetRawText());
         Assert.Equal(2L, await CountAsync("grainledger.ledger_lots", "receipt_id", id));
+        foreach (var lot in Lots(receipt))
+        {
+            Assert.Equal(1L, await ScalarAsync<long>("""
+                SELECT count(*) FROM grainledger.ledger_events
+                WHERE kind = 'RECEIPT' AND lot_id = @id
+                """, lot));
+            Assert.Equal(1L, await ScalarAsync<long>("""
+                SELECT count(*) FROM grainledger.ledger_postings p
+                JOIN grainledger.ledger_events e ON e.id = p.event_id
+                WHERE e.kind = 'RECEIPT' AND e.lot_id = @id AND p.lot_id = @id
+                """, lot));
+        }
         Assert.Equal(1L, await CountAsync("grainledger.ledger_arrival_measurement_sets", "procurement_id", id));
         await RejectedAsync(s.Operator, HttpMethod.Post, route, MeasurementBody(receipt), HttpStatusCode.Conflict);
         var changed = JsonSerializer.SerializeToNode(body)!.AsObject(); changed["observations"] = "different observations";

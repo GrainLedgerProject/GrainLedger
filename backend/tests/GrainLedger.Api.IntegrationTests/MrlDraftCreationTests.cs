@@ -268,6 +268,10 @@ public sealed class MrlDraftCreationTests(ApiFactory factory) : IClassFixture<Ap
             { Content = JsonContent.Create(new { sourceRef = "Cannot edit" }) };
             rejected.Headers.IfMatch.Add(published.Headers.ETag!);
             Assert.Equal(HttpStatusCode.Conflict, (await adminClient.SendAsync(rejected)).StatusCode);
+            using var unchanged = await adminClient.GetAsync(url);
+            Assert.Equal(HttpStatusCode.OK, unchanged.StatusCode);
+            Assert.Equal(published.Headers.ETag, unchanged.Headers.ETag);
+            Assert.Equal(await published.Content.ReadAsStringAsync(), await unchanged.Content.ReadAsStringAsync());
         }
     }
 
