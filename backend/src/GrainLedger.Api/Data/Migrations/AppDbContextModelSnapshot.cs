@@ -2042,6 +2042,10 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("recorded_by");
 
+                    b.Property<Guid?>("SupersedesDeclarationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("supersedes_declaration_id");
+
                     b.Property<decimal?>("TreatedAreaHa")
                         .HasPrecision(12, 4)
                         .HasColumnType("numeric(12,4)")
@@ -2053,9 +2057,15 @@ namespace GrainLedger.Api.Data.Migrations
 
                     b.HasIndex("RecordedBy");
 
+                    b.HasIndex("SupersedesDeclarationId")
+                        .IsUnique()
+                        .HasDatabaseName("capture_ux_spray_declarations_supersedes");
+
                     b.HasIndex("CompanyId", "Id")
                         .IsUnique()
                         .HasDatabaseName("capture_ux_spray_declarations_company_id");
+
+                    b.HasIndex("CompanyId", "SupersedesDeclarationId");
 
                     b.ToTable("capture_spray_declarations", "grainledger");
                 });
@@ -3514,6 +3524,15 @@ namespace GrainLedger.Api.Data.Migrations
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.SprayDeclaration", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.SprayDeclaration", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SupersedesDeclarationId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.SprayItemIngredient", b =>

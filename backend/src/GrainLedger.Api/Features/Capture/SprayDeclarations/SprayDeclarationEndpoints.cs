@@ -32,7 +32,8 @@ public sealed record SprayItemResponse(Guid Id, string? ProductName, Guid? Subst
     IReadOnlyList<SprayIngredientInput>? Ingredients = null);
 public sealed record SprayDeclarationResponse(Guid Id, Guid PlotSeasonId, DateOnly AppliedOn,
     string InformationSource, string? EvidenceRef, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
-    Guid RecordedBy, IReadOnlyList<SprayItemResponse> Items, string? TreatedAreaHa = null);
+    Guid RecordedBy, IReadOnlyList<SprayItemResponse> Items, string? TreatedAreaHa = null,
+    Guid? SupersedesDeclarationId = null);
 public sealed record SprayDeclarationSummary(Guid Id, Guid PlotSeasonId, DateOnly AppliedOn,
     DateTimeOffset RecordedAt, Guid RecordedBy, string? EvidenceRef, int ItemCount,
     string? PlotCode = null, string? SeasonName = null);
@@ -192,7 +193,7 @@ public static class SprayDeclarationEndpoints
         if (companyId is null || !await access.CanAccessOrganizationAsync(companyId.Value, ct)) return Results.Forbid();
         if (!TryQuery(http, out var plotSeasonId, out var page, out var pageSize))
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["query"] = ["Invalid filter or pagination value."] });
-        var query = db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == companyId.Value);
+        var query = CurrentSprayDeclarations.Query(db).AsNoTracking().Where(x => x.CompanyId == companyId.Value);
         if (plotSeasonId is { } id) query = query.Where(x => x.PlotSeasonId == id);
         var rows = await (from declaration in query.OrderByDescending(x => x.AppliedOn).ThenBy(x => x.Id)
             join plotSeason in db.PlotSeasons.AsNoTracking() on new { declaration.CompanyId, Id = declaration.PlotSeasonId } equals new { plotSeason.CompanyId, plotSeason.Id }
@@ -238,7 +239,7 @@ public static class SprayDeclarationEndpoints
                     FormatDecimal(i.LabelConcentration), i.LabelConcentrationUnit)).ToArray())).ToArray();
         return Results.Ok(new SprayDeclarationResponse(header.Id, header.PlotSeasonId, header.AppliedOn,
             source.GetString()!, header.EvidenceRef, businessEvent.OccurredAt, header.RecordedAt,
-            header.RecordedBy, items, FormatDecimal(header.TreatedAreaHa)));
+            header.RecordedBy, items, FormatDecimal(header.TreatedAreaHa), header.SupersedesDeclarationId));
     }
 
     private static Dictionary<string, string[]> Validate(RecordSprayDeclarationRequest request)

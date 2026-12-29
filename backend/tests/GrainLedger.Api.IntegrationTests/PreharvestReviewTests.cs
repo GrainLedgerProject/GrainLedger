@@ -55,6 +55,105 @@ public sealed class PreharvestReviewTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task Actual_harvest_discrepancy_requires_confirmation_and_a_fresh_review_for_the_receipt_date()
+    {
+        using var s = await LedgerScenario.CreateAsync(factory);
+        var marketId = Guid.NewGuid();
+        var substanceId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.Markets.Add(new Market { Id = marketId, Code = $"HARV-{Guid.NewGuid():N}", Name = "Harvest test market" });
+            db.ActiveSubstances.Add(new ActiveSubstance { Id = substanceId,
+                Code = $"HARV-{Guid.NewGuid():N}", Name = "Harvest test substance" });
+            (await db.PlotSeasons.SingleAsync(x => x.Id == s.PlotSeasonId)).TargetMarketId = marketId;
+            db.CropMilestones.Add(new CropMilestone { Id = Guid.NewGuid(), CompanyId = s.OwnerId,
+                PlotSeasonId = s.PlotSeasonId, Kind = "HARVEST_REPORTED", Revision = 1,
+                Date = new DateOnly(2026, 12, 11), RecordedBy = s.Accounts["purchaser"].User.Id,
+                RecordedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        var spray = await s.Purchaser.PostAsJsonAsync("/api/spray-declarations", new
+        {
+            deviceId = "harvest-discrepancy-test", clientOperationId = Guid.NewGuid(),
+            capturedAt = DateTimeOffset.UtcNow, payloadSchemaVersion = 2,
+            payload = new { entityId = Guid.NewGuid(), plotSeasonId = s.PlotSeasonId,
+                appliedOn = "2026-12-08", informationSource = "Farmer field notebook",
+                treatedAreaHa = "1", items = new[] { new { productName = "Harvest test product",
+                    substanceId, appliedAmount = "0.5", appliedUnit = "L" } } }
+        });
+        Assert.Equal(HttpStatusCode.Created, spray.StatusCode);
+        var rule = await s.Customer.PostAsJsonAsync("/api/preharvest/use-rules", new
+        {
+            marketId, substanceId, productName = "Harvest test product", productUnit = "L",
+            maxAmountPerHa = 1m, minimumDaysBeforeHarvest = 2, decision = "ALLOWED",
+            sourceReference = "Test product label", effectiveFrom = "2026-01-01", effectiveTo = "2026-12-31"
+        });
+        Assert.Equal(HttpStatusCode.Created, rule.StatusCode);
+
+        var missingConfirmation = await s.Purchaser.PostAsJsonAsync("/api/preharvest/quick-check",
+            new { plotSeasonId = s.PlotSeasonId, harvestOn = "2026-12-10" });
+        Assert.Equal(HttpStatusCode.OK, missingConfirmation.StatusCode);
+        Assert.Equal("REVIEW_REQUIRED",
+            (await missingConfirmation.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+
+        var wrongSource = await s.Purchaser.PostAsJsonAsync("/api/preharvest/reviews", new
+        {
+            plotSeasonId = s.PlotSeasonId, marketId, harvestOn = "2026-12-10",
+            harvestDateSource = "Farmer-reported harvest in crop calendar",
+            evidenceRef = "Signed field note", reason = "Purchasing checked the actual date"
+        });
+        Assert.Equal(HttpStatusCode.Conflict, wrongSource.StatusCode);
+        Assert.Equal("HARVEST_DISCREPANCY_CONFIRMATION_REQUIRED", await ErrorCodeAsync(wrongSource));
+
+        var checkedResponse = await s.Purchaser.PostAsJsonAsync("/api/preharvest/quick-check",
+            new { plotSeasonId = s.PlotSeasonId, harvestOn = "2026-12-10",
+                reason = "Farmer confirmed the actual date to Purchasing at collection" });
+        Assert.Equal(HttpStatusCode.Created, checkedResponse.StatusCode);
+        var reviewed = (await checkedResponse.Content.ReadFromJsonAsync<PreharvestReviewResponse>(JsonOptions))!;
+        Assert.Equal("ELIGIBLE_FOR_SAMPLING", reviewed.Status);
+        Assert.Equal(new DateOnly(2026, 12, 10), reviewed.HarvestOn);
+        Assert.Equal("Purchasing-confirmed actual harvest", reviewed.HarvestDateSource);
+        Assert.Equal("", reviewed.EvidenceRef);
+
+        var tooEarly = await s.Purchaser.PostAsJsonAsync("/api/preharvest/quick-check",
+            new { plotSeasonId = s.PlotSeasonId, harvestOn = "2026-12-09",
+                reason = "Actual harvest was earlier than Farmer reported" });
+        Assert.Equal(HttpStatusCode.Created, tooEarly.StatusCode);
+        Assert.Equal("INELIGIBLE",
+            (await tooEarly.Content.ReadFromJsonAsync<PreharvestReviewResponse>(JsonOptions))!.Status);
+
+        var wrongReceiptDate = await s.Purchaser.PostAsJsonAsync("/api/procurements",
+            ReceiptBody(s, reviewed.Id, "2026-12-11"));
+        Assert.Equal(HttpStatusCode.Conflict, wrongReceiptDate.StatusCode);
+        Assert.Equal("PREHARVEST_REVIEW_REQUIRED", await ErrorCodeAsync(wrongReceiptDate));
+        var receipt = await s.Purchaser.PostAsJsonAsync("/api/procurements",
+            ReceiptBody(s, reviewed.Id, "2026-12-10"));
+        Assert.Equal(HttpStatusCode.Created, receipt.StatusCode);
+        Assert.Equal(reviewed.Id,
+            Assert.Single((await receipt.Content.ReadFromJsonAsync<ProcurementResponse>(JsonOptions))!.Items).PreharvestReviewId);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.CropMilestones.Add(new CropMilestone { Id = Guid.NewGuid(), CompanyId = s.OwnerId,
+                PlotSeasonId = s.PlotSeasonId, Kind = "HARVEST_REPORTED", Revision = 2,
+                Date = new DateOnly(2026, 12, 12), RecordedBy = s.Accounts["purchaser"].User.Id,
+                RecordedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        var stale = await s.Purchaser.PostAsJsonAsync("/api/procurements",
+            ReceiptBody(s, reviewed.Id, "2026-12-10"));
+        Assert.Equal(HttpStatusCode.Conflict, stale.StatusCode);
+        Assert.Equal("PREHARVEST_REVIEW_STALE", await ErrorCodeAsync(stale));
+        var listed = await s.Purchaser.GetFromJsonAsync<JsonElement>(
+            $"/api/preharvest/reviews?plotSeasonId={s.PlotSeasonId}");
+        var staleReview = listed.GetProperty("items").EnumerateArray()
+            .Single(x => x.GetProperty("id").GetGuid() == reviewed.Id);
+        Assert.Equal("REVIEW_REQUIRED", staleReview.GetProperty("status").GetString());
+    }
+
+    [Fact]
     public async Task Mixed_product_is_one_application_with_two_substances_and_one_product_amount()
     {
         using var s = await LedgerScenario.CreateAsync(factory);

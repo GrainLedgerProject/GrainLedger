@@ -189,6 +189,49 @@ public sealed class SprayDeclarationTests(ApiFactory factory) : IClassFixture<Ap
     }
 
     [Fact]
+    public async Task Accepts_product_amount_unit_independent_of_label_basis()
+    {
+        var source = await SeedSourceAsync();
+        using var client = await CustomerClientAsync(source.CompanyId);
+        object Body(string amountUnit, string concentrationUnit) => new {
+            deviceId = "spray-unit-test", clientOperationId = Guid.NewGuid(),
+            capturedAt = new DateTimeOffset(2026, 10, 13, 8, 0, 0, TimeSpan.Zero), payloadSchemaVersion = 2,
+            payload = new { entityId = Guid.NewGuid(), plotSeasonId = source.PlotSeasonId,
+                appliedOn = new DateOnly(2026, 10, 12), informationSource = "Farmer notebook", treatedAreaHa = "1",
+                items = new[] { new { productName = "Test product", substanceId = source.SubstanceId,
+                    appliedAmount = "0.5", appliedUnit = amountUnit, labelConcentration = concentrationUnit == "%" ? "20" : "200",
+                    labelConcentrationUnit = concentrationUnit } } } };
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/spray-declarations", Body("L", "G/KG"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/spray-declarations", Body("KG", "G/KG"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/spray-declarations", Body("ML", "MG/L"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await client.PostAsJsonAsync("/api/spray-declarations", Body("L", "%"))).StatusCode);
+    }
+
+    [Fact]
+    public async Task Records_mixed_product_with_different_label_bases()
+    {
+        var source = await SeedSourceAsync();
+        using var client = await CustomerClientAsync(source.CompanyId);
+        var secondSubstanceId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.ActiveSubstances.Add(new ActiveSubstance { Id = secondSubstanceId, Code = "C" + Guid.NewGuid().ToString("N"), Name = "Second test ingredient" });
+            await db.SaveChangesAsync();
+        }
+        var body = new { deviceId = "spray-unit-test", clientOperationId = Guid.NewGuid(),
+            capturedAt = new DateTimeOffset(2026, 10, 13, 8, 0, 0, TimeSpan.Zero), payloadSchemaVersion = 2,
+            payload = new { entityId = Guid.NewGuid(), plotSeasonId = source.PlotSeasonId,
+                appliedOn = new DateOnly(2026, 10, 12), informationSource = "Farmer notebook", treatedAreaHa = "1",
+                items = new[] { new { productName = "Mixed product", substanceId = (Guid?)null,
+                    appliedAmount = "1", appliedUnit = "L", ingredients = new[] {
+                        new { substanceId = source.SubstanceId, labelConcentration = "200", labelConcentrationUnit = "G/L" },
+                        new { substanceId = secondSubstanceId, labelConcentration = "100", labelConcentrationUnit = "G/KG" } } } } } };
+        var response = await client.PostAsJsonAsync("/api/spray-declarations", body);
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Read_is_tenant_scoped_and_manager_cannot_create()
     {
         var source = await SeedSourceAsync();

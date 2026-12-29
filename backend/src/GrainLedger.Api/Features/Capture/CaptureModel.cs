@@ -159,7 +159,14 @@ internal static class CaptureModel
             b.Property(x => x.RecordedAt).HasColumnName("recorded_at");
             b.Property(x => x.EvidenceRef).HasColumnName("evidence_ref");
             b.Property(x => x.TreatedAreaHa).HasColumnName("treated_area_ha").HasPrecision(12, 4);
+            b.Property(x => x.SupersedesDeclarationId).HasColumnName("supersedes_declaration_id");
             b.HasIndex(x => new { x.CompanyId, x.Id }).IsUnique().HasDatabaseName("capture_ux_spray_declarations_company_id");
+            b.HasIndex(x => x.SupersedesDeclarationId).IsUnique()
+                .HasDatabaseName("capture_ux_spray_declarations_supersedes");
+            b.HasOne<SprayDeclaration>().WithMany()
+                .HasForeignKey(x => new { x.CompanyId, x.SupersedesDeclarationId })
+                .HasPrincipalKey(x => new { x.CompanyId, x.Id })
+                .OnDelete(DeleteBehavior.Restrict);
             b.HasIndex(x => x.PlotSeasonId);
             b.HasIndex(x => x.RecordedBy);
         });

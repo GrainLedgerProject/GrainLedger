@@ -79,6 +79,91 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
             Command(new{assignmentId=s.AssignmentId,appliedOn="2026-01-02",evidenceRef="NO-SPRAY",noSpraysConfirmed=true,items=Array.Empty<object>()}))).StatusCode);
     }
     [Fact]
+    public async Task Farmer_can_supply_missing_amount_without_creating_a_second_spray()
+    {
+        var s=await Setup();
+        var recorded=await Post(s.Farmer,"/api/farmer/me/spray-records",Command(new{
+            assignmentId=s.AssignmentId,appliedOn="2026-01-01",treatedAreaHa="1",
+            items=new[]{new{productName="Demo product",substanceId=(Guid?)null}}}));
+        var id=recorded.GetProperty("id").GetGuid();
+        var originalId=recorded.GetProperty("officialDeclarationId").GetGuid();
+        string originalFingerprint;
+        using(var beforeScope=factory.Services.CreateScope())
+            originalFingerprint=(await PreharvestEndpoints.FactsAsync(
+                beforeScope.ServiceProvider.GetRequiredService<AppDbContext>(),s.CompanyId,s.PlotSeasonId,CancellationToken.None)).Fingerprint;
+        var correction=Command(new{itemIndex=0,appliedAmount="2",appliedUnit="L"},1);
+        var route=$"/api/farmer/me/spray-records/{id}/amount-correction";
+        Assert.Equal(HttpStatusCode.BadRequest,(await s.Farmer.PostAsJsonAsync(route,
+            Command(new{appliedAmount="2",appliedUnit="L"},1))).StatusCode);
+        var updated=await Post(s.Farmer,route,correction);
+        var replacementId=updated.GetProperty("officialDeclarationId").GetGuid();
+        Assert.NotEqual(originalId,replacementId);
+        Assert.Equal(replacementId,(await Post(s.Farmer,route,correction)).GetProperty("officialDeclarationId").GetGuid());
+        Assert.Equal(HttpStatusCode.PreconditionFailed,(await s.Farmer.PostAsJsonAsync(route,
+            Command(new{itemIndex=0,appliedAmount="3",appliedUnit="L"},1))).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict,(await s.Farmer.PostAsJsonAsync(route,
+            Command(new{itemIndex=0,appliedAmount="3",appliedUnit="L"},2))).StatusCode);
+        using var scope=factory.Services.CreateScope();
+        var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(originalId,(await db.SprayDeclarations.SingleAsync(x=>x.Id==replacementId)).SupersedesDeclarationId);
+        Assert.Null((await db.SprayItems.SingleAsync(x=>x.DeclarationId==originalId)).AppliedAmount);
+        Assert.Equal(2m,(await db.SprayItems.SingleAsync(x=>x.DeclarationId==replacementId)).AppliedAmount);
+        Assert.Equal(1,await CurrentSprayDeclarations.Query(db).CountAsync(x=>x.PlotSeasonId==s.PlotSeasonId));
+        Assert.Equal(2,await db.Set<FarmerSprayRevision>().CountAsync(x=>x.SubmissionId==id));
+        var facts=await PreharvestEndpoints.FactsAsync(db,s.CompanyId,s.PlotSeasonId,CancellationToken.None);
+        Assert.Equal(1,facts.SprayCount);
+        Assert.NotEqual(originalFingerprint,facts.Fingerprint);
+        Assert.Equal(1,facts.IncompleteSprayItemCount); // The product still has no identified active substance.
+        var calendar=await s.Farmer.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/plot-seasons/{s.PlotSeasonId}");
+        var spray=Assert.Single(calendar.GetProperty("events").EnumerateArray(),x=>x.GetProperty("kind").GetString()=="SPRAY");
+        Assert.Equal(2m,spray.GetProperty("sprayProducts")[0].GetProperty("appliedAmount").GetDecimal());
+    }
+    [Fact]
+    public async Task Amount_correction_accepts_different_label_basis_but_rejects_other_farmer()
+    {
+        var s=await Setup();
+        var other=await Setup();
+        var substanceId=Guid.NewGuid();
+        using(var scope=factory.Services.CreateScope())
+        {
+            var db=scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.ActiveSubstances.Add(new ActiveSubstance{Id=substanceId,Code="C"+Guid.NewGuid().ToString("N"),Name="Test ingredient"});
+            await db.SaveChangesAsync();
+        }
+        var recorded=await Post(s.Farmer,"/api/farmer/me/spray-records",Command(new{
+            assignmentId=s.AssignmentId,appliedOn="2026-01-01",treatedAreaHa="1",
+            items=new[]{new{productName="Powder",substanceId,
+                labelConcentration="200",labelConcentrationUnit="G/KG"}}}));
+        var id=recorded.GetProperty("id").GetGuid();
+        var route=$"/api/farmer/me/spray-records/{id}/amount-correction";
+        Assert.Equal(HttpStatusCode.NotFound,(await other.Farmer.PostAsJsonAsync(route,
+            Command(new{itemIndex=0,appliedAmount="2",appliedUnit="KG"},1))).StatusCode);
+        Assert.Equal(HttpStatusCode.OK,(await s.Farmer.PostAsJsonAsync(route,
+            Command(new{itemIndex=0,appliedAmount="2",appliedUnit="L"},1))).StatusCode);
+    }
+    [Fact]
+    public async Task Farmer_record_accepts_amount_unit_independent_of_label_basis()
+    {
+        var s = await Setup();
+        var substanceId = Guid.NewGuid();
+        using (var seedScope = factory.Services.CreateScope())
+        {
+            var db = seedScope.ServiceProvider.GetRequiredService<AppDbContext>();
+            db.ActiveSubstances.Add(new ActiveSubstance { Id = substanceId, Code = "C" + Guid.NewGuid().ToString("N"), Name = "Test ingredient" });
+            await db.SaveChangesAsync();
+        }
+        var response = await s.Farmer.PostAsJsonAsync("/api/farmer/me/spray-records", Command(new {
+            assignmentId = s.AssignmentId, appliedOn = "2026-01-01", treatedAreaHa = "1",
+            items = new[] { new { productName = "Actatoc 200WP", substanceId = (Guid?)null,
+                appliedAmount = "0.5", appliedUnit = "L", labelConcentration = (string?)null,
+                labelConcentrationUnit = (string?)null, ingredients = new[] {
+                    new { substanceId, labelConcentration = "200", labelConcentrationUnit = "G/KG" } } } } }));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var scope = factory.Services.CreateScope();
+        Assert.True(await scope.ServiceProvider.GetRequiredService<AppDbContext>().SprayDeclarations
+            .AnyAsync(x => x.PlotSeasonId == s.PlotSeasonId));
+    }
+    [Fact]
     public async Task Farmer_can_record_no_spray_or_finish_an_older_draft_without_review()
     {
         var noSpray=await Setup();

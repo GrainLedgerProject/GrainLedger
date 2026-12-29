@@ -69,7 +69,7 @@ public static class CropCalendarEndpoints
         var latest = milestoneRows.GroupBy(x => (x.PlotSeasonId, x.Kind))
             .ToDictionary(x => x.Key, x => x.First().Date);
         DateOnly? Date(Guid id, string kind) => latest.TryGetValue((id, kind), out var value) ? value : null;
-        var sprays = await db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == companyId && ids.Contains(x.PlotSeasonId))
+        var sprays = await CurrentSprayDeclarations.Query(db).AsNoTracking().Where(x => x.CompanyId == companyId && ids.Contains(x.PlotSeasonId))
             .Select(x => new { x.PlotSeasonId, x.AppliedOn }).ToArrayAsync(ct);
         var receipts = await (from item in db.ProcurementItems.AsNoTracking()
             join receipt in db.Procurements.AsNoTracking() on item.ProcurementId equals receipt.Id
@@ -112,7 +112,7 @@ public static class CropCalendarEndpoints
         var rows = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == scope.Value.CompanyId && x.PlotSeasonId == id)
             .OrderBy(x => x.Kind).ThenByDescending(x => x.Revision).ToArrayAsync(ct);
         var current = rows.GroupBy(x => x.Kind).Select(g => g.First()).ToArray();
-        var sprays = await db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == scope.Value.CompanyId && x.PlotSeasonId == id)
+        var sprays = await CurrentSprayDeclarations.Query(db).AsNoTracking().Where(x => x.CompanyId == scope.Value.CompanyId && x.PlotSeasonId == id)
             .Select(x => new { x.Id, x.AppliedOn, x.TreatedAreaHa, x.EvidenceRef }).ToArrayAsync(ct);
         var sprayIds = sprays.Select(x => x.Id).ToArray();
         var sprayItems = await db.SprayItems.AsNoTracking().Where(x => x.CompanyId == scope.Value.CompanyId && sprayIds.Contains(x.DeclarationId))

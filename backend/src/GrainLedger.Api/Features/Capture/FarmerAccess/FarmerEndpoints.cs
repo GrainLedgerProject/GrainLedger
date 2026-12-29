@@ -21,6 +21,7 @@ public sealed record FarmerSubmissionInput(Guid AssignmentId, DateOnly AppliedOn
 public sealed record FarmerEmptyInput;
 public sealed record FarmerReviewInput(string Action, string? Reason, Guid? ExistingDeclarationId = null);
 public sealed record FarmerCorrectionInput(Guid SubmissionId, string Reason);
+public sealed record FarmerSprayAmountCorrectionInput(int? ItemIndex, string? AppliedAmount, string? AppliedUnit);
 
 public static class FarmerEndpoints
 {
@@ -45,6 +46,7 @@ public static class FarmerEndpoints
         group.MapGet("/farmer/me/spray-submissions", MySubmissionsAsync).RequireAuthorization("farmer.self.read");
         group.MapGet("/farmer/me/spray-submissions/{id:guid}", MySubmissionAsync).RequireAuthorization("farmer.self.read");
         group.MapPost("/farmer/me/spray-records", RecordSprayAsync).RequireAuthorization("farmer.submissions.write");
+        group.MapPost("/farmer/me/spray-records/{id:guid}/amount-correction", CorrectSprayAmountAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPost("/farmer/me/spray-submissions/{id:guid}/record", RecordExistingAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPost("/farmer/me/spray-submissions", CreateSubmissionAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPut("/farmer/me/spray-submissions/{id:guid}", UpdateSubmissionAsync).RequireAuthorization("farmer.submissions.write");
@@ -434,9 +436,51 @@ public static class FarmerEndpoints
             return submission;
         },ct);
     }
+    private static async Task<IResult> CorrectSprayAmountAsync(Guid id,FarmerCommand<FarmerSprayAmountCorrectionInput> req,
+        ClaimsPrincipal p,AppDbContext db,TimeProvider clock,CancellationToken ct)
+    {
+        var actor=await ActorAsync(p,db,ct);if(!Farmer(actor))return Results.Forbid();
+        var prior=await OwnSubmissions(db,actor!.Id).AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id,ct);
+        if(prior is null)return Problem(404,"SUBMISSION_NOT_FOUND","Submission not found.");
+        return await WriteAsync(prior.CompanyId,"FARMER_SPRAY_AMOUNT_CORRECTED:"+id,req,actor,db,clock,async now=>
+        {
+            var submission=await OwnSubmissions(db,actor.Id).SingleOrDefaultAsync(x=>x.Id==id,ct);
+            Require(submission is not null,404,"SUBMISSION_NOT_FOUND","Submission not found.");
+            Require(submission!.Version==req.ExpectedVersion,412,"FARMER_RECORD_STALE","Reload the declaration before correcting it.");
+            Require(submission.Status=="RECORDED"&&submission.OfficialDeclarationId.HasValue,409,
+                "RECORDED_SPRAY_REQUIRED","Only a recorded spray declaration can be corrected.");
+            var old=JsonSerializer.Deserialize<FarmerSubmissionInput>(submission.Payload,Json)!;
+            Require(req.Payload is not null&&req.Payload.ItemIndex>=0&&req.Payload.ItemIndex<old.Items.Count,400,
+                "SPRAY_ITEM_INVALID","Select a product in this declaration.");
+            var index=req.Payload!.ItemIndex!.Value;
+            Require(old.Items[index].AppliedAmount is null&&string.IsNullOrWhiteSpace(old.Items[index].AppliedUnit),409,
+                "SPRAY_AMOUNT_ALREADY_RECORDED","The product amount is already recorded.");
+            Require(Pair(req.Payload.AppliedAmount,req.Payload.AppliedUnit,["L","ML","KG","G"]),400,
+                "SPRAY_AMOUNT_INVALID","Provide a positive product amount and its unit together.");
+            var correctedItems=old.Items.ToArray();
+            correctedItems[index]=correctedItems[index] with {AppliedAmount=req.Payload.AppliedAmount,
+                AppliedUnit=Clean(req.Payload.AppliedUnit)?.ToUpperInvariant()};
+            var corrected=old with {Items=correctedItems};
+            var assignment=await AssignmentAsync(submission.AssignmentId,actor.Id,db,clock,ct);
+            Require(assignment is not null,403,"ASSIGNMENT_NOT_AVAILABLE","Assignment is no longer active.");
+            await ValidateInput(corrected,assignment!,db,clock,ct);
+            var formerId=submission.OfficialDeclarationId!.Value;
+            Require(await db.SprayDeclarations.AnyAsync(x=>x.Id==formerId&&x.CompanyId==submission.CompanyId&&
+                x.PlotSeasonId==assignment!.PlotSeasonId,ct),409,"SPRAY_DECLARATION_NOT_FOUND","Recorded spray declaration is missing.");
+            submission.RevisionNo++;
+            submission.Version++;
+            submission.Payload=JsonSerializer.Serialize(corrected,Json);
+            submission.UpdatedAt=now;
+            submission.OfficialDeclarationId=await CreateOfficialSprayAsync(corrected,submission,assignment!,actor.Id,
+                req.ClientOperationId,now,db,ct,formerId);
+            db.Add(new FarmerSprayRevision{SubmissionId=submission.Id,RevisionNo=submission.RevisionNo,
+                CompanyId=submission.CompanyId,Payload=submission.Payload,RecordedBy=actor.Id,RecordedAt=now});
+            return submission;
+        },ct);
+    }
     private static async Task CheckRecordingConflict(FarmerSubmissionInput input,FarmerPlotSeasonAssignment assignment,AppDbContext db,CancellationToken ct)
     {
-        var sprayExists=await db.SprayDeclarations.AnyAsync(x=>x.CompanyId==assignment.CompanyId&&x.PlotSeasonId==assignment.PlotSeasonId,ct);
+        var sprayExists=await CurrentSprayDeclarations.Query(db).AnyAsync(x=>x.CompanyId==assignment.CompanyId&&x.PlotSeasonId==assignment.PlotSeasonId,ct);
         var noSprayPayloads=await (from s in db.Set<FarmerSpraySubmission>()
             join a in db.Set<FarmerPlotSeasonAssignment>() on s.AssignmentId equals a.Id
             where s.CompanyId==assignment.CompanyId&&a.PlotSeasonId==assignment.PlotSeasonId&&
@@ -447,12 +491,14 @@ public static class FarmerEndpoints
         Require(!input.NoSpraysConfirmed||!sprayExists,409,"SPRAY_HISTORY_CONFLICT","Spray records already exist for this plot-season.");
     }
     private static async Task<Guid?> CreateOfficialSprayAsync(FarmerSubmissionInput input,FarmerSpraySubmission submission,
-        FarmerPlotSeasonAssignment assignment,Guid actorId,Guid operationId,DateTimeOffset now,AppDbContext db,CancellationToken ct)
+        FarmerPlotSeasonAssignment assignment,Guid actorId,Guid operationId,DateTimeOffset now,AppDbContext db,CancellationToken ct,
+        Guid? supersedesDeclarationId=null)
     {
         if(input.NoSpraysConfirmed)return null;
         var header=new SprayDeclaration{Id=Guid.NewGuid(),CompanyId=assignment.CompanyId,PlotSeasonId=assignment.PlotSeasonId,
             AppliedOn=input.AppliedOn,RecordedBy=actorId,RecordedAt=now,EvidenceRef=Clean(input.EvidenceRef),
-            TreatedAreaHa=input.TreatedAreaHa is null?null:decimal.Parse(input.TreatedAreaHa,CultureInfo.InvariantCulture)};
+            TreatedAreaHa=input.TreatedAreaHa is null?null:decimal.Parse(input.TreatedAreaHa,CultureInfo.InvariantCulture),
+            SupersedesDeclarationId=supersedesDeclarationId};
         var items=input.Items.Select(x=>new SprayItem{Id=Guid.NewGuid(),CompanyId=assignment.CompanyId,DeclarationId=header.Id,
             ProductName=Clean(x.ProductName),SubstanceId=x.SubstanceId,
             AppliedAmount=x.AppliedAmount is null?null:decimal.Parse(x.AppliedAmount,CultureInfo.InvariantCulture),
@@ -474,7 +520,8 @@ public static class FarmerEndpoints
                     x.LabelConcentration?.ToString(CultureInfo.InvariantCulture),x.LabelConcentrationUnit,
                     ingredients.Where(i=>i.SprayItemId==x.Id).Select(i=>new SprayIngredientInput(i.SubstanceId,
                         i.LabelConcentration?.ToString(CultureInfo.InvariantCulture),i.LabelConcentrationUnit)).ToArray())),
-                farmerUserId=submission.FarmerUserId,submissionId=submission.Id,revisionNo=submission.RevisionNo},Json)});
+                farmerUserId=submission.FarmerUserId,submissionId=submission.Id,revisionNo=submission.RevisionNo,
+                supersedesDeclarationId},Json)});
         // The declaration is stored within the same transaction before the submission references it.
         await db.SaveChangesAsync(ct);
         return header.Id;
@@ -542,13 +589,13 @@ public static class FarmerEndpoints
     }
     private static IQueryable<SprayDeclaration> CandidateDeclarations(AppDbContext db,Guid companyId,Guid plotSeasonId,FarmerSubmissionInput input)
     {
-        if(input.NoSpraysConfirmed) return db.SprayDeclarations.Where(x=>false);
+        if(input.NoSpraysConfirmed) return CurrentSprayDeclarations.Query(db).Where(x=>false);
         var substances=input.Items.Where(x=>x.SubstanceId.HasValue).Select(x=>x.SubstanceId!.Value).Distinct().ToArray();
         var products=input.Items.Select(x=>Clean(x.ProductName)?.ToLowerInvariant()).OfType<string>().Distinct().ToArray();
         var matchingIds=db.SprayItems.Where(x=>x.CompanyId==companyId &&
             (x.SubstanceId.HasValue && substances.Contains(x.SubstanceId.Value) || x.ProductName!=null && products.Contains(x.ProductName.ToLower())))
             .Select(x=>x.DeclarationId);
-        return db.SprayDeclarations.Where(x=>x.CompanyId==companyId && x.PlotSeasonId==plotSeasonId && x.AppliedOn==input.AppliedOn && matchingIds.Contains(x.Id));
+        return CurrentSprayDeclarations.Query(db).Where(x=>x.CompanyId==companyId && x.PlotSeasonId==plotSeasonId && x.AppliedOn==input.AppliedOn && matchingIds.Contains(x.Id));
     }
     private static async Task<IResult> ReviewDetailAsync(Guid id,ClaimsPrincipal p,AppDbContext db,CancellationToken ct)
     {

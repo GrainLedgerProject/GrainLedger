@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -12,7 +13,8 @@ namespace GrainLedger.Api.Features.Capture;
 
 public sealed record PreharvestReviewRequest(Guid PlotSeasonId, Guid MarketId, DateOnly HarvestOn,
     string? EvidenceRef, string? Reason, string? HarvestDateSource);
-public sealed record PreharvestQuickCheckRequest(Guid PlotSeasonId);
+public sealed record PreharvestQuickCheckRequest(Guid PlotSeasonId, DateOnly? HarvestOn = null,
+    string? EvidenceRef = null, string? Reason = null);
 public sealed record PreharvestReviewResponse(Guid Id, Guid PlotSeasonId, Guid MarketId, DateOnly HarvestOn,
     string Status, string RecordedStatus, int SprayCount, int PendingFarmerSubmissionCount, string EvidenceRef, string Reason,
     DateTimeOffset ReviewedAt, Guid ReviewedBy, int IncompleteSprayItemCount, bool NoSpraysConfirmed,
@@ -148,6 +150,10 @@ public static class PreharvestEndpoints
         var currentMarketId = await db.PlotSeasons.AsNoTracking()
             .Where(x => x.CompanyId == actor.Value.CompanyId && x.Id == plotSeasonId.Value)
             .Select(x => x.TargetMarketId).SingleOrDefaultAsync(ct);
+        var currentFarmerHarvest = await db.CropMilestones.AsNoTracking()
+            .Where(x => x.CompanyId == actor.Value.CompanyId && x.PlotSeasonId == plotSeasonId.Value &&
+                x.Kind == "HARVEST_REPORTED")
+            .OrderByDescending(x => x.Revision).Select(x => new { x.Date, x.Revision }).FirstOrDefaultAsync(ct);
         var marketIds = rows.Select(x => x.MarketId).Distinct().ToArray();
         var rules = await db.PreharvestUseRules.AsNoTracking().Where(x => x.CompanyId == actor.Value.CompanyId &&
             marketIds.Contains(x.MarketId)).ToArrayAsync(ct);
@@ -159,7 +165,9 @@ public static class PreharvestEndpoints
             var snapshot = doc.RootElement;
             var stale = row.MarketId != currentMarketId || row.SprayFingerprint != facts.Fingerprint ||
                 !snapshot.TryGetProperty("RuleFingerprint", out var saved) ||
-                saved.GetString() != fingerprints[row.MarketId];
+                saved.GetString() != fingerprints[row.MarketId] ||
+                HarvestEvidenceStale(snapshot, currentFarmerHarvest?.Date,
+                    currentFarmerHarvest?.Revision);
             return ToResponse(row, stale);
         }).ToArray();
         return Results.Ok(new { items });
@@ -175,9 +183,9 @@ public static class PreharvestEndpoints
         var evidence = request.EvidenceRef?.Trim();
         var reason = request.Reason?.Trim();
         var dateSource = request.HarvestDateSource?.Trim();
-        if (evidence is null or { Length: 0 or > 1000 } || reason is null or { Length: 0 or > 2000 } ||
+        if (evidence is { Length: > 1000 } || reason is null or { Length: 0 or > 2000 } ||
             dateSource is null or { Length: 0 or > 500 })
-            return Validation("review", "Provide the evidence, finding and source of the planned harvest date.");
+            return Validation("review", "Provide a finding and harvest-date source; evidence reference must be at most 1000 characters.");
         var season = await (from ps in db.PlotSeasons.AsNoTracking()
             join crop in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId }
                 equals new { crop.CompanyId, crop.Id }
@@ -193,22 +201,30 @@ public static class PreharvestEndpoints
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(714928352)", ct);
         var farmerHarvest = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == actor.Value.CompanyId &&
                 x.PlotSeasonId == request.PlotSeasonId && x.Kind == "HARVEST_REPORTED")
-            .OrderByDescending(x => x.Revision).Select(x => (DateOnly?)x.Date).FirstOrDefaultAsync(ct);
-        if (farmerHarvest.HasValue && request.HarvestOn != farmerHarvest.Value)
-            return Problem(409, "FARMER_HARVEST_DATE_DIFFERS", "Use the Farmer-reported harvest date or resolve the declaration before screening.");
+            .OrderByDescending(x => x.Revision).Select(x => new { x.Date, x.Revision }).FirstOrDefaultAsync(ct);
+        var differsFromFarmer = farmerHarvest is not null && request.HarvestOn != farmerHarvest.Date;
+        if (differsFromFarmer && (dateSource != "Purchasing-confirmed actual harvest" ||
+            reason == "Automatic purchase screening from recorded source data"))
+            return Problem(409, "HARVEST_DISCREPANCY_CONFIRMATION_REQUIRED",
+                "A different actual harvest date requires a Purchasing confirmation note.");
+        if (!differsFromFarmer && string.IsNullOrWhiteSpace(evidence))
+            return Validation("evidenceRef", "Provide the source of this screening review.");
         var facts = await FactsAsync(db, actor.Value.CompanyId, request.PlotSeasonId, ct);
         var evaluation = await EvaluateAsync(db, actor.Value.CompanyId, request.MarketId,
             request.PlotSeasonId, request.HarvestOn, facts, ct);
         var status = evaluation.Status;
         var snapshot = JsonSerializer.Serialize(new { request.PlotSeasonId, request.MarketId,
-            request.HarvestOn, HarvestDateSource = dateSource, EvaluationVersion = 2,
+            request.HarvestOn, FarmerReportedHarvestOn = farmerHarvest?.Date,
+            FarmerReportedHarvestRevision = farmerHarvest?.Revision,
+            HarvestDateDiffers = differsFromFarmer,
+            HarvestDateSource = dateSource, EvaluationVersion = 2,
             evaluation.Findings, evaluation.RuleFingerprint, evaluation.NoSpraysConfirmed,
             evidenceRef = evidence, reason, facts.SprayCount, facts.PendingFarmerSubmissionCount,
             facts.IncompleteSprayItemCount,
             SprayAfterHarvest = facts.HasSprayAfter(request.HarvestOn), facts.Fingerprint });
         var row = new PreharvestReview { Id = Guid.NewGuid(), CompanyId = actor.Value.CompanyId,
             PlotSeasonId = request.PlotSeasonId, MarketId = request.MarketId, HarvestOn = request.HarvestOn,
-            Status = status, EvidenceRef = evidence, Reason = reason, SprayFingerprint = facts.Fingerprint,
+            Status = status, EvidenceRef = evidence ?? "", Reason = reason, SprayFingerprint = facts.Fingerprint,
             Snapshot = snapshot, ReviewedBy = actor.Value.ActorId, ReviewedAt = clock.GetUtcNow() };
         db.PreharvestReviews.Add(row);
         await db.SaveChangesAsync(ct);
@@ -234,13 +250,25 @@ public static class PreharvestEndpoints
             .ToArrayAsync(ct);
         var harvest = milestones.Where(x => x.Kind == "HARVEST_REPORTED").OrderByDescending(x => x.Revision).FirstOrDefault()
             ?? milestones.Where(x => x.Kind == "PLANNED_HARVEST").OrderByDescending(x => x.Revision).FirstOrDefault();
-        if (harvest is null)
+        var harvestOn = request.HarvestOn ?? harvest?.Date;
+        if (harvestOn is null)
             return Results.Ok(new { status = ReviewRequired, findings = new[] { "Record a planned or actual harvest date in the crop calendar before purchase screening." } });
+        if (harvestOn == default(DateOnly))
+            return Validation("harvestOn", "Enter a valid actual harvest date.");
 
-        var source = harvest.Kind == "HARVEST_REPORTED" ? "Farmer-reported harvest in crop calendar" : "Farmer-planned harvest in crop calendar";
+        var reportedHarvest = milestones.Where(x => x.Kind == "HARVEST_REPORTED")
+            .OrderByDescending(x => x.Revision).FirstOrDefault();
+        var differs = request.HarvestOn.HasValue && reportedHarvest is not null &&
+            reportedHarvest.Date != harvestOn.Value;
+        if (differs && string.IsNullOrWhiteSpace(request.Reason))
+            return Results.Ok(new { status = ReviewRequired, findings = new[] {
+                "Actual harvest differs from the Farmer-reported date. Record one Purchasing confirmation note before screening this date." } });
+        var source = request.HarvestOn.HasValue ? "Purchasing-confirmed actual harvest" :
+            harvest!.Kind == "HARVEST_REPORTED" ? "Farmer-reported harvest in crop calendar" : "Farmer-planned harvest in crop calendar";
         return await CreateAsync(new PreharvestReviewRequest(request.PlotSeasonId, plotSeason.TargetMarketId.Value,
-            harvest.Date, "System lookup: Farmer declarations, crop calendar and market use rules",
-            "Automatic purchase screening from recorded source data", source), principal, access, db, clock, ct);
+            harvestOn.Value, request.EvidenceRef ?? (differs ? "" : "System lookup: Farmer declarations, crop calendar and market use rules"),
+            request.Reason ?? "Automatic purchase screening from recorded source data", source),
+            principal, access, db, clock, ct);
     }
 
     internal sealed record Evaluation(string Status, string[] Findings, string RuleFingerprint, bool NoSpraysConfirmed);
@@ -248,7 +276,7 @@ public static class PreharvestEndpoints
     internal static async Task<Evaluation> EvaluateAsync(AppDbContext db, Guid companyId, Guid marketId,
         Guid plotSeasonId, DateOnly harvestOn, PreharvestFacts facts, CancellationToken ct)
     {
-        var sprays = await db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == companyId &&
+        var sprays = await CurrentSprayDeclarations.Query(db).AsNoTracking().Where(x => x.CompanyId == companyId &&
             x.PlotSeasonId == plotSeasonId).Select(x => new { x.Id, x.AppliedOn, x.TreatedAreaHa }).ToArrayAsync(ct);
         var sprayIds = sprays.Select(x => x.Id).ToArray();
         var items = await db.SprayItems.AsNoTracking().Where(x => x.CompanyId == companyId &&
@@ -337,7 +365,7 @@ public static class PreharvestEndpoints
     internal static async Task<PreharvestFacts> FactsAsync(AppDbContext db, Guid companyId,
         Guid plotSeasonId, CancellationToken ct)
     {
-        var sprays = await db.SprayDeclarations.AsNoTracking().Where(x => x.CompanyId == companyId &&
+        var sprays = await CurrentSprayDeclarations.Query(db).AsNoTracking().Where(x => x.CompanyId == companyId &&
                 x.PlotSeasonId == plotSeasonId).OrderBy(x => x.AppliedOn).ThenBy(x => x.Id)
             .Select(x => new { x.Id, x.AppliedOn, x.RecordedAt, x.TreatedAreaHa }).ToArrayAsync(ct);
         var sprayIds = sprays.Select(x => x.Id).ToArray();
@@ -393,10 +421,25 @@ public static class PreharvestEndpoints
             row.ReviewedAt, row.ReviewedBy,
             facts.TryGetProperty("IncompleteSprayItemCount", out var incomplete) ? incomplete.GetInt32() : 0,
             facts.TryGetProperty("NoSpraysConfirmed", out var noSprays) && noSprays.GetBoolean(),
-            stale ? ["Spray history, target market or reviewed market rules changed; record a new screening review."] :
+            stale ? ["Spray history, Farmer harvest declaration, target market or reviewed market rules changed; record a new screening review."] :
             facts.TryGetProperty("Findings", out var findings) ? findings.EnumerateArray().Select(x => x.GetString() ?? "").ToArray() :
                 ["Historical review lacks verified screening inputs."],
             facts.TryGetProperty("HarvestDateSource", out var source) ? source.GetString() : null);
+    }
+
+    internal static bool HarvestEvidenceStale(JsonElement snapshot, DateOnly? currentFarmerHarvest,
+        int? currentFarmerRevision)
+    {
+        if (snapshot.TryGetProperty("FarmerReportedHarvestOn", out var reported))
+        {
+            var recorded = reported.ValueKind == JsonValueKind.Null ? (DateOnly?)null :
+                DateOnly.ParseExact(reported.GetString()!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+            var revision = snapshot.TryGetProperty("FarmerReportedHarvestRevision", out var savedRevision) &&
+                savedRevision.ValueKind != JsonValueKind.Null ? savedRevision.GetInt32() : (int?)null;
+            return recorded != currentFarmerHarvest || revision != currentFarmerRevision;
+        }
+        // Without the historical Farmer date and revision, a later declaration cannot be verified.
+        return currentFarmerHarvest.HasValue;
     }
 
     private static IResult Problem(int status, string code, string title) => Results.Problem(statusCode: status,

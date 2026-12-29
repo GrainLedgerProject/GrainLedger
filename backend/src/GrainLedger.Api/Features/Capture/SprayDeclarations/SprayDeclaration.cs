@@ -10,6 +10,7 @@ public sealed class SprayDeclaration
     public DateTimeOffset RecordedAt { get; set; }
     public string? EvidenceRef { get; set; }
     public decimal? TreatedAreaHa { get; set; }
+    public Guid? SupersedesDeclarationId { get; set; }
 }
 
 public sealed class SprayItem
