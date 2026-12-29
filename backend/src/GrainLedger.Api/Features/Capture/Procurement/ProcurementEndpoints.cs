@@ -209,14 +209,11 @@ public static class ProcurementEndpoints
                 seasonIds.Contains(x.PlotSeasonId) && x.Kind == "HARVEST_REPORTED")
             .OrderByDescending(x => x.Revision).ToArrayAsync(ct);
         var latestReportedHarvests = reportedHarvests.GroupBy(x => x.PlotSeasonId)
-            .ToDictionary(x => x.Key, x => x.First().Date);
-        foreach (var line in lines)
-            if (latestReportedHarvests.TryGetValue(line.Input.PlotSeasonId, out var reported) &&
-                line.Input.HarvestedOn != reported)
-                return Problem(409, "FARMER_HARVEST_DATE_DIFFERS",
-                    "The PRC harvest date must match the Farmer-reported date. Resolve the field declaration before registering this receipt.");
+            .ToDictionary(x => x.Key, x => x.First());
         var policy = await db.PreharvestPolicies.AsNoTracking().SingleOrDefaultAsync(x => x.CompanyId == companyId.Value, ct);
-        if (policy?.RequireReviewForProcurement == true || lines.Any(x => x.Input.PreharvestReviewId.HasValue))
+        if (policy?.RequireReviewForProcurement == true || lines.Any(x => x.Input.PreharvestReviewId.HasValue) ||
+            lines.Any(x => latestReportedHarvests.TryGetValue(x.Input.PlotSeasonId, out var reported) &&
+                x.Input.HarvestedOn != reported.Date))
         {
             var reviewIds = lines.Where(x => x.Input.PreharvestReviewId.HasValue)
                 .Select(x => x.Input.PreharvestReviewId!.Value).Distinct().ToArray();
@@ -225,12 +222,16 @@ public static class ProcurementEndpoints
             var sprayFacts = new Dictionary<Guid, PreharvestEndpoints.PreharvestFacts>();
             foreach (var line in lines)
             {
-                if (line.Input.PreharvestReviewId is null && policy?.RequireReviewForProcurement != true)
+                var differsFromFarmer = latestReportedHarvests.TryGetValue(line.Input.PlotSeasonId, out var farmerHarvest) &&
+                    line.Input.HarvestedOn != farmerHarvest.Date;
+                if (line.Input.PreharvestReviewId is null && policy?.RequireReviewForProcurement != true &&
+                    !differsFromFarmer)
                     continue;
                 if (line.Input.PreharvestReviewId is not { } reviewId ||
                     line.Input.HarvestedOn is not { } harvestedOn ||
                     !reviews.TryGetValue(reviewId, out var review) ||
                     review.PlotSeasonId != line.Input.PlotSeasonId ||
+                    review.HarvestOn != harvestedOn ||
                     !sources.Any(x => x.Id == line.Input.PlotSeasonId && x.TargetMarketId == review.MarketId) ||
                     review.Status != "ELIGIBLE_FOR_SAMPLING" ||
                     review.ReviewedAt > capturedAt ||
@@ -251,6 +252,20 @@ public static class ProcurementEndpoints
                     !reviewSnapshot.RootElement.TryGetProperty("RuleFingerprint", out var savedRuleFingerprint))
                     return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
                         "This historical review lacks verified screening rules. Record a new review.");
+                if (PreharvestEndpoints.HarvestEvidenceStale(reviewSnapshot.RootElement,
+                        latestReportedHarvests.TryGetValue(line.Input.PlotSeasonId, out var currentFarmerHarvest)
+                            ? currentFarmerHarvest.Date : null,
+                        latestReportedHarvests.TryGetValue(line.Input.PlotSeasonId, out var currentFarmerRevision)
+                            ? currentFarmerRevision.Revision : null))
+                    return Problem(409, "PREHARVEST_REVIEW_STALE",
+                        "Farmer harvest declaration changed. Screen the actual harvest date again.");
+                if (differsFromFarmer &&
+                    (!reviewSnapshot.RootElement.TryGetProperty("HarvestDateDiffers", out var discrepancy) ||
+                    !discrepancy.GetBoolean() ||
+                    !reviewSnapshot.RootElement.TryGetProperty("HarvestDateSource", out var harvestSource) ||
+                    harvestSource.GetString() != "Purchasing-confirmed actual harvest"))
+                    return Problem(409, "PREHARVEST_REVIEW_REQUIRED",
+                        "The differing actual harvest date needs a review with Purchasing evidence.");
                 if (facts.Fingerprint != review.SprayFingerprint)
                     return Problem(409, "PREHARVEST_REVIEW_STALE",
                         "Spray or Farmer declaration history changed. Review this plot-season again.");
