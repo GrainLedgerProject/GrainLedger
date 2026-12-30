@@ -14,6 +14,113 @@ namespace GrainLedger.Api.IntegrationTests;
 public sealed class CropCalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
+    public async Task Season_calendar_scopes_farmer_and_matches_detail_event_ids_across_months()
+    {
+        using var scenario = await LedgerScenario.CreateAsync(factory);
+        var (farmer, session) = await factory.SeedUserAsync(Roles.Farmer, null);
+        using var farmerClient = factory.CreateRealCookieClient(farmer, session);
+        var otherPlotSeasonId = Guid.NewGuid();
+        var marketId = Guid.NewGuid();
+        var sprayId = Guid.NewGuid();
+        var itemId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var link = new FarmerAccessLink { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                FarmerId = scenario.FarmerId, UserId = farmer.Id, GrantedBy = scenario.Accounts["purchaser"].User.Id,
+                GrantedAt = DateTimeOffset.UtcNow };
+            db.Set<FarmerAccessLink>().Add(link);
+            await db.SaveChangesAsync();
+            db.Set<FarmerPlotSeasonAssignment>().Add(new FarmerPlotSeasonAssignment { Id = Guid.NewGuid(),
+                CompanyId = scenario.OwnerId, AccessLinkId = link.Id, PlotSeasonId = scenario.PlotSeasonId,
+                StartsOn = new DateOnly(2026, 1, 1), EndsOn = new DateOnly(2026, 12, 31),
+                AssignedBy = scenario.Accounts["purchaser"].User.Id, AssignedAt = DateTimeOffset.UtcNow });
+            var otherFarmerId = Guid.NewGuid(); var otherPlotId = Guid.NewGuid();
+            db.Farmers.Add(new Farmer { Id = otherFarmerId, CompanyId = scenario.OwnerId,
+                Code = $"F-{Guid.NewGuid():N}", Name = "Other farmer" });
+            await db.SaveChangesAsync();
+            db.Plots.Add(new Plot { Id = otherPlotId, CompanyId = scenario.OwnerId, FarmerId = otherFarmerId,
+                Code = $"P-{Guid.NewGuid():N}", BoundaryGeojson = "{\"type\":\"Point\",\"coordinates\":[106,10]}", AreaHa = 1 });
+            db.Markets.Add(new Market { Id = marketId, Code = $"CAL-{Guid.NewGuid():N}", Name = "Vietnam demo" });
+            await db.SaveChangesAsync();
+            db.PlotSeasons.Add(new PlotSeason { Id = otherPlotSeasonId, CompanyId = scenario.OwnerId,
+                PlotId = otherPlotId, SeasonId = scenario.SeasonId, RiceVariety = "ST25" });
+            (await db.PlotSeasons.SingleAsync(x => x.Id == scenario.PlotSeasonId)).TargetMarketId = marketId;
+            var productId = Guid.NewGuid();
+            db.PesticideProducts.Add(new PesticideProduct { Id = productId, CompanyId = scenario.OwnerId,
+                MarketId = marketId, Name = "Demo product", Category = "INSECTICIDE", SourceReference = "SIMULATED",
+                RecordedBy = scenario.Accounts["purchaser"].User.Id, RecordedAt = DateTimeOffset.UtcNow });
+            db.PesticideProductUses.Add(new PesticideProductUse { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                ProductId = productId, TargetPest = "Demo", MaxAmountPerHa = 1, ProductUnit = "L", PhiDays = 14 });
+            db.SprayDeclarations.Add(new SprayDeclaration { Id = sprayId, CompanyId = scenario.OwnerId,
+                PlotSeasonId = scenario.PlotSeasonId, AppliedOn = new DateOnly(2026, 11, 25),
+                RecordedBy = scenario.Accounts["purchaser"].User.Id, RecordedAt = DateTimeOffset.UtcNow });
+            db.SprayItems.Add(new SprayItem { Id = itemId, CompanyId = scenario.OwnerId,
+                DeclarationId = sprayId, ProductName = "Demo product", AppliedAmount = 0.5m, AppliedUnit = "L" });
+            await db.SaveChangesAsync();
+        }
+        var seasons = await farmerClient.GetFromJsonAsync<JsonElement>("/api/crop-calendar/farmer/seasons");
+        Assert.Contains(seasons.GetProperty("items").EnumerateArray(), x => x.GetProperty("id").GetGuid() == scenario.SeasonId);
+        var monthPath = $"/api/crop-calendar/seasons/{scenario.SeasonId}/month?monthStart=2026-12-01";
+        var farmerMonth = await farmerClient.GetFromJsonAsync<JsonElement>(monthPath);
+        Assert.Single(farmerMonth.GetProperty("plots").EnumerateArray());
+        Assert.True(farmerMonth.GetProperty("canRecordCropDates").GetBoolean());
+        Assert.False(farmerMonth.GetProperty("canPlanProcurement").GetBoolean());
+        var phi = Assert.Single(farmerMonth.GetProperty("events").EnumerateArray());
+        Assert.Equal("PHI_END", phi.GetProperty("kind").GetString());
+        Assert.Equal(itemId, phi.GetProperty("sourceId").GetGuid());
+        Assert.Equal("2026-12-09", phi.GetProperty("date").GetString());
+        var detail = await farmerClient.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}");
+        Assert.Contains(detail.GetProperty("events").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "PHI_END" && x.GetProperty("sourceId").GetGuid() == itemId);
+        var staffMonth = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(monthPath);
+        Assert.Equal(2, staffMonth.GetProperty("plots").GetArrayLength());
+        Assert.Equal(HttpStatusCode.NotFound, (await farmerClient.GetAsync($"/api/crop-calendar/plot-seasons/{otherPlotSeasonId}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await scenario.ForeignCustomer.GetAsync(monthPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await scenario.Purchaser.GetAsync($"/api/crop-calendar/seasons/{scenario.SeasonId}/month?monthStart=2026-12-02")).StatusCode);
+        var whole = await farmerClient.GetFromJsonAsync<JsonElement>(monthPath + "&wholeSeason=true");
+        Assert.Contains(whole.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "SPRAY");
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var assignment = await db.Set<FarmerPlotSeasonAssignment>()
+                .SingleAsync(x => x.PlotSeasonId == scenario.PlotSeasonId && x.CompanyId == scenario.OwnerId);
+            assignment.Status = "REVOKED";
+            await db.SaveChangesAsync();
+        }
+        Assert.Equal(HttpStatusCode.NotFound, (await farmerClient.GetAsync(monthPath)).StatusCode);
+        var afterRevoke = await farmerClient.GetFromJsonAsync<JsonElement>("/api/crop-calendar/farmer/seasons");
+        Assert.Empty(afterRevoke.GetProperty("items").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task Purchasing_can_revise_crop_dates_and_calendar_uses_only_latest_revision()
+    {
+        using var scenario = await LedgerScenario.CreateAsync(factory);
+        var path = $"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}";
+        var first = await scenario.Purchaser.PostAsJsonAsync(path + "/milestones", new {
+            kind = "PLANNED_HARVEST", date = "2026-10-20", expectedRevision = 0 });
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var stale = await scenario.Purchaser.PostAsJsonAsync(path + "/milestones", new {
+            kind = "PLANNED_HARVEST", date = "2026-11-20", expectedRevision = 0 });
+        Assert.Equal(HttpStatusCode.PreconditionFailed, stale.StatusCode);
+        var revised = await scenario.Purchaser.PostAsJsonAsync(path + "/milestones", new {
+            kind = "PLANNED_HARVEST", date = "2026-11-20", expectedRevision = 1, evidenceRef = "Updated estimate" });
+        Assert.Equal(HttpStatusCode.OK, revised.StatusCode);
+        var revision = (await revised.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("revision").GetInt32();
+        Assert.Equal(2, revision);
+        var oct = await scenario.Purchaser.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/seasons/{scenario.SeasonId}/month?monthStart=2026-10-01");
+        Assert.DoesNotContain(oct.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "PLANNED_HARVEST");
+        var nov = await scenario.Purchaser.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/seasons/{scenario.SeasonId}/month?monthStart=2026-11-01");
+        Assert.Single(nov.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "PLANNED_HARVEST");
+        var managerPost = await scenario.Customer.PostAsJsonAsync(path + "/milestones", new {
+            kind = "SOWN", date = "2026-08-01", expectedRevision = 0 });
+        Assert.Equal(HttpStatusCode.Forbidden, managerPost.StatusCode);
+        var overview = await scenario.Purchaser.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/overview?bySeason=true&seasonId={scenario.SeasonId}");
+        Assert.Contains(overview.GetProperty("items").EnumerateArray(), x => x.GetProperty("seasonId").GetGuid() == scenario.SeasonId);
+    }
+
+    [Fact]
     public async Task Calendar_shows_recorded_product_amount_area_and_demo_phi()
     {
         using var scenario = await LedgerScenario.CreateAsync(factory);

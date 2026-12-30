@@ -13,10 +13,12 @@ public sealed record CropMilestoneView(string Kind, DateOnly Date, int Revision,
     Guid RecordedBy, DateTimeOffset RecordedAt);
 public sealed record CropCalendarEvent(string Kind, DateOnly Date, string Label, string Source,
     string? Reference = null, decimal? TreatedAreaHa = null,
-    IReadOnlyList<CropCalendarSprayProduct>? SprayProducts = null);
+    IReadOnlyList<CropCalendarSprayProduct>? SprayProducts = null, Guid? SourceId = null);
 public sealed record CropCalendarSprayProduct(string Name, decimal? AppliedAmount, string? AppliedUnit,
     string[] ActiveSubstances, int? PhiDays, bool PhiSimulated, DateOnly? EarliestHarvestOn,
     string PhiNote);
+public sealed record SeasonCalendarEvent(Guid PlotSeasonId, string Kind, DateOnly Date, Guid SourceId,
+    string? ProductName = null);
 
 public static class CropCalendarEndpoints
 {
@@ -24,6 +26,10 @@ public static class CropCalendarEndpoints
     {
         endpoints.MapGet("/api/crop-calendar/overview", OverviewAsync).RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().WithTags("Crop calendar");
+        endpoints.MapGet("/api/crop-calendar/farmer/seasons", FarmerSeasonsAsync)
+            .RequireAuthorization("farmer.self.read").AddEndpointFilter<NoStoreFilter>().WithTags("Crop calendar");
+        endpoints.MapGet("/api/crop-calendar/seasons/{seasonId:guid}/month", SeasonMonthAsync)
+            .RequireAuthorization().AddEndpointFilter<NoStoreFilter>().WithTags("Crop calendar");
         var group = endpoints.MapGroup("/api/crop-calendar/plot-seasons").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Crop calendar");
@@ -32,7 +38,120 @@ public static class CropCalendarEndpoints
         return endpoints;
     }
 
-    private static async Task<IResult> OverviewAsync(DateOnly? from, DateOnly? to, string? q,
+    private static async Task<IResult> FarmerSeasonsAsync(ICurrentAccess access, AppDbContext db, CancellationToken ct)
+    {
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role != Roles.Farmer || actor.OrganizationId is not null) return Results.Forbid();
+        var seasons = await (from link in db.Set<FarmerAccessLink>().AsNoTracking()
+            join assignment in db.Set<FarmerPlotSeasonAssignment>().AsNoTracking() on link.Id equals assignment.AccessLinkId
+            join ps in db.PlotSeasons.AsNoTracking() on new { assignment.CompanyId, Id = assignment.PlotSeasonId }
+                equals new { ps.CompanyId, ps.Id }
+            join plot in db.Plots.AsNoTracking() on new { ps.CompanyId, Id = ps.PlotId }
+                equals new { plot.CompanyId, plot.Id }
+            join season in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId }
+                equals new { season.CompanyId, season.Id }
+            join company in db.Organizations.AsNoTracking() on ps.CompanyId equals company.Id
+            where link.UserId == actor.Id && link.CompanyId == ps.CompanyId &&
+                link.FarmerId == plot.FarmerId && link.Status == "ACTIVE" && assignment.Status == "ACTIVE"
+            select new { season.Id, season.Name, season.StartsOn, season.EndsOn, CompanyName = company.Name })
+            .Distinct().OrderByDescending(x => x.StartsOn).ThenBy(x => x.Id).ToArrayAsync(ct);
+        return Results.Ok(new { items = seasons });
+    }
+
+    private static async Task<IResult> SeasonMonthAsync(Guid seasonId, DateOnly monthStart, bool? wholeSeason,
+        ICurrentAccess access, AppDbContext db, CancellationToken ct)
+    {
+        if (monthStart == default || monthStart.Day != 1 || monthStart.Year == 9999 && monthStart.Month == 12)
+            return Results.ValidationProblem(new Dictionary<string, string[]> { ["monthStart"] = ["Use the first day of a valid month."] });
+        var actor = await access.GetActiveActorAsync(ct);
+        if (actor?.Role is not (Roles.PurchasingStaff or Roles.CustomerManager or Roles.Farmer)) return Results.Forbid();
+        var farmer = actor.Role == Roles.Farmer;
+        if (farmer && actor.OrganizationId is not null) return Results.Forbid();
+        if (!farmer && (actor.OrganizationId is not { } companyId ||
+            !await access.CanAccessOrganizationAsync(companyId, ct))) return Results.Forbid();
+        if (farmer && !await access.HasPermissionAsync("farmer.self.read", ct)) return Results.Forbid();
+
+        var season = await db.CropSeasons.AsNoTracking().Where(x => x.Id == seasonId &&
+            (farmer || x.CompanyId == actor.OrganizationId))
+            .Select(x => new { x.Id, x.CompanyId, x.Name, x.StartsOn, x.EndsOn }).SingleOrDefaultAsync(ct);
+        if (season is null) return Results.NotFound();
+        var plotQuery = from ps in db.PlotSeasons.AsNoTracking()
+            join plot in db.Plots.AsNoTracking() on new { ps.CompanyId, Id = ps.PlotId } equals new { plot.CompanyId, plot.Id }
+            join owner in db.Farmers.AsNoTracking() on new { plot.CompanyId, Id = plot.FarmerId } equals new { owner.CompanyId, owner.Id }
+            where ps.CompanyId == season.CompanyId && ps.SeasonId == seasonId
+            select new { PlotSeasonId = ps.Id, PlotCode = plot.Code, FarmerCode = owner.Code,
+                FarmerName = owner.Name, FarmerId = owner.Id, ps.TargetMarketId };
+        if (farmer)
+        {
+            var permitted = from link in db.Set<FarmerAccessLink>().AsNoTracking()
+                join assignment in db.Set<FarmerPlotSeasonAssignment>().AsNoTracking() on link.Id equals assignment.AccessLinkId
+                where link.UserId == actor.Id && link.CompanyId == season.CompanyId &&
+                    link.Status == "ACTIVE" && assignment.CompanyId == season.CompanyId && assignment.Status == "ACTIVE"
+                select new { assignment.PlotSeasonId, link.FarmerId };
+            plotQuery = from plot in plotQuery
+                where permitted.Any(x => x.PlotSeasonId == plot.PlotSeasonId && x.FarmerId == plot.FarmerId)
+                select plot;
+        }
+        var plots = await plotQuery.OrderBy(x => x.FarmerCode).ThenBy(x => x.PlotCode)
+            .ThenBy(x => x.PlotSeasonId).ToArrayAsync(ct);
+        if (farmer && plots.Length == 0) return Results.NotFound();
+        var ids = plots.Select(x => x.PlotSeasonId).ToArray();
+        var events = new List<SeasonCalendarEvent>();
+        var milestones = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == season.CompanyId && ids.Contains(x.PlotSeasonId))
+            .OrderByDescending(x => x.Revision).ThenByDescending(x => x.RecordedAt).ThenByDescending(x => x.Id).ToArrayAsync(ct);
+        foreach (var row in milestones.GroupBy(x => (x.PlotSeasonId, x.Kind)).Select(x => x.First()))
+            events.Add(new SeasonCalendarEvent(row.PlotSeasonId, row.Kind, row.Date, row.Id));
+
+        var sprays = await CurrentSprayDeclarations.Query(db).AsNoTracking()
+            .Where(x => x.CompanyId == season.CompanyId && ids.Contains(x.PlotSeasonId))
+            .Select(x => new { x.Id, x.PlotSeasonId, x.AppliedOn }).ToArrayAsync(ct);
+        var sprayIds = sprays.Select(x => x.Id).ToArray();
+        var sprayItems = await db.SprayItems.AsNoTracking()
+            .Where(x => x.CompanyId == season.CompanyId && sprayIds.Contains(x.DeclarationId))
+            .Select(x => new { x.Id, x.DeclarationId, x.ProductName }).ToArrayAsync(ct);
+        var marketIds = plots.Where(x => x.TargetMarketId.HasValue).Select(x => x.TargetMarketId!.Value).Distinct().ToArray();
+        var products = await db.PesticideProducts.AsNoTracking().Where(x => x.CompanyId == season.CompanyId && marketIds.Contains(x.MarketId))
+            .Select(x => new { x.Id, x.MarketId, x.Name }).ToArrayAsync(ct);
+        var productIds = products.Select(x => x.Id).ToArray();
+        var uses = await db.PesticideProductUses.AsNoTracking().Where(x => x.CompanyId == season.CompanyId && productIds.Contains(x.ProductId))
+            .Select(x => new { x.ProductId, x.PhiDays }).ToArrayAsync(ct);
+        var markets = plots.ToDictionary(x => x.PlotSeasonId, x => x.TargetMarketId);
+        foreach (var spray in sprays)
+        {
+            events.Add(new SeasonCalendarEvent(spray.PlotSeasonId, "SPRAY", spray.AppliedOn, spray.Id));
+            foreach (var item in sprayItems.Where(x => x.DeclarationId == spray.Id && !string.IsNullOrWhiteSpace(x.ProductName)))
+            {
+                var matches = products.Where(x => x.MarketId == markets[spray.PlotSeasonId] &&
+                    string.Equals(x.Name, item.ProductName!.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+                if (matches.Length != 1) continue;
+                var productUses = uses.Where(x => x.ProductId == matches[0].Id).ToArray();
+                if (productUses.Length == 0 || productUses.Any(x => !x.PhiDays.HasValue)) continue;
+                events.Add(new SeasonCalendarEvent(spray.PlotSeasonId, "PHI_END",
+                    spray.AppliedOn.AddDays(productUses.Max(x => x.PhiDays)!.Value), item.Id, item.ProductName!.Trim()));
+            }
+        }
+        var receipts = await (from item in db.ProcurementItems.AsNoTracking()
+            join receipt in db.Procurements.AsNoTracking() on item.ProcurementId equals receipt.Id
+            where item.CompanyId == season.CompanyId && receipt.CompanyId == season.CompanyId &&
+                ids.Contains(item.PlotSeasonId) && receipt.Status == "COMMITTED"
+            select new { item.PlotSeasonId, item.HarvestedOn, receipt.Id, receipt.ReceivedAt }).ToArrayAsync(ct);
+        foreach (var receipt in receipts)
+        {
+            if (receipt.HarvestedOn is { } harvested)
+                events.Add(new SeasonCalendarEvent(receipt.PlotSeasonId, "HARVEST_ON_PRC", harvested, receipt.Id));
+            events.Add(new SeasonCalendarEvent(receipt.PlotSeasonId, "PROCUREMENT",
+                DateOnly.FromDateTime(receipt.ReceivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime), receipt.Id));
+        }
+        var monthEnd = monthStart.AddMonths(1);
+        var visible = events.Distinct().Where(x => wholeSeason == true || x.Date >= monthStart && x.Date < monthEnd)
+            .OrderBy(x => x.Date).ThenBy(x => x.Kind).ThenBy(x => x.PlotSeasonId).ThenBy(x => x.SourceId).ToArray();
+        return Results.Ok(new { seasonId = season.Id, seasonName = season.Name, monthStart, season.StartsOn, season.EndsOn,
+            canRecordFarmerDates = farmer, canRecordCropDates = farmer || actor.Role == Roles.PurchasingStaff,
+            canPlanProcurement = actor.Role == Roles.PurchasingStaff,
+            plots = plots.Select(x => new { x.PlotSeasonId, x.PlotCode, x.FarmerCode, x.FarmerName }).ToArray(), events = visible });
+    }
+
+    private static async Task<IResult> OverviewAsync(DateOnly? from, DateOnly? to, string? q, bool? bySeason, Guid? seasonId,
         int? page, int? pageSize, ClaimsPrincipal principal, ICurrentAccess access, AppDbContext db,
         TimeProvider clock, CancellationToken ct)
     {
@@ -43,6 +162,7 @@ public static class CropCalendarEndpoints
         var today = DateOnly.FromDateTime(clock.GetUtcNow().ToOffset(TimeSpan.FromHours(7)).DateTime);
         var start = from ?? new DateOnly(today.Year, today.Month, 1);
         var end = to ?? start.AddMonths(1).AddDays(-1);
+        var allSeasons = bySeason == true && from is null && to is null;
         var currentPage = page ?? 1; var size = pageSize ?? 30;
         if (start > end || end.DayNumber - start.DayNumber > 366 || currentPage < 1 || size is < 1 or > 100 || q?.Length > 100)
             return Results.ValidationProblem(new Dictionary<string, string[]> { ["range"] = ["Use a valid range up to one year, page and search text."] });
@@ -50,9 +170,11 @@ public static class CropCalendarEndpoints
             join plot in db.Plots.AsNoTracking() on new { ps.CompanyId, Id = ps.PlotId } equals new { plot.CompanyId, plot.Id }
             join farmer in db.Farmers.AsNoTracking() on new { plot.CompanyId, Id = plot.FarmerId } equals new { farmer.CompanyId, farmer.Id }
             join season in db.CropSeasons.AsNoTracking() on new { ps.CompanyId, Id = ps.SeasonId } equals new { season.CompanyId, season.Id }
-            where ps.CompanyId == companyId && season.StartsOn <= end && season.EndsOn >= start
+            where ps.CompanyId == companyId && !ps.IsDeleted && !season.IsDeleted &&
+                (seasonId == null || season.Id == seasonId) &&
+                (allSeasons || season.StartsOn <= end && season.EndsOn >= start)
             select new { ps.Id, PlotCode = plot.Code, FarmerCode = farmer.Code, FarmerName = farmer.Name,
-                SeasonName = season.Name, season.StartsOn, season.EndsOn };
+                SeasonId = season.Id, SeasonName = season.Name, season.StartsOn, season.EndsOn };
         if (!string.IsNullOrWhiteSpace(q))
         {
             var pattern = "%" + q.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
@@ -61,7 +183,8 @@ public static class CropCalendarEndpoints
                 EF.Functions.ILike(x.FarmerName, pattern, "\\"));
         }
         var count = await query.CountAsync(ct);
-        var sources = await query.OrderBy(x => x.FarmerCode).ThenBy(x => x.PlotCode)
+        var sources = await query.OrderByDescending(x => x.StartsOn).ThenBy(x => x.SeasonId)
+            .ThenBy(x => x.FarmerCode).ThenBy(x => x.PlotCode).ThenBy(x => x.Id)
             .Skip((currentPage - 1) * size).Take(size).ToArrayAsync(ct);
         var ids = sources.Select(x => x.Id).ToArray();
         var milestoneRows = await db.CropMilestones.AsNoTracking().Where(x => x.CompanyId == companyId && ids.Contains(x.PlotSeasonId))
@@ -88,7 +211,7 @@ public static class CropCalendarEndpoints
             var review = reviews.FirstOrDefault(x => x.PlotSeasonId == source.Id);
             var purchasedOn = sourceReceipts.Length == 0 ? (DateOnly?)null : sourceReceipts
                 .Select(x => DateOnly.FromDateTime(x.ReceivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime)).Max();
-            return new { plotSeasonId = source.Id, source.PlotCode, source.FarmerCode, source.FarmerName,
+            return new { plotSeasonId = source.Id, source.SeasonId, source.PlotCode, source.FarmerCode, source.FarmerName,
                 source.SeasonName, source.StartsOn, source.EndsOn, sownOn = Date(source.Id, "SOWN"),
                 plannedHarvestOn = planned, reportedHarvestOn = actual, plannedProcurementOn = appointment,
                 lastSprayOn = sourceSprays.Length == 0 ? (DateOnly?)null : sourceSprays.Max(x => x.AppliedOn),
@@ -140,17 +263,27 @@ public static class CropCalendarEndpoints
             join receipt in db.Procurements.AsNoTracking() on item.ProcurementId equals receipt.Id
             where item.CompanyId == scope.Value.CompanyId && receipt.CompanyId == scope.Value.CompanyId &&
                 item.PlotSeasonId == id && receipt.Status == "COMMITTED"
-            select new { receipt.Code, receipt.ReceivedAt, item.HarvestedOn, item.LineNo }).ToArrayAsync(ct);
+            select new { receipt.Id, receipt.Code, receipt.ReceivedAt, item.HarvestedOn, item.LineNo }).ToArrayAsync(ct);
+        var recorderIds = current.Select(x => x.RecordedBy).Distinct().ToArray();
+        var recorderRoles = await db.Users.AsNoTracking().Where(x => recorderIds.Contains(x.Id))
+            .ToDictionaryAsync(x => x.Id, x => x.Role, ct);
         var events = new List<CropCalendarEvent>();
         foreach (var row in current)
+        {
+            var purchasingRecorded = recorderRoles.GetValueOrDefault(row.RecordedBy) == Roles.PurchasingStaff;
             events.Add(new CropCalendarEvent(row.Kind, row.Date, row.Kind switch {
                 "SOWN" => "Sowing reported", "PLANNED_HARVEST" => "Planned harvest",
-                "HARVEST_REPORTED" => "Harvest reported by Farmer", _ => "Planned procurement" },
-                row.Kind == "PLANNED_PROCUREMENT" ? "Purchasing plan" : "Farmer declaration", row.EvidenceRef));
+                "HARVEST_REPORTED" => purchasingRecorded ? "Harvest recorded" : "Harvest reported by Farmer",
+                _ => "Planned procurement" },
+                row.Kind == "PLANNED_PROCUREMENT" ? "Purchasing plan" :
+                    purchasingRecorded ? "Crop milestone" : "Farmer declaration",
+                row.EvidenceRef, SourceId: row.Id));
+        }
         var phiWindows = new List<(string Product, DateOnly EndsOn, bool Simulated)>();
         foreach (var spray in sprays)
         {
-            var products = sprayItems.Where(x => x.DeclarationId == spray.Id).Select(item =>
+            var itemsForSpray = sprayItems.Where(x => x.DeclarationId == spray.Id).ToArray();
+            var products = itemsForSpray.Select(item =>
             {
                 var substanceIdsForItem = ingredients.Where(x => x.SprayItemId == item.Id).Select(x => x.SubstanceId).ToArray();
                 if (substanceIdsForItem.Length == 0 && item.SubstanceId.HasValue) substanceIdsForItem = [item.SubstanceId.Value];
@@ -170,22 +303,23 @@ public static class CropCalendarEndpoints
             var summary = products.Length == 0 ? "Đã phun (chưa rõ thuốc)" : "Phun " +
                 string.Join("; ", products.Select(x => $"{x.Name} · {x.AppliedAmount?.ToString("0.###", CultureInfo.InvariantCulture) ?? "chưa ghi lượng"} {x.AppliedUnit ?? ""} · PHI {(x.PhiDays.HasValue ? $"{x.PhiDays} ngày{(x.PhiSimulated ? " (demo)" : "")}" : "chưa có")}"));
             events.Add(new CropCalendarEvent("SPRAY", spray.AppliedOn, summary, "Recorded spray declaration",
-                spray.EvidenceRef, spray.TreatedAreaHa, products));
-            foreach (var product in products.Where(x => x.EarliestHarvestOn.HasValue))
+                spray.EvidenceRef, spray.TreatedAreaHa, products, spray.Id));
+            foreach (var (product, itemId) in products.Zip(itemsForSpray.Select(x => x.Id))
+                .Where(x => x.First.EarliestHarvestOn.HasValue))
             {
                 var endsOn = product.EarliestHarvestOn!.Value;
                 phiWindows.Add((product.Name, endsOn, product.PhiSimulated));
                 events.Add(new CropCalendarEvent("PHI_END", endsOn,
                     $"Hết PHI tham khảo: {product.Name} · {product.PhiDays} ngày{(product.PhiSimulated ? " (demo)" : "")}",
-                    "Product catalog reference"));
+                    "Product catalog reference", SourceId: itemId));
             }
         }
         foreach (var receipt in receipts)
         {
             if (receipt.HarvestedOn is { } harvested)
-                events.Add(new CropCalendarEvent("HARVEST_ON_PRC", harvested, "Harvest date recorded on PRC", "Purchasing receipt", receipt.Code));
+                events.Add(new CropCalendarEvent("HARVEST_ON_PRC", harvested, "Harvest date recorded on PRC", "Purchasing receipt", receipt.Code, SourceId: receipt.Id));
             var purchasedOn = DateOnly.FromDateTime(receipt.ReceivedAt.ToOffset(TimeSpan.FromHours(7)).DateTime);
-            events.Add(new CropCalendarEvent("PROCUREMENT", purchasedOn, "Paddy procurement", "Committed PRC", receipt.Code));
+            events.Add(new CropCalendarEvent("PROCUREMENT", purchasedOn, "Paddy procurement", "Committed PRC", receipt.Code, SourceId: receipt.Id));
         }
         var reported = current.FirstOrDefault(x => x.Kind == "HARVEST_REPORTED")?.Date;
         var warnings = receipts.Where(x => reported.HasValue && x.HarvestedOn.HasValue && x.HarvestedOn != reported)
@@ -203,10 +337,14 @@ public static class CropCalendarEndpoints
             : current.Any(x => x.Kind == "SOWN") ? "GROWING" : "NOT_STARTED";
         return Results.Ok(new { scope.Value.PlotSeasonId, scope.Value.PlotCode, scope.Value.SeasonName,
             scope.Value.FarmerCode, scope.Value.CompanyId, status,
+            startsOn = scope.Value.SeasonStartsOn, endsOn = scope.Value.SeasonEndsOn,
             canRecordFarmerDates = scope.Value.Role == Roles.Farmer,
+            canRecordCropDates = scope.Value.Role is Roles.Farmer or Roles.PurchasingStaff,
             canPlanProcurement = scope.Value.Role == Roles.PurchasingStaff,
             milestones = current.Select(x => new CropMilestoneView(x.Kind, x.Date, x.Revision, x.EvidenceRef, x.RecordedBy, x.RecordedAt)),
-            events = events.OrderBy(x => x.Date).ThenBy(x => x.Kind).ToArray(), warnings = warnings.ToArray() });
+            events = events.DistinctBy(x => (x.Kind, x.Date, x.SourceId))
+                .OrderBy(x => x.Date).ThenBy(x => x.Kind).ThenBy(x => x.SourceId).ToArray(),
+            warnings = warnings.ToArray() });
     }
 
     private static async Task<IResult> RecordAsync(Guid id, CropMilestoneInput input, ClaimsPrincipal principal,
@@ -216,7 +354,8 @@ public static class CropCalendarEndpoints
         if (scope is null) return Results.NotFound();
         var kind = input.Kind?.Trim().ToUpperInvariant() ?? "";
         var farmerKind = kind is "SOWN" or "PLANNED_HARVEST" or "HARVEST_REPORTED";
-        if (farmerKind && scope.Value.Role != Roles.Farmer || kind == "PLANNED_PROCUREMENT" && scope.Value.Role != Roles.PurchasingStaff)
+        if (farmerKind && scope.Value.Role is not (Roles.Farmer or Roles.PurchasingStaff) ||
+            kind == "PLANNED_PROCUREMENT" && scope.Value.Role != Roles.PurchasingStaff)
             return Results.Forbid();
         if (!farmerKind && kind != "PLANNED_PROCUREMENT" || input.Date == default || input.ExpectedRevision < 0 ||
             input.EvidenceRef?.Trim().Length > 500)
