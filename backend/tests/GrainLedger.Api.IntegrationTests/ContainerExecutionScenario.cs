@@ -29,7 +29,8 @@ internal sealed class ContainerExecutionScenario : IDisposable
     internal Guid LoadingLocationId { get; init; }
     internal string Route => $"/api/export-containers/{ContainerId}/execution";
     internal static async Task<ContainerExecutionScenario> CreateAsync(ApiFactory factory, bool preBlended = false, bool production = false,
-        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null, bool riceOrder = false, bool verifySourceLabGate = false)
+        bool mixedStock = false, bool baggingRule = false, string sourceMass = "20", DateTimeOffset? mrlExpiresAt = null, DateTimeOffset? policyExpiresAt = null, bool riceOrder = false, bool verifySourceLabGate = false,
+        bool distinctFarmers = false, bool keepLabMissing = false)
     {
         var stock = await LedgerScenario.CreateAsync(factory);
         var residue = await ResidueScenario.CreateAsync(stock);
@@ -37,7 +38,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
         var headMass = (decimal.Parse(sourceMass, System.Globalization.CultureInfo.InvariantCulture) / 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
         var blendMass = sourceMass;
         var sample = await SampleAsync(stock, receipt);
-        var report = verifySourceLabGate ? default : (await residue.ReportAsync(sample)).Report;
+        var report = verifySourceLabGate || keepLabMissing ? default : (await residue.ReportAsync(sample)).Report;
         var profile = residue.RuleBody();
         ResidueScenario.AddStep(profile, "DRYING", "RAW_PADDY", "DRIED_PADDY");
         ResidueScenario.AddStep(profile, "MILLING", "DRIED_PADDY", "HEAD_RICE", "0.5", "0.5");
@@ -59,13 +60,16 @@ internal sealed class ContainerExecutionScenario : IDisposable
             }
         }
         await residue.PublishRuleAsync(profile);
-        if (!verifySourceLabGate) await residue.SelectAsync(sample, report);
+        if (!verifySourceLabGate && !keepLabMissing) await residue.SelectAsync(sample, report);
         var dried = LedgerScenario.Output(await stock.CommitAsync(await stock.DraftAsync("DRYING", [(sample.LotId, sourceMass)], [("DRIED_PADDY", sourceMass)])));
         var lot = LedgerScenario.Output(await stock.CommitAsync(await stock.DraftAsync("MILLING", [(dried, sourceMass)], [("HEAD_RICE", headMass), ("BROKEN_RICE", headMass)])));
         Guid? secondInput = null;
         if (preBlended || production)
         {
-            var secondSample = await SampleAsync(stock, await stock.ReceiptAsync(sourceMass));
+            var secondReceipt = distinctFarmers
+                ? await stock.ReceiptFromNewFarmerAsync(sourceMass)
+                : await stock.ReceiptAsync(sourceMass);
+            var secondSample = await SampleAsync(stock, secondReceipt);
             var (_, secondReport) = await residue.ReportAsync(secondSample);
             await residue.SelectAsync(secondSample, secondReport);
             var secondDried = LedgerScenario.Output(await stock.CommitAsync(await stock.DraftAsync("DRYING", [(secondSample.LotId, sourceMass)], [("DRIED_PADDY", sourceMass)])));
@@ -156,7 +160,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
         var (cid, pid) = await CreatePlanAsync(stock, export, market, assessmentCommodity, attribute,
             production ? "20" : "10", preBlended || production ? "BLENDED_RICE" : "HEAD_RICE");
         var preview = await PreviewAsync(export, stock.FacilityId, cid, pid);
-        if (verifySourceLabGate)
+        if (verifySourceLabGate || keepLabMissing)
         {
             Assert.False(preview.GetProperty("canPropose").GetBoolean());
             Assert.Equal(JsonValueKind.Null, preview.GetProperty("previewReference").ValueKind);
@@ -168,6 +172,7 @@ internal sealed class ContainerExecutionScenario : IDisposable
             Assert.Equal(decimal.Parse(headMass, System.Globalization.CultureInfo.InvariantCulture),
                 LedgerScenario.Quantity(await stock.LotAsync(lot)));
 
+            if (keepLabMissing) return Fixture(Guid.Empty);
             var (_, reviewedReport) = await residue.ReportAsync(sample);
             await residue.SelectAsync(sample, reviewedReport);
             preview = await PreviewAsync(export, stock.FacilityId, cid, pid);
@@ -176,7 +181,9 @@ internal sealed class ContainerExecutionScenario : IDisposable
         var proposal = await LedgerScenario.SendAsync(export, HttpMethod.Post, $"/api/blend-plans/{pid}/propose", new ProposeBlendPlanRequest(Guid.NewGuid(), preview.GetProperty("previewReference").GetGuid()));
         var prop = proposal.GetProperty("id").GetGuid();
         await LedgerScenario.SendAsync(stock.Customer, HttpMethod.Post, $"/api/blend-plans/{pid}/approve", new ApproveBlendPlanRequest(Guid.NewGuid(), prop, 0));
-        return new() { Stock = stock, Residue = residue, Export = export, ActorId = user.Id, ContainerId = cid, PlanId = pid, ProposalId = prop, LotId = lot, SourceId = sample.LotId, SourceSample = sample, QualityAttributeId = attribute, LoadingLocationId = loadingLocation };
+        return Fixture(prop);
+
+        ContainerExecutionScenario Fixture(Guid proposalId) => new() { Stock = stock, Residue = residue, Export = export, ActorId = user.Id, ContainerId = cid, PlanId = pid, ProposalId = proposalId, LotId = lot, SourceId = sample.LotId, SourceSample = sample, QualityAttributeId = attribute, LoadingLocationId = loadingLocation };
     }
     internal static async Task<(Guid ContainerId, Guid PlanId)> CreatePlanAsync(LedgerScenario stock,
         HttpClient export, Guid marketId, Guid commodityId, Guid qualityAttributeId, string targetMassKg, string targetProduct)

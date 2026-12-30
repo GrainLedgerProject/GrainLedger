@@ -45,6 +45,27 @@ public sealed class ReceivingThresholdTests(ApiFactory factory) : IClassFixture<
         Assert.Equal(revision, threshold.GetProperty("revision").GetGuid());
     }
 
+    [Fact]
+    public async Task Shortage_remeasurement_keeps_thousand_kg_receipt_uncredited()
+    {
+        using var s = await CreateAsync(factory);
+        var policy = await DefaultAsync(s, "2");
+        var receipt = await RegisterAsync(s, "1000");
+        var id = Id(receipt);
+        var pending = await SendAsync(s.Operator, HttpMethod.Post, Measurements(id),
+            MeasurementBody(receipt, actual: ["900"]));
+        AssertThreshold(Snapshot(pending), s.OwnerId, 2m, "SYSTEM_DEFAULT", Version(policy));
+        Assert.Equal("AWAITING_MANAGER_REVIEW", pending.GetProperty("status").GetString());
+        Assert.Equal(0m, Decimal(pending.GetProperty("usableStockKg")));
+
+        var request = Review(pending, "REQUEST_REMEASUREMENT", s.EvidenceId);
+        var result = await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/receiving/{id}/reviews", request);
+        Assert.Equal("REMEASUREMENT_REQUESTED", result.GetProperty("status").GetString());
+        Assert.Equal(0m, Decimal(result.GetProperty("usableStockKg")));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM grainledger.ledger_lots WHERE receipt_id=@id", id));
+        Assert.Equal(0L, await ScalarAsync<long>("SELECT count(*) FROM grainledger.ledger_events WHERE kind='RECEIPT' AND (details->>'receiptId')::uuid=@id", id));
+    }
+
     [Theory]
     [InlineData("100", "RECEIVED_MATCHED", true)]
     [InlineData("99", "RECEIVED_WITHIN_TOLERANCE", true)]

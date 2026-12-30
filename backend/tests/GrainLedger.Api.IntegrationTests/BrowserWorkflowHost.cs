@@ -34,9 +34,12 @@ public sealed class BrowserWorkflowHost
         var apiUrl = apiOrigin.GetLeftPart(UriPartial.Authority);
         var uiUrl = string.IsNullOrWhiteSpace(webRoot) ? uiOrigin.GetLeftPart(UriPartial.Authority) : apiUrl;
         // Long-running test output can fill runner pipes; console overflow must not block HTTP requests.
+        var review = Environment.GetEnvironmentVariable("GRAINLEDGER_BROWSER_REVIEW") == "true";
         var factory = new ApiFactory
         {
             BrowserCookies = true,
+            IsolatedContainer = review,
+            StablePortForRestart = review,
             ConfigureTestServices = services => services.PostConfigure<ConsoleLoggerOptions>(
                 options => options.QueueFullMode = ConsoleLoggerQueueFullMode.DropWrite)
         };
@@ -147,7 +150,7 @@ public sealed class BrowserWorkflowHost
         var mixedPool = traceSource!.CurrentStock.Single().CurrentStockLotId;
         await scenario.HoldAsync(mixedRoot);
         using var containerExecution = Environment.GetEnvironmentVariable("GRAINLEDGER_BROWSER_CONTAINER_EXECUTION") == "true"
-            ? await ContainerExecutionScenario.CreateAsync(factory, preBlended: true) : null;
+            ? await ContainerExecutionScenario.CreateAsync(factory, preBlended: true, distinctFarmers: review) : null;
         if (containerExecution is not null)
         {
             var (containerUser, containerSession) = await factory.SeedUserAsync(Roles.ExportStaff, containerExecution.Stock.OwnerId);
@@ -201,6 +204,41 @@ public sealed class BrowserWorkflowHost
             scenario.Accounts.Add(label + "Customer", fixture.Stock.Accounts["customer"]);
             scenario.Accounts.Add(label + "Operator", fixture.Stock.Accounts["operator"]);
             scenario.Accounts.Add(label + "Manager", fixture.Stock.Accounts["manager"]);
+        }
+        using var missingLab = review ? await ContainerExecutionScenario.CreateAsync(factory, production: true, keepLabMissing: true) : null;
+        object? reviewInputs = null;
+        if (missingLab is not null)
+        {
+            var (staff, session) = await factory.SeedUserAsync(Roles.ExportStaff, missingLab.Stock.OwnerId);
+            scenario.Accounts.Add("missingLabExport", (staff, session, factory.CreateRealCookieClient(staff, session)));
+            const string settings = "/api/ledger/receiving-thresholds";
+            var current = (await LedgerScenario.GetAsync(scenario.Admin, settings)).GetProperty("systemDefault");
+            await LedgerScenario.SendAsync(scenario.Admin, HttpMethod.Put, settings + "/default", new
+            {
+                percentage = "2", version = current.GetProperty("version").GetGuid(), reason = "Isolated receiving review"
+            });
+            var drying = new List<object>();
+            foreach (var loss in new[] { "100", "101" })
+            {
+                var receipt = await scenario.ReceiptAsync("1000");
+                var lotId = LedgerScenario.Lots(receipt)[0];
+                var draft = await scenario.DraftAsync("DRYING", [(lotId, "1000")], [("DRIED_PADDY", "900")], loss);
+                drying.Add(new { receiptId = receipt.GetProperty("id"), lotId, draftId = draft.GetProperty("id"), loss });
+            }
+            var pending = await LedgerScenario.SendAsync(scenario.Purchaser, HttpMethod.Post, "/api/procurements",
+                scenario.ReceiptBody(Guid.NewGuid(), ["1000"]));
+            if (containerExecution is not null)
+            {
+                await containerExecution.Post("loads", containerExecution.Load(1, "10"));
+                scenario.Accounts.Add("tracePurchaser", containerExecution.Stock.Accounts["purchaser"]);
+            }
+            reviewInputs = new
+            {
+                missingLab = new { missingLab.ContainerId, missingLab.PlanId, missingLab.Stock.FacilityId },
+                drying, measurement = LedgerScenario.MeasurementBody(pending, actual: ["900"]),
+                pendingId = pending.GetProperty("id"), scenario.EvidenceId,
+                tracePlotSeasonId = containerExecution?.Stock.PlotSeasonId
+            };
         }
         var accounts = new Dictionary<string, object>();
         foreach (var (label, account) in scenario.Accounts)
@@ -413,7 +451,7 @@ public sealed class BrowserWorkflowHost
                     lotId = containerExecution.LotId, locationId = containerExecution.Stock.LocationId,
                     sourceId = containerExecution.SourceId, uiUrl = $"{uiUrl}/export/containers/{containerExecution.ContainerId}"
                 },
-                traceSourceLotId, traceOutputLotId, mixedRoot, mixedPool, accounts
+                traceSourceLotId, traceOutputLotId, mixedRoot, mixedPool, reviewInputs, accounts
             }, new JsonSerializerOptions { WriteIndented = true });
         try { await bridge.StartAsync(); await bridge.WaitForShutdownAsync(); }
         finally { File.Delete(sessionFile); await factory.DisposeAsync(); }

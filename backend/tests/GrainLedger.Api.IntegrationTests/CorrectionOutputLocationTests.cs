@@ -91,10 +91,10 @@ public sealed class CorrectionOutputLocationTests(ApiFactory factory) : IClassFi
         var wrongPosition = request.DeepClone().AsObject();
         wrongPosition["reconciliation"]![1]!["locationId"] = s.SecondLocationId.ToString();
         var route = $"/api/ledger/corrections/{correction}/reconcile";
-        await RejectedAsync(s.Manager, HttpMethod.Post, route, wrongPosition);
+        await RejectedAsync(s.Manager, HttpMethod.Post, route, wrongPosition, HttpStatusCode.Conflict);
         var stale = request.DeepClone().AsObject();
         stale["replacementVersion"] = Guid.NewGuid().ToString();
-        await RejectedAsync(s.Manager, HttpMethod.Post, route, stale);
+        await RejectedAsync(s.Manager, HttpMethod.Post, route, stale, HttpStatusCode.Conflict);
         await SendAsync(s.Manager, HttpMethod.Post, route, request);
         var edit = new JsonObject();
         foreach (var field in new[] { "id", "ownerId", "facilityId", "kind", "equipmentId", "occurredAt", "inputs", "outputs", "declaredLossKg" })
@@ -102,7 +102,7 @@ public sealed class CorrectionOutputLocationTests(ApiFactory factory) : IClassFi
         edit["outputs"]![0]!["locationId"] = s.SecondLocationId.ToString();
         await s.UpdateDraftAsync(replacement.GetProperty("id").GetGuid(), edit);
         await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/corrections/{correction}/commit",
-            new { replacementOperationId = replacement.GetProperty("id").GetGuid() });
+            new { replacementOperationId = replacement.GetProperty("id").GetGuid() }, HttpStatusCode.Conflict);
         Assert.Equal(0m, Quantity(await s.LotAsync(source)));
         Assert.Equal(1400m, Quantity(await s.LotAsync(Output(original, 1))));
     }
@@ -170,7 +170,7 @@ public sealed class CorrectionOutputLocationTests(ApiFactory factory) : IClassFi
         await SendAsync(s.Manager, HttpMethod.Post, $"/api/ledger/corrections/{correction}/reconcile", Review(s, original, replacement));
         await s.HoldAsync(Output(original, 1));
         await RejectedAsync(s.Operator, HttpMethod.Post, $"/api/ledger/corrections/{correction}/commit",
-            new { replacementOperationId = replacement.GetProperty("id").GetGuid() });
+            new { replacementOperationId = replacement.GetProperty("id").GetGuid() }, HttpStatusCode.Conflict);
         Assert.Equal(0m, Quantity(await s.LotAsync(source)));
         Assert.Equal(1400m, Quantity(await s.LotAsync(Output(original, 1))));
     }

@@ -44,6 +44,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public FakeEmailSender Email { get; } = new();
 
     public bool IsolatedContainer { get; init; }
+    public bool StablePortForRestart { get; init; }
     public string RuntimeConnectionString { get; private set; } = "";
     public string OwnerConnectionString { get; private set; } = "";
     public bool BrowserCookies { get; init; }
@@ -52,7 +53,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public bool EnableResidueWorker { get; init; }
     public Action<IServiceCollection>? ConfigureTestServices { get; init; }
 
-    private static (IContainer Container, int? HostPort) BuildPostgresContainer(int maxConnections)
+    private static (IContainer Container, int? HostPort) BuildPostgresContainer(int maxConnections, bool stablePort = false)
     {
         var hostNetwork = string.Equals(Environment.GetEnvironmentVariable("GRAINLEDGER_TEST_HOST_NETWORK"), "true", StringComparison.OrdinalIgnoreCase);
         var hostPort = hostNetwork ? ReserveHostPort() : (int?)null;
@@ -71,13 +72,23 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
             return (container, hostPort);
         }
 
+        // Docker can reassign a randomly published port on restart. Keep the same
+        // loopback endpoint for the lifetime of a disposable recovery fixture.
+        var pinned = stablePort ? ReserveHostPort() : (int?)null;
         var pg = new PostgreSqlBuilder("postgres:17-alpine")
             .WithDatabase("grainledger_tests")
             .WithUsername("postgres")
             .WithPassword("postgres")
-            .WithCommand("-c", $"max_connections={maxConnections}")
-            .Build();
-        return (pg, null);
+            .WithCommand("-c", $"max_connections={maxConnections}");
+        if (pinned is int mappedPort)
+            pg = pg.WithPortBinding(mappedPort, 5432)
+                .WithCreateParameterModifier(parameters =>
+                {
+                    var config = parameters.HostConfig ?? throw new InvalidOperationException("Container host configuration unavailable");
+                    foreach (var binding in config.PortBindings["5432/tcp"])
+                        binding.HostIP = "127.0.0.1";
+                });
+        return (pg.Build(), pinned);
     }
 
     private static string BuildOwnerConnectionString(IContainer container, int? hostPort, string database, int maxPoolSize = 15)
@@ -280,7 +291,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         if (IsolatedContainer)
         {
-            (_postgres, _hostPort) = BuildPostgresContainer(maxConnections: 100);
+            (_postgres, _hostPort) = BuildPostgresContainer(maxConnections: 100, stablePort: StablePortForRestart);
             await _postgres.StartAsync();
             OwnerConnectionString = BuildOwnerConnectionString(_postgres, _hostPort, "grainledger_tests", maxPoolSize: 20);
             var options = new DbContextOptionsBuilder<AppDbContext>()

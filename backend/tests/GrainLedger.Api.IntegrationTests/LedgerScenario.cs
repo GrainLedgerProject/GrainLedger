@@ -104,13 +104,13 @@ internal sealed class LedgerScenario : IDisposable
     public static object CaptureCommand(object payload, int version = 1) => new { deviceId = "integration-test", clientOperationId = Guid.NewGuid(),
         capturedAt = DateTimeOffset.UtcNow, payloadSchemaVersion = version, payload };
 
-    public async Task<(Guid Farmer, Guid Season, Guid PlotSeason)> RegisterSourceAsync(HttpClient client, Guid company)
+    public async Task<(Guid Farmer, Guid Season, Guid PlotSeason)> RegisterSourceAsync(HttpClient client, Guid company, Guid? existingSeason = null)
     {
         var farmer = Guid.NewGuid(); var plot = Guid.NewGuid(); var plotSeason = Guid.NewGuid();
         await SendAsync(client, HttpMethod.Post, "/api/farmers", CaptureCommand(new { entityId = farmer, name = "Test source farmer", contact = "+84000000000" }, 2));
         await SendAsync(client, HttpMethod.Post, "/api/plots", CaptureCommand(new { entityId = plot, farmerId = farmer,
             areaHa = 1m, geometry = new { type = "Point", coordinates = new[] { 106.123456m, 10.123456m } } }, 2));
-        var season = (await SendAsync(Admin, HttpMethod.Post, "/api/crop-seasons", new { companyId = company, name = "Test season", startsOn = "2026-01-01", endsOn = "2026-12-31" })).GetProperty("id").GetGuid();
+        var season = existingSeason ?? (await SendAsync(Admin, HttpMethod.Post, "/api/crop-seasons", new { companyId = company, name = "Test season", startsOn = "2026-01-01", endsOn = "2026-12-31" })).GetProperty("id").GetGuid();
         await SendAsync(client, HttpMethod.Post, "/api/plot-seasons", CaptureCommand(new { entityId = plotSeason, plotId = plot, seasonId = season, riceVarietyId = RiceVarietyId }));
         return (farmer, season, plotSeason);
     }
@@ -131,6 +131,15 @@ internal sealed class LedgerScenario : IDisposable
         var receipt = await SendAsync(Purchaser, HttpMethod.Post, "/api/procurements", ReceiptBody(Guid.NewGuid(), quantities));
         await ConfirmArrivalAsync(receipt);
         CommodityId = (await LotAsync(Lots(receipt)[0], Customer)).GetProperty("commodityId").GetGuid();
+        return receipt;
+    }
+
+    public async Task<JsonElement> ReceiptFromNewFarmerAsync(string quantity)
+    {
+        var source = await RegisterSourceAsync(Purchaser, OwnerId, SeasonId);
+        var receipt = await SendAsync(Purchaser, HttpMethod.Post, "/api/procurements",
+            ReceiptBody(Guid.NewGuid(), [quantity], farmerId: source.Farmer, plotSeasonId: source.PlotSeason));
+        await ConfirmArrivalAsync(receipt);
         return receipt;
     }
 
