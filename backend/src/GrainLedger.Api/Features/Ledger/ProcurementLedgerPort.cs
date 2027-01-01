@@ -181,6 +181,27 @@ public sealed class ProcurementLedgerPort(NpgsqlDataSource dataSource)
         return await reader.ReadAsync(ct) ? new(reader.GetString(0), reader.GetInt32(1)) : null;
     }
 
+    public async Task<IReadOnlyList<ProcurementAcceptedMassLine>> GetAcceptedMassAsync(Guid companyId,
+        Guid procurementId, CancellationToken ct)
+    {
+        await using var connection = await OpenAsync(ct);
+        await using var command = new NpgsqlCommand("""
+            SELECT m.procurement_item_id, m.actual_kg::text
+            FROM grainledger.capture_procurements p
+            JOIN grainledger.ledger_receiving r ON r.procurement_id = p.id
+            JOIN grainledger.ledger_arrival_measurements m ON m.measurement_set_id = r.accepted_measurement_set_id
+            JOIN grainledger.capture_procurement_items i ON i.id = m.procurement_item_id AND i.procurement_id = p.id
+            WHERE p.id = $1 AND p.company_id = $2
+            ORDER BY i.line_no
+            """, connection);
+        command.Parameters.AddWithValue(procurementId);
+        command.Parameters.AddWithValue(companyId);
+        var rows = new List<ProcurementAcceptedMassLine>();
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct)) rows.Add(new(reader.GetGuid(0), reader.GetString(1)));
+        return rows;
+    }
+
     public async Task<IReadOnlyDictionary<Guid, string>> GetReceivingStatusesAsync(IReadOnlyCollection<Guid> procurementIds, CancellationToken ct)
     {
         var ids = procurementIds.Distinct().ToArray();

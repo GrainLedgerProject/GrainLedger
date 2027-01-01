@@ -79,6 +79,9 @@ public static class LedgerDatabase
                 IF to_regclass('grainledger.capture_spray_item_ingredients') IS NOT NULL THEN
                     EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE grainledger.capture_spray_item_ingredients TO %I', current_setting('grainledger.runtime_role'));
                 END IF;
+                IF to_regclass('grainledger.capture_notifications') IS NOT NULL THEN
+                    EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE grainledger.capture_notifications TO %I', current_setting('grainledger.runtime_role'));
+                END IF;
                 FOREACH item IN ARRAY ARRAY['capture_procurement_cost_revisions', 'capture_farmer_spray_submission_revisions',
                     'capture_farmer_spray_review_events', 'capture_farmer_spray_correction_requests',
                     'capture_preharvest_reviews', 'capture_preharvest_use_rules', 'capture_crop_milestones']
@@ -398,6 +401,7 @@ public static class LedgerDatabase
               ('ledger_receiving_threshold_overrides',false,false,false,false),
               ('ledger_residue_evaluations',false,false,false,false)
             ), optional_table(name,can_select,can_insert,can_update,can_delete) AS (VALUES
+              ('capture_notifications',true,true,true,false),
               ('capture_crop_milestones',true,true,false,false),
               ('capture_spray_item_ingredients',true,true,true,true),
               ('capture_pesticide_products',true,true,true,false),

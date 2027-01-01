@@ -236,7 +236,8 @@ public sealed class PreharvestReviewTests(ApiFactory factory) : IClassFixture<Ap
                 GrantedAt = DateTimeOffset.UtcNow });
             db.Set<FarmerPlotSeasonAssignment>().Add(new FarmerPlotSeasonAssignment { Id = assignmentId,
                 CompanyId = s.OwnerId, AccessLinkId = linkId, PlotSeasonId = s.PlotSeasonId,
-                StartsOn = new DateOnly(2026, 1, 1), EndsOn = new DateOnly(2026, 12, 31),
+                StartsOn = new DateOnly(2026, 1, 1),
+                EndsOn = DateOnly.FromDateTime(factory.Clock.GetUtcNow().ToOffset(TimeSpan.FromHours(7)).DateTime).AddDays(1),
                 AssignedBy = s.Accounts["purchaser"].User.Id, AssignedAt = DateTimeOffset.UtcNow });
             await db.SaveChangesAsync();
         }

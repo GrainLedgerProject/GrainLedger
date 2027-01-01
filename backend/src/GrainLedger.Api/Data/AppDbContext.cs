@@ -29,6 +29,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<CropSeason> CropSeasons => Set<CropSeason>();
     public DbSet<PlotSeason> PlotSeasons => Set<PlotSeason>();
     public DbSet<CropMilestone> CropMilestones => Set<CropMilestone>();
+    public DbSet<CaptureNotification> CaptureNotifications => Set<CaptureNotification>();
     public DbSet<PesticideProduct> PesticideProducts => Set<PesticideProduct>();
     public DbSet<PesticideProductIngredient> PesticideProductIngredients => Set<PesticideProductIngredient>();
     public DbSet<PesticideProductUse> PesticideProductUses => Set<PesticideProductUse>();

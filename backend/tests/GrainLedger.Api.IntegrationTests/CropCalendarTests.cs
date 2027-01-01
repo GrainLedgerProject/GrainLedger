@@ -14,6 +14,104 @@ namespace GrainLedger.Api.IntegrationTests;
 public sealed class CropCalendarTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
+    public async Task Procurement_date_requires_a_two_sided_response_and_rejects_stale_revisions()
+    {
+        using var scenario = await LedgerScenario.CreateAsync(factory);
+        var (farmer, session) = await factory.SeedUserAsync(Roles.Farmer, null);
+        using var farmerClient = factory.CreateRealCookieClient(farmer, session);
+        await LedgerScenario.CsrfAsync(farmerClient);
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var seasonEnd = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(40));
+            (await db.CropSeasons.SingleAsync(x => x.Id == scenario.SeasonId)).EndsOn = seasonEnd;
+            var link = new FarmerAccessLink { Id = Guid.NewGuid(), CompanyId = scenario.OwnerId,
+                FarmerId = scenario.FarmerId, UserId = farmer.Id,
+                GrantedBy = scenario.Accounts["purchaser"].User.Id, GrantedAt = DateTimeOffset.UtcNow };
+            db.Set<FarmerAccessLink>().Add(link);
+            db.Set<FarmerPlotSeasonAssignment>().Add(new FarmerPlotSeasonAssignment { Id = Guid.NewGuid(),
+                CompanyId = scenario.OwnerId, AccessLinkId = link.Id, PlotSeasonId = scenario.PlotSeasonId,
+                StartsOn = new DateOnly(2026, 1, 1), EndsOn = seasonEnd,
+                AssignedBy = scenario.Accounts["purchaser"].User.Id, AssignedAt = DateTimeOffset.UtcNow });
+            await db.SaveChangesAsync();
+        }
+        var path = $"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}/procurement-schedule";
+        Assert.Equal(HttpStatusCode.NotFound, (await scenario.ForeignCustomer.GetAsync(path)).StatusCode);
+        var proposedDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(10)).ToString("yyyy-MM-dd");
+        var counterDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(12)).ToString("yyyy-MM-dd");
+        Assert.Equal(HttpStatusCode.BadRequest, (await scenario.Purchaser.PostAsJsonAsync(path,
+            new { action = "PROPOSE", date = proposedDate, expectedRevision = 0 })).StatusCode);
+        var harvest = await farmerClient.PostAsJsonAsync($"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}/milestones",
+            new { kind = "PLANNED_HARVEST", date = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(5)).ToString("yyyy-MM-dd"), expectedRevision = 0 });
+        Assert.Equal(HttpStatusCode.OK, harvest.StatusCode);
+        var purchasingNotices = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            "/api/capture/notifications?status=UNREAD");
+        var harvestNotice = Assert.Single(purchasingNotices.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("kind").GetString() == "PLANNED_HARVEST");
+        Assert.Equal(HttpStatusCode.NotFound, (await farmerClient.PostAsync(
+            $"/api/capture/notifications/{harvestNotice.GetProperty("id").GetGuid()}/read", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await scenario.Purchaser.PostAsync(
+            $"/api/capture/notifications/{harvestNotice.GetProperty("id").GetGuid()}/read", null)).StatusCode);
+        var readNotices = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            "/api/capture/notifications?status=READ");
+        Assert.Contains(readNotices.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("id").GetGuid() == harvestNotice.GetProperty("id").GetGuid());
+        var updates = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            $"/api/crop-calendar/harvest-updates?seasonId={scenario.SeasonId}");
+        Assert.Contains(updates.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("kind").GetString() == "PLANNED_HARVEST");
+        Assert.Equal(HttpStatusCode.Forbidden, (await farmerClient.PostAsJsonAsync(path,
+            new { action = "PROPOSE", date = proposedDate, expectedRevision = 0 })).StatusCode);
+        var propose = await scenario.Purchaser.PostAsJsonAsync(path,
+            new { action = "PROPOSE", date = proposedDate, expectedRevision = 0 });
+        Assert.Equal(HttpStatusCode.OK, propose.StatusCode);
+        var farmerNotices = await farmerClient.GetFromJsonAsync<JsonElement>(
+            "/api/capture/notifications?status=UNREAD");
+        Assert.Contains(farmerNotices.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("kind").GetString() == "PROCUREMENT_PROPOSED");
+        var current = await farmerClient.GetFromJsonAsync<JsonElement>(path);
+        Assert.Equal("PROPOSED", current.GetProperty("status").GetString());
+        Assert.True(current.GetProperty("canConfirm").GetBoolean());
+        var tasks = await farmerClient.GetFromJsonAsync<JsonElement>("/api/crop-calendar/farmer/schedule-actions");
+        Assert.Contains(tasks.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("kind").GetString() == "CONFIRM_APPOINTMENT");
+        var counter = await farmerClient.PostAsJsonAsync(path,
+            new { action = "COUNTER", date = counterDate, expectedRevision = 1 });
+        Assert.Equal(HttpStatusCode.OK, counter.StatusCode);
+        purchasingNotices = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            "/api/capture/notifications?status=UNREAD");
+        Assert.Contains(purchasingNotices.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "PROCUREMENT_COUNTERED");
+        var purchasingTasks = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            $"/api/capture/work-items?seasonId={scenario.SeasonId}");
+        Assert.Contains(purchasingTasks.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
+            x.GetProperty("kind").GetString() == "APPOINTMENT_COUNTERED");
+        Assert.Equal(HttpStatusCode.PreconditionFailed, (await scenario.Purchaser.PostAsJsonAsync(path,
+            new { action = "CONFIRM", expectedRevision = 1 })).StatusCode);
+        var confirm = await scenario.Purchaser.PostAsJsonAsync(path,
+            new { action = "CONFIRM", expectedRevision = 2 });
+        Assert.Equal(HttpStatusCode.OK, confirm.StatusCode);
+        farmerNotices = await farmerClient.GetFromJsonAsync<JsonElement>(
+            "/api/capture/notifications?status=UNREAD");
+        Assert.Contains(farmerNotices.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "PROCUREMENT_CONFIRMED");
+        var overview = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            $"/api/crop-calendar/overview?bySeason=true&seasonId={scenario.SeasonId}");
+        var plot = Assert.Single(overview.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId);
+        Assert.Equal("CONFIRMED", plot.GetProperty("scheduleStatus").GetString());
+        Assert.Equal(counterDate, plot.GetProperty("plannedProcurementOn").GetString());
+        var after = await farmerClient.GetFromJsonAsync<JsonElement>("/api/crop-calendar/farmer/schedule-actions");
+        Assert.DoesNotContain(after.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "CONFIRM_APPOINTMENT");
+    }
+
+    [Fact]
     public async Task Season_calendar_scopes_farmer_and_matches_detail_event_ids_across_months()
     {
         using var scenario = await LedgerScenario.CreateAsync(factory);
@@ -242,6 +340,10 @@ public sealed class CropCalendarTests(ApiFactory factory) : IClassFixture<ApiFac
         Assert.Contains(overview.GetProperty("items").EnumerateArray(), x =>
             x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId &&
             x.GetProperty("status").GetString() == "PURCHASED");
+        var awaiting = await scenario.Purchaser.GetFromJsonAsync<JsonElement>(
+            "/api/crop-calendar/overview?from=2026-12-01&to=2026-12-31&excludePurchased=true");
+        Assert.DoesNotContain(awaiting.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("plotSeasonId").GetGuid() == scenario.PlotSeasonId);
         Assert.Equal(HttpStatusCode.Forbidden, (await farmerClient.GetAsync("/api/crop-calendar/overview")).StatusCode);
         using var check = factory.Services.CreateScope();
         var dbCheck = check.ServiceProvider.GetRequiredService<AppDbContext>();

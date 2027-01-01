@@ -100,6 +100,12 @@ public sealed class ReceivingThresholdTests(ApiFactory factory) : IClassFixture<
         }
         var projected = await GetAsync(s.Purchaser, $"/api/procurements/{id}");
         Assert.Equal(status, projected.GetProperty("status").GetString());
+        Assert.Equal("100", projected.GetProperty("totalNetMassKg").GetString());
+        var acceptedMassLines = projected.GetProperty("acceptedMassLines").EnumerateArray().ToArray();
+        Assert.Equal(accepted ? 1 : 0, acceptedMassLines.Length);
+        if (accepted)
+            Assert.Equal(decimal.Parse(actual, CultureInfo.InvariantCulture),
+                decimal.Parse(acceptedMassLines[0].GetProperty("acceptedKg").GetString()!, CultureInfo.InvariantCulture));
         Assert.Equal("COMMITTED", await ScalarAsync<string>("SELECT status FROM grainledger.capture_procurements WHERE id=@id", id));
         var queue = await GetAsync(s.Operator, $"/api/ledger/receiving-tasks?facilityId={s.FacilityId}&status={status}");
         Assert.Contains(queue.GetProperty("items").EnumerateArray(), x => Id(x) == id);

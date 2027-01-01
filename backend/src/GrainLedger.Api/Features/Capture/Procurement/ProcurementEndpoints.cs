@@ -37,7 +37,9 @@ public sealed record ProcurementResponse(Guid Id, string Code, Guid FarmerId, Gu
     Guid ReceivingLocationId, Guid CommodityId, string Status, Guid ReceivedBy,
     DateTimeOffset ReceivedAt, DateTimeOffset CapturedAt, DateTimeOffset RecordedAt,
     Guid EventId, string TotalNetMassKg, IReadOnlyList<ProcurementLineResponse> Items, int ReceivingVersion = 0,
-    string? FarmerName = null, string? FarmerCode = null);
+    string? FarmerName = null, string? FarmerCode = null,
+    IReadOnlyList<ProcurementAcceptedMassLine>? AcceptedMassLines = null);
+public sealed record ProcurementAcceptedMassLine(Guid ProcurementItemId, string AcceptedKg);
 public sealed record ProcurementSummaryLine(Guid Id, int LineNo, string MoisturePercent);
 public sealed record ProcurementSummary(Guid Id, string Code, Guid FarmerId, string FarmerName,
     DateTimeOffset ReceivedAt, string Status, int ItemCount, string TotalNetMassKg,
@@ -471,6 +473,7 @@ public static class ProcurementEndpoints
         if (result is null) return Problem(500, "PROCUREMENT_EVENT_INVALID", "The procurement history is incomplete.");
         var state = await ledger.GetReceivingStateAsync(id, ct);
         if (state is null && result.Status == "PENDING_ARRIVAL") return LedgerUnavailable();
+        var acceptedMass = await ledger.GetAcceptedMassAsync(companyId.Value, id, ct);
         var farmer = await db.Farmers.IgnoreQueryFilters().AsNoTracking()
             .Where(x => x.CompanyId == companyId && x.Id == result.FarmerId)
             .Select(x => new { x.Name, x.Code }).SingleOrDefaultAsync(ct);
@@ -489,6 +492,7 @@ public static class ProcurementEndpoints
         {
             Status = state?.Status ?? result.Status, ReceivingVersion = state?.Version ?? result.ReceivingVersion,
             FarmerName = farmer?.Name, FarmerCode = farmer?.Code,
+            AcceptedMassLines = acceptedMass,
             Items = result.Items.Select(x => x with
             {
                 PlotCode = plots.GetValueOrDefault(x.PlotId), SeasonName = seasons.GetValueOrDefault(x.SeasonId),

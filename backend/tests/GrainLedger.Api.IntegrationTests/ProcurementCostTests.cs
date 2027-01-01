@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Globalization;
 using System.Text.Json;
 using GrainLedger.Api.Data;
 using GrainLedger.Api.Features.Capture;
@@ -18,6 +19,70 @@ public sealed class ProcurementCostTests(ApiFactory factory) : IClassFixture<Api
     private static CreateProcurementCostRequest Cost(Guid id, Guid? item, string category, string? price = null, string? amount = null,
         string? description = null) => new("cost-tests", Guid.NewGuid(), DateTimeOffset.UtcNow, 1,
             new(id, category, item, "VND", price, amount, Today, description));
+
+    [Fact]
+    public async Task Farmer_season_report_allocates_receipt_expenses_and_preserves_PRC_value_after_arrival()
+    {
+        using var s = await CreateAsync(factory);
+        var workPath = $"/api/capture/work-items?seasonId={s.SeasonId}&from={Today.AddDays(-1):yyyy-MM-dd}&to={Today.AddDays(1):yyyy-MM-dd}";
+        var beforeReceipt = await s.Purchaser.GetFromJsonAsync<JsonElement>(workPath);
+        Assert.Equal(0, beforeReceipt.GetProperty("totalCount").GetInt32()); // No Farmer harvest date is not a Purchasing action.
+        var receipt = await s.ReceiptAsync("100", "50");
+        var procurement = receipt.GetProperty("id").GetGuid();
+        var firstItem = receipt.GetProperty("items")[0].GetProperty("id").GetGuid();
+        var secondItem = receipt.GetProperty("items")[1].GetProperty("id").GetGuid();
+        var work = await s.Purchaser.GetFromJsonAsync<JsonElement>(workPath);
+        Assert.Contains(work.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "PURCHASE_PRICE_MISSING" &&
+            x.GetProperty("procurementId").GetGuid() == procurement);
+        Assert.Equal(HttpStatusCode.Forbidden, (await s.Operator.GetAsync(workPath)).StatusCode);
+        var path = $"/api/procurements/{procurement}/costs";
+        Assert.Equal(HttpStatusCode.Created, (await s.Purchaser.PostAsJsonAsync(path,
+            Cost(Guid.NewGuid(), firstItem, "PURCHASE", "100"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await s.Purchaser.PostAsJsonAsync(path,
+            Cost(Guid.NewGuid(), secondItem, "PURCHASE", "100"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Created, (await s.Purchaser.PostAsJsonAsync(path,
+            Cost(Guid.NewGuid(), null, "TRANSPORT", amount: "301"))).StatusCode);
+        var afterPricing = await s.Purchaser.GetFromJsonAsync<JsonElement>(workPath);
+        Assert.DoesNotContain(afterPricing.GetProperty("items").EnumerateArray(), x =>
+            x.GetProperty("kind").GetString() == "PURCHASE_PRICE_MISSING" &&
+            x.GetProperty("procurementId").GetGuid() == procurement);
+
+        var reportPath = $"/api/procurement-costs/report?farmerId={s.FarmerId}&seasonId={s.SeasonId}";
+        var report = (await s.Purchaser.GetFromJsonAsync<ProcurementCostReportResponse>(reportPath))!;
+        Assert.Equal("150", report.RegisteredMassKg);
+        Assert.Equal("15000", report.PurchaseVnd);
+        Assert.Equal("301", report.TransportVnd);
+        Assert.Equal("15301", report.RecordedTotalVnd);
+        Assert.Equal("COMPLETE", report.Completeness);
+        Assert.Equal(2, report.PricedLineCount);
+        Assert.Single(report.Items);
+        Assert.Equal(procurement, report.Items[0].ProcurementId);
+        Assert.Equal("15301", report.Items[0].RecordedTotalVnd);
+        Assert.Equal(HttpStatusCode.NotFound, (await s.ForeignCustomer.GetAsync(reportPath)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await s.Operator.GetAsync(reportPath)).StatusCode);
+        var dated = await s.Purchaser.GetFromJsonAsync<ProcurementCostReportResponse>(
+            reportPath + $"&from={Today:yyyy-MM-dd}&to={Today:yyyy-MM-dd}");
+        Assert.Equal("15301", dated!.RecordedTotalVnd);
+        var outside = await s.Purchaser.GetFromJsonAsync<ProcurementCostReportResponse>(
+            reportPath + $"&from={Today.AddDays(2):yyyy-MM-dd}&to={Today.AddDays(2):yyyy-MM-dd}");
+        Assert.Equal(0, outside!.TotalCount);
+        var csv = await s.Purchaser.GetAsync(reportPath.Replace("/report?", "/report.csv?") +
+            $"&from={Today:yyyy-MM-dd}&to={Today:yyyy-MM-dd}");
+        Assert.Equal(HttpStatusCode.OK, csv.StatusCode);
+        var csvText = await csv.Content.ReadAsStringAsync();
+        Assert.Contains("procurementCode,receivedAt", csvText);
+        Assert.Contains("\"15301\"", csvText);
+        Assert.Equal(HttpStatusCode.Forbidden, (await s.Operator.GetAsync(
+            reportPath.Replace("/report?", "/report.csv?"))).StatusCode);
+
+        var detail = await GetAsync(s.Purchaser, $"/api/procurements/{procurement}");
+        var accepted = detail.GetProperty("acceptedMassLines").EnumerateArray().ToArray();
+        Assert.Equal(2, accepted.Length);
+        Assert.Equal(100m, decimal.Parse(accepted[0].GetProperty("acceptedKg").GetString()!, CultureInfo.InvariantCulture));
+        Assert.Equal(50m, decimal.Parse(accepted[1].GetProperty("acceptedKg").GetString()!, CultureInfo.InvariantCulture));
+        Assert.Equal("150", detail.GetProperty("totalNetMassKg").GetString());
+    }
 
     [Fact]
     public async Task Costs_create_replay_revise_void_and_history_leave_physical_stock_unchanged()
@@ -192,6 +257,21 @@ public sealed class ProcurementCostTests(ApiFactory factory) : IClassFixture<Api
 
 public sealed class ProcurementCostMoneyTests
 {
+    [Fact]
+    public void Shared_receipt_cost_uses_mass_and_deterministic_whole_VND_rounding()
+    {
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
+        ProcurementCostEndpoints.MassShare[] shares = [new(first, 1, 100m), new(second, 2, 50m)];
+        var allocated = ProcurementCostEndpoints.AllocateByMass(301m, shares);
+        Assert.Equal(201m, allocated[first]);
+        Assert.Equal(100m, allocated[second]);
+        Assert.Equal(301m, allocated.Values.Sum());
+        var tie = ProcurementCostEndpoints.AllocateByMass(1m,
+            [new(first, 1, 1m), new(second, 2, 1m)]);
+        Assert.Equal(1m, tie[first]);
+        Assert.Equal(0m, tie[second]);
+    }
     [Theory]
     [InlineData("0", true)] [InlineData("0.000001", true)] [InlineData("99999999999999.999999", true)]
     [InlineData("100000000000000", false)] [InlineData("1.0000001", false)] [InlineData("1e3", false)]

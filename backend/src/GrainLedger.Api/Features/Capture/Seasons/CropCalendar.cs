@@ -22,7 +22,7 @@ internal static class CropCalendarModel
         model.Entity<CropMilestone>(b =>
         {
             b.ToTable("capture_crop_milestones", t => t.HasCheckConstraint("capture_ck_crop_milestone_kind",
-                "kind IN ('SOWN', 'PLANNED_HARVEST', 'HARVEST_REPORTED', 'PLANNED_PROCUREMENT')"));
+                "kind IN ('SOWN', 'PLANNED_HARVEST', 'HARVEST_REPORTED', 'PLANNED_PROCUREMENT', 'PROCUREMENT_PROPOSED', 'PROCUREMENT_COUNTERED', 'PROCUREMENT_CONFIRMED', 'PROCUREMENT_CANCELLED')"));
             b.HasKey(x => x.Id);
             b.Property(x => x.Id).HasColumnName("id").HasDefaultValueSql("gen_random_uuid()");
             b.Property(x => x.CompanyId).HasColumnName("company_id");

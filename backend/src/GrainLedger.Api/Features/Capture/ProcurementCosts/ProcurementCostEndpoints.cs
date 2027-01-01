@@ -9,7 +9,7 @@ using static GrainLedger.Api.Features.Capture.ProcurementCostValues;
 
 namespace GrainLedger.Api.Features.Capture;
 
-public static class ProcurementCostEndpoints
+public static partial class ProcurementCostEndpoints
 {
     private const string ReadPermission = "procurement-costs.read";
     private const string WritePermission = "procurement-costs.write";
@@ -20,6 +20,10 @@ public static class ProcurementCostEndpoints
 
     public static IEndpointRouteBuilder MapProcurementCostEndpoints(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapGet("/api/procurement-costs/report", ReportAsync).RequireAuthorization(ReadPermission)
+            .AddEndpointFilter<NoStoreFilter>().WithTags("Procurement costs");
+        endpoints.MapGet("/api/procurement-costs/report.csv", ExportReportAsync).RequireAuthorization(ReadPermission)
+            .AddEndpointFilter<NoStoreFilter>().WithTags("Procurement costs");
         var routes = endpoints.MapGroup("/api/procurements/{procurementId:guid}/costs").RequireAuthorization()
             .AddEndpointFilter<NoStoreFilter>().AddEndpointFilter<MutationAntiforgeryFilter>()
             .WithTags("Procurement costs");
