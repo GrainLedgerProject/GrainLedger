@@ -47,6 +47,7 @@ public static class FarmerEndpoints
         group.MapGet("/farmer/me/spray-submissions/{id:guid}", MySubmissionAsync).RequireAuthorization("farmer.self.read");
         group.MapPost("/farmer/me/spray-records", RecordSprayAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPost("/farmer/me/spray-records/{id:guid}/amount-correction", CorrectSprayAmountAsync).RequireAuthorization("farmer.submissions.write");
+        group.MapPost("/farmer/me/spray-records/{id:guid}/correction", CorrectRecordedSprayAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPost("/farmer/me/spray-submissions/{id:guid}/record", RecordExistingAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPost("/farmer/me/spray-submissions", CreateSubmissionAsync).RequireAuthorization("farmer.submissions.write");
         group.MapPut("/farmer/me/spray-submissions/{id:guid}", UpdateSubmissionAsync).RequireAuthorization("farmer.submissions.write");
@@ -57,6 +58,7 @@ public static class FarmerEndpoints
         group.MapGet("/farmer-spray-reviews", ReviewsAsync).RequireAuthorization("farmer-submissions.review");
         group.MapGet("/farmer-spray-reviews/{id:guid}", ReviewDetailAsync).RequireAuthorization("farmer-submissions.review");
         group.MapPost("/farmer-spray-reviews/{id:guid}/decisions", ReviewAsync).RequireAuthorization("farmer-submissions.review");
+        endpoints.MapCaptureWorkItemEndpoints();
         return endpoints;
     }
 
@@ -477,6 +479,44 @@ public static class FarmerEndpoints
                 CompanyId=submission.CompanyId,Payload=submission.Payload,RecordedBy=actor.Id,RecordedAt=now});
             return submission;
         },ct);
+    }
+    private static async Task<IResult> CorrectRecordedSprayAsync(Guid id, FarmerCommand<FarmerSubmissionInput> req,
+        ClaimsPrincipal principal, AppDbContext db, TimeProvider clock, CancellationToken ct)
+    {
+        var actor = await ActorAsync(principal, db, ct);
+        if (!Farmer(actor)) return Results.Forbid();
+        var prior = await OwnSubmissions(db, actor!.Id).AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, ct);
+        if (prior is null) return Problem(404, "SUBMISSION_NOT_FOUND", "Submission not found.");
+        return await WriteAsync(prior.CompanyId, "FARMER_SPRAY_RECORD_CORRECTED:" + id, req, actor, db, clock, async now =>
+        {
+            var submission = await OwnSubmissions(db, actor.Id).SingleOrDefaultAsync(x => x.Id == id, ct);
+            Require(submission is not null, 404, "SUBMISSION_NOT_FOUND", "Submission not found.");
+            Require(submission!.Version == req.ExpectedVersion, 412, "FARMER_RECORD_STALE", "Reload the declaration before correcting it.");
+            Require(submission.Status == "RECORDED" && submission.OfficialDeclarationId.HasValue, 409,
+                "RECORDED_SPRAY_REQUIRED", "Only a recorded spray declaration can be corrected.");
+            Require(req.Payload is not null && req.Payload.AssignmentId == submission.AssignmentId &&
+                !req.Payload.NoSpraysConfirmed, 400, "SPRAY_CORRECTION_INVALID",
+                "Keep the same plot-season and provide the corrected spray details.");
+            var assignment = await AssignmentAsync(submission.AssignmentId, actor.Id, db, clock, ct);
+            Require(assignment is not null, 403, "ASSIGNMENT_NOT_AVAILABLE", "Assignment is no longer active.");
+            var correctedInput = req.Payload!;
+            await ValidateInput(correctedInput, assignment!, db, clock, ct);
+            var payload = JsonSerializer.Serialize(correctedInput, Json);
+            Require(payload != submission.Payload, 409, "SPRAY_CORRECTION_UNCHANGED", "The corrected details are unchanged.");
+            var formerId = submission.OfficialDeclarationId!.Value;
+            Require(await db.SprayDeclarations.AnyAsync(x => x.Id == formerId && x.CompanyId == submission.CompanyId &&
+                x.PlotSeasonId == assignment!.PlotSeasonId, ct), 409, "SPRAY_DECLARATION_NOT_FOUND",
+                "Recorded spray declaration is missing.");
+            submission.RevisionNo++;
+            submission.Version++;
+            submission.Payload = payload;
+            submission.UpdatedAt = now;
+            submission.OfficialDeclarationId = await CreateOfficialSprayAsync(correctedInput, submission, assignment!,
+                actor.Id, req.ClientOperationId, now, db, ct, formerId);
+            db.Add(new FarmerSprayRevision { SubmissionId = submission.Id, RevisionNo = submission.RevisionNo,
+                CompanyId = submission.CompanyId, Payload = payload, RecordedBy = actor.Id, RecordedAt = now });
+            return submission;
+        }, ct);
     }
     private static async Task CheckRecordingConflict(FarmerSubmissionInput input,FarmerPlotSeasonAssignment assignment,AppDbContext db,CancellationToken ct)
     {

@@ -96,6 +96,66 @@ namespace GrainLedger.Api.Data.Migrations
                     b.ToTable("capture_code_counters", "grainledger");
                 });
 
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.CaptureNotification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<Guid>("PlotSeasonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("plot_season_id");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<Guid>("RecipientUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_user_id");
+
+                    b.Property<Guid>("SourceMilestoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_milestone_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlotSeasonId");
+
+                    b.HasIndex("SourceMilestoneId");
+
+                    b.HasIndex("RecipientUserId", "CreatedAt")
+                        .HasDatabaseName("capture_ix_notifications_recipient_created");
+
+                    b.HasIndex("RecipientUserId", "SourceMilestoneId")
+                        .IsUnique()
+                        .HasDatabaseName("capture_ux_notifications_recipient_milestone");
+
+                    b.ToTable("capture_notifications", "grainledger");
+                });
+
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.CaptureOperation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -233,7 +293,7 @@ namespace GrainLedger.Api.Data.Migrations
 
                     b.ToTable("capture_crop_milestones", "grainledger", t =>
                         {
-                            t.HasCheckConstraint("capture_ck_crop_milestone_kind", "kind IN ('SOWN', 'PLANNED_HARVEST', 'HARVEST_REPORTED', 'PLANNED_PROCUREMENT')");
+                            t.HasCheckConstraint("capture_ck_crop_milestone_kind", "kind IN ('SOWN', 'PLANNED_HARVEST', 'HARVEST_REPORTED', 'PLANNED_PROCUREMENT', 'PROCUREMENT_PROPOSED', 'PROCUREMENT_COUNTERED', 'PROCUREMENT_CONFIRMED', 'PROCUREMENT_CANCELLED')");
                         });
                 });
 
@@ -3411,6 +3471,27 @@ namespace GrainLedger.Api.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("identity_users", "grainledger");
+                });
+
+            modelBuilder.Entity("GrainLedger.Api.Features.Capture.CaptureNotification", b =>
+                {
+                    b.HasOne("GrainLedger.Api.Features.Capture.PlotSeason", null)
+                        .WithMany()
+                        .HasForeignKey("PlotSeasonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GrainLedger.Api.Features.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("RecipientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GrainLedger.Api.Features.Capture.CropMilestone", null)
+                        .WithMany()
+                        .HasForeignKey("SourceMilestoneId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GrainLedger.Api.Features.Capture.CropMilestone", b =>

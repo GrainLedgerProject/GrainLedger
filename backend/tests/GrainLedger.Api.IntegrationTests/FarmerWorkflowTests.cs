@@ -119,6 +119,38 @@ public sealed class FarmerWorkflowTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.Equal(2m,spray.GetProperty("sprayProducts")[0].GetProperty("appliedAmount").GetDecimal());
     }
     [Fact]
+    public async Task Farmer_can_correct_recorded_spray_date_product_and_area_without_erasing_history()
+    {
+        var scenario = await Setup();
+        var original = await Post(scenario.Farmer, "/api/farmer/me/spray-records", Command(new {
+            assignmentId = scenario.AssignmentId, appliedOn = "2026-01-01", treatedAreaHa = "1",
+            items = new[] { new { productName = "Original product", substanceId = (Guid?)null,
+                appliedAmount = "0.5", appliedUnit = "L" } } }));
+        var id = original.GetProperty("id").GetGuid();
+        var oldDeclarationId = original.GetProperty("officialDeclarationId").GetGuid();
+        var route = $"/api/farmer/me/spray-records/{id}/correction";
+        var correctedCommand = Command(new { assignmentId = scenario.AssignmentId, appliedOn = "2026-01-02",
+            treatedAreaHa = "0.8", items = new[] { new { productName = "Correct product", substanceId = (Guid?)null,
+                appliedAmount = "0.4", appliedUnit = "L" } } }, 1);
+        var corrected = await Post(scenario.Farmer, route, correctedCommand);
+        var currentDeclarationId = corrected.GetProperty("officialDeclarationId").GetGuid();
+        Assert.NotEqual(oldDeclarationId, currentDeclarationId);
+        Assert.Equal(currentDeclarationId, (await Post(scenario.Farmer, route, correctedCommand))
+            .GetProperty("officialDeclarationId").GetGuid());
+        Assert.Equal(HttpStatusCode.PreconditionFailed, (await scenario.Farmer.PostAsJsonAsync(route,
+            Command(new { assignmentId = scenario.AssignmentId, appliedOn = "2026-01-03",
+                treatedAreaHa = "1", items = new[] { new { productName = "Another", substanceId = (Guid?)null } } }, 1))).StatusCode);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(oldDeclarationId, (await db.SprayDeclarations.SingleAsync(x => x.Id == currentDeclarationId)).SupersedesDeclarationId);
+        Assert.Equal(new DateOnly(2026, 1, 1), (await db.SprayDeclarations.SingleAsync(x => x.Id == oldDeclarationId)).AppliedOn);
+        Assert.Equal(2, await db.Set<FarmerSprayRevision>().CountAsync(x => x.SubmissionId == id));
+        Assert.Equal(1, await CurrentSprayDeclarations.Query(db).CountAsync(x => x.PlotSeasonId == scenario.PlotSeasonId));
+        var calendar = await scenario.Farmer.GetFromJsonAsync<JsonElement>($"/api/crop-calendar/plot-seasons/{scenario.PlotSeasonId}");
+        var spray = Assert.Single(calendar.GetProperty("events").EnumerateArray(), x => x.GetProperty("kind").GetString() == "SPRAY");
+        Assert.Equal(new DateOnly(2026, 1, 2), DateOnly.Parse(spray.GetProperty("date").GetString()!));
+    }
+    [Fact]
     public async Task Amount_correction_accepts_different_label_basis_but_rejects_other_farmer()
     {
         var s=await Setup();
